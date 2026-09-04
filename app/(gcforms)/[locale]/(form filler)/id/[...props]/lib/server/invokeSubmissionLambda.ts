@@ -42,11 +42,11 @@ export const invokeSubmissionLambda = async (
       );
     }
 
-    const { status, submissionId, fileURLMap } = JSON.parse(
+    const { submissionId, fileURLMap } = JSON.parse(
       lambdaInvokeResponse.Payload?.transformToString() ?? "{}"
-    ) as { status?: boolean; submissionId?: string; fileURLMap?: SignedURLMap };
+    ) as { submissionId?: string; fileURLMap?: SignedURLMap };
 
-    if (status === true && submissionId) {
+    if (submissionId !== undefined) {
       return { submissionId, fileURLMap };
     } else {
       throw new Error(
@@ -54,8 +54,7 @@ export const invokeSubmissionLambda = async (
       );
     }
   } catch (error) {
-    // Logging error as info for debugging purpose
-    logMessage.info((error as Error).message);
-    throw new SubmissionLambdaInvocationError((error as Error).message);
+    logMessage.error((error as Error).message);
+    throw new SubmissionLambdaInvocationError();
   }
 };
