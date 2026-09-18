@@ -6,7 +6,7 @@
   "publishConfig": {
     "access": "public"
   },
-  "packageManager": "yarn@4.10.3",
+  "packageManager": "pnpm@11.26.0",
   "dependencies": {
     "file-type": "^21.0.0",
     "recheck": "^4.5.0",

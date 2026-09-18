@@ -6,7 +6,7 @@
   "publishConfig": {
     "access": "public"
   },
-  "packageManager": "yarn@4.10.3",
+  "packageManager": "pnpm@11.26.0",
   "dependencies": {
     "@lexical/code": "^0.49.0",
     "@lexical/html": "^0.49.0",
