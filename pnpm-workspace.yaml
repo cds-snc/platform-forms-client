@@ -3,6 +3,12 @@ packages:
   - "packages/*"
 
 blockExoticSubdeps: true
-minimumReleaseAge: 10080 # 7 days
 
 allowBuilds:
+  '@parcel/watcher': false
+  '@prisma/engines': true
+  core-js: false
+  esbuild: true
+  prisma: true
+  protobufjs: true
+  unrs-resolver: false

@@ -1,11 +1,7 @@
 {
-  "name": "gcforms",
+  "name": "@gcforms/builder",
   "version": "4.22.7",
   "private": true,
-  "workspaces": [
-    "utils/*",
-    "packages/*"
-  ],
   "prettier": {
     "trailingComma": "es5",
     "tabWidth": 2,
@@ -20,7 +16,7 @@
   "type": "module",
   "scripts": {
     "accounts:seed:local": "tsx scripts/generate-local-accounts.ts",
-    "build": "yarn workspaces foreach --all --parallel --verbose run build && DATABASE_URL=dummy_placeholder_url_for_build next build",
+    "build": "DATABASE_URL=dummy_placeholder_url_for_build next build",
     "build:test": "APP_ENV=test NEXT_PUBLIC_APP_ENV=test next build",
     "dev": "yarn workspace @gcforms/core build:styles && yarn db:generate && yarn db:dev && next dev",
     "dev:debug": "next dev",
@@ -35,7 +31,6 @@
     "playwright:headless:ci": "CI=true playwright test",
     "playwright:headless:local": "playwright install chromium --with-deps && PLAYWRIGHT_ISOLATE_DB=true playwright test --trace on",
     "playwright:ui:local": "playwright install chromium --with-deps && PLAYWRIGHT_ISOLATE_DB=true playwright test --ui --trace on",
-    "postinstall": "yarn node -e \"process.env.NODE_ENV != 'production' && process.exit(1)\" || husky install && yarn workspace @gcforms/core build:styles && yarn db:generate",
     "start": "NODE_OPTIONS=\"--max-old-space-size=3584\" next start -p ${PORT:-3000}",
     "start:test": "APP_ENV=test NEXT_PUBLIC_APP_ENV=test next start",
     "test": "vitest run",
@@ -149,6 +144,7 @@
     "@axe-core/playwright": "^4.11.3",
     "@babel/core": "^7.28.0",
     "@babel/preset-typescript": "^7.27.1",
+    "@gcforms/typescript-config": "workspace:*",
     "@playwright/test": "^1.61.0",
     "@tailwindcss/cli": "^4.3.1",
     "@tailwindcss/postcss": "^4.3.1",
@@ -185,7 +181,6 @@
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-import": "^2.32.0",
     "eslint-plugin-react-hooks": "^7.1.1",
-    "husky": "^9.0.10",
     "ioredis-mock": "^8.13.1",
     "jsdom": "^29.1.1",
     "lint-staged": "^17.0.7",
@@ -214,20 +209,5 @@
   "packageManager": "yarn@4.16.0",
   "engines": {
     "node": ">=24"
-  },
-  "resolutions": {
-    "@typescript-eslint/eslint-plugin": "8.61.0",
-    "@typescript-eslint/parser": "8.61.0",
-    "@typescript-eslint/project-service": "8.61.0",
-    "@typescript-eslint/scope-manager": "8.61.0",
-    "@typescript-eslint/tsconfig-utils": "8.61.0",
-    "@typescript-eslint/type-utils": "8.61.0",
-    "@typescript-eslint/types": "8.61.0",
-    "@typescript-eslint/typescript-estree": "8.61.0",
-    "@typescript-eslint/utils": "8.61.0",
-    "@typescript-eslint/visitor-keys": "8.61.0",
-    "@types/react": "19.3.0",
-    "@types/react-dom": "19.3.0",
-    "typescript-eslint": "8.61.0"
   }
 }

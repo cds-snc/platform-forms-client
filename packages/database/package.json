@@ -34,6 +34,7 @@
   },
   "dependencies": {
     "@aws-sdk/client-secrets-manager": "^3.1134.0",
+    "@gcforms/typescript-config": "workspace:*",
     "@prisma/adapter-pg": "7.8.0",
     "@prisma/client": "7.8.0",
     "pg": "8.20.0"

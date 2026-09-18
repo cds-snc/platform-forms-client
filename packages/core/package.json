@@ -16,6 +16,9 @@
     "@gcforms/types": "*"
   },
   "devDependencies": {
+    "@gcforms/typescript-config": "workspace:*",
+    "sass": "^1.101.0",
+    "sass-loader": "^17.0.0",
     "vitest": "^5.0.0"
   },
   "scripts": {
@@ -23,10 +26,10 @@
     "build:styles": "node scripts/build-styles.mjs",
     "test": "vitest --config vitest.config.ts",
     "test:watch": "vitest --config vitest.config.ts --watch",
-    "yalc:publish": "yarn build && yarn dlx yalc publish",
-    "yalc:publish:replace": "yarn build && yarn dlx yalc publish --replace",
-    "prepack": "yarn build",
-    "core:prepack": "yarn prepack"
+    "yalc:publish": "pnpm build && pnpm dlx yalc publish",
+    "yalc:publish:replace": "pnpm build && pnpm dlx yalc publish --replace",
+    "prepack": "pnpm build",
+    "core:prepack": "pnpm prepack"
   },
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
