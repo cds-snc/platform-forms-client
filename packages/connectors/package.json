@@ -21,8 +21,8 @@
   ],
   "scripts": {
     "build": "tsdown src/index.ts --format cjs,esm --dts --clean --splitting",
-    "prepack": "yarn build",
-    "connectors:prepack": "yarn prepack"
+    "prepack": "pnpm build",
+    "connectors:prepack": "pnpm prepack"
   },
   "dependencies": {
     "@aws-sdk/client-dynamodb": "^3.1134.0",

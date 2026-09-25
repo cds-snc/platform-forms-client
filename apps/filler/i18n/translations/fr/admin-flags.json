@@ -1,0 +1,39 @@
+{
+  "title": "Indicateurs de fonction",
+  "subTitle": "Les indicateurs de fonctionnalité vous permettent de contrôler les différentes fonctionnalités activées dans l'application",
+  "loading": "Chargement des indicateurs de fonctionnalité",
+  "enabled": "Activé",
+  "disabled": "Désactivé",
+  "enable": "Activer",
+  "disable": "Désactiver",
+  "featureTitle": "Fonctionnalité",
+  "featureStatus": "Statut",
+  "featureSwitch": "Activé/Désactivé",
+  "features": {
+    "topBanner": {
+      "title": "Bannière",
+      "description": "Activer la bannière d'avertissement pour qu'elle soit visible"
+    },
+    "responsesPilot": {
+      "title": "Réponses (Pilote)",
+      "description": "Activer le nouveau flux pour le téléchargement des réponses dans le navigateur avec une clé API."
+    },
+    "zitadelLogin": {
+      "title": "Connexion via Zitadel",
+      "description": "Activer Zitadel comme méthode de connexion pour les utilisateurs"
+    }
+  },
+  "addFlag": "Ajouter un indicateur de fonctionnalité",
+  "flag": "Flag",
+  "actions": "Actions",
+  "no-flags-set": "Aucun indicateur de fonctionnalité défini",
+  "manageUserFeatures": "Gérer les indicateurs de fonctionnalité utilisateur",
+  "user": "Comptes",
+  "select-features": "Sélectionner les fonctionnalités",
+  "add": "Ajouter",
+  "cancel": "Annuler",
+  "remove": "Enlever",
+  "userFlagHeader": "Contrôle des indicateurs de fonctionnalité spécifique à l'utilisateur",
+  "userFlagSubHeader": "Ce paramètre remplace le statut de l'indicateur de fonctionnalité et donnera à un utilisateur spécifique l'accès à une fonctionnalité.",
+  "noUserFlags": "Aucun indicateur de fonctionnalité utilisateur défini."
+}

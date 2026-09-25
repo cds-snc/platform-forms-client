@@ -17,7 +17,7 @@ const developerName = process.env.DEVELOPER_NAME;
 
 async function createTemplates(env: string) {
   // see https://github.com/prisma/prisma/issues/9247#issuecomment-1249322729 for why this check is needed
-  const templatePromises = seedTemplates[env].map((formConfig, index) =>
+  const templatePromises = (seedTemplates[env] ?? []).map((formConfig, index) =>
     prisma.template.upsert({
       where: {
         id: `${index + 1}`,
@@ -35,7 +35,7 @@ async function createTemplates(env: string) {
 }
 
 async function createPrivileges(env: string) {
-  const typeSafePrivilegeData = seedPrivileges[env].map((privilege) => ({
+  const typeSafePrivilegeData = (seedPrivileges[env] ?? []).map((privilege) => ({
     ...privilege,
     permissions: privilege.permissions !== null ? privilege.permissions : Prisma.JsonNull,
   }));

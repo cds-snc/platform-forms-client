@@ -1,27 +1,18 @@
 {
   "name": "gcforms",
   "private": true,
-  "prettier": {
-    "trailingComma": "es5",
-    "tabWidth": 2,
-    "printWidth": 100,
-    "useTabs": false,
-    "semi": true,
-    "singleQuote": false,
-    "plugins": [
-      "prettier-plugin-tailwindcss"
-    ]
-  },
   "scripts": {
-    "build": "turbo run build",
-    "dev": "turbo run dev",
+    "build": "dotenv -- turbo run build --env-mode=loose",
+    "dev": "dotenv -- turbo run dev --env-mode=loose",
+    "dev:filler": "dotenv -- turbo run dev:filler --env-mode=loose",
     "lint": "turbo run lint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check-types": "turbo run check-types",
-    "postinstall": "yarn node -e \"process.env.NODE_ENV != 'production' && process.exit(1)\" || husky install && pnpm --filter '@gcforms/core' build:styles && pnpm --filter '@gcforms/database' db:generate"
+    "postinstall": "pnpm node -e \"process.env.NODE_ENV != 'production' && process.exit(1)\" || husky install && pnpm --filter '@gcforms/core' build:styles && pnpm --filter '@gcforms/database' db:generate"
   },
   "devDependencies": {
+    "dotenv-cli": "^11.0.0",
     "husky": "^9.0.10",
     "prettier": "^3.8.4",
     "turbo": "^2.10.13",

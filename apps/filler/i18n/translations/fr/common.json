@@ -1,0 +1,407 @@
+{
+  "footer": {
+    "about": {
+      "link": "https://articles.alpha.canada.ca/forms-formulaires/fr/?utm_source=FR_FormsFooter&utm_medium=Product&utm_campaign=forms_product",
+      "desc": "À propos de Formulaires GC"
+    },
+    "terms-and-conditions": {
+      "link": "/fr/terms-and-conditions",
+      "desc": "Conditions générales"
+    },
+    "terms-of-use": {
+      "link": "/fr/terms-of-use",
+      "desc": "Conditions d'utilisation"
+    },
+    "sla": {
+      "link": "/fr/sla",
+      "desc": "Accord sur les niveaux de service"
+    },
+    "support": {
+      "link": "/fr/support",
+      "desc": "Soutien"
+    },
+    "ariaLabel": "Bas de page"
+  },
+  "skip-link": "Passer au contenu principal",
+  "fip": {
+    "link": "http://canada.ca/fr.html",
+    "text": "Symbole du gouvernement du Canada",
+    "label": "Gouvernement du Canada page d'accueil"
+  },
+  "preview": {
+    "title": "Prévisualisation à partir de configuration JSON",
+    "button": "Prévisualisation"
+  },
+  "lang-toggle": "Sélection de la langue",
+  "submitButton": "Soumettre",
+  "input-validation": {
+    "heading": "Veuillez corriger les erreurs sur la page",
+    "required": "Compléter le champ obligatoire afin de continuer",
+    "alphanumeric": "Entrer uniquement des lettres et des chiffres",
+    "duplicateEmail": "Cette adresse courriel a déjà été ajoutée",
+    "text": "",
+    "number": "Entrer un numéro",
+    "email": "Entrer une adresse courriel valide",
+    "date": "Entrer une date valide au format mm/jj/aaaa",
+    "date-invalid": "Entrer une date valide",
+    "phone": "Entrer un numéro de téléphone valide",
+    "regex": "Veuillez utiliser le bon format",
+    "invalidRegex": "Il y a eu un problème lors du traitement du formulaire",
+    "combobox-strict": "Sélectionnez une valeur dans la liste",
+    "too-few-digits": "Le chiffre saisi ne contient pas assez de chiffres",
+    "too-many-digits": "Le chiffre saisi contient trop de chiffres",
+    "too-small": "Le chiffre saisi doit être au moins {{min}}",
+    "too-large": "Le chiffre saisi doit être au plus {{max}}",
+    "file-upload": {
+      "default": {
+        "heading": "Il y a eu un problème lors de la soumission de votre formulaire",
+        "message": "Le fichier « {{fileName}} » n'a pas pu être envoyé"
+      },
+      "file-size-too-large": {
+        "message": "Le fichier « {{fileName}} » est trop volumineux. Choisissez un fichier dont la taille est inférieure à {{maxSizeInMb}} Mo"
+      },
+      "mime": {
+        "heading": "Il y a eu un problème lors de la soumission de votre formulaire",
+        "message": "{{fileName}} n'a pas pu être envoyé. Essayez d'enregistrer le fichier dans un autre format et de le téléverser à nouveau"
+      },
+      "network-error": {
+        "heading": "Il y a eu un problème lors de la soumission de votre formulaire",
+        "message": "Vérifiez votre connexion réseau et réessayez plus tard"
+      }
+    },
+    "file-type-invalid": "Sélectionner un autre type de fichier.",
+    "too-many-characters": "Raccourcir la réponse.",
+    "all-checkboxes-required": "Lisez et cochez toutes les cases pour confirmer les éléments de cette section.",
+    "validGovEmail": "Entrer une adresse courriel valide du gouvernement.",
+    "notSameAsUserEmail": "Il ne peut s'agir de votre propre adresse courriel. Entrez le courriel de la personne responsable de votre équipe. S'il s'agit de vous, ajoutez un·e collègue.",
+    "min-length-4-characters": "Doit comporter au moins 4 caractères.",
+    "mismatched-type": "La réponse ne correspond pas au type requis.",
+    "MB": "Mo",
+    "KB": "Ko",
+    "bytes": "octets",
+    "error-list": {
+      "default": "Saisissez une réponse pour : {{question}}",
+      "select": "Sélectionnez une option pour : {{question}}",
+      "checkbox": "Sélectionnez une ou plusieurs options pour : {{question}}",
+      "check-all": "Cochez toutes les cases pour : {{question}}",
+      "file-input": "Choisissez un fichier pour : {{question}}",
+      "date-invalid": "Entrer une date valide pour : {{question}}"
+    }
+  },
+  "required": "obligatoire",
+  "all-required": "toutes les cases à cocher sont obligatoires",
+  "required-field": "Champ obligatoire",
+  "decimalSeparator": ",",
+  "file-upload-button-text": "Choisir un fichier",
+  "file-upload-sr-only-file-selected": "Le fichier actuellement sélectionné est",
+  "file-upload-no-file-selected": "Aucun fichier actuellement sélectionné",
+  "dropdown-initial-option-text": "Pas de sélection",
+  "combobox-results-available_one": "{{count}} option disponible",
+  "combobox-results-available_other": "{{count}} options disponibles",
+  "combobox-no-results": "Aucune option disponible",
+  "combobox-of": "de",
+  "combobox-input-hint": "Lorsque des résultats sont disponibles, utilisez les flèches directionnelles pour naviguer : les flèches en haut et en bas pour parcourir, puis la touche Entrée pour sélectionner. Pour les utilisateurs d'appareils tactiles, explorez par effleurement ou à l'aide de gestes de balayage.",
+  "server-error": "Désolé, il semble qu'un problème est survenu lors de l'envoi de votre formulaire. Veuillez réessayer plus tard.",
+  "form-closed-error": "Ce formulaire est fermé et n'accepte plus de soumissions. Réinitialisez cette page pour un message plus spécifique par rapport à la fermeture du formulaire.",
+  "title-full": "Formulaires GC - GC Forms",
+  "title": "Formulaires GC",
+  "loading": "Nous traitons votre soumission de formulaire. Veuillez patienter.",
+  "adminNav": {
+    "dashboard": "Accueil",
+    "formbuilder": "Générateur de formulaires",
+    "users": "Comptes",
+    "templates": "Modèles",
+    "features": "Indicateurs de fonction",
+    "login": "Se connecter",
+    "logout": "Se déconnecter",
+    "privileges": "Privilèges",
+    "settings": "Paramètres",
+    "administration": "Administration",
+    "myForms": "Formulaires",
+    "profile": "Profil",
+    "typography": "Typographie",
+    "upload": "Téléverser",
+    "viewTemplates": "Afficher les modèles",
+    "allForms": "Formulaires",
+    "events": "Journaux d’audit"
+  },
+  "formElements": {
+    "characterCount": {
+      "remaining_one": "Il vous reste {{count}} caractère.",
+      "remaining_other": "Il vous reste {{count}} caractères.",
+      "exceeded_one": "Vous avez dépassé la limite de {{count}} caractère.",
+      "exceeded_other": "Vous avez dépassé la limite de {{count}} caractères."
+    }
+  },
+  "dynamicRow": {
+    "add": "Ajouter",
+    "delete": "Supprimer",
+    "addedMessage": "Le champ {{rowTitle}} - {{count}} a été ajouté au formulaire",
+    "removedMessage": "Le champ {{rowTitle}} - {{count}} a été supprimé du formulaire"
+  },
+  "acceptableUsePage": {
+    "agree": "Accepter",
+    "welcome": "Connaissez vos responsabilités"
+  },
+  "loginMenu": {
+    "login": "Se connecter",
+    "logout": "Se déconnecter"
+  },
+  "alert": {
+    "dismissAlert": "Fermer cette alerte"
+  },
+  "continue": "Continuer",
+  "error": "Erreur",
+  "unknown": "Inconnu",
+  "attention": {
+    "warning": "Avertissement",
+    "error": "Erreur"
+  },
+  "errorPanel": {
+    "defaultTitle": "Quelque chose a mal tourné",
+    "defaultMessage": "Désolé, il y a un problème et nous vous avons perdu. Veuillez réessayer plus tard.",
+    "cta": {
+      "yourForms": "Retourner aux formulaires",
+      "home": "Retourner à l’accueil",
+      "support": "Obtenir du soutien"
+    }
+  },
+  "account": {
+    "actions": {
+      "backToSignIn": "Retourner à Se connecter"
+    },
+    "fields": {
+      "password": {
+        "label": "Mot de passe",
+        "hint": "Doit contenir au moins 8 caractères avec une majuscule, un chiffre et un symbole",
+        "error": {
+          "minLength": "Le mot de passe doit comporter au moins 8 caractères.",
+          "maxLength": "Le mot de passe ne doit pas dépasser 50 caractères.",
+          "oneLowerCase": "Le mot de passe doit contenir au moins 1 caractère minuscule.",
+          "oneUpperCase": "Le mot de passe doit contenir au moins 1 caractère majuscule.",
+          "oneNumber": "Le mot de passe doit contenir au moins 1 chiffre.",
+          "oneSymbol": "Le mot de passe doit contenir au moins 1 symbole."
+        }
+      },
+      "passwordConfirmation": {
+        "label": "Confirmation du mot de passe",
+        "error": {
+          "mustMatch": "Les valeurs entrées pour le mot de passe doivent correspondent."
+        }
+      }
+    }
+  },
+  "mainNavAriaLabel": "Navigation principale",
+  "yourAccount": "Votre compte",
+  "accountMenu": {
+    "label": "Menu du compte",
+    "editing": "Modification -",
+    "release": "Publication",
+    "gcFormsProfile": "Profil GC Forms",
+    "account": "Compte",
+    "fallbackName": "Utilisateur GC Forms"
+  },
+  "dateModified": "Date de modification ",
+  "formattedDate": {
+    "year": "Année",
+    "month": "Mois",
+    "day": "Jour",
+    "months": {
+      "1": "janvier",
+      "2": "février",
+      "3": "mars",
+      "4": "avril",
+      "5": "mai",
+      "6": "juin",
+      "7": "juillet",
+      "8": "août",
+      "9": "septembre",
+      "10": "octobre",
+      "11": "novembre",
+      "12": "décembre"
+    },
+    "YYYY-MM-DD": "AAAA-MM-JJ",
+    "DD-MM-YYYY": "JJ-MM-AAAA",
+    "MM-DD-YYYY": "MM-JJ-AAAA",
+    "roleDescription": "date mise en forme"
+  },
+  "start": "Départ",
+  "loadingResult": "Chargement en cours...",
+  "logic": {
+    "start": "Page de départ",
+    "end": "Page de confirmation",
+    "review": "Fin (Page récapitulative et confirmation)",
+    "introduction": "Introduction du formulaire",
+    "confirmation": "Message de confirmation",
+    "privacy": "Avis de confidentialité"
+  },
+  "exit": "Sortie",
+  "campaignBanner": {
+    "enabled": "true",
+    "type": "À VENIR",
+    "message": "<strong>En août</strong> : Créez des formulaires multipages avec une logique d’embranchement. <a href='/fr/contact' className='text-white hover:text-white'>S’abonner aux mises à jour</a>",
+    "type2": "NOUVEAUTÉ",
+    "message2": "Créez des formulaires complexes de plusieurs pages avec logique d’affichage et d’embranchement. <a href='https://articles.alpha.canada.ca/forms-formulaires/fr/configurer-formulaire-avec-logique/' className='text-white hover:text-white'>En savoir plus</a>",
+    "type3": "Élection fédérale",
+    "message3": "Veuillez vous renseigner auprès de l’équipe des communications de votre ministère au sujet d'annonces durant la <a href='https://www.canada.ca/fr/conseil-prive/services/publications/lignes-directrices-regissant-conduite-ministres-etat-membres-personnel-exonere-fonctionnaires-periode-electorale.html' className='text-white hover:text-white'>période de transition</a>",
+    "type4": "Retraite de livraison par courriel",
+    "message4": "Les formulaires publiés ne sont pas affectés. Les nouveaux formulaires n’auront pas l’option de livraison par courriel. <a href='https://articles.alpha.canada.ca/forms-formulaires/fr/obtenir-les-reponses-aux-formulaires/' className='text-white hover:text-white'>En savoir plus</a>",
+    "type5": "Prenez une minute pour nous aider",
+    "message5": "Testez une fonctionnalité à venir qui améliorera la récupération des réponses : <a href='/fr/forms/browser-check' target='_blank' className='text-white hover:text-white'>Vérifiez votre navigateur</a>"
+  },
+  "closingNotice": {
+    "title": "Fermeture du formulaire",
+    "text1": "Les soumissions sont acceptées jusqu'au :",
+    "text2": "{{day}} {{month}} {{year}} à {{hour}} h {{minute}} HE"
+  },
+  "cancel": "Annuler",
+  "number": "Numéro",
+  "saveAndResume": {
+    "saveBtn": "Sauvegarder sur l'appareil",
+    "resumeBtn": "Poursuivre le formulaire",
+    "loadAnswers": "Téléverser vos réponses",
+    "saveToDevice": "Sauvegarder sur l'appareil",
+    "resumeForm": "Poursuivre le formulaire",
+    "protectYourDataNote": "Protégez vos données en conservant le fichier téléchargé en lieu sûr sur un appareil de confiance.",
+    "more": "Plus",
+    "cancel": "Annuler",
+    "formRestored": "Vos réponses jusqu'à présent ont été ajoutées au formulaire.",
+    "formRestoredWarning": {
+      "title": "Vérifiez attentivement vos réponses",
+      "message": "Vos réponses sauvegardées proviennent d'un autre formulaire d'origine. Vérifiez-les attentivement avant de les soumettre."
+    },
+    "formUpdatedWarning": {
+      "title": "Nous avons mis à jour ce formulaire",
+      "message": "Vos réponses enregistrées pourraient ne plus s’appliquer. Confirmez vos réponses avant de soumettre le formulaire."
+    },
+    "resumeUploadError": {
+      "title": "Problème de téléversement",
+      "description": "Essayez de téléverser à nouveau le fichier ou recommencez un nouveau formulaire et copiez-collez vos réponses du fichier.",
+      "errorCode": "Code d'erreur : {{code}}"
+    },
+    "problemLoadingAnswers": {
+      "title": "Problème de téléversement du fichier",
+      "description": "Vérifiez que vous avez sélectionné le bon fichier. Essayez de téléverser à nouveau, ou recommencez un nouveau formulaire et copiez-collez vos réponses à partir de votre fichier.",
+      "errorCode": "Error code: {{code}}"
+    },
+    "resumePage": {
+      "upload": {
+        "title": "Téléversez vos réponses sauvegardées",
+        "description": "Si vous aviez joint des fichiers à votre formulaire, vous devez les téléverser à nouveau."
+      },
+      "mismatchedForm": {
+        "title": "Souhaitez-vous poursuivre le formulaire avec ces réponses?",
+        "description": "⚠️ Ces réponses sauvegardées proviennent d'un formulaire ou d'une version différente de celle que vous essayez de poursuivre.",
+        "warning": "Si vous continuez quand même, vous devrez vérifier toutes les réponses téléversées dans ce formulaire pour vous assurer qu'elles sont correctes.",
+        "matchingFormLink": "Aller au formulaire d'origine à la place",
+        "cancel": "Annuler",
+        "continue": "Continuer quand même"
+      },
+      "restart": {
+        "title": "Commencez le formulaire à nouveau",
+        "description": "Remplissez un nouveau formulaire"
+      },
+      "readyToContinue": {
+        "title": "Prêt à continuer?",
+        "intro": "Pour les questions auxquelles vous avez déjà répondu :",
+        "text1": "1. Trouvez la copie sauvegardé sur votre appareil",
+        "text2": "2. Téléversez-la pour intégrer vos réponses dans le formulaire",
+        "text3": "3. Joignez à nouveau tous les documents, car ils ne seront pas téléversés avec vos réponses.",
+        "text4": "4. Continuer à remplir le formulaire."
+      }
+    },
+    "prompt": {
+      "title": "Sauvegarder sur l’appareil",
+      "text1": "Téléchargez et enregistrez une copie de votre formulaire.",
+      "text2": "Lorsque vous souhaitez pousuivre, ouvrez cette copie à nouveau pour trouver le lien vers le formulaire.",
+      "text3": "Visitez le lien, et sélectionnez « Téléverser vos réponses » et suivez les instructions.",
+      "okay": "Sauvegarder",
+      "cancel": "Annuler"
+    },
+    "downloadProgressHtml": {
+      "nextSteps": {
+        "title": "Prêt à continuer?",
+        "resumeBox": {
+          "title": "Pour téléverser ces réponses :",
+          "text1": "1. Rendez-vous sur le formulaire en ligne",
+          "text2": "2. Cliquez sur « Poursuivre le formulaire »",
+          "text3": "3. Trouvez ce fichier sur votre appareil",
+          "text4": "4. Téléversez-le pour intégrer vos réponses dans le formulaire",
+          "link": "Accédez au formulaire en ligne"
+        }
+      },
+      "keepSafe": {
+        "title": "Protégez vos renseignements personnels",
+        "description": " Conservez ce fichier téléchargé avec des réponses au formulaire dans un endroit sûr d'un appareil de confiance."
+      },
+      "badge": {
+        "text": "En cours",
+        "lastSaved": "Sauvegardé : le {{day}} {{month}} {{year}}"
+      }
+    }
+  },
+  "saveResponse": {
+    "saveBtn": "Télécharger",
+    "saveBtnDescription": "Obtenez une copie de vos réponses",
+    "prompt": {
+      "title": "Sauvegarder sur l'appareil",
+      "description": "Protégez vos données en conservant ce fichier en lieu sûr.",
+      "okay": "Sauvegarder",
+      "cancel": "Annuler"
+    },
+    "downloadHtml": {
+      "keepSafe": {
+        "description": " Conservez ce fichier en un lieu sûr sur votre appareil pour protéger vos renseignements personnels."
+      },
+      "badge": {
+        "text": "Formulaire soumis : ",
+        "lastSaved": "le {{day}} {{month}} {{year}}",
+        "submissionId": "Numéro de référence : {{submissionId}}"
+      },
+      "generateHtmlError": {
+        "description": "Il y a eu un problème lors de l'enregistrement de vos réponses au formulaire. Le fichier n'a pas pu être téléchargé. Veuillez réessayer plus tard."
+      }
+    }
+  },
+  "conditional": {
+    "activated": "L'élément {{title}} a été ajouté au formulaire"
+  },
+  "version": "Version ",
+  "remove": "Supprimer",
+  "fileInput": {
+    "addedMessage": "{{fileName}} a été ajouté au formulaire",
+    "removedMessage": "{{fileName}} a été supprimé"
+  },
+  "submitProgress": {
+    "text": "Envoi du formulaire en cours...",
+    "uploadingFiles": "Téléversement de {{totalFiles}} fichiers..."
+  },
+  "saveFileWarning": {
+    "text": "Vous devrez téléverser à nouveau les fichiers joints lorsque vous poursuivrez le formulaire."
+  },
+  "confirmFileWarning": {
+    "text": "Cette copie de vos réponses n'aura pas les fichiers que vous avez joints à votre soumission."
+  },
+  "starRating": {
+    "starLabel_one": "{{count}} étoile",
+    "starLabel_other": "{{count}} étoiles",
+    "outOf": "{{value}} sur {{numberOfStars}}"
+  },
+  "loginPilot": {
+    "title": "Se connecter à Formulaires GC",
+    "description": "Utilisez votre compte du gouvernement pour créer des formulaires et accéder aux réponses soumises.",
+    "button": "Se connecter"
+  },
+  "appUpdate": {
+    "builder": {
+      "title": "Veuillez mettre à jour Formulaires GC",
+      "description": "Vérifiez votre formulaire après la mise à jour et avant la publication.",
+      "button": "Mettre à jour"
+    },
+    "user": {
+      "title": "Pour continuer, mettez à jour ce formulaire",
+      "description": "Vérifiez vos réponses après la mise à jour et avant de soumettre votre formulaire.",
+      "button": "Mettre à jour"
+    }
+  }
+}

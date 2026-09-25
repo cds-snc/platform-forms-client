@@ -2,32 +2,18 @@
   "name": "@gcforms/builder",
   "version": "4.22.7",
   "private": true,
-  "prettier": {
-    "trailingComma": "es5",
-    "tabWidth": 2,
-    "printWidth": 100,
-    "useTabs": false,
-    "semi": true,
-    "singleQuote": false,
-    "plugins": [
-      "prettier-plugin-tailwindcss"
-    ]
-  },
   "type": "module",
   "scripts": {
-    "accounts:seed:local": "tsx scripts/generate-local-accounts.ts",
-    "build": "DATABASE_URL=dummy_placeholder_url_for_build next build",
+    "build:builder": "DATABASE_URL=dummy_placeholder_url_for_build next build",
     "build:test": "APP_ENV=test NEXT_PUBLIC_APP_ENV=test next build",
-    "dev": "yarn workspace @gcforms/core build:styles && yarn db:generate && yarn db:dev && next dev",
-    "dev:debug": "next dev",
-    "dev:secure": "yarn workspace @gcforms/core build:styles && yarn db:generate && yarn db:dev && next dev --experimental-https",
-    "dev:test": "yarn workspace @gcforms/core build:styles && yarn db:generate && yarn db:test && APP_ENV=test NEXT_PUBLIC_APP_ENV=test next dev --turbo",
+    "dev:builder": "next dev",
+    "dev:secure": "next dev --experimental-https",
+    "dev:test": "pnpm --filter @gcforms/data db:test && APP_ENV=test NEXT_PUBLIC_APP_ENV=test next dev --turbo",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint . && tsc --noEmit",
     "lint:fix": "eslint --fix .",
     "lint:report": "eslint --output-file eslint_report.html --format html . --ext .js,.jsx,.ts,.tsx",
-    "local:publish:core": "yarn workspace @gcforms/core build && yarn dlx yalc publish packages/core && (yarn dlx yalc update @gcforms/core || yarn dlx yalc add @gcforms/core)",
     "playwright:headless:ci": "CI=true playwright test",
     "playwright:headless:local": "playwright install chromium --with-deps && PLAYWRIGHT_ISOLATE_DB=true playwright test --trace on",
     "playwright:ui:local": "playwright install chromium --with-deps && PLAYWRIGHT_ISOLATE_DB=true playwright test --ui --trace on",
@@ -111,6 +97,7 @@
     "lodash.isequal": "^4.5.0",
     "lodash.merge": "^4.6.2",
     "lodash.set": "4.3.2",
+    "lodash": "^4.4.2",
     "lodash.unset": "4.18.0",
     "markdown-to-jsx": "7.7.13",
     "native-file-system-adapter": "^3.0.1",
@@ -142,9 +129,8 @@
   "devDependencies": {
     "@aws-sdk/types": "^3.974.5",
     "@axe-core/playwright": "^4.11.3",
-    "@babel/core": "^7.28.0",
-    "@babel/preset-typescript": "^7.27.1",
     "@gcforms/typescript-config": "workspace:*",
+    "@gcforms/eslint-config": "workspace:*",
     "@playwright/test": "^1.61.0",
     "@tailwindcss/cli": "^4.3.1",
     "@tailwindcss/postcss": "^4.3.1",
@@ -206,7 +192,7 @@
     "not ie < 11",
     "not op_mini all"
   ],
-  "packageManager": "yarn@4.16.0",
+  "packageManager": "pnpm@11.26.0",
   "engines": {
     "node": ">=24"
   }

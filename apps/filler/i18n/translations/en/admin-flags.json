@@ -1,0 +1,39 @@
+{
+  "title": "Feature flags",
+  "subTitle": "Feature flags allow you to control the various enabled features in the application",
+  "loading": "Loading feature flags",
+  "enabled": "On",
+  "disabled": "Off",
+  "enable": "Turn On",
+  "disable": "Turn Off",
+  "featureTitle": "Feature",
+  "featureStatus": "Status",
+  "featureSwitch": "On/Off",
+  "features": {
+    "topBanner": {
+      "title": "Banner",
+      "description": "Enable warning banner to be visible"
+    },
+    "responsesPilot": {
+      "title": "Responses Pilot",
+      "description": "Enable new flow for downloading form responses with API key in browser"
+    },
+    "zitadelLogin": {
+      "title": "Zitadel Login",
+      "description": "Enable Zitadel as a login method for users"
+    }
+  },
+  "addFlag": "Add user feature flag",
+  "flag": "Flag",
+  "actions": "Actions",
+  "no-flags-set": "No flags are set for this user.",
+  "manageUserFeatures": "Manage user feature flags",
+  "user": "User",
+  "select-features": "Select features",
+  "add": "Add",
+  "cancel": "Cancel",
+  "remove": "Remove",
+  "userFlagHeader": "User-specific feature flag control",
+  "userFlagSubHeader": "This setting overrides feature flag status, and will provide a specific user access to a feature.",
+  "noUserFlags": "No user feature flags are set."
+}

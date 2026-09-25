@@ -1,0 +1,16 @@
+@use "sass:meta";
+@layer theme, base, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+// Custom base CSS files
+@include meta.load-css("_base");
+@include meta.load-css("@gcforms/core/styles/_typography.scss");
+@import "@gcforms/core/styles/forms.css";
+@include meta.load-css("_form-builder");
+@import "@gcforms/core/styles/header.css";
+@import "@gcforms/core/styles/gc-header.css";
+@include meta.load-css("@gcforms/core/styles/_toast.scss");
+@include meta.load-css("animations");
