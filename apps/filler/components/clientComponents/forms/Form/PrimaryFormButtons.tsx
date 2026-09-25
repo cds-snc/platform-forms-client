@@ -1,5 +1,5 @@
 import { Language } from "@lib/types/form-builder-types";
-import { BackButton } from "@formBuilder/[id]/preview/BackButton";
+import { BackButton } from "@formBuilder/BackButton";
 import { BackButtonGroup } from "../BackButtonGroup/BackButtonGroup";
 import { SubmitButton } from "./SubmitButton";
 import { FormWithFormikProps } from "./types";

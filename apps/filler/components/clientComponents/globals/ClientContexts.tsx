@@ -1,7 +1,6 @@
 "use client";
 
-import { AccessControlProvider } from "@lib/hooks/useAccessControl";
-import { RefsProvider } from "@formBuilder/[id]/edit/components/RefsContext";
+import { RefsProvider } from "./RefsContext";
 import { FeatureFlagsProvider } from "@lib/hooks/useFeatureFlags";
 import { Flags } from "@lib/cache/types";
 import { Announce } from "@gcforms/announce";
@@ -13,12 +12,9 @@ export const ClientContexts: React.FC<{
 }> = ({ children, featureFlags }) => {
   return (
     <AppUpdateProvider>
-      <AccessControlProvider>
-        <RefsProvider>
-          <FeatureFlagsProvider featureFlags={featureFlags}>{children}</FeatureFlagsProvider>
-        </RefsProvider>
-      </AccessControlProvider>
-
+      <RefsProvider>
+        <FeatureFlagsProvider featureFlags={featureFlags}>{children}</FeatureFlagsProvider>
+      </RefsProvider>
       <Announce />
     </AppUpdateProvider>
   );

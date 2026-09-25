@@ -13,14 +13,11 @@ import {
   SecurityAttribute,
 } from "@gcforms/types";
 
-import { authorization } from "@lib/privileges";
 import { checkOne } from "@lib/cache/flags";
 import { FormPurpose } from "@gcforms/types";
 
 export const checkFlag = async (flag: string) => {
-  return (await Promise.all([checkOne(flag), authorization.checkUserFlag(flag)])).reduce(
-    (prev, curr) => prev || curr
-  );
+  return checkOne(flag);
 };
 
 export const templateVersionSelect = {

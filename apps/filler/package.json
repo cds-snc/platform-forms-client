@@ -25,7 +25,8 @@
     "test:vitest:browser:watch": "yarn workspace @gcforms/core build:styles && VITEST_BROWSER=true vitest --watch",
     "test:watch": "DEBUG_PRINT_LIMIT=10000  vitest --watch",
     "test:watch:vitest": "vitest --watch",
-    "upgrade": "yarn next upgrade"
+    "upgrade": "yarn next upgrade",
+    "knip": "knip"
   },
   "dependencies": {
     "@aws-sdk/client-dynamodb": "^3.1134.0",
@@ -47,6 +48,7 @@
     "@gcforms/hcaptcha": "workspace:*",
     "@gcforms/tag-input": "workspace:*",
     "@gcforms/types": "workspace:*",
+    "@gcforms/typescript-config": "workspace:*",
     "@hcaptcha/react-hcaptcha": "^2.0.2",
     "@hcaptcha/types": "^1.1.0",
     "@headless-tree/core": "^1.7.0",
@@ -91,11 +93,11 @@
     "jose": "^6.2.3",
     "jsonschema": "1.5.0",
     "jszip": "^3.10.1",
+    "lodash": "^4.4.2",
     "lodash.debounce": "4.0.8",
     "lodash.isequal": "^4.5.0",
     "lodash.merge": "^4.6.2",
     "lodash.set": "4.3.2",
-    "lodash": "^4.4.2",
     "lodash.unset": "4.18.0",
     "markdown-to-jsx": "7.7.13",
     "native-file-system-adapter": "^3.0.1",
@@ -127,7 +129,6 @@
   "devDependencies": {
     "@aws-sdk/types": "^3.974.5",
     "@axe-core/playwright": "^4.11.3",
-    "@gcforms/typescript-config": "workspace:*",
     "@gcforms/eslint-config": "workspace:*",
     "@playwright/test": "^1.61.0",
     "@tailwindcss/cli": "^4.3.1",
@@ -167,6 +168,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "ioredis-mock": "^8.13.1",
     "jsdom": "^29.1.1",
+    "knip": "^6.38.0",
     "lint-staged": "^17.0.7",
     "pino-pretty": "^11.0.0",
     "playwright": "^1.61.0",

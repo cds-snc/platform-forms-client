@@ -147,7 +147,11 @@ const addLangToPath = (
   cookieLang: string | undefined,
   searchParams: string
 ) => {
-  if (pathname !== "/" && !languages.some((loc) => new RegExp(`^/${loc}/.+$`).test(pathname))) {
+  if (
+    pathname === "/" ||
+    (!languages.some((loc) => new RegExp(`^/${loc}`)) &&
+      !languages.some((loc) => new RegExp(`^/${loc}/.+$`).test(pathname)))
+  ) {
     // Check to see if language cookie is present
     if (languages.some((lang) => lang === cookieLang)) {
       // Cookies language is already supported, redirect to that language

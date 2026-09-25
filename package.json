@@ -5,6 +5,7 @@
     "build": "dotenv -- turbo run build --env-mode=loose",
     "dev": "dotenv -- turbo run dev --env-mode=loose",
     "dev:filler": "dotenv -- turbo run dev:filler --env-mode=loose",
+    "prisma:studio": "dotenv -- pnpm --filter @gcforms/database db:studio",
     "lint": "turbo run lint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

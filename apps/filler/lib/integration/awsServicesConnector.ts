@@ -1,4 +1,3 @@
-import { CognitoIdentityProviderClient } from "@aws-sdk/client-cognito-identity-provider";
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
 import { LambdaClient } from "@aws-sdk/client-lambda";
@@ -7,17 +6,6 @@ import { SQSClient } from "@aws-sdk/client-sqs";
 const globalConfig = {
   region: process.env.AWS_REGION ?? "ca-central-1",
 };
-
-export const cognitoIdentityProviderClient = new CognitoIdentityProviderClient({
-  ...globalConfig,
-  ...(process.env.COGNITO_ACCESS_KEY &&
-    process.env.COGNITO_SECRET_KEY && {
-      credentials: {
-        accessKeyId: process.env.COGNITO_ACCESS_KEY ?? "",
-        secretAccessKey: process.env.COGNITO_SECRET_KEY ?? "",
-      },
-    }),
-});
 
 export const dynamoDBDocumentClient = DynamoDBDocumentClient.from(
   new DynamoDBClient({

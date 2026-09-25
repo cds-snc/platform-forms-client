@@ -8,6 +8,7 @@
   },
   "packageManager": "pnpm@11.26.0",
   "dependencies": {
+    "@gcds-core/tokens": "1.5.0",
     "file-type": "^21.0.0",
     "recheck": "^4.5.0",
     "tsdown": "^0.15.0"

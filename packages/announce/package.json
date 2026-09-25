@@ -6,9 +6,16 @@
   "publishConfig": {
     "access": "public"
   },
+  "exports": {
+    ".": "./src/index.ts"
+  },
   "packageManager": "pnpm@11.26.0",
-  "peerDependencies": {
+  "dependencies": {
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@gcforms/typescript-config": "workspace:*",
+    "@types/react": "^19.3.0"
   }
 }
