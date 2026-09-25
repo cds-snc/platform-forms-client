@@ -6,7 +6,7 @@
  * @param  withJitter Set to true to add jitter (randomness) to the exponential backoff time that is returned
  * @returns The number of milliseconds to be used in an exponential backoff
  */
-export const getExponentialBackoffTimeInMS = (
+const getExponentialBackoffTimeInMS = (
   base: number,
   attempt: number,
   max: number,

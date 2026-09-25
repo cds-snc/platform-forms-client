@@ -12,7 +12,7 @@ export type TreeDataOptions = {
   headless?: boolean;
 };
 
-export const subElementsToTreeData = (parentId: number, subElements: FormElement[]) => {
+const subElementsToTreeData = (parentId: number, subElements: FormElement[]) => {
   const items = [];
 
   let subIndex = 0;

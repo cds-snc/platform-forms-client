@@ -8,7 +8,7 @@ import { GcFormsIcon } from "./GCFormsIcon";
 import { ProgressBar } from "./ProgressBar";
 import { Spinner } from "./Spinner";
 
-export function getPercentage(value: number): number {
+function getPercentage(value: number): number {
   const percentage = Math.round(value * 100);
   return Math.max(0, Math.min(100, percentage));
 }

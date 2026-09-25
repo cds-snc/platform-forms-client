@@ -14,7 +14,7 @@ export const cleanPath = (path = "") => {
   return path;
 };
 
-export const useActivePathname = () => {
+const useActivePathname = () => {
   const asPath = usePathname();
   const activePathname = useMemo(() => cleanPath(asPath), [asPath]);
 

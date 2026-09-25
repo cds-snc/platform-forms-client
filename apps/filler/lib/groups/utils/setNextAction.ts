@@ -60,7 +60,7 @@ export const groupsHaveCustomRules = (items: Group[]) => {
  * @param groupId
  * @returns New groups object
  */
-export const autoFlowGroupNextActions = (formGroups: GroupsType, groupId: string) => {
+const autoFlowGroupNextActions = (formGroups: GroupsType, groupId: string) => {
   const keys = Object.keys(formGroups);
   const index = keys.indexOf(groupId);
   const newGroups = { ...formGroups };

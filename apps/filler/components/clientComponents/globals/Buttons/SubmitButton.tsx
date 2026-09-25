@@ -7,7 +7,7 @@ import { useTranslation } from "@i18n/client";
 import { useFormStatus } from "react-dom";
 
 // Convenience for server actions
-export const SubmitButtonAction = (props: ButtonProps) => {
+const SubmitButtonAction = (props: ButtonProps) => {
   const { pending } = useFormStatus();
   return <SubmitButton loading={pending} {...props} />;
 };

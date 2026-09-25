@@ -21,7 +21,7 @@ export async function getOrigin(): Promise<string> {
   return sanitizedUrl;
 }
 
-export async function isProductionEnvironment(): Promise<boolean> {
+async function isProductionEnvironment(): Promise<boolean> {
   const host = await getOrigin();
   return host.includes("forms-formulaires") && host.includes("canada.ca");
 }

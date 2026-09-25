@@ -8,7 +8,7 @@ import {
 
 import { v4 as uuid } from "uuid";
 
-export const isFileInput = (response: unknown): response is FileInputResponseWithContent => {
+const isFileInput = (response: unknown): response is FileInputResponseWithContent => {
   return (
     response !== null &&
     typeof response === "object" &&

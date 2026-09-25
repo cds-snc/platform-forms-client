@@ -14,7 +14,7 @@ interface AccessControlInterface {
 }
 const AbilityContext = createContext<AccessControlInterface>({} as AccessControlInterface);
 
-export const AccessControlProvider = ({ children }: { children: React.ReactNode }) => {
+const AccessControlProvider = ({ children }: { children: React.ReactNode }) => {
   const [ability, setAbility] = useState<PureAbility<Abilities, unknown> | null>(null);
   const { data, status } = useSession();
   const [user, setUser] = useState<Session["user"] | undefined>(data?.user);

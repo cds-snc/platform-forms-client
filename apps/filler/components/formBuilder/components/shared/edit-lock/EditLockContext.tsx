@@ -17,7 +17,7 @@ export const isEditPath = (pathname: string | null) => {
   );
 };
 
-export const isSettingsPath = (pathname: string | null) => {
+const isSettingsPath = (pathname: string | null) => {
   if (!pathname) return false;
   return pathname.includes("/form-builder/") && pathname.includes("/settings");
 };
@@ -38,7 +38,7 @@ interface EditLockContextValue {
 
 const EditLockContext = createContext<EditLockContextValue | null>(null);
 
-export const EditLockProvider = ({
+const EditLockProvider = ({
   formId,
   lockedEditingEnabled = true,
   ownerIdleTimeoutMs,

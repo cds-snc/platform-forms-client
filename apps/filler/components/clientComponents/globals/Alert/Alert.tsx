@@ -51,7 +51,7 @@ export const Body = ({
   );
 };
 
-export const IconWrapper = ({
+const IconWrapper = ({
   children,
   status,
   className,
@@ -95,7 +95,7 @@ const defaultClasses = {
 
 const defaultIconClasses = "h-12 w-12";
 
-export const defaultIcons = {
+const defaultIcons = {
   [ErrorStatus.SUCCESS]: (
     <IconWrapper status={ErrorStatus.SUCCESS}>
       <CircleCheckIcon className={defaultIconClasses} />
@@ -222,7 +222,7 @@ const AlertContainer = ({
   ) : null;
 };
 
-export const Info = ({
+const Info = ({
   children,
   title,
   body,
@@ -306,7 +306,7 @@ export const Danger = ({
   );
 };
 
-export const Success = ({
+const Success = ({
   children,
   title,
   body,
@@ -334,7 +334,7 @@ export const Success = ({
   );
 };
 
-export const Alert = {
+const Alert = {
   Info,
   Warning,
   Danger,

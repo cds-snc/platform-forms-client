@@ -27,7 +27,7 @@ export const getReviewLabels = () => {
 };
 
 // i18n
-export const getStartElements = (lang: Language = "en") => {
+const getStartElements = (lang: Language = "en") => {
   const { t } = customTranslate("common");
   return [
     {
@@ -52,7 +52,7 @@ export const getStartElements = (lang: Language = "en") => {
 };
 
 // i18n
-export const getEndNode = (lang: Language = "en") => {
+const getEndNode = (lang: Language = "en") => {
   const { t } = customTranslate("common");
   return {
     type: "endNode",
@@ -76,7 +76,7 @@ export const getEndNode = (lang: Language = "en") => {
 };
 
 // i18n
-export const getReviewNode = (lang: Language = "en") => {
+const getReviewNode = (lang: Language = "en") => {
   const { t } = customTranslate("common");
   return {
     type: "groupNode",

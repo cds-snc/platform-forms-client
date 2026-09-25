@@ -20,14 +20,14 @@ export interface FormResponseSubmissions {
   submissions: Submission[];
 }
 
-export type JSONValue = string | number | boolean | { [x: string]: JSONValue } | Array<JSONValue>;
+type JSONValue = string | number | boolean | { [x: string]: JSONValue } | Array<JSONValue>;
 
-export interface Translations {
+interface Translations {
   en: JSONValue;
   fr: JSONValue;
 }
 
-export const DownloadFormat = {
+const DownloadFormat = {
   HTML: "html",
   CSV: "csv",
   XLSX: "xlsx",
@@ -35,17 +35,17 @@ export const DownloadFormat = {
   HTML_ZIPPED: "html-zipped",
   HTML_AGGREGATED: "html-aggregated",
 } as const;
-export type DownloadFormat = (typeof DownloadFormat)[keyof typeof DownloadFormat];
+type DownloadFormat = (typeof DownloadFormat)[keyof typeof DownloadFormat];
 
-export type HtmlResponse = {
+type HtmlResponse = {
   id: string;
   created_at: number;
   html: string;
 }[];
 
-export type HtmlAggregatedResponse = string;
+type HtmlAggregatedResponse = string;
 
-export type HtmlZippedResponse = {
+type HtmlZippedResponse = {
   receipt: string;
   responses: {
     id: string;
@@ -54,5 +54,5 @@ export type HtmlZippedResponse = {
   }[];
 };
 
-export type CSVResponse = { receipt: string; responses: string };
-export type JSONResponse = { receipt: string; responses: object };
+type CSVResponse = { receipt: string; responses: string };
+type JSONResponse = { receipt: string; responses: object };

@@ -13,4 +13,4 @@ export function RefsProvider({ children }: { children: React.ReactNode }) {
   return <RefsContext.Provider value={{ refs }}>{children}</RefsContext.Provider>;
 }
 
-export const useRefsContext = () => useContext(RefsContext);
+const useRefsContext = () => useContext(RefsContext);

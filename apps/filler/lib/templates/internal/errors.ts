@@ -20,4 +20,4 @@ export class TemplateHasUnprocessedSubmissions extends Error {
 }
 
 export class TemplateNotFoundError extends Error {}
-export class UserNotFoundError extends Error {}
+class UserNotFoundError extends Error {}

@@ -3,18 +3,18 @@ import { ItemInstance } from "@headless-tree/core";
 import { NextActionRule } from "@gcforms/types";
 import { ReactElement } from "react";
 
-export interface ItemProps {
+interface ItemProps {
   item: TreeItemInstance<TreeItemData>;
 }
 
 export type TreeItemIndex = string | number;
 
-export interface EditableInputProps {
+interface EditableInputProps {
   item: TreeItemInstance<TreeItemData>;
   tree: TreeInstance<TreeItemData>;
 }
 
-export interface TreeItemProps {
+interface TreeItemProps {
   item: TreeItemInstance<TreeItemData>;
   tree: TreeInstance<TreeItemData>;
   onFocus: (item: TreeItemInstance<TreeItemData>) => void;
@@ -49,9 +49,9 @@ export interface TreeItem {
 }
 
 // Use the official headless-tree ItemInstance type
-export type TreeItemInstance<T> = ItemInstance<T>;
+type TreeItemInstance<T> = ItemInstance<T>;
 
-export interface HeadlessTreeHandleProps {
+interface HeadlessTreeHandleProps {
   children?: ReactElement;
   addPage: () => void;
   startRenamingNewGroup: (id: string) => void;

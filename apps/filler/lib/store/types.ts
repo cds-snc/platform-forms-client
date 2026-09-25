@@ -21,7 +21,7 @@ import { BrandProperties } from "@lib/types";
 import { type Indexes } from "@lib/utils/form-builder/getPath";
 import { NotificationsInterval } from "@gcforms/types";
 
-export type EditLockState = {
+type EditLockState = {
   lockedByUserId?: string | null;
   lockedByName?: string | null;
   lockedByEmail?: string | null;

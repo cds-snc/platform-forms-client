@@ -14,7 +14,7 @@ export type NagwareSubmission = {
   createdAt: number;
 };
 
-export type NagwareResult = {
+type NagwareResult = {
   level: NagLevel;
   numberOfSubmissions: number;
 };

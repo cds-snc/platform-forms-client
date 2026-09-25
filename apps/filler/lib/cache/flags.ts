@@ -66,7 +66,7 @@ const checkMulti = async <T extends FeatureFlagKeys[]>(keys: T): Promise<PickFla
   return Object.fromEntries(mapped) as PickFlags<T>;
 };
 
-export async function getSomeFlags<T extends FeatureFlagKeys[]>(flags: T): Promise<PickFlags<T>> {
+async function getSomeFlags<T extends FeatureFlagKeys[]>(flags: T): Promise<PickFlags<T>> {
   if (!Array.isArray(flags) || flags.length === 0) return {} as PickFlags<T>;
   return (await checkMulti(flags)) as PickFlags<T>;
 }

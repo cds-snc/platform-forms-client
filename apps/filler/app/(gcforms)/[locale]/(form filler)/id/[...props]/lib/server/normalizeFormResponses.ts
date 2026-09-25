@@ -71,7 +71,7 @@ const deserializeJsonObject = (value: string): Record<string, unknown> | string 
   return value;
 };
 
-export const fileInputFiller = (value: Response) => {
+const fileInputFiller = (value: Response) => {
   if (isFileInputObj(value)) {
     return value;
   }
@@ -83,7 +83,7 @@ export const fileInputFiller = (value: Response) => {
   };
 };
 
-export const checkboxFiller = (value: Response): string[] => {
+const checkboxFiller = (value: Response): string[] => {
   if (!Array.isArray(value)) {
     return [];
   }
@@ -96,7 +96,7 @@ export const checkboxFiller = (value: Response): string[] => {
  * This function takes a response value and an element,
  * and fills in the response value based on the element type.
  */
-export const fillData = (
+const fillData = (
   value: Response | Responses[],
   element: FormElement
 ): Response | Responses[] => {

@@ -13,7 +13,7 @@ import { autoFlowFormIfPossible } from "@lib/utils/form-builder/autoFlowFormIfPo
 import { resetReviewEndNextAction } from "@lib/groups/utils/resetReviewEndNextAction";
 import { formHasGroups } from "@lib/utils/form-builder/formHasGroups";
 
-export type SaveDraftStatus = "saved" | "skipped" | "invalid" | "locked" | "error";
+type SaveDraftStatus = "saved" | "skipped" | "invalid" | "locked" | "error";
 
 type SaveDraftResult = {
   status: SaveDraftStatus;

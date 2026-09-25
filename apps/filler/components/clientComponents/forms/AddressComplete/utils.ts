@@ -71,7 +71,7 @@ export const getAddressFieldLabel = (
     : addressErrorSummaryLabels[fieldKey].en;
 };
 
-export const getAddressAsString = (address: AddressElements, split?: boolean): string => {
+const getAddressAsString = (address: AddressElements, split?: boolean): string => {
   if (
     address.streetAddress === "" &&
     address.city === "" &&

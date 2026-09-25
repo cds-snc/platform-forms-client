@@ -8,7 +8,7 @@ export const VaultStatus = {
 } as const;
 export type VaultStatus = (typeof VaultStatus)[keyof typeof VaultStatus];
 
-export type VaultSubmission = {
+type VaultSubmission = {
   formID: string;
   submissionID: string;
   formSubmission: Responses;
@@ -25,7 +25,7 @@ export type VaultSubmission = {
   removedAt?: number;
 };
 
-export type VaultSubmissionOverview = {
+type VaultSubmissionOverview = {
   formID: string;
   name: string;
   createdAt: number;
@@ -33,7 +33,7 @@ export type VaultSubmissionOverview = {
   version?: string | null;
 };
 
-export type StartFromExclusiveResponse = {
+type StartFromExclusiveResponse = {
   name: string;
   status: string;
   createdAt: number;

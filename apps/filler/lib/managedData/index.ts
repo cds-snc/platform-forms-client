@@ -1,7 +1,7 @@
 import { PropertyChoices } from "@lib/types";
 import { organizations, Organization } from "./organizations";
 
-export type ManagedDataSets = {
+type ManagedDataSets = {
   departments: ManagedDataSet<Organization[]>;
 };
 

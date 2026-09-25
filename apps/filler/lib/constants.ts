@@ -1,4 +1,4 @@
-export const HeadingLevel = {
+const HeadingLevel = {
   H1: "h1",
   H2: "h2",
   H3: "h3",
@@ -7,7 +7,7 @@ export const HeadingLevel = {
   H6: "h6",
 } as const;
 
-export type HeadingLevel = (typeof HeadingLevel)[keyof typeof HeadingLevel];
+type HeadingLevel = (typeof HeadingLevel)[keyof typeof HeadingLevel];
 
 export const ErrorStatus = {
   SUCCESS: "SUCCESS",

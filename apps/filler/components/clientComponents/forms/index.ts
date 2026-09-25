@@ -20,6 +20,6 @@ export { MultipleChoiceGroup } from "./MultipleChoiceGroup/MultipleChoiceGroup";
 export { ConditionalWrapper } from "./ConditionalWrapper/ConditionalWrapper";
 export { Combobox } from "./Combobox/Combobox";
 export { ManagedCombobox } from "./AddressComplete/ManagedCombobox";
-export { AddressComplete } from "./AddressComplete/AddressComplete";
+;
 export { FormattedDate } from "./FormattedDate/FormattedDate";
 export { StarRating } from "./StarRating/StarRating";

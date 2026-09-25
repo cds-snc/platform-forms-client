@@ -4,7 +4,7 @@ export interface Submission {
   form: PublicFormRecord;
   responses: Responses;
 }
-export interface SubmissionRequestBody {
+interface SubmissionRequestBody {
   [key: string]: Response;
 }
 

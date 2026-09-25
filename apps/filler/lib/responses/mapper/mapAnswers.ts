@@ -127,7 +127,7 @@ const handleAnswerArray = ({
  * @param {PublicFormRecord} template
  * @returns {Map<number, FormElement>} map of element id -> element
  */
-export const getElementMap = (formTemplate: FormProperties) => {
+const getElementMap = (formTemplate: FormProperties) => {
   const elements = formTemplate.elements || [];
   const elementMap = new Map<number, FormElement>();
   elements.forEach((element) => elementMap.set(element.id, element));

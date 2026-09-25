@@ -97,7 +97,7 @@ export const transformFormProperties = (form?: FormProperties): FormProperties =
   return cleanedForm;
 };
 
-export const hasCleanedRules = (elements: FormElement[], element: FormElement) => {
+const hasCleanedRules = (elements: FormElement[], element: FormElement) => {
   if (element.properties?.conditionalRules) {
     const elementRules = element.properties.conditionalRules;
     const updatedRules = cleanRules(elements, elementRules);

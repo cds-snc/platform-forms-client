@@ -9,7 +9,7 @@ export interface FormElementWithIndex extends FormElement {
   questionNumber?: number | string;
 }
 
-export interface UpdatePayload {
+interface UpdatePayload {
   key: keyof ElementProperties;
   value: string;
 }
@@ -24,10 +24,10 @@ export interface Title {
   titleFr: string;
 }
 
-export const LocalizedGroupProperties = {
+const LocalizedGroupProperties = {
   TITLE: "title",
 } as const;
-export type LocalizedGroupProperties = keyof typeof LocalizedGroupProperties;
+type LocalizedGroupProperties = keyof typeof LocalizedGroupProperties;
 
 export const LocalizedFormProperties = {
   TITLE: "title",
@@ -48,14 +48,14 @@ export const LocalizedElementProperties = {
 export type LocalizedElementProperties =
   (typeof LocalizedElementProperties)[keyof typeof LocalizedElementProperties];
 
-export interface LocalizedProperty {
+interface LocalizedProperty {
   <T extends string>(arg: T): `${T}${Capitalize<Language>}`;
 }
 
 export type publishRequiredFields =
   "title" | "questions" | "privacyPolicy" | "confirmationMessage" | "translate";
 
-export interface ElementOption {
+interface ElementOption {
   id:
     | keyof typeof FormElementTypes
     | "phone"
@@ -80,9 +80,9 @@ export interface ElementOption {
   group: { id: string; value: string };
 }
 
-export type ElementOptionsFilter = (elements: ElementOption[]) => ElementOption[];
+type ElementOptionsFilter = (elements: ElementOption[]) => ElementOption[];
 
-export interface DropdownLabelProps {
+interface DropdownLabelProps {
   ishighlighted?: boolean;
 }
 
@@ -143,12 +143,12 @@ type ObjectValues<T> = T[keyof T];
 
 export type FormServerErrorCodes = ObjectValues<typeof FormServerErrorCodes>;
 
-export interface ServerActionError {
+interface ServerActionError {
   error: string;
   code?: FormServerErrorCodes;
 }
 
-export interface FormServerError {
+interface FormServerError {
   formRecord: FormRecord | null;
   error?: string;
 }

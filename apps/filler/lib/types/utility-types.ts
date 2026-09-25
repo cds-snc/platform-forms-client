@@ -1,13 +1,13 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { Session } from "next-auth";
 
-export interface LambdaResponse<T> {
+interface LambdaResponse<T> {
   data: {
     records?: T[];
   };
 }
 
-export type UploadResult = {
+type UploadResult = {
   isValid: boolean;
   key: string;
 };
@@ -32,7 +32,7 @@ export interface MiddlewareProps {
   body: Record<string, unknown>;
 }
 
-export type WithRequired<T, K extends keyof T> = T & Required<Pick<T, K>>;
+type WithRequired<T, K extends keyof T> = T & Required<Pick<T, K>>;
 
 export type HTMLTextInputTypeAttribute =
   | "text"
@@ -44,4 +44,4 @@ export type HTMLTextInputTypeAttribute =
   | "tel"
   | "url";
 
-export type SearchParams = { [key: string]: string | string[] | undefined };
+type SearchParams = { [key: string]: string | string[] | undefined };

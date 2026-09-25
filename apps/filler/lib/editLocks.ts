@@ -7,13 +7,7 @@ import {
   EDIT_LOCK_TTL_MS,
   MIN_ASSIGNED_USERS_FOR_EDIT_LOCK,
 } from "@root/constants";
-export {
-  EDIT_LOCK_HEARTBEAT_INTERVAL_MS,
-  EDIT_LOCK_STATUS_POLL_INTERVAL_MS,
-  EDIT_LOCK_PRE_TAKEOVER_SAVE_WAIT_MS,
-  EDIT_LOCK_TTL_MS,
-  MIN_ASSIGNED_USERS_FOR_EDIT_LOCK,
-} from "@root/constants";
+;
 
 const EDIT_LOCK_KEY_PREFIX = "edit-lock";
 const EDIT_LOCK_STREAM_PREFIX = "edit-lock-stream";
@@ -33,8 +27,8 @@ const getEffectiveTemplatePublishState = ({
   currentDraftVersionId?: string | null;
 }) => !currentDraftVersionId && isPublished;
 
-export type EditLockPresenceStatus = "active" | "idle" | "away";
-export type EditLockVisibilityState = "visible" | "hidden";
+type EditLockPresenceStatus = "active" | "idle" | "away";
+type EditLockVisibilityState = "visible" | "hidden";
 
 export type EditLockPresenceInput = {
   lastActivityAt?: Date | null;
@@ -42,7 +36,7 @@ export type EditLockPresenceInput = {
   presenceStatus?: EditLockPresenceStatus | null;
 };
 
-export type EditLockInfo = {
+type EditLockInfo = {
   templateId: string;
   lockedByUserId: string;
   lockedByName?: string | null;
@@ -67,7 +61,7 @@ export type EditLockEvent = {
   type: "updated" | "takeover-requested" | "published";
 };
 
-export class TemplateEditLockedError extends Error {
+class TemplateEditLockedError extends Error {
   lock: EditLockInfo | null;
   constructor(message: string, lock: EditLockInfo | null) {
     super(message);
@@ -468,7 +462,7 @@ const getPresenceSnapshot = (
   presenceStatus: presence?.presenceStatus ?? null,
 });
 
-export const getEditLockDisabledStatus = (): EditLockStatus => ({
+const getEditLockDisabledStatus = (): EditLockStatus => ({
   locked: false,
   lockedByOther: false,
   isOwner: true,
@@ -1025,7 +1019,7 @@ export const releaseEditLock = async ({
   return { released: true };
 };
 
-export const assertTemplateEditLock = async ({
+const assertTemplateEditLock = async ({
   templateId,
   userId,
 }: {

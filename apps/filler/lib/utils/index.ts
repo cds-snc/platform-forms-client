@@ -5,7 +5,7 @@ import { Language } from "@lib/types/form-builder-types";
 export { LocalizedElementProperties } from "@lib/types/form-builder-types";
 export type { Language };
 
-export function chunkArray<T>(arr: T[], size: number): T[][] {
+function chunkArray<T>(arr: T[], size: number): T[][] {
   return Array.from({ length: Math.ceil(arr.length / size) }, (v, i) =>
     arr.slice(i * size, i * size + size)
   );

@@ -45,13 +45,13 @@ export class FileUploadError extends Error {
   }
 }
 
-export class FileTypeError extends Error {
+class FileTypeError extends Error {
   constructor(message?: string) {
     super(message ?? "FileTypeError");
     Object.setPrototypeOf(this, FileTypeError.prototype);
   }
 }
-export class FileObjectInvalid extends Error {
+class FileObjectInvalid extends Error {
   constructor(message?: string) {
     super(message ?? "FileObjectInvalid");
     Object.setPrototypeOf(this, FileObjectInvalid.prototype);

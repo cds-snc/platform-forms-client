@@ -72,23 +72,23 @@ export type UpdateSecurityAttributeCommand = BaseUpdateCommand & {
   securityAttribute: SecurityAttribute;
 };
 
-export const DOWNLOADABLE_TEMPLATE_VERSION_LABEL = {
+const DOWNLOADABLE_TEMPLATE_VERSION_LABEL = {
   currentDraft: "currentDraft",
   currentPublished: "currentPublished",
   published: "published",
 } as const;
 
-export type DownloadableTemplateVersionLabel =
+type DownloadableTemplateVersionLabel =
   (typeof DOWNLOADABLE_TEMPLATE_VERSION_LABEL)[keyof typeof DOWNLOADABLE_TEMPLATE_VERSION_LABEL];
 
-export type DownloadableTemplateVersion = {
+type DownloadableTemplateVersion = {
   versionNumber: number;
   id?: string;
   label: DownloadableTemplateVersionLabel;
   formConfig?: FormProperties;
 };
 
-export type DownloadableTemplateVersionsInput = {
+type DownloadableTemplateVersionsInput = {
   currentDraftVersion?: { id: string; versionNumber: number } | null;
   currentPublishedVersion?: { id: string; versionNumber: number } | null;
   currentDraftVersionId?: string | null;

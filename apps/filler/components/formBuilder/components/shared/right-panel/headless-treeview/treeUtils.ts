@@ -18,19 +18,19 @@ type GetTreeDataFunction = (options: TreeDataOptions) => Record<string, unknown>
 /**
  * Converts element IDs to tree item IDs
  */
-export const elementIdToTreeId = (elementId: number): string => {
+const elementIdToTreeId = (elementId: number): string => {
   return String(elementId);
 };
 
 /**
  * Converts tree item IDs back to element IDs
  */
-export const treeIdToElementId = (treeId: string): number | null => {
+const treeIdToElementId = (treeId: string): number | null => {
   const id = parseInt(String(treeId));
   return isNaN(id) ? null : id;
 };
 
-export const treeOptions = {
+const treeOptions = {
   addIntroElement: true,
   addPolicyElement: true,
   addConfirmationElement: true,
@@ -50,7 +50,7 @@ export const getInitialTreeState = (selectedElementId?: string) => ({
 /**
  * Safely gets tree items from the store with error handling
  */
-export const getTreeItems = (
+const getTreeItems = (
   getTreeDataFn: GetTreeDataFunction
 ): Record<string, unknown> | null => {
   try {
@@ -92,7 +92,7 @@ type TreeItemsReader = ReturnType<typeof createCachedTreeItemsReader>;
 /**
  * Safe data loader function for tree items - converts react-complex-tree to headless-tree format
  */
-export const createSafeItemLoader = (
+const createSafeItemLoader = (
   getTreeDataFn: GetTreeDataFunction,
   readTreeItems: TreeItemsReader = createCachedTreeItemsReader(getTreeDataFn)
 ) => {
@@ -120,7 +120,7 @@ export const createSafeItemLoader = (
 /**
  * Safe children loader function for tree items
  */
-export const createSafeChildrenLoader = (
+const createSafeChildrenLoader = (
   getTreeDataFn: GetTreeDataFunction,
   readTreeItems: TreeItemsReader = createCachedTreeItemsReader(getTreeDataFn)
 ) => {

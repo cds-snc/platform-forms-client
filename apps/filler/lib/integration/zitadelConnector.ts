@@ -147,7 +147,7 @@ export async function createMachineKey(
   }
 }
 
-export async function deleteMachineKey(userId: string, keyId: string): Promise<void> {
+async function deleteMachineKey(userId: string, keyId: string): Promise<void> {
   const connectionInformation = await getConnectionInformation();
 
   try {

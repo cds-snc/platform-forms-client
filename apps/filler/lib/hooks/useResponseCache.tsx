@@ -73,7 +73,7 @@ const isFileInputResponseWithoutContent = (
 ////////////////////////////////////////
 // Crypto for File Encryption / Decryption
 ////////////////////////////////////////
-export type { EncryptedCache };
+;
 
 class EncryptedCache {
   private previousStateEncryptionKey: CryptoKey | undefined;

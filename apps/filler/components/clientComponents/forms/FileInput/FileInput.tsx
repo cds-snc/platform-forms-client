@@ -19,7 +19,7 @@ interface FileInputProps extends InputFieldProps {
   allowMulti?: boolean;
 }
 
-export type FileEventTarget = React.ChangeEvent<HTMLInputElement> & {
+type FileEventTarget = React.ChangeEvent<HTMLInputElement> & {
   files: FileList;
   target: HTMLInputElement;
 };

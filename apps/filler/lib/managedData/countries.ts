@@ -1,14 +1,14 @@
 import { ManagedDataSet } from ".";
 import countriesData from "./data/countries.json";
 
-export type Country = {
+type Country = {
   flag: string;
   name_eng: string;
   name_fra: string;
   [key: string]: string | null;
 };
 
-export const countryDataSet: ManagedDataSet<Country[]> = {
+const countryDataSet: ManagedDataSet<Country[]> = {
   values: countriesData,
   filters: {},
 };

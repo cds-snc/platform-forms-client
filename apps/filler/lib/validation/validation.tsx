@@ -14,7 +14,7 @@ import { isServer } from "../tsUtils";
 import uuidArraySchema from "@lib/middleware/schemas/uuid-array.schema.json";
 import formNameArraySchema from "@lib/middleware/schemas/submission-name-array.schema.json";
 
-export const getFieldType = (formElement: FormElement) => {
+const getFieldType = (formElement: FormElement) => {
   if (formElement.properties.autoComplete === "email") {
     return "email";
   }
@@ -269,7 +269,7 @@ export const containsSymbol = (field: string): boolean => {
  * @param field A string containing a UUID
  * @returns {boolean} The validation result
  */
-export const isUUID = (field: string): boolean => {
+const isUUID = (field: string): boolean => {
   const reg = new RegExp(uuidArraySchema.items.pattern, "i");
   if (!field || !reg.test(field)) {
     return false;
@@ -282,7 +282,7 @@ export const isUUID = (field: string): boolean => {
  * @param field A string containing a Form ID (used in the UI)
  * @returns {boolean} The validation result
  */
-export const isResponseId = (field: string): boolean => {
+const isResponseId = (field: string): boolean => {
   const reg = new RegExp(formNameArraySchema.items.pattern, "i");
   if (!field || !reg.test(field)) {
     return false;

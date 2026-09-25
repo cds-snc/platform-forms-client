@@ -1,7 +1,7 @@
 "use client";
 import { useEffect } from "react";
 
-export async function registerServiceWorker() {
+async function registerServiceWorker() {
   return navigator.serviceWorker.register("/service-worker.js", {
     scope: "/",
     updateViaCache: "none",

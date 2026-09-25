@@ -6,7 +6,7 @@ import { nfd } from "unorm";
  * @param containerEl container element that has the overflow-y set on it
  * @returns undefined
  */
-export const scrollToBottom = (containerEl: HTMLElement) => {
+const scrollToBottom = (containerEl: HTMLElement) => {
   if (!containerEl) {
     return;
   }
@@ -121,7 +121,7 @@ export const getDaysPassed = (endDate: Date | number, startDate?: Date | number)
   return daysPassed;
 };
 
-export const getDate = (withTime = false) => {
+const getDate = (withTime = false) => {
   let date = new Date();
   const offset = date.getTimezoneOffset();
   date = new Date(date.getTime() - offset * 60 * 1000);
@@ -145,7 +145,7 @@ export const slugify = (str: string) => {
  * @param string
  * @returns string with first letter capitalized
  */
-export const ucfirst = (string: string) => {
+const ucfirst = (string: string) => {
   if (!string || typeof string !== "string") {
     return "";
   }

@@ -7,9 +7,6 @@
       "@lib/*": ["./lib/*"],
       "@api/*": ["./app/api/*"],
       "@formBuilder/*": ["./components/formBuilder/*"],
-      "@responses-pilot/*": [
-        "./app/(gcforms)/[locale]/(form administration)/form-builder/[id]/responses-pilot/*"
-      ],
       "@serverComponents/*": ["./components/serverComponents/*"],
       "@clientComponents/*": ["./components/clientComponents/*"],
       "@testFixtures/*": ["./__fixtures__/*"],
@@ -22,8 +19,8 @@
       "app/*": ["./app/*"],
       "components/*": ["./components/*"],
       "lib/*": ["./lib/*"],
-      "__fixtures__/*": ["./__fixtures__/*"],
-      "__utils__/*": ["./__utils__/*"],
+      "__fixtures__/*": ["../../__fixtures__/*"],
+      "__utils__/*": ["../../__utils__/*"],
       "@root/*": ["./*"]
     }
   },

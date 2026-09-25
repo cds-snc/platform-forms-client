@@ -9,14 +9,6 @@ const __dirname = path.dirname(__filename);
 
 const sharedAliases = {
   "@root": path.resolve(__dirname),
-  "@formBuilder": path.resolve(
-    __dirname,
-    "app/(gcforms)/[locale]/(form administration)/form-builder"
-  ),
-  "@responses-pilot": path.resolve(
-    __dirname,
-    "app/(gcforms)/[locale]/(form administration)/form-builder/[id]/responses-pilot"
-  ),
   "next/server": path.resolve(__dirname, "./__mocks__/next/server.ts"),
   "next/image": path.resolve(__dirname, "./__mocks__/next/image.tsx"),
   "next-auth/lib/env": path.resolve(__dirname, "./__mocks__/next-auth/lib/env.js"),
@@ -104,7 +96,10 @@ export default defineConfig({
                   "**/*.test.+(ts|tsx|js|jsx)",
                 ],
                 exclude: [...sharedExclude, "**/*.browser.test.+(ts|tsx|js|jsx)"],
-                setupFiles: ["./__utils__/vitest.setup.ts", "./__utils__/prismaConnector.ts"],
+                setupFiles: [
+                  "../../__utils__/vitest.setup.ts",
+                  "../../__utils__/prismaConnector.ts",
+                ],
               },
             },
           ],

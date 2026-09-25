@@ -181,7 +181,7 @@ export const subscribeToSharedEditLockEvents = async (
   return subscribeToRedisEditLockEvents(templateId, subscriber);
 };
 
-export const registerActiveEditLockStream = (
+const registerActiveEditLockStream = (
   userId: string,
   templateId: string,
   close: EditLockStreamCloser

@@ -79,7 +79,7 @@ export const AppUpdater = () => {
 
 const regex = /^\/?(en|fr)\/id\/[a-z0-9]+$/;
 
-export const UpdateModal = () => {
+const UpdateModal = () => {
   const { t } = useTranslation("common");
 
   const isPublicFacing = window ? regex.test(window.location.pathname) : undefined;

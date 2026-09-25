@@ -7,7 +7,7 @@ const pathLanguageDetection = (path: string, languages: string[]) => {
   return match ? match[1] : null;
 };
 
-export const languageParamSanitization = (locale: string | string[] | undefined) => {
+const languageParamSanitization = (locale: string | string[] | undefined) => {
   // If provided with an array, return the first the default locale
   if (Array.isArray(locale) || locale === undefined) {
     return languages[0];

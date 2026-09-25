@@ -260,7 +260,7 @@ export const getAddressCompleteRetrieve = async (
 };
 
 // Helper function combines API component results into single address object.
-export const getAddressComponents = async (
+const getAddressComponents = async (
   addressCompleteResult: AddressCompleteResult[],
   language: Language
 ) => {
@@ -299,11 +299,11 @@ export const getAddressComponents = async (
   return address as AddressElements;
 };
 
-export const getAddressAsString = async (address: AddressElements): Promise<string> => {
+const getAddressAsString = async (address: AddressElements): Promise<string> => {
   return `${address.streetAddress}, ${address.city}, ${address.province} ${address.postalCode} ${address.country}`;
 };
 
-export const getAddressAsAnswerElements = async (
+const getAddressAsAnswerElements = async (
   question: FormElement,
   address: AddressElements,
   extraTranslations: { [key: string]: { en: string; fr: string } }
@@ -332,6 +332,6 @@ const nestedAddressPattern = /\s+-\s+\d+\s+(Addresses|Adresses)$/i;
 //    Next: AddressCompleNext;
 //    Retrieve for a regular address or Find for a Nested.
 // Eg: Typing in 'King St W, Toro' may return 'Retrieve' for all the auto complete values but it provides nested addresses.
-export async function matchesAddressPattern(input: string): Promise<boolean> {
+async function matchesAddressPattern(input: string): Promise<boolean> {
   return nestedAddressPattern.test(input);
 }

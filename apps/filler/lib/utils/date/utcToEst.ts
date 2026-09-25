@@ -48,7 +48,7 @@ export const formClosingDateEst = (
  * @param language - The language string code for formatting.
  * @returns The formatted date string in EST as YYYY/MM/DD.
  */
-export const formatDateToEstYYYYMMDD = (date: string | Date, language: string): string => {
+const formatDateToEstYYYYMMDD = (date: string | Date, language: string): string => {
   const jsDate = typeof date === "string" ? new Date(date) : date;
   const { month, day, year } = formClosingDateEst(jsDate.toISOString(), language, {
     year: "numeric",

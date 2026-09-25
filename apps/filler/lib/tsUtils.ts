@@ -9,6 +9,6 @@ export const isServer = (): boolean => {
   return typeof window === "undefined";
 };
 
-export function filterUndef<T>(ts: (T | undefined)[]): T[] {
+function filterUndef<T>(ts: (T | undefined)[]): T[] {
   return ts.filter((t: T | undefined): t is T => !!t);
 }

@@ -42,7 +42,7 @@ type GroupsWithElementIds = {
   elementIds: number[]; // ElementIds from this group that are visible (not hidden)
 };
 
-export const getReviewSections = (
+const getReviewSections = (
   formElements: FormElement[],
   formValues: FormValues | void,
   groupsWithElementIds: GroupsWithElementIds[],
@@ -73,7 +73,7 @@ const filterReviewSectionsWithoutQuestions = (reviewSection: ReviewSection) => {
   return formItemsWithQuestions.length > 0;
 };
 
-export const getFormElements = (elementIds: number[], formElements: FormElement[]) => {
+const getFormElements = (elementIds: number[], formElements: FormElement[]) => {
   if (!Array.isArray(elementIds) || !formElements) {
     return [];
   }
@@ -81,7 +81,7 @@ export const getFormElements = (elementIds: number[], formElements: FormElement[
   return elementIds.map((elementId) => formElements.find((item) => item.id === elementId));
 };
 
-export const getGroupsWithElementIds = (
+const getGroupsWithElementIds = (
   formRecord: PublicFormRecord,
   formValues: FormValues | void,
   groups: GroupsType | undefined,
@@ -111,7 +111,7 @@ export const getGroupsWithElementIds = (
     });
 };
 
-export const createFormItems = (
+const createFormItems = (
   formElements: (FormElement | undefined)[],
   formValues: FormValues,
   language: Language

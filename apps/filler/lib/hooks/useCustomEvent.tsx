@@ -1,6 +1,6 @@
 import { useRef } from "react";
 
-export type CustomEventDetails<T = undefined> = T;
+type CustomEventDetails<T = undefined> = T;
 type OnFunction = <T>(eventName: string, callback: (detail: CustomEventDetails<T>) => void) => void;
 type OffFunction = <T>(
   eventName: string,

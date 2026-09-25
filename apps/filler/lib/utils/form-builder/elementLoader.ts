@@ -128,7 +128,7 @@ export const validateElement = (element: unknown) => {
 };
 
 // Check if the element has a valid id
-export const elementLoader = async (
+const elementLoader = async (
   startIndex: number,
   onData: (data: FormElement, position: number) => void
 ) => {

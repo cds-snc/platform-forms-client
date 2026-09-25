@@ -72,6 +72,6 @@ export const Button = ({
   );
 };
 
-export const RoundedButton = ({ className, ...props }: ButtonProps) => (
+const RoundedButton = ({ className, ...props }: ButtonProps) => (
   <Button {...props} className={cn(className, "rounded-[100px]")} />
 );

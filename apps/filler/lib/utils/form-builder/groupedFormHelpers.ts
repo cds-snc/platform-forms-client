@@ -1,12 +1,12 @@
 import { type Group, type GroupsType } from "@gcforms/types";
 import { FormElement, FormProperties } from "@lib/types";
 
-export interface IFormElementHash {
+interface IFormElementHash {
   [key: string]: FormElement;
 }
 
 // Returns the elements of a group in the order they are in the form as defined by group.
-export const sortGroup = ({ form, group }: { form: FormProperties; group: Group }) => {
+const sortGroup = ({ form, group }: { form: FormProperties; group: Group }) => {
   const elementCollection: IFormElementHash = getFormElementCollection(form);
   const sortedElements: FormElement[] = [];
 

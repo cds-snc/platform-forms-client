@@ -1,6 +1,6 @@
 import { User } from "@gcforms/database";
 
-export interface FormOwner {
+interface FormOwner {
   id: string;
   email: string;
   name?: string;

@@ -22,7 +22,7 @@ type CurrentTemplate = Prisma.TemplateGetPayload<{
   };
 }> | null;
 
-export const executeTemplateUpdate = async (
+const executeTemplateUpdate = async (
   updatePlan: UpdatePlan,
   lastEditedByUserId: string,
   currentTemplate: CurrentTemplate

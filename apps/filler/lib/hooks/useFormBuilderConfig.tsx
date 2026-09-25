@@ -1,11 +1,11 @@
 "use client";
 import { createContext, useContext, useState } from "react";
 
-export type FormBuilderConfig = {
+type FormBuilderConfig = {
   apiKeyId?: string | false;
 };
 
-export const formBuilderConfigDefault: FormBuilderConfig = {
+const formBuilderConfigDefault: FormBuilderConfig = {
   apiKeyId: false,
 };
 
@@ -14,7 +14,7 @@ const FormBuilderConfigContext = createContext({
   setConfig: () => {},
 } as { config: FormBuilderConfig; setConfig: React.Dispatch<React.SetStateAction<FormBuilderConfig>> });
 
-export const FormBuilderConfigProvider = ({
+const FormBuilderConfigProvider = ({
   children,
   formBuilderConfig,
 }: {

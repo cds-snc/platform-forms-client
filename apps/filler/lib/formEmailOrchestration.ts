@@ -19,7 +19,7 @@ export type NotificationEmailType = "FIRST_EMAIL" | "SECOND_EMAIL";
  * @param formId
  * @returns
  */
-export const getNotificationsUsersForForm = async (formId: string) => {
+const getNotificationsUsersForForm = async (formId: string) => {
   const template = await prisma.template
     .findUnique({
       where: {
@@ -165,7 +165,7 @@ export const prepareFormSubmissionEmail = async (
 };
 
 // Public facing function to send notifications to all related users on a form archival
-export const sendArchivedFormNotifications = async (
+const sendArchivedFormNotifications = async (
   emailOfUserInitiatingAction: string,
   formInformation: { title: { en: string; fr: string }; ownersEmailAddresses: string[] }
 ): Promise<void> => {

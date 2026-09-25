@@ -24,7 +24,7 @@ interface CASL_Flag {
 }
 
 export type Action = "create" | "view" | "update" | "delete";
-export type Subject = InferSubjects<
+type Subject = InferSubjects<
   CASL_FormRecord | CASL_User | CASL_Privilege | CASL_Setting | CASL_Flag
 >;
 
@@ -36,7 +36,7 @@ export type Permission = {
   conditions?: MongoQuery<AnyObject>;
 };
 
-export type Privilege = PrismaPrivilege & {
+type Privilege = PrismaPrivilege & {
   permissions: Permission[];
   [key: string]: string | null | Permission[] | number | undefined;
 };
@@ -48,12 +48,12 @@ export type UserAbility = MongoAbility & {
   };
 };
 
-export type AnyObject = {
+type AnyObject = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   [key: string]: any;
 };
 
-export interface ForcedSubjectType {
+interface ForcedSubjectType {
   type: Extract<Subject, string>;
   object: Record<string, unknown>;
 }

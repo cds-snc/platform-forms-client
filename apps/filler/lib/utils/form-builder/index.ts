@@ -4,14 +4,14 @@ import { type GroupsType } from "@gcforms/types";
 import { getLayoutFromGroups } from "./groupedFormHelpers";
 import { formHasGroups } from "./formHasGroups";
 
-export const completeEmailAddressRegex =
+const completeEmailAddressRegex =
   /^([a-zA-Z0-9!#$%&'*+-/=?^_`{|}~.])+@([a-zA-Z0-9-.]+)\.([a-zA-Z0-9]{2,})+$/;
 
-export const getPreviousIndex = (items: number[] | FormElement[], index: number) => {
+const getPreviousIndex = (items: number[] | FormElement[], index: number) => {
   return index === 0 ? items.length - 1 : index - 1;
 };
 
-export const getNextIndex = (items: number[] | FormElement[], index: number) => {
+const getNextIndex = (items: number[] | FormElement[], index: number) => {
   return index === items.length - 1 ? 0 : index + 1;
 };
 
@@ -37,7 +37,7 @@ export const moveDown = (items: number[], index: number) => {
   return [...swap(items, index, next)];
 };
 
-export const swap = (arr: number[], index1: number, index2: number) => {
+const swap = (arr: number[], index1: number, index2: number) => {
   [arr[index2], arr[index1]] = [arr[index1], arr[index2]];
   return arr;
 };
@@ -89,7 +89,7 @@ export const sortByLayout = ({
   });
 };
 
-export const sortByGroups = ({
+const sortByGroups = ({
   form,
   elements,
 }: {
@@ -145,7 +145,7 @@ export const getSchemaFromState = (state: TemplateStoreState) => {
   return form;
 };
 
-export const timeFr = (updatedAt: number | undefined, locale = "fr-CA") => {
+const timeFr = (updatedAt: number | undefined, locale = "fr-CA") => {
   const date = new Date(updatedAt || 0);
   const timeOptions: Intl.DateTimeFormatOptions = {
     hour: "numeric",
@@ -158,7 +158,7 @@ export const timeFr = (updatedAt: number | undefined, locale = "fr-CA") => {
   return timeStr;
 };
 
-export const formatDateTime = (updatedAt: number | undefined, locale = "en-CA") => {
+const formatDateTime = (updatedAt: number | undefined, locale = "en-CA") => {
   const date = new Date(updatedAt || 0);
   const options: Intl.DateTimeFormatOptions = {
     year: "numeric",
@@ -190,7 +190,7 @@ export const formatDateTime = (updatedAt: number | undefined, locale = "en-CA") 
   return [yearMonthDay, time];
 };
 
-export const formatDateTimeLong = (updatedAt: number | undefined, locale = "en-CA") => {
+const formatDateTimeLong = (updatedAt: number | undefined, locale = "en-CA") => {
   const date = new Date(updatedAt || 0);
   const options: Intl.DateTimeFormatOptions = {
     year: "numeric",
@@ -223,7 +223,7 @@ export const formatDateTimeUTCFr = (timestamp: number | undefined = Date.now()) 
   return formattedDate;
 };
 
-export const autoCompleteFields = [
+const autoCompleteFields = [
   "name",
   "given-name",
   "additional-name",
@@ -258,12 +258,12 @@ export const isAutoCompleteField = (type: string) => {
   return type && autoCompleteFields.includes(type);
 };
 
-export const getHost = () => {
+const getHost = () => {
   if (typeof window === "undefined") return "";
   return `${window.location.protocol}//${window.location.host}`;
 };
 
-export const allowedTemplates = [
+const allowedTemplates = [
   FormElementTypes.attestation,
   FormElementTypes.address,
   FormElementTypes.name,
@@ -272,13 +272,13 @@ export const allowedTemplates = [
   FormElementTypes.departments,
 ] as const;
 
-export type TemplateTypes = (typeof allowedTemplates)[number];
+type TemplateTypes = (typeof allowedTemplates)[number];
 
-export const isVaultDelivery = (deliveryOption: DeliveryOption | undefined) => {
+const isVaultDelivery = (deliveryOption: DeliveryOption | undefined) => {
   return !deliveryOption;
 };
 
-export const isEmailDelivery = (deliveryOption: DeliveryOption | undefined) => {
+const isEmailDelivery = (deliveryOption: DeliveryOption | undefined) => {
   return !!(deliveryOption && deliveryOption.emailAddress);
 };
 

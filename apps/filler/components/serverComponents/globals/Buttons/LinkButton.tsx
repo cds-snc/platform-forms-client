@@ -2,7 +2,7 @@ import { cn } from "@lib/utils";
 import Link from "next/link";
 import type { JSX } from "react";
 
-export const themes = {
+const themes = {
   base: "inline-flex items-center rounded-md border-2 border-solid p-3 leading-[24px] transition-all duration-150 ease-in-out focus:border-gcds-blue-vivid focus:bg-gcds-blue-vivid focus:text-white-default focus:outline focus:outline-[3px] focus:outline-offset-2 focus:outline-gcds-blue-vivid active:top-0.5 active:bg-black active:text-white-default active:outline-[3px] active:outline-offset-2 active:outline-gcds-blue-vivid disabled:cursor-not-allowed disabled:!border-none disabled:bg-gray-light disabled:text-gray-dark font-medium",
   htmlLink: "no-underline visited:text-white-default",
   primary:
@@ -16,7 +16,7 @@ export const themes = {
   disabled: "cursor-not-allowed border-none bg-gcds-grayscale-100 text-gcds-grayscale-800",
 } as const;
 
-export type Theme = keyof typeof themes;
+type Theme = keyof typeof themes;
 
 type LinkButtonProps = {
   href: string;
@@ -33,7 +33,7 @@ type LinkButtonProps = {
   ariaLabelledby?: string;
 };
 
-export const Default = ({ href, children, className, scroll }: LinkButtonProps) => {
+const Default = ({ href, children, className, scroll }: LinkButtonProps) => {
   return (
     <Link scroll={scroll} href={href} className={cn(themes.link, className)}>
       {children}
@@ -41,7 +41,7 @@ export const Default = ({ href, children, className, scroll }: LinkButtonProps) 
   );
 };
 
-export const Primary = ({
+const Primary = ({
   href,
   children,
   className,
@@ -66,7 +66,7 @@ export const Primary = ({
   );
 };
 
-export const Secondary = ({
+const Secondary = ({
   href,
   className,
   children,
@@ -99,4 +99,3 @@ export const LinkButton = {
   Secondary,
 };
 
-export default Default;

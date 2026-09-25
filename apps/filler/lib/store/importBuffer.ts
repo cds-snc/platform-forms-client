@@ -2,7 +2,7 @@ import { FormProperties } from "@lib/types";
 
 let importedTemplate: FormProperties | null = null;
 
-export const setImportedTemplate = (template: FormProperties | null) => {
+const setImportedTemplate = (template: FormProperties | null) => {
   importedTemplate = template;
 };
 

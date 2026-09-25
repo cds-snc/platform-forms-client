@@ -64,7 +64,7 @@ const htmlChecker: PreValidatePropertyFunction = (object, key) => {
  * @param object
  * @param key
  */
-export const cleanAngleBrackets: PreValidatePropertyFunction = (object, key) => {
+const cleanAngleBrackets: PreValidatePropertyFunction = (object, key) => {
   const value = object[key];
 
   if (typeof value === "undefined") return;

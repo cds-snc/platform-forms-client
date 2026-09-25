@@ -2,7 +2,7 @@ import React, { createContext, useContext, useRef, RefObject, useState } from "r
 import { TreeInstance } from "@headless-tree/core";
 import { TreeItemData } from "../types";
 
-export type treeContextType = {
+type treeContextType = {
   headlessTree: RefObject<TreeInstance<TreeItemData> | null> | null;
   open: boolean;
   togglePanel?: (state: boolean) => void;

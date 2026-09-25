@@ -20,7 +20,7 @@ import { LOCKED_GROUPS } from "@formBuilder/components/shared/right-panel/headle
  * @param {Array} b - The second array.
  * @returns {boolean} - Returns true if the arrays match, false otherwise.
  */
-export function idArraysMatch(a: string[], b: string[]) {
+function idArraysMatch(a: string[], b: string[]) {
   return a.length === b.length && a.every((value, index) => value === b[index]);
 }
 
@@ -31,7 +31,7 @@ export function idArraysMatch(a: string[], b: string[]) {
  * @param {Array} rules - The rules to remove the elementId from.
  * @returns {Array} - Returns the rules with the elementId removed.
  */
-export const cleanChoiceIdsFromRules = (removeElementId: string, rules: ConditionalRule[]) => {
+const cleanChoiceIdsFromRules = (removeElementId: string, rules: ConditionalRule[]) => {
   return rules.filter((rule) => {
     const ruleElementId = rule.choiceId.split(".")[0];
     return ruleElementId !== removeElementId;
@@ -45,7 +45,7 @@ export const cleanChoiceIdsFromRules = (removeElementId: string, rules: Conditio
  * @param {Array} rules - The rules to filter the choiceId from.
  * @returns {Array} - Returns the rules with the choiceId removed.
  */
-export const removeChoiceIdFromRules = (removeChoiceId: string, rules: ConditionalRule[]) => {
+const removeChoiceIdFromRules = (removeChoiceId: string, rules: ConditionalRule[]) => {
   return rules.filter((rule) => {
     return rule.choiceId !== removeChoiceId;
   });
@@ -59,7 +59,7 @@ export const removeChoiceIdFromRules = (removeChoiceId: string, rules: Condition
  * @param {string | number} choiceId - The id of the choice to search for.
  * @returns {Array} - Returns an array of elements that have a rule for the specified choice.
  */
-export const getElementsUsingChoiceIdParent = ({
+const getElementsUsingChoiceIdParent = ({
   formElements,
   choiceId,
 }: {
