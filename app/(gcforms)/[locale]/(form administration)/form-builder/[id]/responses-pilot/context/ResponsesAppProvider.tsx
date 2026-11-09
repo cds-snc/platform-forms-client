@@ -54,8 +54,8 @@ export const ResponsesAppProvider = ({
     i18n,
     showOpenFilePicker,
     getAccessTokenFromApiKey,
-    apiUrl: process.env.NEXT_PUBLIC_API_URL ?? "275372254274006635", // default to staging
-    projectId: process.env.NEXT_PUBLIC_ZITADEL_PROJECT_ID ?? "",
+    apiUrl: process.env.NEXT_PUBLIC_API_URL ?? "https://auth.forms-staging.cdssandbox.xyz", // default to staging
+    projectId: process.env.NEXT_PUBLIC_ZITADEL_PROJECT_ID ?? "275372254274006635",
     isDevelopment: process.env.NODE_ENV === "development",
     ...overrides, // Allow test overrides
   };
