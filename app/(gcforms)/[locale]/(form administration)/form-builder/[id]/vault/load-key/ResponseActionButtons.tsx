@@ -17,12 +17,12 @@ export const ResponseActionButtons = () => {
 
   const handleBack = () => {
     resetState();
-    router.push(`/${locale}/form-builder/${formId}/responses-beta`);
+    router.push(`/${locale}/form-builder/${formId}/vault`);
   };
 
   const handleNext = () => {
     // clean api client state before proceeding
-    router.push(`/${locale}/form-builder/${formId}/responses-beta/format`);
+    router.push(`/${locale}/form-builder/${formId}/vault/format`);
   };
 
   return (

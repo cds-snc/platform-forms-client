@@ -55,7 +55,7 @@ export const SelectFormat = ({ locale, id }: { locale: string; id: string }) => 
 
     processResponses(initialResponses);
 
-    router.push(`/${locale}/form-builder/${id}/responses-pilot/processing`);
+    router.push(`/${locale}/form-builder/${id}/vault/processing`);
   }, [retrieveResponses, processResponses, router, locale, id]);
 
   const handleFormatChange = useCallback(
@@ -121,7 +121,7 @@ export const SelectFormat = ({ locale, id }: { locale: string; id: string }) => 
       <div className="flex flex-row gap-4">
         <LinkButton.Secondary
           ddata-testid="back-button"
-          href={`/${locale}/form-builder/${id}/responses-pilot/load-key`}
+          href={`/${locale}/form-builder/${id}/vault/load-key`}
         >
           {t("backButton")}
         </LinkButton.Secondary>

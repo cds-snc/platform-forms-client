@@ -35,7 +35,7 @@ export const Confirmation = ({ locale, id }: { locale: string; id: string }) => 
   }, [resetProcessingCompleted, setHasError, setHasMaliciousAttachments]);
 
   const handleGoBack = () => {
-    router.push(`/${locale}/form-builder/${id}/responses-pilot?reset=true`);
+    router.push(`/${locale}/form-builder/${id}/vault?reset=true`);
   };
 
   const handleSelectNewLocation = () => {
@@ -47,7 +47,7 @@ export const Confirmation = ({ locale, id }: { locale: string; id: string }) => 
     setInterrupt(false);
 
     // navigate to location selection with reset param
-    router.push(`/${locale}/form-builder/${id}/responses-pilot/location?reset=true`);
+    router.push(`/${locale}/form-builder/${id}/vault/location?reset=true`);
   };
 
   const handleDownload = async () => {

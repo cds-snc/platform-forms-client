@@ -5,17 +5,17 @@ import { useRouter } from "next/navigation";
 import { useResponsesContext } from "../context/ResponsesContext";
 import { ContentPlaceholder } from "./ContentPlaceholder";
 
-export function FormatGuard({ children }: { children: React.ReactNode }) {
-  const { selectedFormat, locale, formId } = useResponsesContext();
+export function ApiClientGuard({ children }: { children: React.ReactNode }) {
+  const { apiClient, locale, formId } = useResponsesContext();
   const router = useRouter();
 
   useEffect(() => {
-    if (!selectedFormat) {
-      router.replace(`/${locale}/form-builder/${formId}/responses-beta/format`);
+    if (!apiClient) {
+      router.replace(`/${locale}/form-builder/${formId}/vault/load-key`);
     }
-  }, [selectedFormat, locale, formId, router]);
+  }, [apiClient, locale, formId, router]);
 
-  if (!selectedFormat) {
+  if (!apiClient) {
     return <ContentPlaceholder />;
   }
 

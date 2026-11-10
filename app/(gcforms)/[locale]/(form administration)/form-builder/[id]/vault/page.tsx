@@ -61,7 +61,7 @@ export default async function Page(props: {
         </ol>
       </div>
 
-      <LinkButton.Primary href={`/${locale}/form-builder/${id}/responses-beta/load-key`}>
+      <LinkButton.Primary href={`/${locale}/form-builder/${id}/vault/load-key`}>
         {t("startPage.nextButton")}
       </LinkButton.Primary>
     </div>
