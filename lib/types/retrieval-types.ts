@@ -44,7 +44,7 @@ export type VaultSubmissionOverview = {
   name: string;
   createdAt: number;
   status: VaultStatus;
-  version?: string | null;
+  version: number;
 };
 
 export type StartFromExclusiveResponse = {

@@ -8,6 +8,8 @@ export const ResponseActionButtons = () => {
   const {
     apiClient,
     newFormSubmissions,
+    processResponses,
+    retrieveResponses,
     resetState,
     locale,
     formId,
@@ -20,9 +22,13 @@ export const ResponseActionButtons = () => {
     router.push(`/${locale}/form-builder/${formId}/vault`);
   };
 
-  const handleNext = () => {
+  const handleNext = async () => {
     // clean api client state before proceeding
-    router.push(`/${locale}/form-builder/${formId}/vault/format`);
+    const initialResponses = await retrieveResponses();
+
+    processResponses(initialResponses);
+
+    router.push(`/${locale}/form-builder/${formId}/vault/processing`);
   };
 
   return (

@@ -23,8 +23,7 @@ export const SelectApiKey = ({ locale, id }: { locale: string; id: string }) => 
     isDevelopment,
   } = useResponsesApp();
 
-  const { apiClient, retrieveResponses, setApiClient, setPrivateApiKey, resetState } =
-    useResponsesContext();
+  const { apiClient, setApiClient, setPrivateApiKey, resetState } = useResponsesContext();
 
   // If navigation included ?reset=true, call resetState now (after navigation) and remove the param
   useEffect(() => {
@@ -38,10 +37,6 @@ export const SelectApiKey = ({ locale, id }: { locale: string; id: string }) => 
     const cleanUrl = `/${locale}/form-builder/${id}/vault/load-key`;
     router.replace(cleanUrl);
   }, [searchParams, resetState, router, locale, id]);
-
-  useEffect(() => {
-    void retrieveResponses();
-  }, [apiClient, retrieveResponses]);
 
   const handleLoadApiKey = useCallback(async () => {
     try {

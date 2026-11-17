@@ -9,8 +9,7 @@ import { FocusHeader } from "@root/app/(gcforms)/[locale]/(support)/components/c
 
 export const Confirmation = ({ locale, id }: { locale: string; id: string }) => {
   const { t, router } = useResponsesApp();
-  const { directoryHandle } = useResponsesContext();
-  const dirName = directoryHandle?.name || "";
+
   const [hasCheckedForResponses, setHasCheckedForResponses] = useState(false);
 
   const {
@@ -117,12 +116,6 @@ export const Confirmation = ({ locale, id }: { locale: string; id: string }) => 
         })()}
       </FocusHeader>
 
-      {dirName && (
-        <>
-          <p className="mb-0">{t("confirmationPage.savedTo")}</p>
-          <p className="mb-8 font-bold">/{dirName}</p>
-        </>
-      )}
       {hasMaliciousAttachments && (
         <div className="mb-8 bg-yellow-50 p-4">
           <h3>

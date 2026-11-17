@@ -12,10 +12,9 @@ import {
   type Dispatch,
   type SetStateAction,
 } from "react";
-import type { FileSystemDirectoryHandle, FileSystemFileHandle } from "native-file-system-adapter";
+
 import { NewFormSubmission, PrivateApiKey } from "../lib/types";
 import { GCFormsApiClient } from "../lib/apiClient";
-import { initCsv } from "../lib/csvWriter";
 import { toast } from "../../../components/shared/Toast";
 import { useTranslation } from "@root/i18n/client";
 import {
@@ -32,6 +31,8 @@ import { processBlockOfResponses } from "../lib/processResponse";
 import { importPrivateKeyDecrypt } from "../lib/utils";
 import { formatDuration } from "../lib/formatDuration";
 import { EncryptedVault } from "../lib/localVault";
+import { fetchNewSubmissions, newResponsesExist } from "../actions";
+import { StartFromExclusiveResponse, VaultSubmissionOverview } from "@lib/types";
 
 // Singleton logger instance
 const responseLogger = new ResponseDownloadLogger();
@@ -44,9 +45,8 @@ interface ResponsesContextType {
   setPrivateApiKey: Dispatch<SetStateAction<PrivateApiKey | null>>;
   apiClient: GCFormsApiClient | null;
   setApiClient: Dispatch<SetStateAction<GCFormsApiClient | null>>;
-  directoryHandle: FileSystemDirectoryHandle | null;
-  setDirectoryHandle: Dispatch<SetStateAction<FileSystemDirectoryHandle | null>>;
   retrieveResponses: () => Promise<NewFormSubmission[]>;
+  checkForNewResponses: () => Promise<Boolean>;
   newFormSubmissions: NewFormSubmission[] | null;
   processedSubmissionsCount: number;
   incrementProcessedSubmissionsCount: () => void;
@@ -79,16 +79,6 @@ interface ResponsesContextType {
 
 const ResponsesContext = createContext<ResponsesContextType | undefined>(undefined);
 
-const CsvDetected = () => {
-  const { t } = useTranslation("response-api");
-  return (
-    <div className="w-full">
-      <h3 className="mb-0! pb-0 text-xl font-semibold">{t("locationPage.csvDetected.title")}</h3>
-      <p className="mb-2 text-black">{t("locationPage.csvDetected.message")}</p>
-    </div>
-  );
-};
-
 export const ResponsesProvider = ({
   locale,
   formId,
@@ -103,7 +93,9 @@ export const ResponsesProvider = ({
   );
   const [privateApiKey, setPrivateApiKey] = useState<PrivateApiKey | null>(null);
   const [apiClient, setApiClient] = useState<GCFormsApiClient | null>(null);
-  const [newFormSubmissions, setNewFormSubmissions] = useState<NewFormSubmission[] | null>(null);
+  const [newFormSubmissions, setNewFormSubmissions] = useState<VaultSubmissionOverview[] | null>(
+    null
+  );
   const [processingCompleted, setProcessingCompleted] = useState(false);
   const [hasError, setHasError] = useState(false);
   const [selectedFormat, setSelectedFormat] = useState<string>("");
@@ -115,6 +107,8 @@ export const ResponsesProvider = ({
 
   const [isProcessingInterrupted, setIsProcessingInterrupted] = useState(false);
   const interruptRef = useRef<boolean>(false);
+
+  const [lastProcessedKey, setLastProcessedKey] = useState<null | StartFromExclusiveResponse>(null);
 
   const { t } = useTranslation("my-forms");
 
@@ -173,6 +167,13 @@ export const ResponsesProvider = ({
     };
   }, [processingCompleted, setInterrupt]);
 
+  const checkForNewResponses = useCallback(async () => {
+    const result = await newResponsesExist(formId);
+    if (typeof result === "object" && "error" in result) {
+      throw new Error(result.error);
+    }
+  }, [formId]);
+
   const retrieveResponses = useCallback(async () => {
     if (!apiClient) {
       return [];
@@ -181,7 +182,16 @@ export const ResponsesProvider = ({
     responseLogger.info("Retrieving new form submissions");
 
     try {
-      const submissions = await apiClient.getNewFormSubmissions();
+      const response = await fetchNewSubmissions({ formId, lastKey: lastProcessedKey });
+      if ("error" in response) {
+        throw new Error(response.error);
+      }
+      const { submissions, startFromExclusiveResponse } = response;
+      if (startFromExclusiveResponse) {
+        setLastProcessedKey(startFromExclusiveResponse);
+      } else {
+        setLastProcessedKey(null);
+      }
       setNewFormSubmissions(submissions);
 
       responseLogger.info(`Queued ${submissions.length} new form submissions for processing`);
@@ -240,7 +250,6 @@ export const ResponsesProvider = ({
       setInterrupt(false);
       setHasError(false);
 
-      let formId;
       let formTemplate;
       // let csvFileHandle: FileSystemFileHandle | null = null;
       // let htmlDirectoryHandle: FileSystemDirectoryHandle | null = null;
@@ -309,7 +318,7 @@ export const ResponsesProvider = ({
       responseLogger.info(`Processing next ${formResponses.length} submissions`);
       // Import decryption key once
       const decryptionKey = await importPrivateKeyDecrypt(privateApiKey.key);
-      const localVault = await EncryptedVault.init(decryptionKey);
+      const localVault = await EncryptedVault.init(decryptionKey, formId);
 
       //  while (formResponses.length > 0 && !interruptRef.current) {
       // eslint-disable-next-line no-await-in-loop
@@ -372,6 +381,7 @@ export const ResponsesProvider = ({
       activeSelectedVersion,
       setInterrupt,
       t,
+      formId,
     ]
   );
 
@@ -400,6 +410,7 @@ export const ResponsesProvider = ({
       apiClient,
       setApiClient,
       retrieveResponses,
+      checkForNewResponses,
       newFormSubmissions,
       processedSubmissionsCount,
       incrementProcessedSubmissionsCount,
@@ -455,6 +466,7 @@ export const ResponsesProvider = ({
       resetState,
       resetNewSubmissions,
       responseVersions,
+      checkForNewResponses,
     ]
   );
 

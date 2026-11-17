@@ -43,17 +43,13 @@ export const processBlockOfResponses = async ({
   t: TFunction<string | string[], undefined>;
   logger: ResponseDownloadLogger;
 }) => {
-  const inMemResponses = await Promise.all(
+  await Promise.all(
     formSubmissions.map((submission) =>
       downloadResponse({ apiClient, localVault, responseName: submission.name, logger }).then(
-        (result) => {
-          return { id: submission.name, ...result };
-        }
+        (result) => localVault.addRecord(result)
       )
     )
   );
-
-  const confirmedSaved = await localVault.addRecords(inMemResponses);
 
   // if (confirmedResponse.attachments && confirmedResponse.attachments.size > 0) {
   //   if (
@@ -327,7 +323,7 @@ const downloadAttachment = async (
       `DownloadAttachment HTTP Error status: ${response.status} ${response.statusText}`
     );
   }
-  await localCache.put(`/response-beta/${attachment.id}`, response);
+  await localCache.put(`/vault/${attachment.id}`, response);
 
   return {
     id: attachment.id,

@@ -64,7 +64,7 @@ export const ProcessingDownloads = ({ locale, id }: { locale: string; id: string
     await new Promise((resolve) => setTimeout(resolve, INTERRUPT_CLEANUP_DELAY_MS));
 
     // Now navigate
-    router.push(`/${locale}/form-builder/${id}/vault/result`);
+    router.push(`/${locale}/form-builder/${id}/vault/format`);
   }, [
     isNavigating,
     logger,
