@@ -27,7 +27,8 @@ export default async function Layout(props: {
 
   const { t } = await serverTranslation("common", { lang: locale });
 
-  const showMigrationPanel = !(await isProductionEnvironment());
+  const isProd = await isProductionEnvironment();
+  const showMigrationPanel = !isProd;
 
   return (
     <div className="bg-gray-soft flex min-h-full flex-col">
