@@ -20,6 +20,7 @@ type RulesDialogEventDetails = {
   itemId: number;
   optionId: string;
   targetElementId?: string;
+  trigger: HTMLElement;
 };
 
 export const RulesDialog = () => {
@@ -38,6 +39,7 @@ export const RulesDialog = () => {
   const [showLogicDetails, setShowLogicDetails] = useState(false);
 
   const choiceRulesRef = React.useRef<ChoiceRule[]>([]);
+  const triggerRef = React.useRef<HTMLElement | null>(null);
 
   const { getFormElementWithIndexById, elements, updateField, getId } = useTemplateStore((s) => ({
     getFormElementWithIndexById: s.getFormElementWithIndexById,
@@ -51,6 +53,7 @@ export const RulesDialog = () => {
   const handleOpenDialog = useCallback(
     (detail: RulesDialogEventDetails) => {
       if (detail) {
+        triggerRef.current = detail.trigger;
         const freshItem = getFormElementWithIndexById(detail.itemId);
         setItem(freshItem);
         setMode(detail.mode);
@@ -76,7 +79,7 @@ export const RulesDialog = () => {
         const properties = { ...el.properties, conditionalRules: rules };
         updateField(getPathString(el.id, elements), properties);
       });
-      setIsOpen(false);
+      handleClose();
       return;
     }
 
@@ -92,7 +95,7 @@ export const RulesDialog = () => {
       const properties = { ...element.properties, conditionalRules: rules };
       updateField(getPathString(Number(elementId), elements), properties);
     });
-    setIsOpen(false);
+    handleClose();
   };
 
   useEffect(() => {
@@ -104,10 +107,21 @@ export const RulesDialog = () => {
   });
 
   const handleClose = () => {
-    item && refs && refs.current && refs.current[item.id] && refs.current[item.id].focus();
     dialog.current?.close();
     setIsOpen(false);
   };
+
+  useEffect(() => {
+    if (isOpen || !triggerRef.current) return;
+
+    const trigger = triggerRef.current;
+    triggerRef.current = null;
+
+    // If the trigger is not connected to the DOM, fall back to the question title
+    const fallback = item ? refs?.current?.[item.id] : undefined;
+    const target = trigger.isConnected ? trigger : fallback;
+    target?.focus();
+  }, [isOpen, item, refs]);
 
   const handletryLogicView = () => {
     const id = getId() || "0000";
