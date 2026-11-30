@@ -1,5 +1,9 @@
 # Changelog
 
+## [3.0.12] - 2026-11-30
+
+- Update form validation to use error codes
+
 ## [3.0.11] - 2026-11-26
 
 - Export response answer ordering utilities from `@gcforms/core`
