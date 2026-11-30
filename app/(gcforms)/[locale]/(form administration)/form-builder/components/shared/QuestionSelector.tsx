@@ -134,6 +134,8 @@ export const useQuestionSelector = (
     label: t("questionSearch.label"),
     placeholder: t("questionSearch.placeholder"),
     noResultsMessage: t("questionSearch.noResults"),
+    changeLabel: t("questionSearch.change"),
+    changeQuestionLabel: t("questionSearch.changeQuestion"),
   };
 };
 
@@ -159,6 +161,8 @@ export const QuestionSelector = ({
     label,
     placeholder,
     noResultsMessage,
+    changeLabel,
+    changeQuestionLabel,
   } = useQuestionSelector(type, initialValue, onResult, excludeIds);
 
   return (
@@ -186,17 +190,23 @@ export const QuestionSelector = ({
         )}
         renderSelectedItem={(result) => (
           <div
-            className="flex flex-col gap-1"
+            className="flex items-center justify-between gap-3"
             data-element-id={"element" in result ? result.element.id : undefined}
           >
-            <span className="line-clamp-3 text-[18px] leading-[28px] text-slate-950">
-              {result.label}
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
+              <span className="line-clamp-3 text-[18px] leading-7 text-slate-950">
+                {result.label}
+              </span>{" "}
+              {"element" in result && (
+                <span className="line-clamp-1 text-sm leading-5 text-slate-500">
+                  {result.groupName}
+                </span>
+              )}
+            </div>
+            <span className="shrink-0 text-sm text-indigo-700 underline">
+              <span aria-hidden="true">{changeLabel}</span>
+              <span className="sr-only">{changeQuestionLabel}</span>
             </span>
-            {"element" in result && (
-              <span className="line-clamp-1 text-sm leading-[20px] text-slate-500">
-                {result.groupName}
-              </span>
-            )}
           </div>
         )}
         leadingIcon={<SearchIcon />}

@@ -826,6 +826,8 @@
   "pageSettings": "Paramètres",
   "pageText": "Texte de page",
   "questionSearch": {
+    "change": "Changer",
+    "changeQuestion": "Changer de question",
     "label": "Trouver une question",
     "placeholder": "Rechercher des questions",
     "noResults": "Aucune question trouvée"
