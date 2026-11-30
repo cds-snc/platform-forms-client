@@ -82,7 +82,7 @@ export const useQuestionSelector = (
     return Object.entries(groups).flatMap(([groupId, group]) =>
       group.elements.flatMap((elementId) => {
         const element = getElement(Number(elementId));
-        if (!element || element.type === "richText" || excludeIds.includes(element.id)) return [];
+        if (!element || excludeIds.includes(element.id)) return [];
 
         const title = element.properties[titleKey] || "";
         const description = element.properties[descriptionKey] || "";
