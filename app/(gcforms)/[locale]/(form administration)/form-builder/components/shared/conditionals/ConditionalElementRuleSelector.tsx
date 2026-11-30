@@ -174,8 +174,10 @@ export const ConditionalElementRuleSelector = ({
         <fieldset
           ref={selectorRef}
           className={cn(
-            "mb-2 border-b border-dotted border-slate-500 p-2",
-            showHighlight && "rounded bg-violet-50/50 ring-2 ring-violet-400"
+            "mb-2 border-b p-2",
+            showHighlight
+              ? "mr-4 rounded border-solid border-slate-300 bg-slate-50 ring-1 ring-slate-300"
+              : "border-dotted border-slate-500"
           )}
           data-highlighted={showHighlight || undefined}
         >
