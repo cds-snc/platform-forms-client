@@ -879,18 +879,18 @@
   },
   "migrationProblems": {
     "title": "Nous mettons continuellement à jour Formulaires GC",
-    "notice": "Votre formulaire peut être mis à jour automatiquement vers la dernière version si vous modifiez les éléments suivants :",
+    "notice": "Votre formulaire peut se mettre à jour automatiquement vers la dernière version si vous modifiez les éléments suivants :",
     "show": "Afficher",
     "hide": "Masquer",
-    "untitled": "Question vide",
-    "duplicateChoices": "Supprimez ou modifiez les options en double.",
+    "untitled": "Saisir une question",
+    "duplicateChoices": "Supprimer ou modifier les options en double.",
     "duplicateRules": "Supprimez ou modifiez les règles en double.",
-    "emptyList": "Ajoutez au moins une entrée.",
-    "tooMany": "Supprimez quelques options.",
-    "invalidFormat": "Vérifiez ou modifiez l'élément du formulaire.",
+    "emptyList": "Ajouter au moins une entrée.",
+    "tooMany": "Supprimer certaines options.",
+    "invalidFormat": "Examiner ou mettre à jour l'élément de formulaire.",
     "required": "Saisissez toutes les parties de cette question",
     "invalid": "Ajustez la question : {{detail}}.",
-    "cannotUpgrade": "Problème inconnu : supprimez cette question et saisissez-la de nouveau."
+    "cannotUpgrade": "Problème inconnu : supprimez et saisir la question à nouveau."
   },
   "publishYourFormInstructions": {
     "settings": "Paramètres",

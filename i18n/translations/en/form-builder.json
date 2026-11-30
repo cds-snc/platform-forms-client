@@ -882,7 +882,7 @@
     "notice": "Your form can automatically update to the latest version if you change the following items:",
     "show": "Show",
     "hide": "Hide",
-    "untitled": "Empty question",
+    "untitled": "Enter a question",
     "duplicateChoices": "Remove or change duplicate options.",
     "duplicateRules": "Remove or change duplicate rules.",
     "emptyList": "Add at least one entry.",
