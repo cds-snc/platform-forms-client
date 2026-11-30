@@ -828,19 +828,7 @@
       },
       "required": ["required"],
       "additionalProperties": false,
-      "oneOf": [
-        {
-          "required": ["maxLength"],
-          "not": { "required": ["maxWords"] }
-        },
-        {
-          "required": ["maxWords"],
-          "not": { "required": ["maxLength"] }
-        },
-        {
-          "not": { "required": ["maxLength", "maxWords"] }
-        }
-      ]
+      "not": { "required": ["maxLength", "maxWords"] }
     },
     "validationTextInput": {
       "type": "object",
