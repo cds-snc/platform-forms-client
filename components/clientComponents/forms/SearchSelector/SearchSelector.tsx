@@ -1,6 +1,6 @@
 "use client";
 
-import React, { type ReactNode, useMemo, useState } from "react";
+import React, { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { useCombobox } from "downshift";
 import { cn } from "@lib/utils";
 
@@ -41,7 +41,16 @@ export const SearchSelector = <T,>({
   const selectedLabel = selectedItem ? getItemLabel(selectedItem) : "";
   const [inputValue, setInputValue] = useState(selectedLabel);
   const [isSearching, setIsSearching] = useState(!renderSelectedItem);
+  const displayButtonRef = useRef<HTMLButtonElement>(null);
   const hasCustomDisplay = Boolean(renderSelectedItem && leadingIcon);
+  const shouldFocusDisplayRef = useRef(false);
+
+  useEffect(() => {
+    if (!isSearching && shouldFocusDisplayRef.current) {
+      displayButtonRef.current?.focus();
+      shouldFocusDisplayRef.current = false;
+    }
+  }, [hasCustomDisplay, isSearching]);
 
   const filteredItems = useMemo(() => {
     const normalizedInput = inputValue.trim().toLocaleLowerCase();
@@ -62,6 +71,7 @@ export const SearchSelector = <T,>({
       },
       onSelectedItemChange: ({ selectedItem: nextSelectedItem }) => {
         if (nextSelectedItem) {
+          shouldFocusDisplayRef.current = hasCustomDisplay;
           onResult(nextSelectedItem);
           setIsSearching(false);
         }
@@ -88,6 +98,7 @@ export const SearchSelector = <T,>({
       {hasCustomDisplay && !isSearching ? (
         <>
           <button
+            ref={displayButtonRef}
             type="button"
             className={cn(
               "flex w-full items-start gap-3 rounded bg-transparent px-2 py-2 text-left focus:ring-2 focus:ring-blue-200 focus:outline-none",

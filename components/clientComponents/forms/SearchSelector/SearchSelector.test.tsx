@@ -63,6 +63,36 @@ describe("SearchSelector", () => {
     expect(onResult).toHaveBeenCalledWith(items[1]);
   });
 
+  it("moves focus to the selected display after keyboard selection", async () => {
+    const user = userEvent.setup();
+
+    const StatefulSearchSelector = () => {
+      const [selectedItem, setSelectedItem] = React.useState<(typeof items)[number] | null>(null);
+
+      return (
+        <SearchSelector
+          items={items}
+          selectedItem={selectedItem}
+          onResult={setSelectedItem}
+          getItemKey={(item) => item.id}
+          getItemLabel={(item) => item.label}
+          renderSelectedItem={(item) => item.label}
+          leadingIcon={<span aria-hidden="true">Search</span>}
+        />
+      );
+    };
+
+    render(<StatefulSearchSelector />);
+
+    const input = screen.getByRole("combobox");
+    await user.click(input);
+    await user.type(input, "contact");
+    await user.keyboard("{ArrowDown}{Enter}");
+    await user.tab();
+
+    expect(screen.getByRole("button")).toHaveFocus();
+  });
+
   it("shows a no-results message", async () => {
     const user = userEvent.setup();
 
