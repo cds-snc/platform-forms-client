@@ -54,6 +54,8 @@ test.describe("Exit pages", () => {
       await renameInput.scrollIntoViewIfNeeded();
       await renameInput.fill(name);
       await renameInput.press("Enter");
+      await page.getByRole("treeitem").filter({ hasText: name }).click();
+      await expect(page.getByRole("textbox", { name: "Page name", exact: true })).toHaveValue(name);
       await page.getByRole("textbox", { name: "Page title", exact: true }).scrollIntoViewIfNeeded();
       await page.getByRole("textbox", { name: "Page title", exact: true }).fill(name);
     };
