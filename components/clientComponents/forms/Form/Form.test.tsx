@@ -366,7 +366,7 @@ describe("Form", () => {
     await waitFor(() => expect(mocks.validateOnSubmit).toHaveBeenCalled());
     await waitFor(() =>
       expect(validated).toHaveBeenCalledWith({
-        1: "formElements.characterCount.exceeded: Question",
+        1: { code: "max-length", count: 1 },
       })
     );
     expect(renderSubmit).toHaveBeenCalledWith({

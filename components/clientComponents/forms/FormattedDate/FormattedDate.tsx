@@ -7,6 +7,7 @@ import { useTranslation } from "@i18n/client";
 import { DateFormat, DateObject, DatePart } from "./types";
 import { isValidDateFormat } from "./utils";
 import { ErrorMessage } from "@clientComponents/forms";
+import { useFieldError } from "@clientComponents/forms/Form/StructuredErrors";
 import { cn, safeJSONParse } from "@lib/utils";
 import { logMessage } from "@lib/logger";
 import { getDescribedByIds, getErrorMessageId } from "@lib/a11yHelpers";
@@ -33,6 +34,7 @@ export const FormattedDate = (props: FormattedDateProps): React.ReactElement => 
   } = props;
 
   const [field, meta, helpers] = useField(props);
+  const { message } = useFieldError(field.name);
   const [dateObject, setDateObject] = useState<DateObject | null>(
     field.value ? safeJSONParse(field.value) || null : null
   );
@@ -138,7 +140,7 @@ export const FormattedDate = (props: FormattedDateProps): React.ReactElement => 
       </legend>
 
       {description && <Description id={id}>{description}</Description>}
-      {meta.error && <ErrorMessage id={errorMessageId}>{meta.error}</ErrorMessage>}
+      {message && <ErrorMessage id={errorMessageId}>{message}</ErrorMessage>}
 
       <div className="flex flex-wrap items-start gap-2" data-testid="formattedDate-parts">
         <input type="hidden" {...field} value={field.value || ""} />

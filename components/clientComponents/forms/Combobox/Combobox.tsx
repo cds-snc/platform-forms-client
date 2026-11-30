@@ -3,6 +3,7 @@ import React, { useLayoutEffect, useState } from "react";
 import { InputFieldProps, PropertyChoices } from "@lib/types";
 import { useField } from "formik";
 import { ErrorMessage } from "@clientComponents/forms";
+import { useFieldError } from "@clientComponents/forms/Form/StructuredErrors";
 import { useCombobox } from "downshift";
 import { cn } from "@lib/utils";
 import { useTranslation } from "@i18n/client";
@@ -33,6 +34,7 @@ export const Combobox = (props: ComboboxProps): React.ReactElement => {
   const { t } = useTranslation("common", { lng: lang });
 
   const [field, meta, helpers] = useField(props);
+  const { message } = useFieldError(field.name);
   const { setError, setTouched, setValue } = helpers;
 
   const [filterText, setFilterText] = useState("");
@@ -155,7 +157,7 @@ export const Combobox = (props: ComboboxProps): React.ReactElement => {
   return (
     <>
       <div className={classes} data-testid="combobox" {...(lang && { lang })}>
-        {meta.error && <ErrorMessage id={errorMessageId}>{meta.error}</ErrorMessage>}
+        {message && <ErrorMessage id={errorMessageId}>{message}</ErrorMessage>}
 
         {/* Keyboard/touch instructions for AT users, always rendered alongside any passed description. */}
         <span id={`${id}-hint`} className="sr-only">

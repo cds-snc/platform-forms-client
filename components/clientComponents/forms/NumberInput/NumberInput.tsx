@@ -2,6 +2,7 @@
 import React, { useCallback, useMemo, useState } from "react";
 import { useField } from "formik";
 import { ErrorMessage } from "@clientComponents/forms";
+import { useFieldError } from "@clientComponents/forms/Form/StructuredErrors";
 import { InputFieldProps } from "@lib/types";
 import { cn } from "@lib/utils";
 import {
@@ -53,6 +54,7 @@ export const NumberInput = (props: NumberInputProps): React.ReactElement => {
   } = props;
 
   const [field, meta, helpers] = useField(props);
+  const { message } = useFieldError(field.name);
 
   const locale = langToLocale(lang);
 
@@ -175,7 +177,7 @@ export const NumberInput = (props: NumberInputProps): React.ReactElement => {
 
   return (
     <>
-      {meta.error && <ErrorMessage id={errorMessageId}>{meta.error}</ErrorMessage>}
+      {message && <ErrorMessage id={errorMessageId}>{message}</ErrorMessage>}
       <input
         data-testid="numberInput"
         className={classes}

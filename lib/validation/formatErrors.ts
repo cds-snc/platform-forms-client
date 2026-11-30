@@ -121,73 +121,74 @@ export const getEntryQuestion = (
         interpolation: { escapeValue: false },
       });
 
-// Project core errors for string-based consumers, preserving application-provided errors.
+// Fields and the summary use the same presentation rules.
+export const formatFieldError = (
+  error: NonNullable<FormErrors[string]>,
+  element: FormElement,
+  language: Language,
+  t: Translate,
+  entryNumber?: number
+): Responses[string] => {
+  if (typeof error === "string") return error;
+  if ("code" in error)
+    return error.code === "required" || error.code === "all-checkboxes-required"
+      ? getRequiredErrorMessage(element, language, t, entryNumber)
+      : formatInvalidError(
+          translateError(error, language, t),
+          language === "fr" ? element.properties.titleFr : element.properties.titleEn
+        );
+  if ("fields" in error) {
+    const fields = {} as Record<AddressField, string | null>;
+    for (const fieldKey of Object.keys(error.fields) as AddressField[]) {
+      const fieldError = error.fields[fieldKey];
+      if (typeof fieldError === "string") {
+        fields[fieldKey] = fieldError;
+      } else if (fieldError?.code === "required") {
+        fields[fieldKey] = t("input-validation.error-list.default", {
+          question: getEntryQuestion(
+            getAddressFieldLabel(fieldKey, language),
+            language,
+            t,
+            entryNumber
+          ),
+          lng: language,
+          interpolation: { escapeValue: false },
+        });
+      } else {
+        fields[fieldKey] = fieldError
+          ? formatInvalidError(
+              translateError(fieldError, language, t),
+              getAddressFieldLabel(fieldKey, language)
+            )
+          : null;
+      }
+    }
+    return { fields };
+  }
+  if (element.type === FormElementTypes.dynamicRow && Array.isArray(error)) {
+    return error.map((row, rowIndex) => {
+      const formattedRow: Record<string, unknown> = { ...row };
+      element.properties.subElements?.forEach((subElement, index) => {
+        const fieldError = row[index];
+        if (fieldError) {
+          formattedRow[index] = formatFieldError(fieldError, subElement, language, t, rowIndex + 1);
+        }
+      });
+      return formattedRow;
+    });
+  }
+  throw new Error(
+    `Unexpected validation error structure for element ${element.id} (${element.type})`
+  );
+};
+
+// Format the error tree only at display boundaries, never when storing it in Formik.
 export const formatErrors = (
   errors: FormErrors,
   elements: FormElement[],
   language: Language,
   t: Translate
 ): Responses => {
-  const formatMessage = (error: ValidationError, element: FormElement, entryNumber?: number) =>
-    error.code === "required" || error.code === "all-checkboxes-required"
-      ? getRequiredErrorMessage(element, language, t, entryNumber)
-      : formatInvalidError(
-          translateError(error, language, t),
-          language === "fr" ? element.properties.titleFr : element.properties.titleEn
-        );
-
-  const formatElementError = (
-    error: NonNullable<FormErrors[string]>,
-    element: FormElement,
-    entryNumber?: number
-  ): Responses[string] => {
-    if (typeof error === "string") return error;
-    if ("code" in error) return formatMessage(error, element, entryNumber);
-    if ("fields" in error) {
-      const fields = {} as Record<AddressField, string | null>;
-      for (const fieldKey of Object.keys(error.fields) as AddressField[]) {
-        const fieldError = error.fields[fieldKey];
-        if (typeof fieldError === "string") {
-          fields[fieldKey] = fieldError;
-        } else if (fieldError?.code === "required") {
-          fields[fieldKey] = t("input-validation.error-list.default", {
-            question: getEntryQuestion(
-              getAddressFieldLabel(fieldKey, language),
-              language,
-              t,
-              entryNumber
-            ),
-            lng: language,
-            interpolation: { escapeValue: false },
-          });
-        } else {
-          fields[fieldKey] = fieldError
-            ? formatInvalidError(
-                translateError(fieldError, language, t),
-                getAddressFieldLabel(fieldKey, language)
-              )
-            : null;
-        }
-      }
-      return { fields };
-    }
-    if (element.type === FormElementTypes.dynamicRow && Array.isArray(error)) {
-      return error.map((row, rowIndex) => {
-        const formattedRow: Record<string, unknown> = { ...row };
-        element.properties.subElements?.forEach((subElement, index) => {
-          const fieldError = row[index];
-          if (fieldError) {
-            formattedRow[index] = formatElementError(fieldError, subElement, rowIndex + 1);
-          }
-        });
-        return formattedRow;
-      });
-    }
-    throw new Error(
-      `Unexpected validation error structure for element ${element.id} (${element.type})`
-    );
-  };
-
   const formatted: Responses = {};
   for (const [key, error] of Object.entries(errors)) {
     if (error !== undefined) formatted[key] = error;
@@ -195,7 +196,7 @@ export const formatErrors = (
   for (const element of elements) {
     const error = errors[element.id];
     if (error !== undefined) {
-      formatted[element.id] = formatElementError(error, element);
+      formatted[element.id] = formatFieldError(error, element, language, t);
     }
   }
   return formatted;

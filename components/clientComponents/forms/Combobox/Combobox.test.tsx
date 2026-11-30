@@ -7,21 +7,9 @@ import userEvent from "@testing-library/user-event";
 import { describe, it, expect, afterEach, vi } from "vitest";
 import { GenerateElement } from "@lib/formBuilder";
 import { Combobox } from "./Combobox";
-import { Formik, useField } from "formik";
+import { Formik } from "formik";
 import type { FormElement } from "@gcforms/types";
 import { Language } from "@lib/types/form-builder-types";
-
-vi.mock("formik", async () => {
-  const actual = await vi.importActual<typeof import("formik")>("formik");
-  return {
-    ...actual,
-    useField: vi.fn(() => [
-      { field: { value: "" } },
-      { meta: { touched: null, error: null } },
-      { setValue: vi.fn(), setError: vi.fn(), setTouched: vi.fn() },
-    ]),
-  };
-});
 
 const comboboxData = {
   id: 16,
@@ -52,20 +40,20 @@ const comboboxData = {
 } as const as FormElement;
 
 const renderCombobox = (options: { required?: boolean; error?: string } = {}) => {
-  vi.mocked(useField).mockReturnValueOnce([
-    { value: "", name: "province", onBlur: vi.fn() },
-    { touched: Boolean(options.error), error: options.error },
-    { setValue: vi.fn(), setError: vi.fn(), setTouched: vi.fn() },
-  ] as unknown as ReturnType<typeof useField>);
-
   render(
-    <Combobox
-      id="province"
-      name="province"
-      choices={["Alberta", "Ontario"]}
-      required={options.required}
-      ariaDescribedBy="description-province"
-    />
+    <Formik
+      initialValues={{ province: "" }}
+      initialErrors={options.error ? { province: options.error } : undefined}
+      onSubmit={() => {}}
+    >
+      <Combobox
+        id="province"
+        name="province"
+        choices={["Alberta", "Ontario"]}
+        required={options.required}
+        ariaDescribedBy="description-province"
+      />
+    </Formik>
   );
 };
 
@@ -73,7 +61,11 @@ describe.each([["en"], ["fr"]] as Array<[Language]>)("Combobox component", (lang
   afterEach(() => cleanup());
 
   it("renders without errors", async () => {
-    render(<GenerateElement element={comboboxData} language={lang} isTestMode={true} />);
+    render(
+      <Formik initialValues={{ 16: "" }} onSubmit={() => {}}>
+        <GenerateElement element={comboboxData} language={lang} isTestMode={true} />
+      </Formik>
+    );
 
     const title = lang === "en" ? comboboxData.properties.titleEn : comboboxData.properties.titleFr;
     const shortDescription =
@@ -123,25 +115,21 @@ describe("Combobox accent-insensitive filtering", () => {
     ["Tai", "Taïwan"],
   ])("finds %s with its original label %s", async (query, expected) => {
     const user = userEvent.setup();
-    const actual = await vi.importActual<typeof import("formik")>("formik");
-    await vi.mocked(useField).withImplementation(actual.useField, async () => {
-      render(
-        <Formik initialValues={{ country: "" }} onSubmit={() => {}}>
-          <Combobox id="country" name="country" choices={["Canada", "États-Unis", "Taïwan"]} />
-        </Formik>
-      );
+    render(
+      <Formik initialValues={{ country: "" }} onSubmit={() => {}}>
+        <Combobox id="country" name="country" choices={["Canada", "États-Unis", "Taïwan"]} />
+      </Formik>
+    );
 
-      const input = screen.getByTestId("combobox-input");
-      await user.type(input, query);
+    const input = screen.getByTestId("combobox-input");
+    await user.type(input, query);
 
-      const options = screen.getAllByRole("option");
-      expect(options).toHaveLength(1);
-      expect(options[0]).toHaveTextContent(expected);
+    const options = screen.getAllByRole("option");
+    expect(options).toHaveLength(1);
+    expect(options[0]).toHaveTextContent(expected);
 
-      await user.click(options[0]);
-      expect(input).toHaveValue(expected);
-      cleanup();
-    });
+    await user.click(options[0]);
+    expect(input).toHaveValue(expected);
   });
 });
 
@@ -149,20 +137,6 @@ describe("Combobox language switch", () => {
   afterEach(() => cleanup());
 
   it("syncs value from French to English when mounted with opposite language", async () => {
-    const setValueMock = vi.fn();
-    const setErrorMock = vi.fn();
-
-    // Intercept useField that Comboox uses and provide with a default French choice
-    vi.mocked(useField).mockReturnValueOnce([
-      {
-        value: "Colombie-Britannique",
-        name: "province",
-        onBlur: undefined,
-      },
-      { touched: null, error: null },
-      { setValue: setValueMock, setError: setErrorMock, setTouched: vi.fn() },
-    ] as unknown as ReturnType<typeof useField>);
-
     const englishChoices = ["British Columbia", "Alberta", "Ontario"];
     const bilingualChoices = [
       { en: "British Columbia", fr: "Colombie-Britannique" },
@@ -170,38 +144,25 @@ describe("Combobox language switch", () => {
       { en: "New Brunswick", fr: "Nouveau-Brunswick" },
     ];
 
-    // Combobox is mounted with English value using above mock but overriden with above English choices.
-    // Note: same pattern for below tests
     render(
-      <Combobox
-        id="test-combobox"
-        name="province"
-        lang="en"
-        choices={englishChoices}
-        allChoices={bilingualChoices}
-      />
+      <Formik initialValues={{ province: "Colombie-Britannique" }} onSubmit={() => {}}>
+        <Combobox
+          id="test-combobox"
+          name="province"
+          lang="en"
+          choices={englishChoices}
+          allChoices={bilingualChoices}
+        />
+      </Formik>
     );
 
     // Wait for useLayoutEffect to run and sync the value
     await waitFor(() => {
-      expect(setValueMock).toHaveBeenCalledWith("British Columbia");
+      expect(screen.getByTestId("combobox-input")).toHaveValue("British Columbia");
     });
   });
 
   it("syncs value from English to French when mounted with opposite language", async () => {
-    const setValueMock = vi.fn();
-    const setErrorMock = vi.fn();
-
-    vi.mocked(useField).mockReturnValueOnce([
-      {
-        value: "British Columbia",
-        name: "province",
-        onBlur: undefined,
-      },
-      { touched: null, error: null },
-      { setValue: setValueMock, setError: setErrorMock, setTouched: vi.fn() },
-    ] as unknown as ReturnType<typeof useField>);
-
     const frenchChoices = ["Colombie-Britannique", "Alberta", "Ontario"];
     const bilingualChoices = [
       { en: "British Columbia", fr: "Colombie-Britannique" },
@@ -210,34 +171,24 @@ describe("Combobox language switch", () => {
     ];
 
     render(
-      <Combobox
-        id="test-combobox"
-        name="province"
-        lang="fr"
-        choices={frenchChoices}
-        allChoices={bilingualChoices}
-      />
+      <Formik initialValues={{ province: "British Columbia" }} onSubmit={() => {}}>
+        <Combobox
+          id="test-combobox"
+          name="province"
+          lang="fr"
+          choices={frenchChoices}
+          allChoices={bilingualChoices}
+        />
+      </Formik>
     );
 
     await waitFor(() => {
-      expect(setValueMock).toHaveBeenCalledWith("Colombie-Britannique");
+      expect(screen.getByTestId("combobox-input")).toHaveValue("Colombie-Britannique");
     });
   });
 
   it("does not sync value when it already exists in current language choices", async () => {
-    const setValueMock = vi.fn();
-    const setErrorMock = vi.fn();
-
-    vi.mocked(useField).mockReturnValueOnce([
-      {
-        value: "British Columbia",
-        name: "province",
-        onBlur: undefined,
-      },
-      { touched: null, error: null },
-      { setValue: setValueMock, setError: setErrorMock, setTouched: vi.fn() },
-    ] as unknown as ReturnType<typeof useField>);
-
+    const validate = vi.fn(() => ({}));
     const englishChoices = ["British Columbia", "Alberta", "Ontario"];
     const bilingualChoices = [
       { en: "British Columbia", fr: "Colombie-Britannique" },
@@ -246,38 +197,37 @@ describe("Combobox language switch", () => {
     ];
 
     render(
-      <Combobox
-        id="test-combobox"
-        name="province"
-        lang="en"
-        choices={englishChoices}
-        allChoices={bilingualChoices}
-      />
+      <Formik
+        initialValues={{ province: "British Columbia" }}
+        validate={validate}
+        onSubmit={() => {}}
+      >
+        <Combobox
+          id="test-combobox"
+          name="province"
+          lang="en"
+          choices={englishChoices}
+          allChoices={bilingualChoices}
+        />
+      </Formik>
     );
 
-    expect(setValueMock).not.toHaveBeenCalled();
+    expect(screen.getByTestId("combobox-input")).toHaveValue("British Columbia");
+    expect(validate).not.toHaveBeenCalled();
   });
 
   it("does not sync value when allChoices is not provided", async () => {
-    const setValueMock = vi.fn();
-    const setErrorMock = vi.fn();
-
-    vi.mocked(useField).mockReturnValueOnce([
-      {
-        value: "Some Value",
-        name: "field",
-        onBlur: undefined,
-      },
-      { touched: null, error: null },
-      { setValue: setValueMock, setError: setErrorMock, setTouched: vi.fn() },
-    ] as unknown as ReturnType<typeof useField>);
-
+    const validate = vi.fn(() => ({}));
     const choices = ["Some Value", "Other Value"];
 
-    render(<Combobox id="test-combobox" name="field" lang="en" choices={choices} />);
+    render(
+      <Formik initialValues={{ field: "Some Value" }} validate={validate} onSubmit={() => {}}>
+        <Combobox id="test-combobox" name="field" lang="en" choices={choices} />
+      </Formik>
+    );
 
-    // setValue should NOT be called without allChoices
-    expect(setValueMock).not.toHaveBeenCalled();
+    expect(screen.getByTestId("combobox-input")).toHaveValue("Some Value");
+    expect(validate).not.toHaveBeenCalled();
   });
 });
 

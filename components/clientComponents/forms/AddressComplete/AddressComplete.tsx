@@ -17,6 +17,7 @@ import {
   getCountryNameFromCode,
 } from "./utils";
 import { Description, Label, ManagedCombobox, ErrorMessage } from "@clientComponents/forms";
+import { useFieldError } from "@clientComponents/forms/Form/StructuredErrors";
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import debounce from "lodash/debounce";
 import { useTranslation } from "@i18n/client";
@@ -41,7 +42,8 @@ interface ManagedComboboxRef {
 export const AddressComplete = (props: AddressCompleteProps): React.ReactElement => {
   const { id, name, required, ariaDescribedBy, label, lang } = props;
 
-  const [field, meta, helpers] = useField(props);
+  const [field, , helpers] = useField(props);
+  const { error } = useFieldError(field.name);
 
   const { t, i18n } = useTranslation("form-builder", { lng: lang });
 
@@ -69,11 +71,11 @@ export const AddressComplete = (props: AddressCompleteProps): React.ReactElement
 
   const comboboxRef = useRef<ManagedComboboxRef>(null);
 
-  const countryError = getAddressSubFieldError(meta.error, "country");
-  const streetError = getAddressSubFieldError(meta.error, "streetAddress");
-  const cityError = getAddressSubFieldError(meta.error, "city");
-  const provinceError = getAddressSubFieldError(meta.error, "province");
-  const postalError = getAddressSubFieldError(meta.error, "postalCode");
+  const countryError = getAddressSubFieldError(error, "country");
+  const streetError = getAddressSubFieldError(error, "streetAddress");
+  const cityError = getAddressSubFieldError(error, "city");
+  const provinceError = getAddressSubFieldError(error, "province");
+  const postalError = getAddressSubFieldError(error, "postalCode");
 
   const streetErrorId = getErrorMessageId(`${name}-streetAddress`);
   const cityErrorId = getErrorMessageId(`${name}-city`);
@@ -362,9 +364,7 @@ export const AddressComplete = (props: AddressCompleteProps): React.ReactElement
               name={`${name}-country`}
               choices={countryChoices}
               onSetValue={(val) => setCountry(val)}
-              className={cn(
-                isValidAddressSubFieldInvalid(meta.error, "country") && "gc-error-input"
-              )}
+              className={cn(isValidAddressSubFieldInvalid(error, "country") && "gc-error-input")}
               overrideError={countryError}
               required={required}
               baseValue={countryBaseValue}
@@ -403,14 +403,14 @@ export const AddressComplete = (props: AddressCompleteProps): React.ReactElement
                 ariaDescribedBy={`desc-${name}-streetDesc`}
                 maxLength={MAX_SEARCH_QUERY_LENGTH}
                 className={cn(
-                  isValidAddressSubFieldInvalid(meta.error, "streetAddress") && "gc-error-input"
+                  isValidAddressSubFieldInvalid(error, "streetAddress") && "gc-error-input"
                 )}
                 overrideError={streetError}
               />
             </>
           ) : (
             <>
-              {isValidAddressSubFieldInvalid(meta.error, "streetAddress") && (
+              {isValidAddressSubFieldInvalid(error, "streetAddress") && (
                 <ErrorMessage id={streetErrorId}>{streetError}</ErrorMessage>
               )}
               <input
@@ -422,7 +422,7 @@ export const AddressComplete = (props: AddressCompleteProps): React.ReactElement
                 maxLength={MAX_ADDRESS_FIELD_LENGTH}
                 className={cn(
                   "gc-input-text",
-                  isValidAddressSubFieldInvalid(meta.error, "streetAddress") && "gc-error-input"
+                  isValidAddressSubFieldInvalid(error, "streetAddress") && "gc-error-input"
                 )}
                 aria-required={required ? "true" : undefined}
                 aria-invalid={streetError ? "true" : undefined}
@@ -448,7 +448,7 @@ export const AddressComplete = (props: AddressCompleteProps): React.ReactElement
             maxLength={MAX_ADDRESS_FIELD_LENGTH}
             className={cn(
               "gc-input-text",
-              isValidAddressSubFieldInvalid(meta.error, "city") && "gc-error-input"
+              isValidAddressSubFieldInvalid(error, "city") && "gc-error-input"
             )}
             aria-required={required ? "true" : undefined}
             aria-invalid={cityError ? "true" : undefined}
@@ -473,7 +473,7 @@ export const AddressComplete = (props: AddressCompleteProps): React.ReactElement
             maxLength={MAX_ADDRESS_FIELD_LENGTH}
             className={cn(
               "gc-input-text",
-              isValidAddressSubFieldInvalid(meta.error, "province") && "gc-error-input"
+              isValidAddressSubFieldInvalid(error, "province") && "gc-error-input"
             )}
             aria-required={required ? "true" : undefined}
             aria-invalid={provinceError ? "true" : undefined}
@@ -498,7 +498,7 @@ export const AddressComplete = (props: AddressCompleteProps): React.ReactElement
             maxLength={MAX_POSTAL_CODE_LENGTH}
             className={cn(
               "gc-input-text",
-              isValidAddressSubFieldInvalid(meta.error, "postalCode") && "gc-error-input"
+              isValidAddressSubFieldInvalid(error, "postalCode") && "gc-error-input"
             )}
             aria-required={required ? "true" : undefined}
             aria-invalid={postalError ? "true" : undefined}

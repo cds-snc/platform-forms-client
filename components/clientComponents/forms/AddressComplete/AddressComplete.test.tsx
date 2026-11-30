@@ -3,7 +3,7 @@
  */
 import React, { Activity, useImperativeHandle, useState } from "react";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { Formik, useFormikContext } from "formik";
+import { Formik, setIn, useFormikContext } from "formik";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ManagedCombobox as RealManagedCombobox } from "./ManagedCombobox";
@@ -11,6 +11,10 @@ import { AddressComplete } from "./AddressComplete";
 import type { AddressCompleteProps, AddressElements } from "./types";
 import type { ManagedComboboxProps } from "./ManagedCombobox";
 import { localizeAddressCompleteDescription } from "./utils";
+import { FormErrorContext } from "@clientComponents/forms/Form/StructuredErrors";
+import type { FormElement } from "@gcforms/types";
+import type { FormErrors } from "@lib/validation/formatErrors";
+import { createTranslationMocks } from "@root/__utils__/translationTestHelpers";
 
 interface ManagedComboboxRef {
   changeInputValue: (value: string, keepOpen: boolean) => void;
@@ -22,7 +26,6 @@ type ManagedComboboxMockProps = ManagedComboboxProps & {
 
 const {
   getFlagMock,
-  setValueMock,
   changeInputValueMock,
   getAddressCompleteChoicesMock,
   getSelectedAddressMock,
@@ -31,7 +34,6 @@ const {
   formikState,
 } = vi.hoisted(() => ({
   getFlagMock: vi.fn(() => false),
-  setValueMock: vi.fn(),
   changeInputValueMock: vi.fn(),
   getAddressCompleteChoicesMock: vi.fn(),
   getSelectedAddressMock: vi.fn(),
@@ -39,8 +41,7 @@ const {
   matchesAddressPatternMock: vi.fn(() => false),
   formikState: {
     value: "",
-    error: undefined as unknown,
-    useRealForm: false,
+    error: undefined as FormErrors[string],
     useRealCombobox: false,
   },
 }));
@@ -50,34 +51,6 @@ vi.mock("@lib/hooks/useFeatureFlags", () => ({
     getFlag: getFlagMock,
   }),
 }));
-
-vi.mock("formik", async () => {
-  const actual = await vi.importActual<typeof import("formik")>("formik");
-  return {
-    ...actual,
-    useField: vi.fn((props: Parameters<typeof actual.useField>[0]) =>
-      formikState.useRealForm
-        ? actual.useField(props)
-        : [
-            {
-              name: "address",
-              value: formikState.value,
-              onChange: vi.fn(),
-              onBlur: vi.fn(),
-            },
-            {
-              touched: false,
-              error: formikState.error,
-            },
-            {
-              setValue: setValueMock,
-              setTouched: vi.fn(),
-              setError: vi.fn(),
-            },
-          ]
-    ),
-  };
-});
 
 vi.mock("./actions", () => ({
   getAddressCompleteChoices: getAddressCompleteChoicesMock,
@@ -211,8 +184,36 @@ const baseProps: AddressCompleteProps = {
   lang: "en",
 };
 
+const addressElement: FormElement = {
+  id: 1,
+  type: "addressComplete",
+  properties: {
+    titleEn: "Mailing Address",
+    titleFr: "Adresse postale",
+    validation: { required: true },
+  },
+};
+
 const renderComponent = (props?: Partial<AddressCompleteProps>) => {
-  return render(<AddressComplete {...baseProps} {...props} />);
+  const name = props?.name ?? baseProps.name;
+  const language = props?.lang === "fr" ? "fr" : "en";
+  const { t } = createTranslationMocks().useTranslation("common", { lng: language });
+  return render(
+    <Formik
+      initialValues={{ [name]: formikState.value }}
+      initialErrors={setIn({}, name, formikState.error)}
+      validateOnChange={false}
+      onSubmit={() => {}}
+    >
+      {({ values, errors }) => (
+        <FormErrorContext.Provider value={{ elements: [addressElement], language, t }}>
+          <AddressComplete {...baseProps} {...props} />
+          <output data-testid="saved-address">{values[name]}</output>
+          <output data-testid="stored-error">{JSON.stringify(errors[name])}</output>
+        </FormErrorContext.Provider>
+      )}
+    </Formik>
+  );
 };
 
 describe("AddressComplete", () => {
@@ -225,7 +226,6 @@ describe("AddressComplete", () => {
     getAddressCompleteRetrieveMock.mockResolvedValue({ items: [], error: null });
     formikState.value = "";
     formikState.error = undefined;
-    formikState.useRealForm = false;
     formikState.useRealCombobox = false;
   });
 
@@ -306,12 +306,14 @@ describe("AddressComplete", () => {
   it("exposes required and invalid state on the address subfields", async () => {
     formikState.error = {
       fields: {
+        streetAddress: null,
         city: "City is required",
+        province: null,
         postalCode: "Postal code is required",
       },
     };
 
-    renderComponent({ required: true, canadianOnly: true });
+    renderComponent({ name: "1", required: true, canadianOnly: true });
 
     expect(screen.getAllByTestId("required")).toHaveLength(4);
 
@@ -323,22 +325,53 @@ describe("AddressComplete", () => {
     expect(fieldset).toHaveAttribute("aria-describedby", "desc-address");
     expect(screen.getByText("Address help text")).toHaveAttribute("id", "desc-address");
 
-    expect(screen.getByTestId("address-streetAddress-input")).toHaveAttribute(
+    expect(screen.getByTestId("1-streetAddress-input")).toHaveAttribute(
       "aria-describedby",
-      "desc-address-streetDesc"
+      "desc-1-streetDesc"
     );
 
     expect(cityInput).not.toHaveAttribute("required");
     expect(cityInput).toHaveAttribute("aria-required", "true");
     expect(cityInput).toHaveAttribute("aria-invalid", "true");
-    expect(cityInput).toHaveAttribute("aria-describedby", "errorMessage-address-city");
-    expect(screen.getByText("City is required")).toHaveAttribute("id", "errorMessage-address-city");
+    expect(cityInput).toHaveAttribute("aria-describedby", "errorMessage-1-city");
+    expect(screen.getByText("City is required")).toHaveAttribute("id", "errorMessage-1-city");
 
     expect(provinceInput).toHaveAttribute("aria-required", "true");
     expect(provinceInput).not.toHaveAttribute("aria-invalid");
 
     expect(postalInput).toHaveAttribute("aria-invalid", "true");
-    expect(postalInput).toHaveAttribute("aria-describedby", "errorMessage-address-postal");
+    expect(postalInput).toHaveAttribute("aria-describedby", "errorMessage-1-postal");
+  });
+
+  it("renders structured address errors without changing the stored issues", () => {
+    formikState.error = {
+      fields: {
+        streetAddress: null,
+        city: { code: "required" },
+        province: null,
+        postalCode: { code: "required" },
+      },
+    };
+
+    renderComponent({ name: "1", required: true, canadianOnly: true });
+
+    const city = screen.getByTestId("addresscomplete-input-city");
+    const postal = screen.getByTestId("addresscomplete-input-postalCode");
+    expect(city).toHaveAttribute("aria-invalid", "true");
+    expect(city).toHaveAttribute("aria-describedby", "errorMessage-1-city");
+    expect(screen.getByText("Enter an answer for: City or town")).toHaveAttribute(
+      "id",
+      "errorMessage-1-city"
+    );
+    expect(postal).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByText("Enter an answer for: Postal code")).toHaveAttribute(
+      "id",
+      "errorMessage-1-postal"
+    );
+    expect(screen.getByTestId("addresscomplete-input-province")).not.toHaveAttribute(
+      "aria-invalid"
+    );
+    expect(screen.getByTestId("stored-error")).toHaveTextContent(JSON.stringify(formikState.error));
   });
 
   it("uses the same street description ID for free-text street input", () => {
@@ -382,7 +415,9 @@ describe("AddressComplete", () => {
 
     await user.type(input, value.slice(firstSpace + 1));
     expect(input).toHaveValue(value);
-    expect(JSON.parse(setValueMock.mock.lastCall![0])[fieldName]).toBe(value);
+    expect(JSON.parse(screen.getByTestId("saved-address").textContent || "")[fieldName]).toBe(
+      value
+    );
   });
 
   it("uses AddressComplete search when feature flag is enabled", async () => {
@@ -475,15 +510,13 @@ describe("AddressComplete", () => {
     });
 
     expect(changeInputValueMock).toHaveBeenCalledWith("100 Queen St", false);
-    expect(setValueMock).toHaveBeenLastCalledWith(
-      JSON.stringify({
-        streetAddress: "100 Queen St",
-        city: "Toronto",
-        province: "Ontario",
-        postalCode: "M5H 2N2",
-        country: "Canada",
-      })
-    );
+    expect(JSON.parse(screen.getByTestId("saved-address").textContent || "")).toEqual({
+      streetAddress: "100 Queen St",
+      city: "Toronto",
+      province: "Ontario",
+      postalCode: "M5H 2N2",
+      country: "Canada",
+    });
   });
 
   it("does nested lookup when selected result next is Find", async () => {
@@ -625,7 +658,6 @@ describe("AddressComplete", () => {
       JSON.parse(screen.getByTestId("saved-address").textContent || "") as AddressElements;
 
     beforeEach(() => {
-      formikState.useRealForm = true;
       formikState.useRealCombobox = true;
       getAddressCompleteChoicesMock.mockResolvedValue({
         items: [{ Id: "queen", Text: "100 Queen St", Description: "Toronto", Next: "Retrieve" }],
@@ -699,5 +731,4 @@ describe("AddressComplete", () => {
       expect(screen.getByTestId("combobox-input")).toHaveValue("100 Queen St");
     });
   });
-
 });

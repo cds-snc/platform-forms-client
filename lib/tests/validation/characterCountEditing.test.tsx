@@ -25,10 +25,8 @@ import {
 import { TextInput } from "@clientComponents/forms/TextInput/TextInput";
 import { TextArea } from "@clientComponents/forms/TextArea/TextArea";
 import { DynamicGroup } from "@clientComponents/forms/DynamicRow/DynamicRow";
-import {
-  StructuredErrorsContext,
-  useFormattedFormik,
-} from "@clientComponents/forms/Form/StructuredErrors";
+import { GenerateElement } from "@lib/formBuilder";
+import { FormErrorContext, useFieldError } from "@clientComponents/forms/Form/StructuredErrors";
 import en from "../../../i18n/translations/en/common.json";
 import fr from "../../../i18n/translations/fr/common.json";
 
@@ -50,9 +48,11 @@ afterEach(cleanup);
 const Summary = ({ name }: { name: string }) => {
   const formik = useFormikContext<Responses>();
   const [, , helpers] = useField(name);
+  const { message } = useFieldError(name);
   return (
     <>
-      <div data-testid="summary">{getIn(formik.errors, name)}</div>
+      <div data-testid="summary">{message}</div>
+      <div data-testid="stored-error">{JSON.stringify(getIn(formik.errors, name))}</div>
       <button type="button" onClick={() => formik.setErrors({})}>
         Clear
       </button>
@@ -119,7 +119,7 @@ const ValidatedForm = ({
         },
       }
     : field;
-  const raw = useFormik<Responses>({
+  const formik = useFormik<Responses>({
     initialValues: repeating
       ? { 2: (initialRows ?? [initialValue]).map((value) => ({ 0: value })) }
       : { 1: initialValue },
@@ -131,12 +131,6 @@ const ValidatedForm = ({
     },
     onSubmit: vi.fn(),
   });
-  const { formik, structuredErrors } = useFormattedFormik(
-    raw,
-    [element],
-    language,
-    i18n.getFixedT(language, "common")
-  );
   const fieldProps = {
     id: `field-${name}`,
     name,
@@ -145,7 +139,9 @@ const ValidatedForm = ({
     lang: language,
   };
   return (
-    <StructuredErrorsContext.Provider value={structuredErrors}>
+    <FormErrorContext.Provider
+      value={{ elements: [element], language, t: i18n.getFixedT(language, "common") }}
+    >
       <FormikProvider value={formik}>
         <Form>
           <Summary name={name} />
@@ -159,13 +155,59 @@ const ValidatedForm = ({
           <button type="submit">Submit</button>
         </Form>
       </FormikProvider>
-    </StructuredErrorsContext.Provider>
+    </FormErrorContext.Provider>
   );
 };
 
 const change = (value: string) =>
   fireEvent.change(screen.getByRole("textbox"), { target: { value } });
 const submit = () => fireEvent.click(screen.getByRole("button", { name: "Submit" }));
+
+test.each([
+  FormElementTypes.textField,
+  FormElementTypes.textArea,
+  FormElementTypes.numberInput,
+  FormElementTypes.dropdown,
+  FormElementTypes.checkbox,
+  FormElementTypes.radio,
+  FormElementTypes.starRating,
+  FormElementTypes.formattedDate,
+  FormElementTypes.combobox,
+  FormElementTypes.fileInput,
+])("renders structured required errors at the field boundary (%s)", async (type) => {
+  const element: FormElement = {
+    id: 1,
+    type,
+    properties: {
+      titleEn: "Question",
+      titleFr: "Question FR",
+      validation: { required: true },
+      choices: [{ en: "Choice", fr: "Choix" }],
+    },
+  };
+  render(
+    <FormErrorContext.Provider
+      value={{ elements: [element], language: "en", t: i18n.getFixedT("en", "common") }}
+    >
+      <Formik<Responses>
+        initialValues={{ 1: "" }}
+        validate={() => ({ 1: { code: "required" } })}
+        onSubmit={vi.fn()}
+      >
+        <Form>
+          <Summary name="1" />
+          <GenerateElement element={element} language="en" />
+          <button type="submit">Submit</button>
+        </Form>
+      </Formik>
+    </FormErrorContext.Provider>
+  );
+  submit();
+  const inlineError = await screen.findByTestId("errorMessage");
+  expect(inlineError.textContent).toBe(screen.getByTestId("summary").textContent);
+  expect(inlineError.textContent).toContain("Question");
+  expect(screen.getByTestId("stored-error")).toHaveTextContent('{"code":"required"}');
+});
 
 describe.each(["input", "textarea"] as const)("%s character errors", (kind) => {
   test.each(["1", "2.0.0"])(
@@ -176,6 +218,7 @@ describe.each(["input", "textarea"] as const)("%s character errors", (kind) => {
       await waitFor(() =>
         expect(screen.getByTestId("errorMessage")).toHaveTextContent("Enter an answer for:")
       );
+      expect(screen.getByTestId("stored-error")).toHaveTextContent('{"code":"required"}');
       if (name.includes("."))
         expect(screen.getByTestId("summary")).toHaveTextContent("Entry 1 - Question");
       change("a");
@@ -185,6 +228,9 @@ describe.each(["input", "textarea"] as const)("%s character errors", (kind) => {
         expect(screen.getByTestId("summary")).toHaveTextContent("exceeded the limit by 1 character")
       );
       expect(container.querySelector(`[id="characterCountMessagefield-${name}"]`)).toBeNull();
+      expect(screen.getByTestId("stored-error")).toHaveTextContent(
+        '{"code":"max-length","count":1}'
+      );
       expect(screen.getByTestId("errorMessage").parentElement).toHaveAttribute(
         "aria-live",
         "polite"

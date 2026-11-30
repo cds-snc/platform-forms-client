@@ -3,6 +3,7 @@ import React from "react";
 import { useField } from "formik";
 import { useTranslation } from "@i18n/client";
 import { ErrorMessage } from "@clientComponents/forms";
+import { useFieldError } from "@clientComponents/forms/Form/StructuredErrors";
 import { InputFieldProps } from "@lib/types";
 import { cn } from "@lib/utils";
 import { orderChoices } from "@lib/utils/orderChoices";
@@ -43,6 +44,7 @@ export const Dropdown = (props: DropdownProps): React.ReactElement => {
   } = props;
   const { t } = useTranslation("common", { lng: lang });
   const [field, meta] = useField(props);
+  const { message } = useFieldError(field.name);
 
   const initialDropdownOption = <option value="">{t("dropdown-initial-option-text")}</option>;
 
@@ -60,7 +62,7 @@ export const Dropdown = (props: DropdownProps): React.ReactElement => {
 
   return (
     <div className={cn("gcds-select-wrapper", meta.error && "gcds-error")}>
-      {meta.error && <ErrorMessage id={errorMessageId}>{meta.error}</ErrorMessage>}
+      {message && <ErrorMessage id={errorMessageId}>{message}</ErrorMessage>}
       <select
         data-testid="dropdown"
         className={classes}

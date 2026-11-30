@@ -3,6 +3,7 @@ import React, { useState, useImperativeHandle, useEffect } from "react";
 import { InputFieldProps } from "@lib/types";
 import { useField } from "formik";
 import { ErrorMessage } from "@clientComponents/forms";
+import { useFieldError } from "@clientComponents/forms/Form/StructuredErrors";
 import { useCombobox } from "downshift";
 import { cn } from "@lib/utils";
 import { getDescribedByIds, getErrorMessageId } from "@lib/a11yHelpers";
@@ -36,10 +37,11 @@ export const ManagedCombobox = React.forwardRef(
     } = props;
     const classes = cn("gc-combobox gcds-input-wrapper relative", className);
 
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const [field, meta, helpers] = useField(props);
+    const { message } = useFieldError(field.name);
     const { setValue } = helpers;
     const hasError = Boolean(overrideError || meta.error);
+    const errorMessage = overrideError ?? message;
     const errorMessageId = getErrorMessageId(id);
     const describedByIds = getDescribedByIds(
       hasError ? errorMessageId : undefined,
@@ -127,7 +129,7 @@ export const ManagedCombobox = React.forwardRef(
 
     return (
       <div className={classes} data-testid="combobox">
-        {hasError && <ErrorMessage id={errorMessageId}>{overrideError ?? meta.error}</ErrorMessage>}
+        {errorMessage && <ErrorMessage id={errorMessageId}>{errorMessage}</ErrorMessage>}
 
         <input {...inputProps} data-testid="combobox-input" placeholder={placeholderText} />
 

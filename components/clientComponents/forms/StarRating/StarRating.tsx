@@ -2,6 +2,7 @@
 import React, { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useField } from "formik";
 import { ErrorMessage } from "@clientComponents/forms";
+import { useFieldError } from "@clientComponents/forms/Form/StructuredErrors";
 import { InputFieldProps } from "@lib/types";
 import { useTranslation } from "@i18n/client";
 import { StarItem } from "./StarItem";
@@ -15,6 +16,7 @@ interface StarRatingProps extends InputFieldProps {
 export const StarRating = (props: StarRatingProps): React.ReactElement => {
   const { ariaDescribedBy, name, required, numberOfStars = 5, id, lang } = props;
   const [field, meta, helpers] = useField(name);
+  const { message } = useFieldError(field.name);
   const [hovered, setHovered] = useState<number | null>(null);
   const [focused, setFocused] = useState<number | null>(null);
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
@@ -91,7 +93,7 @@ export const StarRating = (props: StarRatingProps): React.ReactElement => {
 
   return (
     <div>
-      {meta.error && <ErrorMessage id={errorMessageId}>{meta.error}</ErrorMessage>}
+      {message && <ErrorMessage id={errorMessageId}>{message}</ErrorMessage>}
       {/* Custom widget with own roving tabindex and arrow-key focus management. So use 
           role="radiogroup" as an exception over the best practcie Fieldset+legend. */}
       <div

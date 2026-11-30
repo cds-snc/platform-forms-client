@@ -2,6 +2,7 @@
 import React from "react";
 import { useField } from "formik";
 import { ErrorMessage, Checkbox, Radio } from "@clientComponents/forms";
+import { useFieldError } from "@clientComponents/forms/Form/StructuredErrors";
 import { ChoiceFieldProps, InputFieldProps } from "@lib/types";
 import { getDescribedByIds, getErrorMessageId } from "@lib/a11yHelpers";
 
@@ -15,6 +16,7 @@ export const MultipleChoiceGroup = (props: MultipleChoiceGroupProps): React.Reac
 
   // field contains name, value, onChange, and other required Form attributes.
   const [field, meta] = useField(props);
+  const { message } = useFieldError(field.name);
   const errorMessageId = meta.error ? getErrorMessageId(field.name) : undefined;
 
   const choices = choicesProps.map((choice, index) => {
@@ -42,7 +44,7 @@ export const MultipleChoiceGroup = (props: MultipleChoiceGroupProps): React.Reac
   // map checkboxes
   return (
     <>
-      {meta.error && <ErrorMessage id={errorMessageId}>{meta.error}</ErrorMessage>}
+      {message && <ErrorMessage id={errorMessageId}>{message}</ErrorMessage>}
       {choices}
     </>
   );

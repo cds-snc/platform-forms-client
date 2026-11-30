@@ -2,6 +2,7 @@
 import React, { type JSX } from "react";
 import { useField } from "formik";
 import { ErrorMessage } from "@clientComponents/forms";
+import { useFieldError } from "@clientComponents/forms/Form/StructuredErrors";
 import { InputFieldProps } from "@lib/types";
 import { cn } from "@lib/utils";
 import { useCharacterCount } from "@lib/hooks/useCharacterCount";
@@ -20,6 +21,7 @@ export const TextArea = (
     props;
 
   const [field, meta, helpers] = useField(props);
+  const { message } = useFieldError(field.name);
 
   const { updateCharacterError, hasCharacterError, ariaDescribedByIds, CharacterCountDisplay } =
     useCharacterCount({
@@ -41,7 +43,7 @@ export const TextArea = (
   return (
     <>
       <div aria-live={hasCharacterError ? "polite" : undefined}>
-        {meta.error && <ErrorMessage id={errorMessageId}>{meta.error}</ErrorMessage>}
+        {message && <ErrorMessage id={errorMessageId}>{message}</ErrorMessage>}
       </div>
       <textarea
         data-testid="textarea"

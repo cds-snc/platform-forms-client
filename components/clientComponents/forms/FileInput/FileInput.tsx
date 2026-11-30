@@ -6,6 +6,7 @@ import { MAX_FILE_SIZE } from "@root/constants";
 import { cn } from "@lib/utils";
 import { useTranslation } from "@i18n/client";
 import { ErrorMessage } from "@clientComponents/forms";
+import { useFieldError } from "@clientComponents/forms/Form/StructuredErrors";
 import { InputFieldProps } from "@lib/types";
 import { ALLOWED_FILE_TYPES, htmlInputAccept, isMimeTypeValid } from "@gcforms/core";
 import { themes } from "@clientComponents/globals/Buttons/themes";
@@ -31,6 +32,7 @@ import { ResetButton } from "./ResetButton";
 
 export const FileInput = (props: FileInputProps): React.ReactElement => {
   const [field, meta, helpers] = useField(props);
+  const { message } = useFieldError(field.name);
   const { setValue, setError, setTouched } = helpers;
 
   const { id, name, disabled, allowMulti, required, ariaDescribedBy, lang } = props;
@@ -158,7 +160,7 @@ export const FileInput = (props: FileInputProps): React.ReactElement => {
 
   return (
     <>
-      {meta.error && <ErrorMessage id={errorMessageId}>{meta.error}</ErrorMessage>}
+      {message && <ErrorMessage id={errorMessageId}>{message}</ErrorMessage>}
 
       <div className={classes} data-testid="file">
         <div

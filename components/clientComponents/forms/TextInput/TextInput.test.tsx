@@ -2,23 +2,19 @@
  * @vitest-environment jsdom
  */
 import React from "react";
-import { cleanup, render, screen } from "@testing-library/react";
-import { describe, it, expect, afterEach, vi } from "vitest";
+import { cleanup, render as renderComponent, screen } from "@testing-library/react";
+import { describe, it, expect, afterEach } from "vitest";
+import { Formik } from "formik";
 import { GenerateElement } from "@lib/formBuilder";
 import type { FormElement } from "@gcforms/types";
 import { Language } from "@lib/types/form-builder-types";
 
-vi.mock("formik", async () => {
-  const actual = await vi.importActual<typeof import("formik")>("formik");
-  return {
-    ...actual,
-    useField: vi.fn(() => [
-      { field: { value: "" } },
-      { meta: { touched: null, error: null } },
-      { setValue: vi.fn() },
-    ]),
-  };
-});
+const render = (ui: React.ReactElement) =>
+  renderComponent(
+    <Formik initialValues={{ 1: "" }} onSubmit={() => {}}>
+      {ui}
+    </Formik>
+  );
 
 const textInputData = {
   id: 1,
@@ -61,8 +57,8 @@ describe.each([["en"], ["fr"]] as Array<[Language]>)("Generate a text input", (l
     expect(screen.getByText(description)).toBeInTheDocument();
 
     const renderedTextBox = screen.getByRole("textbox");
-  expect(renderedTextBox).toHaveAttribute("aria-required", "true");
-  expect(renderedTextBox).not.toHaveAttribute("required");
+    expect(renderedTextBox).toHaveAttribute("aria-required", "true");
+    expect(renderedTextBox).not.toHaveAttribute("required");
     expect(renderedTextBox).toHaveAccessibleDescription(description);
     expect(screen.queryByTestId("required"))!.toBeInTheDocument();
     expect(screen.getByPlaceholderText(placeholder)).toBeInTheDocument();

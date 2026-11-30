@@ -2,7 +2,7 @@
 import { useCallback } from "react";
 import { useTranslation } from "@i18n/client";
 import { getDescribedByIds, getErrorMessageId } from "@lib/a11yHelpers";
-import { useStructuredErrors } from "@clientComponents/forms/Form/StructuredErrors";
+import { useFieldError } from "@clientComponents/forms/Form/StructuredErrors";
 
 interface UseCharacterCountOptions {
   maxLength?: number;
@@ -27,8 +27,7 @@ export const useCharacterCount = ({
   value,
 }: UseCharacterCountOptions): UseCharacterCountReturn => {
   const { t } = useTranslation("common", { lng: lang });
-  // If we don’t have error codes, show the counter without trying to manage errors
-  const structuredErrors = useStructuredErrors();
+  const { issue, updateCharacterError: updateFieldError } = useFieldError(name);
 
   const getExceededMessage = useCallback(
     (count: number) => t("formElements.characterCount.exceeded", { count }),
@@ -40,9 +39,7 @@ export const useCharacterCount = ({
   const hasCharacterLimit = Boolean(maxLength);
 
   const hasCharacterError =
-    hasCharacterLimit &&
-    remainingCharacters < 0 &&
-    structuredErrors?.getErrorCode(name) === "max-length";
+    hasCharacterLimit && remainingCharacters < 0 && issue?.code === "max-length";
 
   const showRemaining =
     hasCharacterLimit && remainingCharacters < (maxLength ?? 0) * 0.25 && remainingCharacters >= 0;
@@ -50,7 +47,7 @@ export const useCharacterCount = ({
   const showExceeded = hasCharacterLimit && remainingCharacters < 0 && !hasCharacterError;
 
   const updateCharacterError = (nextValue: string) => {
-    if (maxLength) structuredErrors?.updateCharacterError(name, nextValue, maxLength);
+    if (maxLength) updateFieldError(nextValue, maxLength);
   };
 
   const ariaDescribedByIds = useCallback(

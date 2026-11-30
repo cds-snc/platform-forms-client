@@ -25,7 +25,8 @@ import { submitFormValues } from "./submitFormValues";
 import { useFormErrorFocus } from "./useFormErrorFocus";
 import { useIsHydrated } from "./useIsHydrated";
 import { useFormHCaptcha } from "./useFormHCaptcha";
-import { StructuredErrorsContext, useFormattedFormik } from "./StructuredErrors";
+import { FormErrorContext } from "./StructuredErrors";
+import { formatErrors } from "@lib/validation/formatErrors";
 
 /**
  * The main content of the form, handling rendering of status alerts, form body, and submission states.
@@ -55,7 +56,13 @@ const FormContent: React.FC<FormRenderProps> = (props) => {
   // Used to set any values we'd like available during Formik submission.
   useSyncVisibleElementIds();
 
-  const errorList = props.errors ? getErrorList({ ...props, currentGroup }) : null;
+  const errorList = props.errors
+    ? getErrorList({
+        ...props,
+        errors: formatErrors(props.errors, form.elements, language, props.t),
+        currentGroup,
+      })
+    : null;
   const errorId = "gc-form-errors";
   const serverErrorId = `${errorId}-server`;
   const formStatusError = getFormStatusError(
@@ -127,7 +134,7 @@ export const Form: React.FC<FormProps> = (props) => {
     },
   });
 
-  const rawFormik = useFormik<FormikResponses>({
+  const formik = useFormik<FormikResponses>({
     validateOnChange: false,
     validateOnBlur: false,
     enableReinitialize: true, // needed when switching languages
@@ -135,12 +142,6 @@ export const Form: React.FC<FormProps> = (props) => {
     validate: (values) => validateOnSubmit(values, { formRecord: props.formRecord }),
     onSubmit: (values, formikBag) => submitFormValues(values, formikBag, props, captchaControls),
   });
-  const { formik, structuredErrors } = useFormattedFormik(
-    rawFormik,
-    props.formRecord.form.elements,
-    props.language,
-    props.t
-  );
 
   useEffect(() => {
     // Return focus to the submit button if the captcha challenge was cancelled
@@ -151,7 +152,9 @@ export const Form: React.FC<FormProps> = (props) => {
   }, [formik.isSubmitting]);
 
   return (
-    <StructuredErrorsContext.Provider value={structuredErrors}>
+    <FormErrorContext.Provider
+      value={{ elements: props.formRecord.form.elements, language: props.language, t: props.t }}
+    >
       <FormikProvider value={formik}>
         <FormContent
           {...props}
@@ -163,6 +166,6 @@ export const Form: React.FC<FormProps> = (props) => {
           }}
         />
       </FormikProvider>
-    </StructuredErrorsContext.Provider>
+    </FormErrorContext.Provider>
   );
 };

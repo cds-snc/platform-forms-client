@@ -30,7 +30,8 @@ export const getErrorList = (
     formRecord: PublicFormRecord;
     language: Language;
     currentGroup?: string | null;
-  } & FormikProps<Responses>
+    errors: Responses;
+  } & Omit<FormikProps<Responses>, "errors">
 ): JSX.Element | null => {
   if (!props.formRecord?.form || !props.errors) {
     return null;

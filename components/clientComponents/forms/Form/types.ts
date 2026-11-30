@@ -9,6 +9,7 @@ export interface FormProps {
   initialValues?: Responses | undefined;
   language: Language;
   isPreview?: boolean;
+  // validateForm returns structured errors; translate them only when displaying messages.
   renderSubmit?: ({
     validateForm,
     fallBack,
