@@ -123,7 +123,7 @@ describe("describeTemplateProblem", () => {
 
   it.each([
     ["en", "Remove or change duplicate options."],
-    ["fr", "Supprimez ou modifiez les options en double."],
+    ["fr", "Supprimer ou modifier les options en double."],
   ])("renders the complete translated message in %s", (language, expected) => {
     const { t } = createTranslationMocks().useTranslation("form-builder", { lng: language });
 

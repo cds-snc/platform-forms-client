@@ -125,7 +125,7 @@ describe("<InputFeedback />", () => {
       await expect.element(input).toHaveAttribute("aria-invalid", "true");
       await expect
         .element(input)
-        .toHaveAccessibleDescription("A required value is missing from This question.");
+        .toHaveAccessibleDescription("Enter all parts for this question");
       await toggle.click();
       await expect.element(input).not.toHaveAttribute("aria-invalid", "true");
       await toggle.click();
@@ -340,7 +340,7 @@ describe("<InputFeedback />", () => {
       await load.click();
       const option2 = page.getByPlaceholder("Option 2", { exact: true });
       await userEvent.fill(option2, "A");
-      const message = "This choice already exists. Enter a different choice.";
+      const message = "Duplicates other option. Remove or change.";
       await expect.element(option2).toHaveFocus();
       await expect.element(option2).toHaveAccessibleDescription(message);
       await expect.element(option2).toHaveAttribute("aria-invalid", "true");
@@ -695,7 +695,7 @@ describe("<InputFeedback />", () => {
     await expect.element(second).toHaveAttribute("aria-invalid", "true");
     await expect.element(third).not.toHaveAttribute("aria-invalid", "true");
     await expect
-      .element(page.getByText("This choice already exists. Enter a different choice.").first())
+      .element(page.getByText("Duplicates other option. Remove or change.").first())
       .toBeVisible();
     await userEvent.fill(second, "b");
     await expect.element(first).not.toHaveAttribute("aria-invalid", "true");
@@ -790,7 +790,7 @@ describe("<InputFeedback />", () => {
       await renderWithStore(<Example />);
       await page.getByRole("button", { name: "Load duplicates", exact: true }).click();
       const input = page.getByRole("textbox", { name: "First English choice", exact: true });
-      const warning = "This choice already exists. Enter a different choice.";
+      const warning = "Duplicates other option. Remove or change.";
       await expect.element(input).toHaveAccessibleDescription(warning);
       await page.getByRole("button", { name: "Show local feedback", exact: true }).click();
       await expect.element(input).toHaveAccessibleDescription("Independent local error.");
