@@ -101,7 +101,7 @@ export const SearchSelector = <T,>({
             ref={displayButtonRef}
             type="button"
             className={cn(
-              "flex w-full items-start gap-3 rounded bg-transparent px-2 py-2 text-left focus:ring-2 focus:ring-blue-200 focus:outline-none",
+              "flex w-full items-start gap-3 rounded bg-transparent px-2 py-2 text-left focus:ring-2 focus:ring-indigo-700 focus:outline-none",
               selectedItem ? "hover:bg-slate-50" : "text-slate-500"
             )}
             onClick={() => {
@@ -126,7 +126,7 @@ export const SearchSelector = <T,>({
           <input
             {...inputProps}
             className={cn(
-              "text-black-default w-full rounded border-2 border-indigo-700 bg-white py-2 pr-3 focus:ring-2 focus:ring-blue-200 focus:outline-none",
+              "text-black-default w-full rounded border-1 border-slate-500 bg-white py-2 pr-3 focus:border-2 focus:border-indigo-700 focus:outline-none",
               leadingIcon ? "pl-11" : "px-3"
             )}
             placeholder={placeholder}
