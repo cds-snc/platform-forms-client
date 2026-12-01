@@ -1,8 +1,12 @@
 # Changelog
 
-## [3.0.12] - 2026-11-30
+## [3.0.12] - 2026-12-01
 
 - Update form validation to use error codes
+
+## [3.0.12] - 2026-11-26
+
+-Add helpers for word counts.
 
 ## [3.0.11] - 2026-11-26
 

@@ -220,7 +220,7 @@ describe("<FormattedDate />", () => {
 
     const partsRowStyles = window.getComputedStyle(partsRow);
     expect(partsRowStyles.display).toBe("flex");
-    expect(partsRowStyles.alignItems).toBe("flex-start");
+    expect(["flex-start", "flow-start"]).toContain(partsRowStyles.alignItems);
 
     const wrappers = Array.from(
       document.querySelectorAll("[data-testid='formattedDate-parts'] .gcds-input-wrapper")

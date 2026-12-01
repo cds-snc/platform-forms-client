@@ -8,6 +8,7 @@ import {
 } from "@gcforms/types";
 
 import { isInputTooLong, inputLengthOverLimit } from "./text";
+// import { isInputTooLong, inputLengthOverLimit, isWordCountTooHigh } from "./text";
 import { isValidDate } from "./date";
 import { getRegexByType } from "./regex";
 import { isFileExtensionValid, isIndividualFileSizeValid, MAX_FILE_SIZE } from "./file";
@@ -127,10 +128,12 @@ export const isFieldResponseValid = (
       const typedValue = String(value).trim();
       if (validator.required && !typedValue) return { code: "required" };
       if (validator.maxLength && (value as string).length > validator.maxLength)
+        // if (validator.maxWords && isWordCountTooHigh(String(value), validator.maxWords))
         return {
           code: "max-length",
           count: (value as string).length - validator.maxLength,
         };
+      // return t("input-validation.too-many-words");
       break;
     }
     case FormElementTypes.checkbox: {
