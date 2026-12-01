@@ -76,7 +76,34 @@ export const incrementSubElementId = (subElements: FormElement[], elId: number) 
   return ids[ids.length - 1] + 1;
 };
 
-export const getSchemaFromState = (state: TemplateStoreState) => {
+export const sortByLayout = ({
+  layout,
+  elements,
+}: {
+  layout: number[];
+  elements: FormElement[];
+}) => {
+  return [...elements].sort((a, b) => {
+    return layout.indexOf(a.id) - layout.indexOf(b.id);
+  });
+};
+
+export const sortByGroups = ({
+  form,
+  elements,
+}: {
+  form: FormProperties;
+  elements: FormElement[];
+}) => {
+  if (!form.groups) {
+    return sortByLayout({ layout: form.layout, elements: elements });
+  }
+
+  const layout = getLayoutFromGroups(form, form.groups);
+  return sortByLayout({ layout, elements });
+};
+
+export const getSchemaFromState = (state: Pick<TemplateStoreState, "form">) => {
   const {
     form: {
       schemaVersion,
