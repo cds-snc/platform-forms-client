@@ -26,7 +26,7 @@ export const inputLengthOverLimit = (inputField: string, maxCharacters = inputLi
 /**
  * Used to calculate the number of words a form input field has.
  * @param inputField form input field. e.g. input, textarea, checkbox, radio, etc.
- * @returns number of words in the input field. Returns 0 if the input is empty or not a string.
+ * @returns number of words in the input field. Returns 0 if the input is empty or not a string.  
  */
 export const wordCount = (inputField: string): number => {
   if (typeof inputField !== "string" || !inputField.trim()) {
