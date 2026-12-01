@@ -1,19 +1,21 @@
 "use client";
 import React, { useCallback, useEffect, useId, useState } from "react";
-import { Dialog, useDialogRef } from "@formBuilder/components/shared/Dialog";
+import { useRouter } from "next/navigation";
 import { useTranslation } from "@i18n/client";
-import { useCustomEvent } from "@lib/hooks/useCustomEvent";
+import Markdown from "markdown-to-jsx/react";
+
+import { Dialog, useDialogRef } from "@formBuilder/components/shared/Dialog";
+import { useTemplateContext } from "@lib/hooks/form-builder/useTemplateContext";
 import { useTemplateStore } from "@lib/store/useTemplateStore";
+import { useCustomEvent } from "@lib/hooks/useCustomEvent";
 import { RulesForm } from "./RulesForm";
 import { useTreeRef } from "@formBuilder/components/shared/right-panel/headless-treeview/provider/TreeRefProvider";
-import { useRouter } from "next/navigation";
 import { FormElementWithIndex } from "@lib/types/form-builder-types";
 import { Button } from "@clientComponents/globals/Buttons/Button";
 import { type ChoiceRule } from "@gcforms/types";
 import { choiceRulesToConditonalRules, cleanChoiceIdsFromRules } from "@gcforms/core";
 import { getPathString } from "@lib/utils/form-builder/getPath";
 import { useRefsContext } from "@formBuilder/[id]/edit/components/RefsContext";
-import Markdown from "markdown-to-jsx/react";
 
 type RulesDialogEventDetails = {
   mode: "add" | "edit";
@@ -31,6 +33,11 @@ export const RulesDialog = () => {
   const { togglePanel } = useTreeRef();
   const router = useRouter();
   const { refs } = useRefsContext();
+
+  const { saveDraftIfNeeded } = useTemplateContext();
+  const { setChangeKey } = useTemplateStore((s) => ({
+    setChangeKey: s.setChangeKey,
+  }));
 
   const [mode, setMode] = React.useState<"add" | "edit">("add");
   const [item, setItem] = React.useState<FormElementWithIndex | undefined>(undefined);
@@ -106,7 +113,10 @@ export const RulesDialog = () => {
     };
   });
 
-  const handleClose = () => {
+  const handleClose = async () => {
+    await saveDraftIfNeeded();
+    setChangeKey(String(new Date().getTime()));
+
     dialog.current?.close();
     setIsOpen(false);
   };
