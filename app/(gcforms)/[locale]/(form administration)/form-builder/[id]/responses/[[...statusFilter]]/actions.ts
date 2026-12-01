@@ -34,14 +34,9 @@ import { logMessage } from "@lib/logger";
 import { AuthenticatedAction } from "@lib/actions";
 import { FormBuilderError } from "./exceptions";
 import { FormProperties } from "@lib/types";
-import { getLayoutFromGroups } from "@lib/utils/form-builder/groupedFormHelpers";
-import { orderGroups } from "@lib/utils/form-builder/orderUsingGroupsLayout";
-import { formHasGroups } from "@lib/utils/form-builder/formHasGroups";
+import { formHasGroups, getLayoutFromGroups, mapAnswers, orderGroups } from "@gcforms/core";
 import { traceFunction } from "@lib/otel";
-import { mapAnswers } from "@lib/responses/mapper/mapAnswers";
 import type { Response } from "@gcforms/types";
-import { FeatureFlags } from "@lib/cache/types";
-import { featureFlagAllowedForUser } from "@lib/userFeatureFlags";
 import { getFormSubmissionAttachmentDownloadLink } from "@lib/vault/getFormSubmissionAttachmentDownloadLink";
 import { FormElement, FormElementTypes } from "@gcforms/types";
 import { getResponseAttachmentFilenameMapping } from "@lib/responseDownloadFormats/attachments";
@@ -265,31 +260,24 @@ export const getSubmissionsByFormat = AuthenticatedAction(
           );
         }
 
-        const fileUploadEnabled = await featureFlagAllowedForUser(
-          session.user.id,
-          FeatureFlags.fileUpload
-        );
         // Mint links only for the current queue item, not for every selected response up front.
-        const attachments =
-          fileUploadEnabled && includeAttachments
-            ? (
-                await Promise.all(
-                  queryResult.map(async (item) => ({
-                    responseId: item.name,
-                    attachments: await Promise.all(
-                      (item.fileAttachments ?? []).map(async (attachment) => ({
-                        id: attachment.id,
-                        name: attachment.name,
-                        downloadLink: await getFormSubmissionAttachmentDownloadLink(
-                          attachment.path
-                        ),
-                        isPotentiallyMalicious: attachment.isPotentiallyMalicious,
-                      }))
-                    ),
-                  }))
-                )
-              ).filter((group) => group.attachments.length > 0)
-            : [];
+        const attachments = includeAttachments
+          ? (
+              await Promise.all(
+                queryResult.map(async (item) => ({
+                  responseId: item.name,
+                  attachments: await Promise.all(
+                    (item.fileAttachments ?? []).map(async (attachment) => ({
+                      id: attachment.id,
+                      name: attachment.name,
+                      downloadLink: await getFormSubmissionAttachmentDownloadLink(attachment.path),
+                      isPotentiallyMalicious: attachment.isPotentiallyMalicious,
+                    }))
+                  ),
+                }))
+              )
+            ).filter((group) => group.attachments.length > 0)
+          : [];
 
         // Get responses into a ResponseSubmission array containing questions and answers that can be easily transformed
         const responses = queryResult

@@ -1,4 +1,5 @@
 {
+  "schemaVersionBadge": "Schéma v{{version}}",
   "element": {
     "copy": {
       "text": "Copier l'élément",
@@ -200,13 +201,7 @@
       "title": "Téléverseur de fichier"
     },
     "fileInputDefault": {
-      "text1": "Un moyen d'ajouter de la documentation à l'appui. Chaque fichier peut avoir une taille maximale de 10 Mo. Les fichiers peuvent être au format PDF, Word, Excel, CSV, PNG, JPG ou TXT.",
-      "text1x": "⚠️ Vous devez",
-      "text2": "avoir une clé API configurée pour la récupération des données",
-      "text3": "afin d'utiliser cet élément."
-    },
-    "fileInputWithApi": {
-      "description": "Un moyen d'ajouter de la documentation à l'appui. Chaque fichier peut avoir une taille maximale de 10 Mo. Les fichiers peuvent être au format PDF, Word, Excel, CSV, PNG, JPG ou TXT."
+      "text1": "Un moyen d'ajouter de la documentation à l'appui. Chaque fichier peut avoir une taille maximale de 10 Mo. Les fichiers peuvent être au format PDF, Word, Excel, CSV, PNG, JPG ou TXT."
     },
     "firstMiddleLastName": {
       "whatIsYourName": "Quel est votre nom?",
@@ -385,12 +380,20 @@
     "text1": "Par défaut, la signature du gouvernement du Canada apparaît sur les formulaires publiés."
   },
   "cancel": "Annuler  ",
-  "characterLimitDescription": "N'utilisez une limite de caractères que lorsqu'il existe une bonne raison de limiter le nombre de caractères que les utilisateur·rice·s peuvent entrer.",
+  "characterLimitDescription": "GC Forms limite les champs à 10 000 caractères. N'utilisez une limite de caractères plus basse que lorsqu'il existe une bonne raison de limiter le nombre de caractères que les utilisateur·rice·s peuvent entrer.",
   "characterLimitWhenToUse": {
     "text1": "Des preuves que les utilisateur·rice·s sont susceptibles de saisir plus d'informations qu'ils n'en ont besoin.",
     "text2": "Une raison légale ou technique qui fait qu'une entrée ne doit pas dépasser un certain nombre de caractères.",
     "text3": "Si vos utilisateur·rice·s atteignent constamment à la limite de caractères imposée par le backend de votre service, essayez d'augmenter la limite plutôt que d'utiliser un nombre de caractères.",
+    "text4": "Vous ne pouvez utiliser qu’une limite de caractères ou une limite de mots, pas les deux.",
     "title": "Raisons pour la limite de caractères"
+  },
+  "wordLimitWhenToUse": {
+    "text1": "Des preuves que les utilisateur·rice·s sont susceptibles de saisir plus d'informations qu'ils n'en ont besoin.",
+    "text2": "Une raison légale ou technique qui fait qu'une entrée ne doit pas dépasser un certain nombre de mots.",
+    "text3": "Si vos utilisateur·rice·s atteignent constamment la limite de mots imposée par le backend de votre service, essayez d'augmenter la limite plutôt que d'utiliser un nombre de mots.",
+    "text4": "Vous ne pouvez utiliser qu’une limite de caractères ou une limite de mots, pas les deux.",
+    "title": "Raisons pour la limite de mots"
   },
   "checkboxes": "Cases à cocher",
   "close": "Fermer",
@@ -743,8 +746,6 @@
   "gcFormsStart": "Créer",
   "gcFormsTest": "Tester",
   "gcFormsTranslate": "Traductions",
-  "hasFileInputAndApiDelivery": "Récupération des réponses à partir du point de terminaison API",
-  "hasFileInputAndApiDeliveryNote": "Clé API obligatoire lors de l'utilisation du téléverseur de fichiers",
   "ifYouAreExperiencingProblems": "Si vous rencontrez des problèmes avec votre formulaire publié, <a href=\"/fr/support\" target=\"_blank\">veuillez contacter l’équipe de soutien.</a>.",
   "incomplete": "Incomplet",
   "inputDescription": "Texte explicatif",
@@ -764,7 +765,10 @@
     "includeProvincialTerritorial": "Inclure les provinces et les territoires"
   },
   "maxCharacterLength": "Longueur maximale des caractères :",
+  "maxWordLength": "Longueur maximale des mots :",
   "maximumCharacterLength": "Longueur maximale des caractères",
+  "maximumWordCount": "Nombre maximum de mots",
+  "maximumWordCountDescription": "Définissez le nombre maximum de mots que vos utilisateur·rice·s peuvent saisir pour cette question.",
   "maxNumberOfRows": {
     "description": "Définissez la limite supérieure du nombre d'entrées que vos utilisateur·rice·s peuvent fournir pour cette question.",
     "label": "Nombre maximum de réponses"
@@ -822,8 +826,8 @@
     }
   },
   "moreOptions": "Plus d'options  ",
-  "moveDown": "Déplacer vers le bas ",
-  "moveUp": "Déplacer vers le haut ",
+  "moveDown": "Descendre ",
+  "moveUp": "Monter ",
   "navLabelEditor": "Navigation de l’onglet modifier",
   "navLabelFormBuilder": "Navigation de Formulaires GC",
   "numericField": "Nombre",
@@ -833,6 +837,13 @@
   "pagePreview": "Prévisualiser",
   "pageSettings": "Paramètres",
   "pageText": "Texte de page",
+  "questionSearch": {
+    "change": "Changer",
+    "changeQuestion": "Changer de question",
+    "label": "Trouver une question",
+    "placeholder": "Rechercher des questions",
+    "noResults": "Aucune question trouvée"
+  },
   "paragraph": "Réponse longue",
   "phoneNumber": "Numéro de téléphone",
   "placeHolderFormTitle": "Titre du formulaire",
@@ -859,6 +870,28 @@
   "publishingRemovesTestResponses": "La publication supprime les réponses test.",
   "publishingRemovesTestResponsesDescription": "Toutes les réponses antérieures seront supprimées du système.",
   "publishYourForm": "Publier votre formulaire",
+  "validationProblems": {
+    "title": "Modifier avant d'enregistrer ou de publier",
+    "notice": "Ajustez ces éléments du formulaire :",
+    "show": "Afficher",
+    "hide": "Masquer",
+    "saveBlocked": "Non enregistré"
+  },
+  "migrationProblems": {
+    "title": "Nous mettons continuellement à jour Formulaires GC",
+    "notice": "Votre formulaire peut se mettre à jour automatiquement vers la dernière version si vous modifiez les éléments suivants :",
+    "show": "Afficher",
+    "hide": "Masquer",
+    "untitled": "Saisir une question",
+    "duplicateChoices": "Supprimer ou modifier les options en double.",
+    "duplicateRules": "Supprimez ou modifiez les règles en double.",
+    "emptyList": "Ajouter au moins une entrée.",
+    "tooMany": "Supprimer certaines options.",
+    "invalidFormat": "Examiner ou mettre à jour l'élément de formulaire.",
+    "required": "Saisissez toutes les parties de cette question",
+    "invalid": "Ajustez la question : {{detail}}.",
+    "cannotUpgrade": "Problème inconnu : supprimez et saisir la question à nouveau."
+  },
   "publishYourFormInstructions": {
     "settings": "Paramètres",
     "classification": "Classification des données ",
@@ -925,6 +958,10 @@
     }
   },
   "question": "Question",
+  "questionRequired": "Saisissez une question.",
+  "formTitleRequired": "Saisissez un titre de formulaire.",
+  "choiceRequired": "Saisissez un choix.",
+  "duplicateChoice": "Doublon d'une autre option. Supprimez ou modifiez.",
   "questions": "Questions",
   "questionSet": {
     "addAnother": {
@@ -1028,7 +1065,6 @@
         "cautionTitle": "Attention :",
         "cautionText": "La suppression de cette clé API ne peut être annulée. Supprimer la clé interrompt définitivement la livraison de réponses à tous les systèmes intégrés. Vous devrez créer une nouvelle clé et l'ajouter à votre intégration pour relancer la livraison à partir de l'API.",
         "stopText": "<strong>Pour arrêter les soumissions</strong> à ce formulaire de façon temporaire, veuillez considérer",
-        "fileUploadText": "⚠️ En supprimant la clé API, vous changerez votre méthode de livraison et pourriez entraîner la perte des fichiers joints aux soumissions de formulaires.Pour récupérer tous les fichiers qui font partie des soumissions, créez une nouvelle clé API et configurez votre intégration.",
         "stopText1": "la fermeture du formulaire",
         "stopText2": " à la place.",
         "cancelButton": "Annuler",
@@ -1718,7 +1754,7 @@
     "toggleOff": "Désactivé",
     "toggleDescription": {
       "text1": "Reprendre le remplissage d'un formulaire en cours",
-      "text2": "Cela permet aux utilisateur·rice·s de prendre une pause et de compléter le formulaire plus tard. Les personnes qui remplissent le formulaire peuvent également obtenir une copie de leurs réponses une fois le formulaire soumis."
+      "text2": "Cela permet aux utilisateur·rice·s de prendre une pause et de compléter le formulaire plus tard."
     },
     "a11yDescription": "Sauvegarder les réponses en cours et reprendre le formulaire plus tard",
     "saveButton": "Enregistrer"
@@ -1747,9 +1783,6 @@
   "pilot": {
     "tag": "Pilote :",
     "text": "Fonctionnalité à l'essai"
-  },
-  "fileUploadApiWarning": {
-    "text": "La méthode de livraison n'est pas configurée sur API. Générez une clé API pour permettre le téléchargement de fichiers et la récupération des données de réponse via l'API."
   },
   "publishViewEdit": {
     "title": "Mettre à jour un formulaire publié",

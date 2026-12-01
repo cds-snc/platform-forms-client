@@ -1,5 +1,27 @@
 # Changelog
 
+## [3.0.12] - 2026-11-26
+
+-Add helpers for word counts.
+
+- Export response answer ordering utilities from `@gcforms/core`
+
+## [3.0.10] - 2026-11-26
+
+- Move response answer mapping and formatting utilities into `@gcforms/core`
+
+## [3.0.9] - 2026-11-25
+
+- Export common template group and layout utilities from `@gcforms/core`
+
+## [3.0.8] - 2026-11-12
+
+- Updates validation content for some error cases
+
+## [3.0.7] - 2026-11-12
+
+- Add helper for calculaction of maximum character count.
+
 ## [3.0.6] - 2026-11-02
 
 - Updates _forms.scss class `gc-file-input` to have no bottom margin 

@@ -1,4 +1,5 @@
 {
+  "schemaVersionBadge": "Schema v{{version}}",
   "element": {
     "copyButton": {
       "text": "Copy element",
@@ -200,13 +201,7 @@
       "title": "File upload"
     },
     "fileInputDefault": {
-      "text1": "A way to add supporting documentation. Each file can be up to 10 MB in size. Files can be in PDF, Word, Excel, CSV, PNG, JPG, or TXT format.",
-      "text1x": "⚠️ You must",
-      "text2": "have an API key configured for data retrieval",
-      "text3": "to use this form element."
-    },
-    "fileInputWithApi": {
-      "description": "A way to add supporting documentation. Each file can be up to 10 MB in size. Files can be in PDF, Word, Excel, CSV, PNG, JPG, or TXT format."
+      "text1": "A way to add supporting documentation. Each file can be up to 10 MB in size. Files can be in PDF, Word, Excel, CSV, PNG, JPG, or TXT format."
     },
     "firstMiddleLastName": {
       "whatIsYourName": "What is your name?",
@@ -385,12 +380,20 @@
     "text1": "By default, published forms display the Government of Canada signature."
   },
   "cancel": "Cancel",
-  "characterLimitDescription": "Only use a character limit when there is a good reason for limiting the number of characters users can enter.",
+  "characterLimitDescription": "GC Forms limits fields to 10,000 characters. Only use a lower character limit when there is a good reason for limiting the number of characters users can enter.",
   "characterLimitWhenToUse": {
     "text1": "Evidence that users are likely to enter more information than they need to.",
     "text2": "A legal or technical reason that means an entry must be no more than a certain number of characters.",
     "text3": "If your users keep hitting the character limit imposed by the backend of your service then try to increase the limit rather than use a character count.",
+    "text4": "You can only use a character limit or word limit, not both.",
     "title": "Reasons for using a character limit"
+  },
+  "wordLimitWhenToUse": {
+    "text1": "Evidence that users are likely to enter more information than they need to.",
+    "text2": "A legal or technical reason that means an entry must be no more than a certain number of words.",
+    "text3": "If your users keep hitting the word limit imposed by the backend of your service then try to increase the limit rather than use a word count.",
+    "text4": "You can only use a character limit or word limit, not both.",
+    "title": "Reasons for using a word limit"
   },
   "checkboxes": "Checkboxes",
   "close": "Close",
@@ -743,8 +746,6 @@
   "gcFormsStart": "Create new",
   "gcFormsTest": "Test",
   "gcFormsTranslate": "Translations",
-  "hasFileInputAndApiDelivery": "Retrieving responses from API endpoint",
-  "hasFileInputAndApiDeliveryNote": "API key required when using file upload",
   "ifYouAreExperiencingProblems": "If you are experiencing any problems with your published form, please <a href=\"/en/support\" target=\"_blank\">contact support</a>.",
   "incomplete": "Incomplete",
   "inputDescription": "Hint text",
@@ -764,7 +765,10 @@
     "includeProvincialTerritorial": "Include provinces and territories"
   },
   "maxCharacterLength": "Max character length: ",
+  "maxWordLength": "Max word length: ",
   "maximumCharacterLength": "Maximum character length",
+  "maximumWordCount": "Maximum word count",
+  "maximumWordCountDescription": "Set the maximum number of words your users can enter for this question.",
   "maxNumberOfRows": {
     "description": "Set the upper limit for the number of entries your users can provide for this question.",
     "label": "Maximum number of answers"
@@ -833,6 +837,13 @@
   "pagePreview": "Preview",
   "pageSettings": "Settings",
   "pageText": "Page text",
+  "questionSearch": {
+    "change": "Change",
+    "changeQuestion": "Change question",
+    "label": "Find a question",
+    "placeholder": "Search questions",
+    "noResults": "No questions found"
+  },
   "paragraph": "Long answer",
   "phoneNumber": "Phone number",
   "placeHolderFormTitle": "Form title",
@@ -859,6 +870,28 @@
   "publishingRemovesTestResponses": "Publishing removes test responses.",
   "publishingRemovesTestResponsesDescription": "Any prior responses will be removed from the system.",
   "publishYourForm": "Publish your form",
+  "validationProblems": {
+    "title": "Edit before saving or publishing",
+    "notice": "Adjust these form elements:",
+    "show": "Show",
+    "hide": "Hide",
+    "saveBlocked": "Not saved"
+  },
+  "migrationProblems": {
+    "title": "We continuously update GC Forms",
+    "notice": "Your form can automatically update to the latest version if you change the following items:",
+    "show": "Show",
+    "hide": "Hide",
+    "untitled": "Enter a question",
+    "duplicateChoices": "Remove or change duplicate options.",
+    "duplicateRules": "Remove or change duplicate rules.",
+    "emptyList": "Add at least one entry.",
+    "tooMany": "Remove some options.",
+    "invalidFormat": "Review or update form element.",
+    "required": "Enter all parts for this question",
+    "invalid": "Adjust question: {{detail}}.",
+    "cannotUpgrade": "Unknown problem: delete and re-enter this question."
+  },
   "publishYourFormInstructions": {
     "settings": "Settings",
     "classification": "Data classification",
@@ -925,6 +958,10 @@
     }
   },
   "question": "Question",
+  "questionRequired": "Enter a question.",
+  "formTitleRequired": "Enter a form title.",
+  "choiceRequired": "Enter a choice.",
+  "duplicateChoice": "Duplicates other option. Remove or change.",
   "questions": "Questions",
   "questionSet": {
     "addAnother": {
@@ -1022,7 +1059,6 @@
         "cautionTitle": "Caution:",
         "cautionText": "Deleting this API key cannot be undone. Deletion will permanently stop the delivery of responses to all integrated systems. You'll need to create a new key and add it to your integration to restart API delivery.",
         "stopText": "<strong>To temporarily stop submissions</strong> to this form consider",
-        "fileUploadText": "⚠️ Deleting the API key will switch your delivery method and may result in the loss of files attached to form submissions. To retrieve all files that are part of submissions, create a new API key and set up your integration.",
         "stopText1": "closing the form",
         "stopText2": " instead.",
         "cancelButton": "Cancel",
@@ -1709,7 +1745,7 @@
     "toggleOff": "Off",
     "toggleDescription": {
       "text1": "To continue filling out a form in progress",
-      "text2": "This gives users the option to pause and finish filling out a form later. It also provides people filling out a form with a copy of their answers once the form has been submitted."
+      "text2": "This gives users the option to pause and finish filling out a form later."
     },
     "a11yDescription": "Save progress and resume the form later",
     "saveButton": "Save"
@@ -1738,9 +1774,6 @@
   "pilot": {
     "tag": "Pilot:",
     "text": "Trial feature "
-  },
-  "fileUploadApiWarning": {
-    "text": "Delivery method is not set to API. Generate an API key to enable file uploads and retrieval of response data via the API."
   },
   "publishViewEdit": {
     "title": "Update a published form",

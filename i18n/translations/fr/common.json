@@ -80,6 +80,7 @@
     "KB": "Ko",
     "bytes": "octets",
     "error-list": {
+      "entry-question": "Entrée {{count}} - {{question}}",
       "default": "Saisissez une réponse pour : {{question}}",
       "select": "Sélectionnez une option pour : {{question}}",
       "checkbox": "Sélectionnez une ou plusieurs options pour : {{question}}",
@@ -131,6 +132,12 @@
       "remaining_other": "Il vous reste {{count}} caractères.",
       "exceeded_one": "Vous avez dépassé la limite de {{count}} caractère.",
       "exceeded_other": "Vous avez dépassé la limite de {{count}} caractères."
+    },
+    "wordCount": {
+      "remaining_one": "Il vous reste {{count}} mot.",
+      "remaining_other": "Il vous reste {{count}} mots.",
+      "exceeded_one": "Vous avez dépassé la limite de {{count}} mot.",
+      "exceeded_other": "Vous avez dépassé la limite de {{count}} mots."
     }
   },
   "dynamicRow": {
@@ -339,7 +346,8 @@
       "badge": {
         "text": "En cours",
         "lastSaved": "Sauvegardé : le {{day}} {{month}} {{year}}"
-      }
+      },
+      "fileStatus": "en-cours"
     }
   },
   "saveResponse": {
@@ -360,6 +368,7 @@
         "lastSaved": "le {{day}} {{month}} {{year}}",
         "submissionId": "Numéro de référence : {{submissionId}}"
       },
+      "fileStatus": "confirmation",
       "generateHtmlError": {
         "description": "Il y a eu un problème lors de l'enregistrement de vos réponses au formulaire. Le fichier n'a pas pu être téléchargé. Veuillez réessayer plus tard."
       }

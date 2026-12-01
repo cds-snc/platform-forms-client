@@ -60,6 +60,29 @@ export {
 export { isSafeRegex } from "./validation/regex";
 export { isValidRegex } from "./validation/regex";
 export { isNumberInput } from "./utils/isNumberInput";
+export {
+  formHasGroups,
+  getLayoutFromGroups,
+  orderGroups,
+  sortByGroups,
+  sortByLayout,
+  sortGroup,
+} from "./template";
+export {
+  createAnswerObject,
+  createFallbackMappedAnswer,
+  getAnswerAsString,
+  getElementMap,
+  mapAnswers,
+  orderAnswersByTemplate,
+} from "./responses";
+export type {
+  AnswerFormatter,
+  MapAnswersParams,
+  MappedAnswer,
+  RawAnswers,
+  ResponseFilenameMapping,
+} from "./responses";
 export type { AddressValidationError } from "./validation/isValidAddress";
 export {
   isValidAddressSubFieldInvalid,
