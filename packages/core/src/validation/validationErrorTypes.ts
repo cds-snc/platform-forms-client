@@ -4,6 +4,7 @@ export type ValidationError =
   | { code: "all-checkboxes-required" }
   | { code: "input-too-long"; count: number }
   | { code: "max-length"; count: number }
+  | { code: "max-words" }
   | { code: "min-value"; min: number }
   | { code: "max-value"; max: number }
   | { code: "min-digits" }

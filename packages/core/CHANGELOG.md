@@ -1,6 +1,6 @@
 # Changelog
 
-## [3.0.12] - 2026-12-01
+## [3.0.13] - 2026-12-01
 
 - Update form validation to use error codes
 

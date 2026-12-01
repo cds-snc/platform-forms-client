@@ -16,6 +16,7 @@ const validationErrorKeys = {
   "all-checkboxes-required": "input-validation.all-checkboxes-required",
   "input-too-long": "input-validation.too-many-characters",
   "max-length": "formElements.characterCount.exceeded",
+  "max-words": "input-validation.too-many-words",
   "min-value": "input-validation.too-small",
   "max-value": "input-validation.too-large",
   "min-digits": "input-validation.too-few-digits",
