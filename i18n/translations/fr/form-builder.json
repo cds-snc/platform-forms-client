@@ -825,6 +825,13 @@
   "pagePreview": "Prévisualiser",
   "pageSettings": "Paramètres",
   "pageText": "Texte de page",
+  "questionSearch": {
+    "change": "Changer",
+    "changeQuestion": "Changer de question",
+    "label": "Trouver une question",
+    "placeholder": "Rechercher des questions",
+    "noResults": "Aucune question trouvée"
+  },
   "paragraph": "Réponse longue",
   "phoneNumber": "Numéro de téléphone",
   "placeHolderFormTitle": "Titre du formulaire",
