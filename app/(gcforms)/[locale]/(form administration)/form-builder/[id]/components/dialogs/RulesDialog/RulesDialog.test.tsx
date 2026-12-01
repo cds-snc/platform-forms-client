@@ -15,11 +15,17 @@ const mocks = vi.hoisted(() => ({
   close: vi.fn(),
   focus: vi.fn(),
   updateField: vi.fn(),
+  saveDraftIfNeeded: vi.fn(),
+  setChangeKey: vi.fn(),
   rules: [] as ChoiceRule[],
 }));
 
 vi.mock("@lib/hooks/useCustomEvent", () => ({
   useCustomEvent: () => ({ Event: { on: mocks.on, off: mocks.off } }),
+}));
+
+vi.mock("@lib/hooks/form-builder/useTemplateContext", () => ({
+  useTemplateContext: () => ({ saveDraftIfNeeded: mocks.saveDraftIfNeeded }),
 }));
 
 vi.mock("@formBuilder/components/shared/Dialog", () => ({
@@ -66,6 +72,7 @@ vi.mock("@lib/store/useTemplateStore", () => {
         form: { elements: [source, target] },
         getFormElementWithIndexById: () => source,
         updateField: mocks.updateField,
+        setChangeKey: mocks.setChangeKey,
         getId: () => "0000",
       }),
   };
@@ -85,6 +92,7 @@ import { RulesDialog } from "./RulesDialog";
 describe("RulesDialog Save", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.saveDraftIfNeeded.mockResolvedValue({ status: "skipped" });
   });
 
   it.each([
@@ -108,6 +116,8 @@ describe("RulesDialog Save", () => {
     await user.click(screen.getByRole("button", { name: "Save" }));
 
     expect(mocks.updateField).toHaveBeenCalled();
+    expect(mocks.saveDraftIfNeeded).toHaveBeenCalledOnce();
+    expect(mocks.setChangeKey).toHaveBeenCalledWith(expect.any(String));
     expect(trigger).toHaveFocus();
     expect(mocks.focus).not.toHaveBeenCalled();
     expect(mocks.close).toHaveBeenCalledOnce();
