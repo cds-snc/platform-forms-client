@@ -57,7 +57,8 @@ feedback and summaries use those paths rather than parsing validator message tex
 
 Duplicate choice labels show one immediate red inline error using the same message
 before and after blur. The editor checks the language being edited as choices change;
-this feedback does not change schema validation or migration fallback rules. Choice
+version 2 schema validation also checks both languages, regardless of which is being edited.
+Legacy validation and migration fallback rules are unchanged. Choice
 label rows have no decorative checkbox, radio, or numbering prefix.
 
 ### Type reference
@@ -182,6 +183,12 @@ Check that:
 - Choice ordering is `none`, `ascending`, or `descending`.
 
 An inline choice-based question without valid choices is invalid unless its type supports a valid managed-choice source.
+
+The version 2 `choicesArray` schema uses the custom `uniqueChoiceLabels` keyword.
+Use `createTemplateValidator` when validating it, including standalone element branches.
+It rejects identical choice objects and repeated non-empty labels within either language,
+using case-sensitive exact comparison, matching the editor's duplicate-label check.
+Empty translations alone are not duplicates; missing or invalid values are checked separately.
 
 ### Element visibility rules
 
