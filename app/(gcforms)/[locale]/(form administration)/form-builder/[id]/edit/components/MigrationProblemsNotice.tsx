@@ -9,8 +9,10 @@ import { useTemplateStore } from "@lib/store/useTemplateStore";
 import { useMigrationProblemFeedback } from "@lib/store/hooks/useMigrationProblemFeedback";
 import { InfoDetails } from "@formBuilder/components/shared/InfoDetails";
 import {
+  getDuplicateChoiceIndexes,
   getLocalizedLabel,
   getProblemElement,
+  isDuplicateChoicesProblem,
 } from "@lib/templates/schemaVersioning/migrationProblemHelpers";
 import { describeTemplateProblem } from "./describeTemplateProblem";
 import { useGroupStore } from "@lib/groups/useGroupStore";
@@ -53,12 +55,27 @@ const TemplateProblemList = ({ problems }: { problems: TemplateValidationProblem
                   const panel =
                     document.querySelector<HTMLElement>(`[data-id="${element.id}"]`) ??
                     document.getElementById(`element-${element.id}`);
-                  const input =
+
+                  // We need to determine if the problem is related to duplicate choices and focus the appropriate input.
+                  const duplicateChoiceIndex = isDuplicateChoicesProblem(problem)
+                    ? getDuplicateChoiceIndexes(element.properties.choices)[0]
+                    : undefined;
+                  const duplicateChoice =
+                    duplicateChoiceIndex === undefined
+                      ? undefined
+                      : document.getElementById(
+                          `option--${element.id}--${duplicateChoiceIndex + 1}`
+                        );
+
+                  const questionInput =
                     element.type === "richText"
                       ? panel?.querySelector<HTMLElement>("[id^='editor-']")
                       : refs?.current?.[element.id];
+                  // Determine the final input to focus, prioritizing duplicate choice if it exists.
+                  const input = duplicateChoice ?? questionInput;
                   input?.focus();
-                  (panel ?? input)?.scrollIntoView({ block: "center" });
+                  // Scroll the appropriate input into view, prioritizing duplicate choice if it exists.
+                  (duplicateChoice ?? panel ?? input)?.scrollIntoView({ block: "center" });
                 }}
               >
                 {title}

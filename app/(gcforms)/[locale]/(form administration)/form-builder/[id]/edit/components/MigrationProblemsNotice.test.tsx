@@ -225,6 +225,25 @@ describe("MigrationProblemsNotice", () => {
     expect(screen.queryByRole("link")).toBeNull();
   });
 
+  it("focuses and scrolls to the first duplicate option", () => {
+    mock.count = 1;
+    const view = render(
+      <>
+        <MigrationProblemsNotice />
+        <input id="option--1--1" />
+      </>
+    );
+    const option = view.container.querySelector<HTMLInputElement>("#option--1--1")!;
+    option.scrollIntoView = vi.fn();
+
+    fireEvent.click(screen.getByText("Show"));
+    fireEvent.click(screen.getByRole("button", { name: "Province" }));
+
+    expect(option).toHaveFocus();
+    expect(option.scrollIntoView).toHaveBeenCalledWith({ block: "center" });
+    expect(mock.focus).not.toHaveBeenCalled();
+  });
+
   it("uses the containing element's page for a repeating-set question", () => {
     mock.count = 1;
     mock.path = "elements[0].properties.subElements[0].properties.choices";
