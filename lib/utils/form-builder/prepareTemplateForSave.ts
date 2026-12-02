@@ -7,7 +7,7 @@ import { autoFlowFormIfPossible } from "./autoFlowFormIfPossible";
 /** Prepare the same candidate for saving and live validation without modifying editor state. */
 export const prepareTemplateForSave = (
   form: FormProperties,
-  options: { logFailure?: boolean } = {}
+  options: { logFailure?: boolean; templateId?: string } = {}
 ): FormProperties => {
   const candidate = structuredClone(form);
   const normalized = autoFlowFormIfPossible({
