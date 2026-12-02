@@ -387,7 +387,7 @@ describe("useTemplateContext saveDraft concurrency", () => {
   });
 
   it.each([0, 1, 2])(
-    "only blocks duplicate choices when the draft uses strict validation (version %i)",
+    "only blocks French-only duplicate choices when the draft uses strict validation (version %i)",
     async (schemaVersion) => {
       const form: FormProperties = {
         ...structuredClone(navigationFocus),
@@ -402,7 +402,7 @@ describe("useTemplateContext saveDraft concurrency", () => {
               validation: { required: false },
               choices: [
                 { en: "Ontario", fr: "Ontario" },
-                { en: "Ontario", fr: "Ontario" },
+                { en: "Ontario 2", fr: "Ontario" },
               ],
             },
           },
