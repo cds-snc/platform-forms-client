@@ -150,8 +150,12 @@
 
   .form-builder-dropdown {
     background-image: url("../public/img/form-builder-arrow-down.svg");
-    @apply appearance-none bg-no-repeat;
+    @apply appearance-none border-1 border-slate-500 bg-no-repeat;
     background-position: center right 5px;
+
+    &:focus {
+      @apply border-2 border-indigo-700;
+    }
   }
 }
 

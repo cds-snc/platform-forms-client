@@ -266,11 +266,18 @@
           },
           {
             "id": 11,
-            "type": "attestation",
+            "type": "checkbox",
             "properties": {
-              "titleEn": "I confirm this information is accurate.",
-              "titleFr": "Je confirme que ces renseignements sont exacts.",
-              "validation": { "all": true }
+              "titleEn": "I agree to:",
+              "titleFr": "J'accepte :",
+              "validation": { "required": true, "all": true },
+              "choices": [
+                { "en": "Condition 1", "fr": "Condition 1" },
+                { "en": "Condition 2", "fr": "Condition 2" },
+                { "en": "Condition 3", "fr": "Condition 3" }
+              ],
+              "descriptionEn": "",
+              "descriptionFr": ""
             }
           },
           {
@@ -526,7 +533,6 @@
             "fileInput",
             "dynamicRow",
             "richText",
-            "attestation",
             "combobox",
             "addressComplete",
             "formattedDate",
@@ -723,7 +729,7 @@
                   "type": "string"
                 },
                 "all": {
-                  "description": "Used only for checkboxes, ignored on other elements. When set to true, this will require that all checkboxes be selected. Used typically for the attestation section.",
+                  "description": "Used only for checkboxes, ignored on other elements. When set to true, this will require that all checkboxes be selected. Used for attestations.",
                   "type": "boolean"
                 }
               },
@@ -783,7 +789,7 @@
       "type": "array",
       "minItems": 1,
       "maxItems": 400,
-      "uniqueItems": true,
+      "uniqueChoiceLabels": true,
       "items": {
         "type": "object",
         "properties": {
@@ -822,13 +828,27 @@
       "required": ["required"],
       "additionalProperties": false
     },
-    "validationAttestation": {
+    "validationCheckbox": {
+      "description": "Checkbox validation supports requiring every checkbox in the group.",
       "type": "object",
       "properties": {
+        "required": { "type": "boolean" },
         "all": { "type": "boolean" }
       },
-      "required": ["all"],
+      "required": ["required"],
       "additionalProperties": false
+    },
+    "validationTextAreaInput": {
+      "type": "object",
+      "properties": {
+        "required": { "type": "boolean" },
+        "maxLength": { "type": "integer", "minimum": 1 },
+        "maxWords": { "type": "integer", "minimum": 1 },
+        "regex": { "type": "string" }
+      },
+      "required": ["required"],
+      "additionalProperties": false,
+      "not": { "required": ["maxLength", "maxWords"] }
     },
     "validationTextInput": {
       "type": "object",
@@ -899,7 +919,9 @@
                   "propertyNames": {
                     "pattern": "^(?:questionId|tags|titleEn|titleFr|placeholderEn|placeholderFr|descriptionEn|descriptionFr|conditionalRules|validation)$"
                   },
-                  "properties": { "validation": { "$ref": "#/definitions/validationTextInput" } },
+                  "properties": {
+                    "validation": { "$ref": "#/definitions/validationTextAreaInput" }
+                  },
                   "required": ["validation"]
                 }
               ]
@@ -1001,7 +1023,7 @@
                     "pattern": "^(?:questionId|tags|titleEn|titleFr|descriptionEn|descriptionFr|conditionalRules|validation|choices)$"
                   },
                   "properties": {
-                    "validation": { "$ref": "#/definitions/validationSimple" },
+                    "validation": { "$ref": "#/definitions/validationCheckbox" },
                     "choices": { "$ref": "#/definitions/choicesArray" }
                   },
                   "required": ["validation", "choices"]
@@ -1146,30 +1168,6 @@
                   "propertyNames": {
                     "pattern": "^(?:descriptionEn|descriptionFr|conditionalRules)$"
                   }
-                }
-              ]
-            }
-          },
-          "required": ["id", "type", "properties"]
-        },
-        {
-          "type": "object",
-          "properties": {
-            "id": { "type": "integer", "minimum": 1 },
-            "uuid": { "type": "string", "format": "uuid" },
-            "type": { "const": "attestation" },
-            "properties": {
-              "allOf": [
-                { "$ref": "#/definitions/elementCommonProperties" },
-                {
-                  "type": "object",
-                  "propertyNames": {
-                    "pattern": "^(?:questionId|tags|titleEn|titleFr|descriptionEn|descriptionFr|conditionalRules|validation)$"
-                  },
-                  "properties": {
-                    "validation": { "$ref": "#/definitions/validationAttestation" }
-                  },
-                  "required": ["validation"]
                 }
               ]
             }

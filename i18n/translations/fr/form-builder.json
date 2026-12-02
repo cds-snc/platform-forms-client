@@ -1,4 +1,5 @@
 {
+  "schemaVersionBadge": "Schéma v{{version}}",
   "element": {
     "copy": {
       "text": "Copier l'élément",
@@ -384,7 +385,15 @@
     "text1": "Des preuves que les utilisateur·rice·s sont susceptibles de saisir plus d'informations qu'ils n'en ont besoin.",
     "text2": "Une raison légale ou technique qui fait qu'une entrée ne doit pas dépasser un certain nombre de caractères.",
     "text3": "Si vos utilisateur·rice·s atteignent constamment à la limite de caractères imposée par le backend de votre service, essayez d'augmenter la limite plutôt que d'utiliser un nombre de caractères.",
+    "text4": "Vous ne pouvez utiliser qu’une limite de caractères ou une limite de mots, pas les deux.",
     "title": "Raisons pour la limite de caractères"
+  },
+  "wordLimitWhenToUse": {
+    "text1": "Des preuves que les utilisateur·rice·s sont susceptibles de saisir plus d'informations qu'ils n'en ont besoin.",
+    "text2": "Une raison légale ou technique qui fait qu'une entrée ne doit pas dépasser un certain nombre de mots.",
+    "text3": "Si vos utilisateur·rice·s atteignent constamment la limite de mots imposée par le backend de votre service, essayez d'augmenter la limite plutôt que d'utiliser un nombre de mots.",
+    "text4": "Vous ne pouvez utiliser qu’une limite de caractères ou une limite de mots, pas les deux.",
+    "title": "Raisons pour la limite de mots"
   },
   "checkboxes": "Cases à cocher",
   "close": "Fermer",
@@ -756,7 +765,10 @@
     "includeProvincialTerritorial": "Inclure les provinces et les territoires"
   },
   "maxCharacterLength": "Longueur maximale des caractères :",
+  "maxWordLength": "Longueur maximale des mots :",
   "maximumCharacterLength": "Longueur maximale des caractères",
+  "maximumWordCount": "Nombre maximum de mots",
+  "maximumWordCountDescription": "Définissez le nombre maximum de mots que vos utilisateur·rice·s peuvent saisir pour cette question.",
   "maxNumberOfRows": {
     "description": "Définissez la limite supérieure du nombre d'entrées que vos utilisateur·rice·s peuvent fournir pour cette question.",
     "label": "Nombre maximum de réponses"
@@ -825,6 +837,13 @@
   "pagePreview": "Prévisualiser",
   "pageSettings": "Paramètres",
   "pageText": "Texte de page",
+  "questionSearch": {
+    "change": "Changer",
+    "changeQuestion": "Changer de question",
+    "label": "Trouver une question",
+    "placeholder": "Rechercher des questions",
+    "noResults": "Aucune question trouvée"
+  },
   "paragraph": "Réponse longue",
   "phoneNumber": "Numéro de téléphone",
   "placeHolderFormTitle": "Titre du formulaire",
@@ -851,6 +870,29 @@
   "publishingRemovesTestResponses": "La publication supprime les réponses test.",
   "publishingRemovesTestResponsesDescription": "Toutes les réponses antérieures seront supprimées du système.",
   "publishYourForm": "Publier votre formulaire",
+  "validationProblems": {
+    "title": "Modifier avant d'enregistrer ou de publier",
+    "notice": "Ajustez ces éléments du formulaire :",
+    "show": "Afficher",
+    "hide": "Masquer",
+    "saveBlocked": "Non enregistré"
+  },
+  "migrationProblems": {
+    "title": "Nous mettons continuellement à jour Formulaires GC",
+    "notice": "Votre formulaire peut se mettre à jour automatiquement vers la dernière version si vous modifiez les éléments suivants :",
+    "show": "Afficher",
+    "hide": "Masquer",
+    "untitled": "Saisir une question",
+    "duplicateChoices": "Supprimer ou modifier les options en double.",
+    "duplicateRules": "Supprimer ou modifier les règles en double.",
+    "emptyList": "Ajouter au moins une entrée.",
+    "tooMany": "Supprimer certaines options.",
+    "tooManyWithLimit": "Supprimer certaines options. Le nombre maximal d’options est {{maximum}}.",
+    "invalidFormat": "Examiner ou mettre à jour l'élément de formulaire.",
+    "required": "Saisir toutes les parties de cette question",
+    "invalid": "Ajuster la question : {{detail}}.",
+    "cannotUpgrade": "Problème inconnu : supprimer et saisir la question à nouveau."
+  },
   "publishYourFormInstructions": {
     "settings": "Paramètres",
     "classification": "Classification des données ",
@@ -917,6 +959,10 @@
     }
   },
   "question": "Question",
+  "questionRequired": "Saisissez une question.",
+  "formTitleRequired": "Saisissez un titre de formulaire.",
+  "choiceRequired": "Saisissez un choix.",
+  "duplicateChoice": "Doublon d'une autre option. Supprimez ou modifiez.",
   "questions": "Questions",
   "questionSet": {
     "addAnother": {
