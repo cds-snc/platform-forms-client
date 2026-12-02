@@ -83,7 +83,14 @@ export type {
   RawAnswers,
   ResponseFilenameMapping,
 } from "./responses";
-export type { AddressValidationError } from "./validation/isValidAddress";
+export type {
+  ValidationError,
+  AddressValidationError,
+  AddressDisplayError,
+  FieldValidationError,
+  FieldValidationResult,
+  ValidationErrors,
+} from "./validation/validationErrorTypes";
 export {
   isValidAddressSubFieldInvalid,
   getAddressSubFieldError,
