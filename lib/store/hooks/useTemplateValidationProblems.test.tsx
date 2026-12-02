@@ -95,8 +95,8 @@ describe("useTemplateValidationProblems", () => {
     expect(result.current).toEqual(validateTemplate(savedCandidate).problems);
     expect(result.current).toContainEqual({
       path: "elements.1.properties.subElements.0.properties.choices",
-      name: "uniqueItems",
-      message: "contains duplicate item",
+      name: "uniqueChoiceLabels",
+      message: "contains duplicate choice labels",
     });
     expect(form).toEqual(original);
 

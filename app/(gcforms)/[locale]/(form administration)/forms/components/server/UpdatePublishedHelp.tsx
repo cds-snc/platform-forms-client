@@ -12,7 +12,6 @@ export const UpdatePublishedHelp = async () => {
         <li>{t("updatePublishedHelp.step2")}</li>
         <li>{t("updatePublishedHelp.step3")}</li>
       </ol>
-      <p className="mt-3">{t("updatePublishedHelp.description")}</p>
     </div>
   );
 };

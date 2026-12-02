@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { describeTemplateProblem } from "./describeTemplateProblem";
 import { createTranslationMocks } from "@root/__utils__/translationTestHelpers";
+import { MAX_CHOICE_AMOUNT } from "@root/constants";
 import { type TemplateValidationProblem } from "@lib/utils/form-builder/validate";
 import { type ProblemElement } from "@lib/templates/schemaVersioning/migrationProblemHelpers";
 
@@ -56,7 +57,6 @@ describe("describeTemplateProblem", () => {
 
   it.each([
     ["minItems", "emptyList"],
-    ["maxItems", "tooMany"],
     ["pattern", "invalidFormat"],
   ])("selects the message for %s", (name, messageKey) => {
     const t = vi.fn((key: string) => key);
@@ -65,6 +65,21 @@ describe("describeTemplateProblem", () => {
       `migrationProblems.${messageKey}`
     );
     expect(t.mock.calls).toEqual([[`migrationProblems.${messageKey}`]]);
+  });
+
+  it("includes the maximum allowed choices for a maxItems problem", () => {
+    const t = vi.fn((key: string) => key);
+
+    expect(
+      describeTemplateProblem(
+        { ...issue, name: "maxItems", message: "too many options" },
+        undefined,
+        t
+      )
+    ).toBe("migrationProblems.tooManyWithLimit");
+    expect(t).toHaveBeenCalledWith("migrationProblems.tooManyWithLimit", {
+      maximum: MAX_CHOICE_AMOUNT,
+    });
   });
 
   it.each(['requires property "titleEn"', "Missing required value"])(
@@ -128,5 +143,20 @@ describe("describeTemplateProblem", () => {
     const { t } = createTranslationMocks().useTranslation("form-builder", { lng: language });
 
     expect(describeTemplateProblem(issue, element, t)).toBe(expected);
+  });
+
+  it.each([
+    ["en", "Remove some options. The maximum number of options is 400."],
+    ["fr", "Supprimer certaines options. Le nombre maximal d’options est 400."],
+  ])("includes the choice limit in the translated message for %s", (language, expected) => {
+    const { t } = createTranslationMocks().useTranslation("form-builder", { lng: language });
+
+    expect(
+      describeTemplateProblem(
+        { ...issue, name: "maxItems", message: "too many options" },
+        undefined,
+        t
+      )
+    ).toBe(expected);
   });
 });
