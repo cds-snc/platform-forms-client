@@ -22,7 +22,7 @@ export const LangSwitcher = (props: LangSwitcherProps) => {
 
   return (
     <div className="flex items-baseline">
-      <span className="mr-2 whitespace-nowrap text-sm font-bold">{t(descriptionLangKey)}</span>
+      <span className="mr-2 text-sm font-bold whitespace-nowrap">{t(descriptionLangKey)}</span>
       <button
         type="button"
         data-testid="lang-switcher"
@@ -31,7 +31,10 @@ export const LangSwitcher = (props: LangSwitcherProps) => {
         onClick={toggleTranslationLanguagePriority}
         className="cursor-pointer whitespace-nowrap"
       >
-        <span id={translationLanguagePriority === "en" ? selectedLanguageId : undefined} className="mr-1 text-sm">
+        <span
+          id={translationLanguagePriority === "en" ? selectedLanguageId : undefined}
+          className="mr-1 text-sm"
+        >
           {t("english")}
         </span>
         <span aria-hidden="true">
@@ -41,7 +44,10 @@ export const LangSwitcher = (props: LangSwitcherProps) => {
             <ToggleRight className="inline-block w-12 fill-fuchsia-300" />
           )}
         </span>
-        <span id={translationLanguagePriority === "fr" ? selectedLanguageId : undefined} className="ml-1 text-sm">
+        <span
+          id={translationLanguagePriority === "fr" ? selectedLanguageId : undefined}
+          className="ml-1 text-sm"
+        >
           {t("french")}
         </span>
       </button>
