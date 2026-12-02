@@ -67,6 +67,19 @@ describe("describeTemplateProblem", () => {
     expect(t.mock.calls).toEqual([[`migrationProblems.${messageKey}`]]);
   });
 
+  it("includes the maximum allowed choices for a maxItems problem", () => {
+    const t = vi.fn((key: string) => key);
+
+    expect(
+      describeTemplateProblem(
+        { ...issue, name: "maxItems", message: "does not meet maximum length of 400" },
+        undefined,
+        t
+      )
+    ).toBe("migrationProblems.tooManyWithLimit");
+    expect(t).toHaveBeenCalledWith("migrationProblems.tooManyWithLimit", { maximum: 400 });
+  });
+
   it.each(['requires property "titleEn"', "Missing required value"])(
     "ignores message wording: %s",
     (message) => {
@@ -128,5 +141,20 @@ describe("describeTemplateProblem", () => {
     const { t } = createTranslationMocks().useTranslation("form-builder", { lng: language });
 
     expect(describeTemplateProblem(issue, element, t)).toBe(expected);
+  });
+
+  it.each([
+    ["en", "Remove some options. The maximum number of options is 400."],
+    ["fr", "Supprimer certaines options. Le nombre maximal d’options est de 400."],
+  ])("includes the choice limit in the translated message for %s", (language, expected) => {
+    const { t } = createTranslationMocks().useTranslation("form-builder", { lng: language });
+
+    expect(
+      describeTemplateProblem(
+        { ...issue, name: "maxItems", message: "does not meet maximum length of 400" },
+        undefined,
+        t
+      )
+    ).toBe(expected);
   });
 });

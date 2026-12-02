@@ -23,7 +23,12 @@ export const describeTemplateProblem = (
     return t("migrationProblems.duplicateRules");
   }
   if (problem.name === "minItems") return t("migrationProblems.emptyList");
-  if (problem.name === "maxItems") return t("migrationProblems.tooMany");
+  if (problem.name === "maxItems") {
+    const maximum = problem.message.match(/maximum length of (\d+)/)?.[1];
+    return maximum
+      ? t("migrationProblems.tooManyWithLimit", { maximum: Number(maximum) })
+      : t("migrationProblems.tooMany");
+  }
   if (problem.name === "pattern") return t("migrationProblems.invalidFormat");
   if (problem.name === "required") return t("migrationProblems.required");
   if (problem.name === "migration") return t("migrationProblems.cannotUpgrade");
