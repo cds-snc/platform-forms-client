@@ -3,8 +3,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
 import { type FormElement } from "@lib/types";
-import { getTemplateSchema } from "@lib/templates/schemas/templates";
-import { Validator } from "jsonschema";
+import { createTemplateValidator, getTemplateSchema } from "@lib/templates/schemas/templates";
 import { loadBlockTemplate } from "@formBuilder/actions";
 import { blockLoader } from "./blockLoader";
 
@@ -46,7 +45,7 @@ describe("blockLoader", () => {
     expect(element.properties).not.toHaveProperty("placeholderFr");
     expect(element.properties.validation).toEqual({ required: true, all: true });
 
-    const validation = new Validator().validate([{ ...element, id: 1 }], {
+    const validation = createTemplateValidator().validate([{ ...element, id: 1 }], {
       type: "array",
       items: { $ref: "#/definitions/elementStrict" },
       definitions: getTemplateSchema(2).definitions,
@@ -60,7 +59,7 @@ describe("blockLoader", () => {
       items: { $ref: "#/definitions/elementStrict" },
       definitions: getTemplateSchema(2).definitions,
     };
-    const validator = new Validator();
+    const validator = createTemplateValidator();
     const blockTemplateFiles = readdirSync(blockTemplatesDirectory).filter((fileName) =>
       fileName.endsWith(".json")
     );

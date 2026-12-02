@@ -1,3 +1,4 @@
+import { MAX_CHOICE_AMOUNT } from "@root/constants";
 import { type TemplateValidationProblem } from "@lib/utils/form-builder/validate";
 import { type TemplateMigrationProblem } from "@lib/templates/schemaVersioning/getTemplateMigrationProblems";
 import {
@@ -23,7 +24,9 @@ export const describeTemplateProblem = (
     return t("migrationProblems.duplicateRules");
   }
   if (problem.name === "minItems") return t("migrationProblems.emptyList");
-  if (problem.name === "maxItems") return t("migrationProblems.tooMany");
+  if (problem.name === "maxItems") {
+    return t("migrationProblems.tooManyWithLimit", { maximum: MAX_CHOICE_AMOUNT });
+  }
   if (problem.name === "pattern") return t("migrationProblems.invalidFormat");
   if (problem.name === "required") return t("migrationProblems.required");
   if (problem.name === "migration") return t("migrationProblems.cannotUpgrade");

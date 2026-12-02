@@ -7,6 +7,7 @@ test.describe("Basic Site Functionality", () => {
 
     // Verify the page loads successfully
     await expect(page).toHaveURL("/");
+    await expect(page).toHaveTitle("GC Forms - Formulaires GC");
 
     // Wait for page to be fully loaded
     await page.waitForLoadState("networkidle");

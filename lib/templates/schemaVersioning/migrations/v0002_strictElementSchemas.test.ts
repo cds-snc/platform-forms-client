@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type FormProperties } from "@gcforms/types";
-import { getTemplateSchema } from "@lib/templates/schemas/templates";
-import { Validator } from "jsonschema";
+import { createTemplateValidator, getTemplateSchema } from "@lib/templates/schemas/templates";
 import validFormTemplate from "../../../../__fixtures__/validFormTemplate.json";
 import { migrateToStrictElementSchemas } from "./v0002_strictElementSchemas";
 
@@ -93,7 +92,7 @@ describe("migrateToStrictElementSchemas", () => {
       "legacyProperty"
     );
     expect(
-      new Validator().validate(migrated.elements, {
+      createTemplateValidator().validate(migrated.elements, {
         type: "array",
         items: { $ref: "#/definitions/elementStrict" },
         definitions: getTemplateSchema(2).definitions,
@@ -166,7 +165,7 @@ describe("migrateToStrictElementSchemas", () => {
       required: false,
     });
     expect(
-      new Validator().validate(migrated.elements, {
+      createTemplateValidator().validate(migrated.elements, {
         type: "array",
         items: { $ref: "#/definitions/elementStrict" },
         definitions: getTemplateSchema(2).definitions,
@@ -211,7 +210,7 @@ describe("migrateToStrictElementSchemas", () => {
     expect(migrated.schemaVersion).toBe(2);
     expect(migrated.elements[0].properties.validation).toEqual({ required: true, all: true });
     expect(
-      new Validator().validate(migrated.elements, {
+      createTemplateValidator().validate(migrated.elements, {
         type: "array",
         items: { $ref: "#/definitions/elementStrict" },
         definitions: getTemplateSchema(2).definitions,
