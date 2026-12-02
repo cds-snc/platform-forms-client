@@ -8,9 +8,15 @@ const mock = vi.hoisted(() => ({
   validationCount: 0,
   showValidationErrors: true,
   language: "en",
+  translationLanguagePriority: "en" as "en" | "fr",
   path: "elements[0].properties.choices",
   richText: false,
+  choices: [
+    { en: "Ontario", fr: "Ontario" },
+    { en: "Ontario", fr: "Ontario" },
+  ],
   setTemplateProblemFeedback: vi.fn(),
+  setTranslationLanguagePriority: vi.fn(),
   setId: vi.fn(),
   findParentGroup: vi.fn(() => ({ index: "page-2" })),
   focus: vi.fn(),
@@ -85,15 +91,13 @@ vi.mock("@lib/store/useTemplateStore", () => ({
                   properties: { titleEn: "Nested question", choices: [] },
                 },
               ],
-              choices: [
-                { en: "Ontario", fr: "Ontario" },
-                { en: "Ontario", fr: "Ontario" },
-              ],
+              choices: mock.choices,
             },
           },
         ],
       },
-      translationLanguagePriority: "en",
+      translationLanguagePriority: mock.translationLanguagePriority,
+      setTranslationLanguagePriority: mock.setTranslationLanguagePriority,
       setTemplateProblemFeedback: mock.setTemplateProblemFeedback,
     }),
 }));
@@ -122,8 +126,13 @@ describe("MigrationProblemsNotice", () => {
     mock.validationCount = 0;
     mock.showValidationErrors = true;
     mock.language = "en";
+    mock.translationLanguagePriority = "en";
     mock.path = "elements[0].properties.choices";
     mock.richText = false;
+    mock.choices = [
+      { en: "Ontario", fr: "Ontario" },
+      { en: "Ontario", fr: "Ontario" },
+    ];
     vi.clearAllMocks();
     mock.findParentGroup.mockReturnValue({ index: "page-2" });
   });
@@ -239,6 +248,31 @@ describe("MigrationProblemsNotice", () => {
     fireEvent.click(screen.getByText("Show"));
     fireEvent.click(screen.getByRole("button", { name: "Province" }));
 
+    expect(option).toHaveFocus();
+    expect(option.scrollIntoView).toHaveBeenCalledWith({ block: "center" });
+    expect(mock.focus).not.toHaveBeenCalled();
+  });
+
+  it("switches to the language containing duplicate choices before focusing the option", () => {
+    mock.count = 1;
+    mock.choices = [
+      { en: "test", fr: "test" },
+      { en: "test2", fr: "test" },
+    ];
+    const view = render(
+      <>
+        <MigrationProblemsNotice />
+        <input id="option--1--1" lang="fr" />
+      </>
+    );
+    const option = view.container.querySelector<HTMLInputElement>("#option--1--1")!;
+    option.scrollIntoView = vi.fn();
+
+    fireEvent.click(screen.getByText("Show"));
+    fireEvent.click(screen.getByRole("button", { name: "Province" }));
+
+    expect(mock.setTranslationLanguagePriority).toHaveBeenCalledWith("fr");
+    expect(mock.setId).toHaveBeenCalledWith("page-2");
     expect(option).toHaveFocus();
     expect(option.scrollIntoView).toHaveBeenCalledWith({ block: "center" });
     expect(mock.focus).not.toHaveBeenCalled();
