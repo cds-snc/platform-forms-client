@@ -1,16 +1,22 @@
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import { useResponsesContext } from "./context/ResponsesContext";
 import { useTranslation } from "@i18n/client";
 import Skeleton from "react-loading-skeleton";
 import { FocusHeader } from "@root/app/(gcforms)/[locale]/(support)/components/client/FocusHeader";
-import { VersionSelector } from "./components/VersionSelector";
 
 export const Responses = ({ actions }: { actions?: React.ReactNode }) => {
-  const { newFormSubmissions, responseVersions, activeSelectedVersion, setSelectedVersion } =
-    useResponsesContext();
+  const { checkForNewResponses } = useResponsesContext();
   const { t } = useTranslation("response-api");
+  const [newResponsesAvailable, setNewResponsesAvailable] = useState<null | boolean>(null);
 
-  if (newFormSubmissions === null) {
+  useEffect(() => {
+    checkForNewResponses().then((result) => {
+      setNewResponsesAvailable(result);
+    });
+  });
+
+  if (newResponsesAvailable === null) {
     return (
       <div
         className="mb-8 rounded-2xl border-2 border-gray-300 bg-white p-8"
@@ -28,18 +34,12 @@ export const Responses = ({ actions }: { actions?: React.ReactNode }) => {
     );
   }
 
-  return newFormSubmissions && newFormSubmissions.length > 0 ? (
+  return newResponsesAvailable ? (
     <div className="flex items-center justify-between" data-testid="responses-available">
       <div>
         <FocusHeader headingTag="h2" dataTestId="new-responses-heading">
           {t("loadKeyPage.newResponsesAvailable")}
         </FocusHeader>
-        <VersionSelector
-          responseVersions={responseVersions}
-          selectedVersion={activeSelectedVersion}
-          setSelectedVersion={setSelectedVersion}
-          t={t}
-        />
         {actions}
       </div>
       <div>

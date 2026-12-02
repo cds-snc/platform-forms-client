@@ -4,8 +4,8 @@ import { ColumnTable } from "./ColumnTable";
 import { RowTable } from "./RowTable";
 import { getLocalizedProperty, LocalizedElementProperties, Language } from "@lib/utils";
 import { FormRecord } from "@gcforms/types";
-import { TFunction } from "i18next";
 import { VersionBadge } from "./VersionBadge";
+import { useTranslation } from "@i18n/client";
 
 export interface ResponseSectionProps {
   confirmReceiptCode: string;
@@ -16,7 +16,6 @@ export interface ResponseSectionProps {
   formRecord: FormRecord;
   versionNumber?: number | null;
   showCodes?: boolean;
-  t: TFunction<string | string[], undefined>;
 }
 
 export function capitalize(string: string) {
@@ -36,9 +35,9 @@ export const ResponseSection = ({
   formRecord,
   versionNumber,
   showCodes = true,
-  t,
 }: ResponseSectionProps) => {
   const capitalizedLang = capitalize(lang);
+  const { t } = useTranslation("my-forms");
 
   const CopyResponseToClipboardScript = React.createElement("script", {
     dangerouslySetInnerHTML: {

@@ -10,6 +10,7 @@ import { useCallback, useEffect } from "react";
 import { LinkButton } from "@root/components/serverComponents/globals/Buttons/LinkButton";
 import { FocusHeader } from "@root/app/(gcforms)/[locale]/(support)/components/client/FocusHeader";
 import { getStepOf } from "../lib/getStepOf";
+import { VersionSelector } from "../components/VersionSelector";
 
 import {
   CsvDirectory,
@@ -21,8 +22,7 @@ export const STORAGE_KEY_PREFIX = "responses-pilot-format-";
 
 export const SelectFormat = ({ locale, id }: { locale: string; id: string }) => {
   const { t, router } = useResponsesApp();
-  const { setSelectedFormat, selectedFormat, retrieveResponses, processResponses, apiClient } =
-    useResponsesContext();
+  const { setSelectedFormat, selectedFormat, processResponses, apiClient } = useResponsesContext();
 
   const [showAttachments, setShowAttachments] = useState(false);
 
@@ -51,12 +51,10 @@ export const SelectFormat = ({ locale, id }: { locale: string; id: string }) => 
   }, [id, setSelectedFormat]);
 
   const handleNext = useCallback(async () => {
-    const initialResponses = await retrieveResponses();
-
-    processResponses(initialResponses);
+    processResponses();
 
     router.push(`/${locale}/form-builder/${id}/vault/processing`);
-  }, [retrieveResponses, processResponses, router, locale, id]);
+  }, [processResponses, router, locale, id]);
 
   const handleFormatChange = useCallback(
     (evt: React.ChangeEvent<HTMLInputElement>) => {
@@ -78,6 +76,7 @@ export const SelectFormat = ({ locale, id }: { locale: string; id: string }) => 
       <FocusHeader headingTag="h2" dataTestId="format-page-title">
         {t("formatPage.title")}
       </FocusHeader>
+      <VersionSelector />
       <div className="mb-12">
         <p>
           <strong>{t("formatPage.subheading")}</strong>

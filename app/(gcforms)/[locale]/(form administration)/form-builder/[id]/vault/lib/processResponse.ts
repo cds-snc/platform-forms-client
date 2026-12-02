@@ -7,49 +7,133 @@ import {
   MAPPING_FILENAME,
   RAW_RESPONSE_FOLDER,
   SOURCE_FOLDER,
+  HTML_DOWNLOAD_FOLDER,
 } from "./constants";
 import { FormProperties } from "@root/lib/types";
 import { GCFormsApiClient } from "./apiClient";
 import { writeHtml } from "./htmlWriter";
 import { writeRow } from "./csvWriter";
-import { TFunction } from "i18next";
 import { md5 } from "hash-wasm";
 import { withRetry } from "@root/lib/utils/retry";
 import { ResponseDownloadLogger } from "./logger";
-import { EncryptedVault, LOCAL_CACHE_NAME } from "./localVault";
+import { EncryptedVault, LOCAL_CACHE_NAME, SubmissionRecord } from "./localVault";
+// Avoid the SWC async-generator transform bug in zip.js's reader entry.
+import { ZipWriter } from "@zip.js/zip.js/lib/zip-core-writer.js";
+import { chunkArray, chunkMap } from "@lib/utils";
+import { RefObject } from "react";
 
-export const processBlockOfResponses = async ({
+export const processResponsesToZip = async ({
   incrementProcessedSubmissionsCount,
   setHasMaliciousAttachments,
   apiClient,
   localVault,
-  formSubmissions,
+  formResponseIds,
   selectedFormat,
   formId,
   formTemplate,
   versionNumber,
-  t,
   logger,
+  interruptRef,
 }: {
-  incrementProcessedSubmissionsCount: () => void;
+  incrementProcessedSubmissionsCount: (val?: number) => void;
   setHasMaliciousAttachments: React.Dispatch<React.SetStateAction<boolean>>;
   apiClient: GCFormsApiClient;
   localVault: EncryptedVault;
-  formSubmissions: NewFormSubmission[];
+  formResponseIds: IDBValidKey[];
   selectedFormat: string;
   formId: string;
   formTemplate: FormProperties;
   versionNumber?: number | null;
-  t: TFunction<string | string[], undefined>;
   logger: ResponseDownloadLogger;
+  interruptRef: RefObject<boolean>;
 }) => {
-  await Promise.all(
-    formSubmissions.map((submission) =>
-      downloadResponse({ apiClient, localVault, responseName: submission.name, logger }).then(
-        (result) => localVault.addRecord(result)
-      )
-    )
+  // Create the zip file stream and attach it to
+
+  const zipFileStream = new TransformStream();
+
+  // initiate service worker download
+
+  const downloadPromise = streamDownloadViaSW(
+    zipFileStream.readable,
+    `${formId}-${versionNumber}-${selectedFormat}.zip`
   );
+  const controller = new AbortController();
+
+  const zipWriter = new ZipWriter(zipFileStream.writable, {
+    zip64: true,
+    signal: controller.signal,
+  });
+
+  zipWriter.add(ATTACHMENTS_FOLDER, undefined, { directory: true });
+
+  for (const chunk of chunkArray(formResponseIds, 20)) {
+    if (interruptRef.current) {
+      controller.abort();
+      // eslint-disable-next-line no-await-in-loop
+      await zipFileStream.readable.cancel();
+      break;
+    }
+    // eslint-disable-next-line no-await-in-loop
+    const currentCycle = await localVault.getRecords(chunk);
+    const chunkPromises = currentCycle.entries().map(async ([name, record]) => {
+      // write files to zip
+      if (record.attachments.size > 0) {
+        zipWriter.add(`${ATTACHMENTS_FOLDER}/${name}`, undefined, { directory: true });
+
+        // create mapping file
+        const mappingFileStream = new Blob([
+          JSON.stringify(Object.fromEntries(record.attachments), null, 2),
+        ]).stream();
+
+        zipWriter.add(`${ATTACHMENTS_FOLDER}/${name}/${MAPPING_FILENAME}`, mappingFileStream);
+
+        const fileEntries = await localVault.getFiles(Array.from(record.attachments.keys()));
+
+        const filePromises = fileEntries.values().map((attachment) => {
+          if (attachment.isPotentiallyMalicious) {
+            setHasMaliciousAttachments(true);
+            return zipWriter.add(
+              `${ATTACHMENTS_FOLDER}/${MALICIOUS_ATTACHMENTS_FOLDER}/${name}/${attachment.actualName}`,
+              attachment.fileContents.stream()
+            );
+          }
+
+          return zipWriter.add(
+            `${ATTACHMENTS_FOLDER}/${name}/${attachment.actualName}`,
+            attachment.fileContents.stream()
+          );
+        });
+
+        await Promise.all(filePromises);
+      }
+
+      //create stream for html
+
+      const htmlReadableStream = await writeHtml({
+        formTemplate,
+        submission: record,
+        formId,
+        versionNumber,
+        attachments: record.attachments,
+      });
+      incrementProcessedSubmissionsCount();
+      zipWriter.add(`${HTML_DOWNLOAD_FOLDER}/${name}.html`, htmlReadableStream);
+      return zipWriter.add(
+        `${SOURCE_FOLDER}/${RAW_RESPONSE_FOLDER}/${name}.json`,
+        new Blob([JSON.stringify(record, null, 2)]).stream()
+      );
+    });
+
+    // eslint-disable-next-line no-await-in-loop
+    await Promise.all(chunkPromises);
+    logger.info("Completed First batch of responses");
+  }
+
+  // Process records into format and zip file.
+  // use zip.js and service worker to steam contents to anchor link
+
+  await zipWriter.close();
+  await downloadPromise;
 
   // if (confirmedResponse.attachments && confirmedResponse.attachments.size > 0) {
   //   if (
@@ -109,8 +193,6 @@ export const processBlockOfResponses = async ({
   //     });
   //     break;
   // }
-
-  incrementProcessedSubmissionsCount();
 };
 
 export type ResponseFilenameMapping = Map<
@@ -125,7 +207,7 @@ export type AttachmentDownloadResult = {
   isPotentiallyMalicious: boolean;
 };
 
-const downloadResponse = async ({
+export const downloadResponse = async ({
   apiClient,
   localVault,
   responseName,
@@ -387,3 +469,18 @@ const integrityCheckAndConfirm = async (
     });
   }
 };
+
+async function streamDownloadViaSW(
+  readableStream: ReadableStream<Uint8Array>,
+  filename: string
+): Promise<void> {
+  const registration = await navigator.serviceWorker.ready;
+
+  // Transfer the ReadableStream to the Service Worker
+  registration.active?.postMessage({ stream: readableStream, filename }, [readableStream]);
+
+  const iframe = document.createElement("iframe");
+  iframe.style.display = "none";
+  iframe.src = `/stream-download/${encodeURIComponent(filename)}`;
+  document.body.appendChild(iframe);
+}

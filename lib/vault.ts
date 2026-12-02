@@ -171,7 +171,7 @@ export async function listAllSubmissions(
               status: vaultStatusFromStatusCreatedAt(statusCreatedAt),
               name,
               createdAt,
-              version: version ? version.parseInt() : 1,
+              version: version ? parseInt(version) : 1,
             })
           )
         );

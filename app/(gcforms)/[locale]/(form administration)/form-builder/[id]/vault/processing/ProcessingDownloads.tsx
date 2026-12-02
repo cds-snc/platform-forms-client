@@ -19,15 +19,14 @@ export const ProcessingDownloads = ({ locale, id }: { locale: string; id: string
     processingCompleted,
     resetProcessingCompleted,
     setInterrupt,
-    resetNewSubmissions,
     logger,
-    currentSubmissionId,
+    processedSubmissionsCount,
   } = useResponsesContext();
 
   useEffect(() => {
     if (processingCompleted) {
       const timer = setTimeout(() => {
-        router.push(`/${locale}/form-builder/${id}/vault/result`);
+        router.push(`/${locale}/form-builder/${id}/vault/confirm`);
       }, 2000); // 2 seconds delay
 
       return () => clearTimeout(timer); // Cleanup on unmount or if processingCompleted changes
@@ -58,23 +57,13 @@ export const ProcessingDownloads = ({ locale, id }: { locale: string; id: string
     setInterrupt(true);
     isInterruptedRef.current = true;
     resetProcessingCompleted();
-    resetNewSubmissions();
 
     // Wait for async operations to see the interrupt and cleanup
     await new Promise((resolve) => setTimeout(resolve, INTERRUPT_CLEANUP_DELAY_MS));
 
     // Now navigate
-    router.push(`/${locale}/form-builder/${id}/vault/format`);
-  }, [
-    isNavigating,
-    logger,
-    setInterrupt,
-    resetProcessingCompleted,
-    resetNewSubmissions,
-    router,
-    locale,
-    id,
-  ]);
+    router.push(`/${locale}/form-builder/${id}/vault/result`);
+  }, [isNavigating, logger, setInterrupt, resetProcessingCompleted, router, locale, id]);
 
   return (
     <div>
@@ -84,11 +73,13 @@ export const ProcessingDownloads = ({ locale, id }: { locale: string; id: string
             {t("processingPage.processingTitle")}
           </FocusHeader>
           <div aria-live="polite" role="status">
-            {currentSubmissionId ? (
+            {processedSubmissionsCount ? (
               <>
                 {/* Visual message — hidden from assistive tech */}
                 <p className="mb-4 text-xl" aria-hidden="true">
-                  {t("processingPage.processingSubmission", { submissionId: currentSubmissionId })}
+                  {t("processingPage.processingSubmission", {
+                    submissionId: processedSubmissionsCount,
+                  })}
                 </p>
 
                 {/* Screen-reader only: announce a generic 'please wait' message */}

@@ -10,85 +10,25 @@ import { FocusHeader } from "@root/app/(gcforms)/[locale]/(support)/components/c
 export const Confirmation = ({ locale, id }: { locale: string; id: string }) => {
   const { t, router } = useResponsesApp();
 
-  const [hasCheckedForResponses, setHasCheckedForResponses] = useState(false);
-
   const {
-    retrieveResponses,
     resetProcessingCompleted,
-    setInterrupt,
-    processResponses,
-    newFormSubmissions,
+
     hasError,
     setHasError,
     hasMaliciousAttachments,
-    setHasMaliciousAttachments,
-    resetProcessedSubmissionsCount,
+
     processedSubmissionsCount,
   } = useResponsesContext();
 
-  const handleCheckResponses = useCallback(() => {
-    setHasCheckedForResponses(true);
-    setHasMaliciousAttachments(false);
+  const handleNext = useCallback(() => {
     resetProcessingCompleted();
     setHasError(false);
-  }, [resetProcessingCompleted, setHasError, setHasMaliciousAttachments]);
+    router.push(`/${locale}/form-builder/${id}/vault/confirm`);
+  }, [resetProcessingCompleted, setHasError]);
 
   const handleGoBack = () => {
     router.push(`/${locale}/form-builder/${id}/vault?reset=true`);
   };
-
-  const handleSelectNewLocation = () => {
-    // reset relevant state
-    resetProcessedSubmissionsCount();
-    setHasMaliciousAttachments(false);
-    resetProcessingCompleted();
-    setHasError(false);
-    setInterrupt(false);
-
-    // navigate to location selection with reset param
-    router.push(`/${locale}/form-builder/${id}/vault/location?reset=true`);
-  };
-
-  const handleDownload = async () => {
-    // reset relevant state
-    resetProcessedSubmissionsCount();
-    resetProcessingCompleted();
-    setHasError(false);
-    setInterrupt(false);
-
-    const initialResponses = await retrieveResponses();
-
-    processResponses(initialResponses);
-
-    router.push(`/${locale}/form-builder/${id}/responses-pilot/processing`);
-  };
-
-  if (hasCheckedForResponses) {
-    return (
-      <div>
-        <Responses
-          actions={
-            <div className="mt-8 flex flex-row gap-4">
-              <Button
-                theme="secondary"
-                onClick={handleSelectNewLocation}
-                disabled={Boolean(!newFormSubmissions || newFormSubmissions.length < 1)}
-              >
-                {t("confirmationPage.chooseNewLocationButton")}
-              </Button>
-              {newFormSubmissions && newFormSubmissions.length > 0 ? (
-                <Button theme="primary" onClick={handleDownload}>
-                  {t("confirmationPage.downloadResponsesButton")}
-                </Button>
-              ) : (
-                <CheckForResponsesButton callBack={handleCheckResponses} />
-              )}
-            </div>
-          }
-        />
-      </div>
-    );
-  }
 
   return (
     <div>
@@ -128,10 +68,9 @@ export const Confirmation = ({ locale, id }: { locale: string; id: string }) => 
         <Button theme="secondary" onClick={handleGoBack}>
           {t("backToStart")}
         </Button>
-        <CheckForResponsesButton
-          disabled={Boolean(newFormSubmissions && newFormSubmissions.length === 0)}
-          callBack={handleCheckResponses}
-        />
+        <Button theme="primary" onClick={handleNext} data-testid="continue-button">
+          {t("continueButton")}
+        </Button>
       </div>
     </div>
   );

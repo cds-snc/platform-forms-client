@@ -133,9 +133,14 @@ export const ResponsesProvider = ({
     [isProcessingInterrupted]
   );
 
-  const incrementProcessedSubmissionsCount = useCallback(() => {
-    setProcessedSubmissionsCountState((prev) => prev + 1);
-    processedSubmissionsCountRef.current += 1;
+  const incrementProcessedSubmissionsCount = useCallback((val?: number) => {
+    if (typeof val === "undefined") {
+      setProcessedSubmissionsCountState((prev) => prev + 1);
+      processedSubmissionsCountRef.current += 1;
+    } else {
+      setProcessedSubmissionsCountState((prev) => prev + val);
+      processedSubmissionsCountRef.current += val;
+    }
   }, []);
 
   const resetProcessedSubmissionsCount = useCallback(() => {

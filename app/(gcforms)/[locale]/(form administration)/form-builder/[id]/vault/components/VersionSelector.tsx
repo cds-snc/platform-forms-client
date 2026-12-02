@@ -1,20 +1,25 @@
 "use client";
+import { useState, useEffect } from "react";
 import { Tooltip } from "@formBuilder/components/shared/Tooltip";
+import { useResponsesContext } from "../context/ResponsesContext";
+import { useResponsesApp } from "../context/ResponsesAppProvider";
 
-type Props = {
-  responseVersions: string[];
-  selectedVersion: string | null;
-  setSelectedVersion: (v: string | null) => void;
-  t: (key: string) => string | React.ReactNode;
-};
+export const VersionSelector = () => {
+  const { setSelectedVersion, localVault, selectedVersion } = useResponsesContext();
+  const [responseVersions, setResponseVersions] = useState<string[]>();
+  const { t } = useResponsesApp();
 
-export const VersionSelector = ({
-  responseVersions,
-  selectedVersion,
-  setSelectedVersion,
-  t,
-}: Props) => {
-  if (!responseVersions || responseVersions.length === 0) return null;
+  useEffect(() => {
+    if (localVault) {
+      localVault.getAvailableVersions().then((versions) => {
+        setResponseVersions(versions);
+      });
+    }
+  }, [localVault]);
+
+  if (!responseVersions) {
+    return null;
+  }
 
   const isDisabled = responseVersions.length === 1;
   const base =
@@ -41,7 +46,7 @@ export const VersionSelector = ({
       <div className="relative inline-block">
         <select
           id="downloadVersion"
-          value={selectedVersion ?? (responseVersions.length === 1 ? responseVersions[0] : "")}
+          value={(selectedVersion ?? responseVersions.length === 1) ? responseVersions[0] : ""}
           onChange={(e) => setSelectedVersion(e.target.value || null)}
           className={`${base} ${isDisabled ? disabledStyles : "bg-white"}`}
           data-testid="download-dialog-version-filter"

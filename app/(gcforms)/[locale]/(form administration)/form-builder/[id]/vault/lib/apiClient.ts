@@ -19,7 +19,7 @@ class TokenRateLimitError extends Error {
 }
 
 export class GCFormsApiClient {
-  public formId: string;
+  private formId: string;
   private httpClient: AxiosInstance;
   private cachedFormTemplate: FormProperties | null = null;
   private rateLimitRemaining: number | null = null;
@@ -89,7 +89,7 @@ export class GCFormsApiClient {
       return Promise.resolve(this.cachedFormTemplate);
     }
 
-    const endpoint = `/forms/${this.formId}/template?version=${selectedVersion}`;
+    const endpoint = `/forms/${this.formId}/template?version=${selectedVersion ? selectedVersion : "1"}`;
 
     return this.httpClient
       .get<FormProperties>(endpoint)

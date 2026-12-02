@@ -58,7 +58,7 @@ export const fetchNewSubmissions = AuthenticatedAction(
         }
 
         const { submissions, startFromExclusiveResponse: nextStartFromExclusiveResponse } =
-          await listAllSubmissions(formId, VaultStatus.NEW, undefined, startFromExclusiveResponse);
+          await listAllSubmissions(formId, VaultStatus.NEW, 100, startFromExclusiveResponse);
 
         return {
           submissions,

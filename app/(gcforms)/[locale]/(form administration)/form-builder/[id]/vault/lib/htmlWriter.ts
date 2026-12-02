@@ -1,10 +1,11 @@
 import { ResponseHtml } from "@root/lib/responseDownloadFormats/html/components/ResponseHtml";
-import type { FileSystemDirectoryHandle } from "native-file-system-adapter";
+
 import { mapAnswers } from "@root/lib/responses/mapper/mapAnswers";
 import { FormProperties, FormRecord, SecurityAttribute, Response } from "@root/lib/types";
-import { TFunction } from "i18next";
+
 import { Submission } from "@root/lib/responseDownloadFormats/types";
 import { ResponseFilenameMapping } from "./processResponse";
+import { renderToReadableStream } from "react-dom/server";
 
 const getSecurityAttribute = (formTemplate: FormProperties): SecurityAttribute => {
   const securityAttribute = (formTemplate as { securityAttribute?: unknown }).securityAttribute;
@@ -21,15 +22,12 @@ const getSecurityAttribute = (formTemplate: FormProperties): SecurityAttribute =
 };
 
 export const writeHtml = async ({
-  htmlDirectoryHandle,
   formTemplate,
   submission,
   attachments,
   formId,
   versionNumber,
-  t,
 }: {
-  htmlDirectoryHandle: FileSystemDirectoryHandle;
   formTemplate: FormProperties;
   submission: {
     submissionId: string;
@@ -39,9 +37,8 @@ export const writeHtml = async ({
   attachments?: ResponseFilenameMapping;
   formId: string;
   versionNumber?: number | null;
-  t: TFunction<string | string[], undefined>;
 }) => {
-  const renderToStaticMarkup = (await import("react-dom/server")).renderToStaticMarkup;
+  //const renderToStaticMarkup = (await import("react-dom/server")).renderToStaticMarkup;
 
   const mappedAnswers = mapAnswers({
     formTemplate,
@@ -73,8 +70,7 @@ export const writeHtml = async ({
     securityAttribute,
     versionNumber,
   };
-
-  const html = renderToStaticMarkup(
+  const stream = renderToReadableStream(
     ResponseHtml({
       response: submissionObj,
       formRecord,
@@ -83,14 +79,25 @@ export const writeHtml = async ({
       createdAt: submissionObj.createdAt,
       securityAttribute: formRecord.securityAttribute,
       showCodes: false,
-      t,
     })
   );
+  // const html = renderToStaticMarkup(
+  //   ResponseHtml({
+  //     response: submissionObj,
+  //     formRecord,
+  //     confirmationCode: "",
+  //     responseID: submissionObj.id,
+  //     createdAt: submissionObj.createdAt,
+  //     securityAttribute: formRecord.securityAttribute,
+  //     showCodes: false,
+  //   })
+  // );
 
-  const htmlFileHandle = await htmlDirectoryHandle.getFileHandle(`${submissionObj.id}.html`, {
-    create: true,
-  });
-  const writable = await htmlFileHandle.createWritable();
-  await writable.write(html);
-  await writable.close();
+  // const htmlStream = new TransformStream();
+
+  // htmlStream.writable.getWriter().write(html);
+
+  // return htmlStream.readable;
+
+  return stream;
 };
