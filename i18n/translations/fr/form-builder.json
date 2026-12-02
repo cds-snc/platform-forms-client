@@ -887,7 +887,7 @@
     "duplicateRules": "Supprimez ou modifiez les règles en double.",
     "emptyList": "Ajouter au moins une entrée.",
     "tooMany": "Supprimer certaines options.",
-    "tooManyWithLimit": "Supprimer certaines options. Le nombre maximal d’options est de {{maximum}}.",
+    "tooManyWithLimit": "Supprimer certaines options. Le nombre maximal d’options est {{maximum}}.",
     "invalidFormat": "Examiner ou mettre à jour l'élément de formulaire.",
     "required": "Saisissez toutes les parties de cette question",
     "invalid": "Ajustez la question : {{detail}}.",
