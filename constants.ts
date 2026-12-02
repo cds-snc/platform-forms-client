@@ -9,7 +9,7 @@ export const RESPONSES_UI_ZIP_MANIFEST_RESERVE_BYTES = 2 * 1024 * 1024;
 export const RESPONSES_UI_ZIP_ENTRY_OVERHEAD_BYTES = 4096;
 
 export const MAX_DYNAMIC_ROW_AMOUNT = 50;
-export const MAX_CHOICE_AMOUNT = 5;
+export const MAX_CHOICE_AMOUNT = 400;
 
 export const GC_PLATFORM_LOGIN_HINT_COOKIE = "gc-platform-login";
 export const GC_PLATFORM_LOGIN_HINT_VALUE = "gc-platform";
