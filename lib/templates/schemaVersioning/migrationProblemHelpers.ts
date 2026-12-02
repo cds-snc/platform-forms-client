@@ -32,14 +32,34 @@ export const getProblemField = (problem: TemplateValidationProblem): string | un
   typeof problem.path === "string" ? problem.path.split(".").at(-1) : undefined;
 
 export const isDuplicateChoicesProblem = (problem: TemplateValidationProblem) =>
-  problem.name === "uniqueItems" &&
+  ["uniqueItems", "uniqueChoiceLabels"].includes(problem.name) &&
   typeof problem.path === "string" &&
   problem.path.endsWith(".choices");
 
-/** Indexes of every choice that is deep-equal to at least one other choice. */
-export const getDuplicateChoiceIndexes = (choices: unknown[] | undefined): number[] =>
+/** Duplicate objects or non-empty labels within either language (or the selected language). */
+export const getDuplicateChoiceIndexes = (
+  choices: unknown[] | undefined,
+  language?: "en" | "fr"
+): number[] =>
   (choices ?? []).flatMap((choice, index, all) =>
-    all.some((other, otherIndex) => otherIndex !== index && isEqual(choice, other)) ? [index] : []
+    all.some((other, otherIndex) => {
+      if (otherIndex === index) return false;
+      if (isEqual(choice, other)) return true;
+      if (
+        typeof choice !== "object" ||
+        choice === null ||
+        typeof other !== "object" ||
+        other === null
+      ) {
+        return false;
+      }
+      return (language ? [language] : ["en", "fr"]).some((lang) => {
+        const label: unknown = Reflect.get(choice, lang);
+        return typeof label === "string" && label !== "" && label === Reflect.get(other, lang);
+      });
+    })
+      ? [index]
+      : []
   );
 
 /** Picks the value for `language`, falling back to the other language. */

@@ -116,7 +116,7 @@ export function SaveTemplateProvider({ children }: { children: React.ReactNode }
     }
 
     try {
-      const migratedFormConfig = prepareTemplateForSave(parsedFormConfig);
+      const migratedFormConfig = prepareTemplateForSave(parsedFormConfig, { templateId: getId() });
 
       const operationResult = await createOrUpdateTemplate({
         id: getId(),

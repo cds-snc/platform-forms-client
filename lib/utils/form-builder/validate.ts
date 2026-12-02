@@ -1,5 +1,5 @@
-import { type Schema, ValidationError, Validator, ValidatorResult } from "jsonschema";
-import { getTemplateSchema } from "@lib/templates/schemas/templates";
+import { type Schema, ValidationError, ValidatorResult } from "jsonschema";
+import { createTemplateValidator, getTemplateSchema } from "@lib/templates/schemas/templates";
 import { FormProperties } from "@lib/types";
 import { cleanAngleBrackets } from "@lib/client/jsonFormatting";
 import { validateUniqueQuestionIds } from "@lib/utils/validateUniqueQuestionIds";
@@ -67,7 +67,7 @@ const getOneOfErrors = (
     return [translateError(error, pathPrefix)];
   }
 
-  const branchResult = new Validator().validate(error.instance, {
+  const branchResult = createTemplateValidator().validate(error.instance, {
     ...oneOfSchema,
     definitions: templateSchema.definitions,
   });
@@ -134,7 +134,7 @@ export const validateTemplate = (data: FormProperties) => {
     };
   }
 
-  const validator = new Validator();
+  const validator = createTemplateValidator();
   const validatorResult: ValidatorResult = validator.validate(data, schema, {
     preValidateProperty: cleanAngleBrackets,
   });

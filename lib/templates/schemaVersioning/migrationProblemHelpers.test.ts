@@ -67,4 +67,20 @@ describe("migrationProblemHelpers", () => {
     expect(getLocalizedLabel("plain", "en")).toBe("plain");
     expect(getLocalizedLabel(undefined, "en")).toBeUndefined();
   });
+
+  it("finds duplicates per language without confusing empty or cross-language labels", () => {
+    const choices = [
+      { en: "A", fr: "X" },
+      { en: "B", fr: "X" },
+      { en: "A", fr: "Y" },
+      { en: "X", fr: "" },
+      { en: "Y", fr: "" },
+    ];
+    expect(getDuplicateChoiceIndexes(choices)).toEqual([0, 1, 2]);
+    expect(getDuplicateChoiceIndexes(choices, "en")).toEqual([0, 2]);
+    expect(getDuplicateChoiceIndexes(choices, "fr")).toEqual([0, 1]);
+    expect(
+      isDuplicateChoicesProblem(problem("elements.0.properties.choices", "uniqueChoiceLabels"))
+    ).toBe(true);
+  });
 });

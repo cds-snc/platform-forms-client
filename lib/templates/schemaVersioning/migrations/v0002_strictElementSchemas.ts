@@ -1,6 +1,6 @@
-import { type Schema, Validator } from "jsonschema";
+import { type Schema } from "jsonschema";
 import { type FormElement } from "@gcforms/types";
-import { getTemplateSchema } from "@lib/templates/schemas/templates";
+import { createTemplateValidator, getTemplateSchema } from "@lib/templates/schemas/templates";
 import { type TemplateMigration } from "./types";
 import { getValidationPath } from "@lib/utils/form-builder/getValidationPath";
 
@@ -173,7 +173,7 @@ export const migrateToStrictElementSchemas: TemplateMigration = (template) => {
   const elements = template.elements.map((element, index) =>
     migrateElement(element, `elements.${index}`)
   );
-  const validator = new Validator();
+  const validator = createTemplateValidator();
   const errors = elements.flatMap((element, index) => {
     const branch = getStrictBranch(element.type, `elements.${index}`);
     const validationResult = validator.validate(element, {

@@ -44,7 +44,7 @@ export const initStore = (initProps?: Partial<InitialTemplateStoreProps>) => {
     // Migrate before merging with defaultForm, so a missing schemaVersion is read as version 0.
     initProps.form = {
       ...defaultForm,
-      ...migrateTemplate(initProps.form),
+      ...migrateTemplate(initProps.form, { templateId: initProps.id }),
     };
 
     initProps.form = initializeGroups(initProps.form);
