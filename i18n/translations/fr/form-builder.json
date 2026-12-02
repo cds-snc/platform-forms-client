@@ -884,14 +884,14 @@
     "hide": "Masquer",
     "untitled": "Saisir une question",
     "duplicateChoices": "Supprimer ou modifier les options en double.",
-    "duplicateRules": "Supprimez ou modifiez les règles en double.",
+    "duplicateRules": "Supprimer ou modifier les règles en double.",
     "emptyList": "Ajouter au moins une entrée.",
     "tooMany": "Supprimer certaines options.",
     "tooManyWithLimit": "Supprimer certaines options. Le nombre maximal d’options est {{maximum}}.",
     "invalidFormat": "Examiner ou mettre à jour l'élément de formulaire.",
-    "required": "Saisissez toutes les parties de cette question",
-    "invalid": "Ajustez la question : {{detail}}.",
-    "cannotUpgrade": "Problème inconnu : supprimez et saisir la question à nouveau."
+    "required": "Saisir toutes les parties de cette question",
+    "invalid": "Ajuster la question : {{detail}}.",
+    "cannotUpgrade": "Problème inconnu : supprimer et saisir la question à nouveau."
   },
   "publishYourFormInstructions": {
     "settings": "Paramètres",
