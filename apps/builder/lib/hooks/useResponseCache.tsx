@@ -14,7 +14,7 @@ import { useEffect, useRef } from "react";
 import { toggleSavedValues } from "@i18n/toggleSavedValues";
 import { logMessage } from "../logger";
 import { useAppUpdate } from "./useAppUpdate";
-import { useGCFormsContext } from "./useGCFormContext";
+import { useGCFormsContext } from "../../../../packages/form-render/src/context/useGCFormContext";
 import { copyObjectExcludingFileContent } from "../fileExtractor";
 import { SetCookie, stringifySetCookie } from "cookie";
 import { FormSavingEvent } from "../client/formDataSavingEvent";

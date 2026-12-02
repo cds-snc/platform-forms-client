@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import FormDisplayLayout from "@clientComponents/globals/layouts/FormDisplayLayout";
 import { GCFormsProvider } from "@lib/hooks/useGCFormContext";
-import { PageContent } from "./pageContent";
+import { FormWrapper } from "../../../../../../../../packages/form-render/src/wrappers/FormWrapper";
 import { serverTranslation } from "@i18n";
 import { headers } from "next/headers";
 import { Footer } from "@serverComponents/globals/Footer";
@@ -90,7 +90,7 @@ export default async function Page(props0: {
         footer={footer}
       >
         <GCFormsProvider formRecord={formRecord} hCaptchaEnabledSetting={hCaptchaEnabledSetting}>
-          <PageContent
+          <FormWrapper
             formRecord={formRecord}
             language={language}
             formTitle={formTitle}

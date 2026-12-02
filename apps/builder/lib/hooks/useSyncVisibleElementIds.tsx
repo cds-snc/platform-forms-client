@@ -2,7 +2,7 @@
 import { useEffect } from "react";
 import { useFormikContext } from "formik";
 import type { Responses } from "@gcforms/types";
-import { useGCFormsContext } from "./useGCFormContext";
+import { useGCFormsContext } from "../../../../packages/form-render/src/context/useGCFormContext";
 
 /**
  * This hook synchronizes the visible element IDs in GCForms context based

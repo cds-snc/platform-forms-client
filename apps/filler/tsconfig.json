@@ -30,7 +30,9 @@
     "**/*.ts",
     "**/*.tsx",
     ".next/types/**/*.ts",
-    ".next/dev/types/**/*.ts"
+    ".next/dev/types/**/*.ts",
+    "../../packages/form-render/src/wrappers/FormWrapper.tsx",
+    "../../packages/form-render/src/components/clientComponents/clientSide.tsx"
   ],
   "exclude": ["node_modules", "utils", ".next", "__tests__"]
 }

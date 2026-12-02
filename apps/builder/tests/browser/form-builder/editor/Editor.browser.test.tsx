@@ -2,7 +2,7 @@ import React from "react";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, expect } from "vitest";
-import { Editor } from "@root/packages/editor/src";
+import { Editor } from "@gcforms/editor";
 
 function getEditor() {
   return screen.getByLabelText("AriaLabel");

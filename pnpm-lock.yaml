@@ -1174,6 +1174,31 @@ importers:
         specifier: 17.12.0
         version: 17.12.0
 
+  packages/form-render:
+    dependencies:
+      '@gcforms/core':
+        specifier: workspace:*
+        version: link:../core
+      react:
+        specifier: ^19.1.0
+        version: 19.3.0
+      react-dom:
+        specifier: ^19.1.0
+        version: 19.3.0(react@19.3.0)
+      uuid:
+        specifier: ^14.0.2
+        version: 14.0.2
+    devDependencies:
+      '@gcforms/types':
+        specifier: workspace:*
+        version: link:../types
+      '@gcforms/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      '@types/react':
+        specifier: ^19.3.0
+        version: 19.3.0
+
   packages/hcaptcha:
     devDependencies:
       '@gcforms/typescript-config':

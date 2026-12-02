@@ -6,6 +6,9 @@
   "publishConfig": {
     "access": "public"
   },
+  "exports": {
+    ".": "./src/index.ts"
+  },
   "packageManager": "pnpm@11.26.0",
   "dependencies": {
     "@lexical/code": "^0.49.0",

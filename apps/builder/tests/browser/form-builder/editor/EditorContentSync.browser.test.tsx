@@ -1,7 +1,7 @@
 import React from "react";
 import { render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { Editor } from "@root/packages/editor/src";
+import { Editor } from "@gcforms/editor";
 
 describe("<Editor /> content sync", () => {
   it("does not replace mounted editor state when the content prop changes", async () => {

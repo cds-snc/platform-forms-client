@@ -2,7 +2,7 @@ import { FormElement, FormProperties, FormElementTypes, DeliveryOption } from "@
 import { TemplateStoreState } from "../../store/types";
 import { type GroupsType } from "@gcforms/types";
 import { getLayoutFromGroups } from "./groupedFormHelpers";
-import { formHasGroups } from "./formHasGroups";
+import { formHasGroups } from "../../../../../packages/form-render/src/lib/formHasGroups";
 
 export const completeEmailAddressRegex =
   /^([a-zA-Z0-9!#$%&'*+-/=?^_`{|}~.])+@([a-zA-Z0-9-.]+)\.([a-zA-Z0-9]{2,})+$/;

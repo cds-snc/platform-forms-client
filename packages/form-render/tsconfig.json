@@ -1,0 +1,15 @@
+{
+  "extends": "@gcforms/typescript-config/react-library.json",
+  "compilerOptions": {
+    "incremental": true,
+    "outDir": "dist",
+    "strictNullChecks": true,
+    "paths":{
+      "@lib/*": ["./src/lib/*"],
+      "@components/*": ["./src/components/*"],
+      "@constants": ["./src/constants"]
+    }
+  },
+  "include": ["src","utils"],
+  "exclude": ["node_modules", "dist"]
+}

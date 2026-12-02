@@ -26,7 +26,7 @@ import { ErrorSaving } from "@formBuilder/components/shared/ErrorSaving";
 import { toast } from "@formBuilder/components/shared/Toast";
 import { defaultForm } from "@lib/store/defaults";
 import { useIsFormClosed } from "@lib/hooks/useIsFormClosed";
-import { PreviewFormWrapper } from "./PreviewFormWrapper";
+import { PreviewFormWrapper } from "../../../../../../../../../packages/form-render/src/wrappers/PreviewFormWrapper";
 import { BrandHeader } from "@serverComponents/globals/GcdsHeader/BrandHeader";
 
 export const Preview = ({ disableSubmit = true }: { disableSubmit?: boolean }) => {

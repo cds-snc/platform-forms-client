@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeAll } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { TagInput } from "@root/packages/tag-input/src/TagInput";
+import { TagInput } from "@gcforms/tag-input";
 import { render } from "../testUtils";
 import { setupFonts } from "../../helpers/setupFonts";
 

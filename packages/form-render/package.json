@@ -1,0 +1,24 @@
+{
+  "name": "@gcforms/form-render",
+  "version": "1.0.0",
+  "author": "Canadian Digital Service",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "packageManager": "pnpm@11.26.0",
+  "dependencies": {
+    "@gcforms/core": "workspace:*",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "uuid": "^14.0.2"
+  },
+  "devDependencies": {
+    "@gcforms/types": "workspace:*",
+    "@gcforms/typescript-config": "workspace:*",
+    "@types/react": "^19.3.0"
+  }
+}

@@ -6,7 +6,8 @@
   "scripts": {
     "build:builder": "DATABASE_URL=dummy_placeholder_url_for_build next build",
     "build:test": "APP_ENV=test NEXT_PUBLIC_APP_ENV=test next build",
-    "dev:builder": "next dev",
+    "dev": "HOST_URL=http://localhost:3000 pnpm dev:builder",
+    "dev:builder": "next dev -p 3000",
     "dev:secure": "next dev --experimental-https",
     "dev:test": "pnpm --filter @gcforms/data db:test && APP_ENV=test NEXT_PUBLIC_APP_ENV=test next dev --turbo",
     "format": "prettier --write .",
