@@ -47,6 +47,7 @@ const TemplateProblemList = ({ problems }: { problems: TemplateValidationProblem
           <li key={`${problem.path}-${problem.name}-${problem.message}`}>
             {element && parentElement && (
               <Button
+                className="text-left"
                 theme="link"
                 onClick={() => {
                   const parentGroup = findParentGroup(String(parentElement.id));
