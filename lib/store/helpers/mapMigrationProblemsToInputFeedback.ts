@@ -23,7 +23,7 @@ export const mapMigrationProblemsToInputFeedback = (
 
     if (isDuplicateChoicesProblem(problem)) {
       const choices = element.properties.choices;
-      getDuplicateChoiceIndexes(choices).forEach((index) => {
+      getDuplicateChoiceIndexes(choices, language).forEach((index) => {
         const key = getInputFeedbackKey(`option--${element.id}--${index + 1}`, language);
         if (feedback[key]?.state === "error") return;
         feedback[key] = {

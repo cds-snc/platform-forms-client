@@ -46,7 +46,7 @@ describe("getTemplateMigrationProblems", () => {
     expect(getTemplateMigrationProblems(template)).toContainEqual(
       expect.objectContaining({
         path: "elements[0].properties.choices",
-        name: "uniqueItems",
+        name: "uniqueChoiceLabels",
         fromVersion: 1,
       })
     );
@@ -59,7 +59,7 @@ describe("getTemplateMigrationProblems", () => {
     const legacy = form(0, [dropdown([duplicate, duplicate])]);
     delete legacy.schemaVersion;
     expect(getTemplateMigrationProblems(legacy)).toContainEqual(
-      expect.objectContaining({ name: "uniqueItems", fromVersion: 1 })
+      expect.objectContaining({ name: "uniqueChoiceLabels", fromVersion: 1 })
     );
     expect(getTemplateMigrationProblems(form(2, [dropdown([duplicate, duplicate])]))).toEqual([]);
   });
@@ -68,5 +68,22 @@ describe("getTemplateMigrationProblems", () => {
     expect(
       getTemplateMigrationProblems(form(1, [{ id: 1, type: "customJson", properties: {} }]))
     ).toEqual([expect.objectContaining({ name: "migration", path: "elements.0", fromVersion: 1 })]);
+  });
+
+  it("reports duplicate labels in only one language during migration", () => {
+    const template = form(1, [
+      dropdown([
+        { en: "test", fr: "test" },
+        { en: "test2", fr: "test" },
+      ]),
+    ]);
+    expect(getTemplateMigrationProblems(template)).toContainEqual(
+      expect.objectContaining({
+        path: "elements[0].properties.choices",
+        name: "uniqueChoiceLabels",
+        fromVersion: 1,
+      })
+    );
+    expect(template.schemaVersion).toBe(1);
   });
 });
