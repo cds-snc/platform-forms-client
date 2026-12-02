@@ -70,6 +70,7 @@ const TemplateProblemList = ({ problems }: { problems: TemplateValidationProblem
           <li key={`${problem.path}-${problem.name}-${problem.message}`}>
             {element && parentElement && (
               <Button
+                className="text-left"
                 theme="link"
                 aria-label={languageIndicator ? `${title} (${languageIndicator})` : undefined}
                 onClick={() => {
