@@ -1,5 +1,6 @@
 import { Responses, PublicFormRecord, GroupsType, FormValues } from "@gcforms/types";
-import { isFieldResponseValid, TranslateFn } from "./validation/validation";
+import { isFieldResponseValid } from "./validation/validation";
+import type { ValidationErrors } from "./validation/validationErrorTypes";
 import { inGroup } from "./helpers";
 import { checkVisibilityRecursive } from "./visibility";
 import {
@@ -24,11 +25,8 @@ export const validate = ({
 }) => {
   values.currentGroup = currentGroup;
 
-  const identityT = ((key: string) => key) as unknown as TranslateFn;
-
   const errors = validateOnSubmit(values, {
     formRecord,
-    t: identityT,
   });
   return errors;
 };
@@ -42,9 +40,8 @@ export const validateOnSubmit = (
   values: Responses,
   props: {
     formRecord: PublicFormRecord;
-    t: TranslateFn;
   }
-): Responses => {
+): ValidationErrors => {
   const { errors } = validateVisibleElements(values, props);
   return errors;
 };
@@ -53,14 +50,13 @@ export const validateVisibleElements = (
   values: Responses,
   props: {
     formRecord: PublicFormRecord;
-    t: TranslateFn;
   }
 ): {
-  errors: Responses;
+  errors: ValidationErrors;
   visibility: Map<string, boolean>;
   valueMatchErrors: ValueMatchErrors;
 } => {
-  const errors: Responses = {};
+  const errors: ValidationErrors = {};
   const visibilityMap = new Map<string, boolean>();
   const valueMatchErrors: ValueMatchErrors = {};
 
@@ -90,7 +86,7 @@ export const validateVisibleElements = (
     visibilityMap.set(String(formElement.id), isVisible);
 
     if (formElement.properties.validation) {
-      const result = isFieldResponseValid(responseValue, formElement, props.t);
+      const result = isFieldResponseValid(responseValue, formElement);
 
       if (result) {
         errors[formElement.id] = result;
@@ -104,7 +100,7 @@ export const validateVisibleElements = (
       continue;
     }
 
-    const matched = valueMatchesType(responseValue, formElement.type, formElement, props.t);
+    const matched = valueMatchesType(responseValue, formElement.type, formElement);
 
     if (matched?.error && matched.details) {
       valueMatchErrors[formElement.id] = matched.details;
@@ -113,7 +109,7 @@ export const validateVisibleElements = (
       if (!errors[formElement.id]) {
         if (Array.isArray(matched.details)) {
           // Build errors UI display for dynamic rows
-          const groupErrors: Record<string, string>[] = [];
+          const groupErrors: ValidationErrors[] = [];
           const detailsArray = matched.details as SubElementTypeMismatch[];
           detailsArray.forEach((detail) => {
             if (!groupErrors[detail.rowIndex]) {
@@ -126,7 +122,7 @@ export const validateVisibleElements = (
             };
           });
 
-          errors[formElement.id] = groupErrors as unknown as Responses[string];
+          errors[formElement.id] = groupErrors;
         } else {
           errors[formElement.id] = matched.error;
         }
