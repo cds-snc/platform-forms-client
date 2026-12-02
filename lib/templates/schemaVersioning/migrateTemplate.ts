@@ -19,6 +19,7 @@ export const migrateTemplate = (
     targetVersion?: number;
     onFailure?: (error: unknown, fromVersion: number) => void;
     logFailure?: boolean;
+    templateId?: string;
   } = {}
 ): FormProperties => {
   const { migrations = defaultMigrations, targetVersion = CURRENT_TEMPLATE_VERSION } = options;
@@ -50,9 +51,9 @@ export const migrateTemplate = (
       const reason = error instanceof Error ? error.message : String(error);
       if (options.logFailure !== false) {
         logMessage.warn(
-          `[templates][migrateTemplate] Migration from schema version ${version} to ${
-            version + 1
-          } failed; keeping version ${version}: ${reason}`
+          `[templates][migrateTemplate]${
+            options.templateId ? ` [templateId=${options.templateId}]` : ""
+          } Migration from schema version ${version} to ${version + 1} failed; keeping version ${version}: ${reason}`
         );
       }
       options.onFailure?.(error, version);
