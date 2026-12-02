@@ -14,7 +14,7 @@ export const setFromRecord: TemplateStore<"setFromRecord"> = (set) => (record) =
   const closingDate = typeof record.closingDate === "string" ? record.closingDate : null;
 
   // Migrate before merging with defaultForm, so a missing schemaVersion is read as version 0.
-  const migratedForm = migrateTemplate(record.form);
+  const migratedForm = migrateTemplate(record.form, { templateId: record.id });
 
   set((state) => {
     state.id = record.id;
