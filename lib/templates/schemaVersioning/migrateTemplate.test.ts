@@ -132,6 +132,7 @@ describe("migrateTemplate", () => {
     const laterMigration = vi.fn();
     const migrated = migrateTemplate(baseTemplate, {
       targetVersion: 3,
+      templateId: "template-123",
       migrations: {
         1: (template) => ({ ...template, schemaVersion: 1, titleEn: "successful change" }),
         2: (template) => {
@@ -155,7 +156,7 @@ describe("migrateTemplate", () => {
     expect(laterMigration).not.toHaveBeenCalled();
     expect(logError).toHaveBeenCalledWith(
       expect.stringContaining(
-        "Migration from schema version 1 to 2 failed; keeping version 1: migration failed"
+        "[templates][migrateTemplate] [templateId=template-123] Migration from schema version 1 to 2 failed; keeping version 1: migration failed"
       )
     );
   });
