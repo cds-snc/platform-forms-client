@@ -114,6 +114,8 @@ vi.mock("@i18n/client", () => ({
       if (key === "validationProblems.notice") return "Adjust these form elements:";
       if (key === "validationProblems.show") return "Show";
       if (key === "validationProblems.hide") return "Hide";
+      if (key === "english") return mock.language === "fr" ? "anglais" : "English";
+      if (key === "french") return mock.language === "fr" ? "français" : "French";
       return key;
     },
   }),
@@ -269,7 +271,8 @@ describe("MigrationProblemsNotice", () => {
     option.scrollIntoView = vi.fn();
 
     fireEvent.click(screen.getByText("Show"));
-    fireEvent.click(screen.getByRole("button", { name: "Province" }));
+    expect(screen.getByRole("button", { name: "Province (French)" })).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Province (French)" }));
 
     expect(mock.setTranslationLanguagePriority).toHaveBeenCalledWith("fr");
     expect(mock.setId).toHaveBeenCalledWith("page-2");

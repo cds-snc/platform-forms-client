@@ -48,27 +48,32 @@ const TemplateProblemList = ({ problems }: { problems: TemplateValidationProblem
             { en: element?.properties?.titleEn, fr: element?.properties?.titleFr },
             i18n.language
           ) || t("migrationProblems.untitled");
+        const choices = element?.properties.choices;
+        const otherLanguage = translationLanguagePriority === "en" ? "fr" : "en";
+        const isDuplicateChoiceProblem = isDuplicateChoicesProblem(problem);
+        const duplicateIndexesInCurrentLanguage = isDuplicateChoiceProblem
+          ? getDuplicateChoiceIndexes(choices, translationLanguagePriority)
+          : [];
+        const duplicateIndexesInOtherLanguage = isDuplicateChoiceProblem
+          ? getDuplicateChoiceIndexes(choices, otherLanguage)
+          : [];
+        const duplicateChoiceLanguage = duplicateIndexesInCurrentLanguage.length
+          ? translationLanguagePriority
+          : duplicateIndexesInOtherLanguage.length
+            ? otherLanguage
+            : undefined;
+        const languageIndicator =
+          duplicateChoiceLanguage && duplicateChoiceLanguage !== translationLanguagePriority
+            ? t(duplicateChoiceLanguage === "en" ? "english" : "french")
+            : undefined;
         return (
           <li key={`${problem.path}-${problem.name}-${problem.message}`}>
             {element && parentElement && (
               <Button
                 theme="link"
+                aria-label={languageIndicator ? `${title} (${languageIndicator})` : undefined}
                 onClick={() => {
                   const parentGroup = findParentGroup(String(parentElement.id));
-                  const choices = element.properties.choices;
-                  const otherLanguage = translationLanguagePriority === "en" ? "fr" : "en";
-                  const isDuplicateChoiceProblem = isDuplicateChoicesProblem(problem);
-                  const duplicateIndexesInCurrentLanguage = isDuplicateChoiceProblem
-                    ? getDuplicateChoiceIndexes(choices, translationLanguagePriority)
-                    : [];
-                  const duplicateIndexesInOtherLanguage = isDuplicateChoiceProblem
-                    ? getDuplicateChoiceIndexes(choices, otherLanguage)
-                    : [];
-                  const duplicateChoiceLanguage = duplicateIndexesInCurrentLanguage.length
-                    ? translationLanguagePriority
-                    : duplicateIndexesInOtherLanguage.length
-                      ? otherLanguage
-                      : undefined;
                   // Render the destination page before focusing its element.
                   flushSync(() => {
                     if (duplicateChoiceLanguage) {
@@ -103,7 +108,14 @@ const TemplateProblemList = ({ problems }: { problems: TemplateValidationProblem
                   (duplicateChoice ?? panel ?? input)?.scrollIntoView({ block: "center" });
                 }}
               >
-                {title}
+                <>
+                  {title}
+                  {languageIndicator && (
+                    <span aria-hidden="true" className="ml-1 text-sm">
+                      ({languageIndicator})
+                    </span>
+                  )}
+                </>
               </Button>
             )}
             <p className="mb-1">{describeTemplateProblem(problem, element, t)}</p>
