@@ -147,7 +147,7 @@ describe("describeTemplateProblem", () => {
 
   it.each([
     ["en", "Remove some options. The maximum number of options is 400."],
-    ["fr", "Supprimer certaines options. Le nombre maximal d’options est de 400."],
+    ["fr", "Supprimer certaines options. Le nombre maximal d’options est 400."],
   ])("includes the choice limit in the translated message for %s", (language, expected) => {
     const { t } = createTranslationMocks().useTranslation("form-builder", { lng: language });
 
