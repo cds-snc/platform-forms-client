@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { describeTemplateProblem } from "./describeTemplateProblem";
 import { createTranslationMocks } from "@root/__utils__/translationTestHelpers";
+import { MAX_CHOICE_AMOUNT } from "@root/constants";
 import { type TemplateValidationProblem } from "@lib/utils/form-builder/validate";
 import { type ProblemElement } from "@lib/templates/schemaVersioning/migrationProblemHelpers";
 
@@ -56,7 +57,6 @@ describe("describeTemplateProblem", () => {
 
   it.each([
     ["minItems", "emptyList"],
-    ["maxItems", "tooMany"],
     ["pattern", "invalidFormat"],
   ])("selects the message for %s", (name, messageKey) => {
     const t = vi.fn((key: string) => key);
@@ -72,12 +72,14 @@ describe("describeTemplateProblem", () => {
 
     expect(
       describeTemplateProblem(
-        { ...issue, name: "maxItems", message: "does not meet maximum length of 400" },
+        { ...issue, name: "maxItems", message: "too many options" },
         undefined,
         t
       )
     ).toBe("migrationProblems.tooManyWithLimit");
-    expect(t).toHaveBeenCalledWith("migrationProblems.tooManyWithLimit", { maximum: 400 });
+    expect(t).toHaveBeenCalledWith("migrationProblems.tooManyWithLimit", {
+      maximum: MAX_CHOICE_AMOUNT,
+    });
   });
 
   it.each(['requires property "titleEn"', "Missing required value"])(
@@ -151,7 +153,7 @@ describe("describeTemplateProblem", () => {
 
     expect(
       describeTemplateProblem(
-        { ...issue, name: "maxItems", message: "does not meet maximum length of 400" },
+        { ...issue, name: "maxItems", message: "too many options" },
         undefined,
         t
       )
