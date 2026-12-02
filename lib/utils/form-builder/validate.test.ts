@@ -4,6 +4,63 @@ import { FormProperties } from "@lib/types";
 import { validateTemplate } from "./validate";
 
 describe("validateTemplate", () => {
+  it.each([false, true])(
+    "reports French-only duplicate choices with actionable paths and clears them after a fix (nested: %s)",
+    (nested) => {
+      const template = structuredClone(navigationFocus) as FormProperties;
+      template.schemaVersion = 2;
+      const element: FormProperties["elements"][number] = {
+        id: 1,
+        type: "checkbox",
+        properties: {
+          titleEn: "test",
+          titleFr: "testtest",
+          validation: { required: false },
+          choices: [
+            { en: "test", fr: "test" },
+            { en: "test2", fr: "test" },
+          ],
+        },
+      };
+      template.elements = nested
+        ? [
+            {
+              id: 2,
+              type: "dynamicRow",
+              properties: {
+                titleEn: "Repeating set",
+                titleFr: "Repeating set",
+                validation: { required: false },
+                dynamicRow: {
+                  rowTitleEn: "Row",
+                  rowTitleFr: "Row",
+                  addButtonTextEn: "Add",
+                  addButtonTextFr: "Add",
+                  removeButtonTextEn: "Remove",
+                  removeButtonTextFr: "Remove",
+                },
+                subElements: [element],
+              },
+            },
+          ]
+        : [element];
+      const path = `elements.0.properties.${nested ? "subElements.0.properties." : ""}choices`;
+      expect(validateTemplate(template)).toMatchObject({
+        valid: false,
+        errors: [{ property: path, message: "formInvalidProperty" }],
+        problems: [
+          {
+            path,
+            name: "uniqueChoiceLabels",
+            message: "contains duplicate choice labels",
+          },
+        ],
+      });
+      element.properties.choices![1].fr = "test2";
+      expect(validateTemplate(template).valid).toBe(true);
+    }
+  );
+
   it("reports a missing property once when both the schema and a conditional require it", () => {
     const template = structuredClone(navigationFocus) as FormProperties;
     template.schemaVersion = 2;
@@ -186,12 +243,12 @@ describe("validateTemplate", () => {
     expect(validateTemplate(template).problems).toContainEqual(
       expect.objectContaining({
         path: "elements.0.properties.choices",
-        name: "uniqueItems",
+        name: "uniqueChoiceLabels",
       })
     );
     template.elements[0].properties.choices!.pop();
     expect(validateTemplate(template).problems).not.toContainEqual(
-      expect.objectContaining({ name: "uniqueItems" })
+      expect.objectContaining({ name: "uniqueChoiceLabels" })
     );
   });
 
@@ -227,7 +284,7 @@ describe("validateTemplate", () => {
     expect(validateTemplate(template).problems).toContainEqual(
       expect.objectContaining({
         path: "elements.0.properties.subElements.0.properties.choices",
-        name: "uniqueItems",
+        name: "uniqueChoiceLabels",
       })
     );
     expect(validateTemplate(template).errors).toContainEqual({

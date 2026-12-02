@@ -23,7 +23,12 @@ import { useTemplateContext } from "@lib/hooks/form-builder/useTemplateContext";
 
 const TemplateProblemList = ({ problems }: { problems: TemplateValidationProblem[] }) => {
   const { t, i18n } = useTranslation("form-builder");
-  const elements = useTemplateStore((state) => state.form.elements);
+  const { elements, translationLanguagePriority, setTranslationLanguagePriority } =
+    useTemplateStore((state) => ({
+      elements: state.form.elements,
+      translationLanguagePriority: state.translationLanguagePriority,
+      setTranslationLanguagePriority: state.setTranslationLanguagePriority,
+    }));
   const { setId, findParentGroup } = useGroupStore((state) => ({
     setId: state.setId,
     findParentGroup: state.findParentGroup,
@@ -43,23 +48,48 @@ const TemplateProblemList = ({ problems }: { problems: TemplateValidationProblem
             { en: element?.properties?.titleEn, fr: element?.properties?.titleFr },
             i18n.language
           ) || t("migrationProblems.untitled");
+        const choices = element?.properties.choices;
+        const otherLanguage = translationLanguagePriority === "en" ? "fr" : "en";
+        const isDuplicateChoiceProblem = isDuplicateChoicesProblem(problem);
+        const duplicateIndexesInCurrentLanguage = isDuplicateChoiceProblem
+          ? getDuplicateChoiceIndexes(choices, translationLanguagePriority)
+          : [];
+        const duplicateIndexesInOtherLanguage = isDuplicateChoiceProblem
+          ? getDuplicateChoiceIndexes(choices, otherLanguage)
+          : [];
+        const duplicateChoiceLanguage = duplicateIndexesInCurrentLanguage.length
+          ? translationLanguagePriority
+          : duplicateIndexesInOtherLanguage.length
+            ? otherLanguage
+            : undefined;
+        const languageIndicator =
+          duplicateChoiceLanguage && duplicateChoiceLanguage !== translationLanguagePriority
+            ? t(duplicateChoiceLanguage === "en" ? "english" : "french")
+            : undefined;
         return (
           <li key={`${problem.path}-${problem.name}-${problem.message}`}>
             {element && parentElement && (
               <Button
                 theme="link"
+                aria-label={languageIndicator ? `${title} (${languageIndicator})` : undefined}
                 onClick={() => {
                   const parentGroup = findParentGroup(String(parentElement.id));
                   // Render the destination page before focusing its element.
-                  flushSync(() => setId(parentGroup?.index.toString() || "start"));
+                  flushSync(() => {
+                    if (duplicateChoiceLanguage) {
+                      setTranslationLanguagePriority(duplicateChoiceLanguage);
+                    }
+                    setId(parentGroup?.index.toString() || "start");
+                  });
                   const panel =
                     document.querySelector<HTMLElement>(`[data-id="${element.id}"]`) ??
                     document.getElementById(`element-${element.id}`);
 
                   // We need to determine if the problem is related to duplicate choices and focus the appropriate input.
-                  const duplicateChoiceIndex = isDuplicateChoicesProblem(problem)
-                    ? getDuplicateChoiceIndexes(element.properties.choices)[0]
-                    : undefined;
+                  const duplicateChoiceIndex =
+                    duplicateChoiceLanguage === translationLanguagePriority
+                      ? duplicateIndexesInCurrentLanguage[0]
+                      : duplicateIndexesInOtherLanguage[0];
                   const duplicateChoice =
                     duplicateChoiceIndex === undefined
                       ? undefined
@@ -78,7 +108,14 @@ const TemplateProblemList = ({ problems }: { problems: TemplateValidationProblem
                   (duplicateChoice ?? panel ?? input)?.scrollIntoView({ block: "center" });
                 }}
               >
-                {title}
+                <>
+                  {title}
+                  {languageIndicator && (
+                    <span aria-hidden="true" className="ml-1 text-sm">
+                      ({languageIndicator})
+                    </span>
+                  )}
+                </>
               </Button>
             )}
             <p className="mb-1">{describeTemplateProblem(problem, element, t)}</p>

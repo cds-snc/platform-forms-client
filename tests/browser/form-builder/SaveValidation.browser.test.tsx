@@ -85,13 +85,19 @@ const Editor = () => {
       <button onClick={() => importTemplate({ ...legacyForm(), schemaVersion: 999 })}>
         Load unsupported schema draft
       </button>
-      <button onClick={() => updateField("form.elements[0].properties.choices[1].en", "B")}>
+      <button
+        onClick={() => {
+          updateField("form.elements[0].properties.choices[1].en", "B");
+          updateField("form.elements[0].properties.choices[1].fr", "B");
+        }}
+      >
         Fix top-level duplicate
       </button>
       <button
-        onClick={() =>
-          updateField("form.elements[1].properties.subElements[0].properties.choices[1].en", "B")
-        }
+        onClick={() => {
+          updateField("form.elements[1].properties.subElements[0].properties.choices[1].en", "B");
+          updateField("form.elements[1].properties.subElements[0].properties.choices[1].fr", "B");
+        }}
       >
         Fix nested duplicate
       </button>
