@@ -78,13 +78,15 @@ const ConnectedInputFeedback = ({
         ) {
           return;
         }
+        // The input can be reused for another language before the deferred check runs.
+        const valueAtBlur = input.value;
         // Let the click that caused blur finish before the error changes layout.
         window.setTimeout(() => {
           if (!input.isConnected || input.ownerDocument.activeElement === input) {
             return;
           }
 
-          if (!input.value.trim()) {
+          if (!valueAtBlur.trim()) {
             setInputFeedback(inputId, { state: "error", message: checkEmpty }, language);
           } else if (localFeedback?.message === checkEmpty) {
             setInputFeedback(inputId, null, language);
