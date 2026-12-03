@@ -276,9 +276,9 @@ test.describe("Exit pages", () => {
 
       await chooseBranch(page, "No");
       const previewLanguage = page.getByTestId("lang-switcher").filter({ visible: true });
-      await expect(previewLanguage).toHaveAttribute("aria-activedescendant", "switch-english");
+      await expect(previewLanguage).toHaveAccessibleDescription("English");
       await previewLanguage.click();
-      await expect(previewLanguage).toHaveAttribute("aria-activedescendant", "switch-french");
+      await expect(previewLanguage).toHaveAccessibleDescription("French");
       const frenchPreview = page.getByTestId("preview-container");
       const frenchExitLink = frenchPreview.locator(`a[href="${exitUrlFr}"]`);
       await expect(frenchExitLink).toBeVisible();
