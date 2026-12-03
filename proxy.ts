@@ -271,10 +271,33 @@ const setCSP = (
   pathLang: string
 ) => {
   // Set the Content Security Policy (CSP) header
-  const { csp, nonce } = generateCSP();
+  const pathSegments = pathname.split("/").filter(Boolean);
+  const isIframePreview =
+    pathSegments[0] === pathLang &&
+    pathSegments.length === 4 &&
+    pathSegments[1] === "form-builder" &&
+    pathSegments[3] === "preview-full";
+  const isResponsiveEmbeddedForm =
+    pathSegments[0] === pathLang &&
+    pathSegments[1] === "id" &&
+    pathSegments.length === 3 &&
+    req.nextUrl.searchParams.get("frameSizing") === "content-height";
+  const isDraftPreviewForm =
+    pathSegments[0] === pathLang &&
+    pathSegments[1] === "id" &&
+    pathSegments.length === 3 &&
+    req.nextUrl.searchParams.get("draftPreview") === "true";
+  const { csp, nonce } = generateCSP({
+    frameSourceSelf: isIframePreview,
+    frameAncestorsSelf: isResponsiveEmbeddedForm,
+  });
   const requestHeaders = new Headers(req.headers);
+  requestHeaders.delete("x-responsive-embedded-sizing");
 
   requestHeaders.set("x-nonce", nonce);
+  if (isResponsiveEmbeddedForm) {
+    requestHeaders.set("x-responsive-embedded-sizing", "true");
+  }
   const cryptoKey = req.cookies.get("crypto-key")?.value;
   if (cryptoKey) {
     requestHeaders.set("x-crypto-key", cryptoKey);
@@ -295,6 +318,9 @@ const setCSP = (
 
   // Set the CSP header on the response to the browser on the built version of the app only
   if (process.env.NODE_ENV !== "development") response.headers.set("content-security-policy", csp);
+  if (isDraftPreviewForm) {
+    response.headers.set("Cache-Control", "private, no-store, max-age=0, must-revalidate");
+  }
 
   // Set cookie on response back to browser so client can render correct language on client components
   if (pathLang && cookieLang !== pathLang) response.cookies.set("i18next", pathLang);

@@ -24,7 +24,13 @@ if (window.location.host === "forms-formulaires.alpha.canada.ca") {
 }
 `;
 
-export const generateCSP = (): { csp: string; nonce: string } => {
+export const generateCSP = ({
+  frameSourceSelf = false,
+  frameAncestorsSelf = false,
+}: {
+  frameSourceSelf?: boolean;
+  frameAncestorsSelf?: boolean;
+} = {}): { csp: string; nonce: string } => {
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
 
   const cspHeader = `
@@ -36,8 +42,8 @@ export const generateCSP = (): { csp: string; nonce: string } => {
     object-src 'none';
     base-uri 'self';
     form-action 'self';
-    frame-src www.googletagmanager.com hcaptcha.com *.hcaptcha.com;
-    frame-ancestors 'none';
+    frame-src ${frameSourceSelf ? "'self' " : ""}www.googletagmanager.com hcaptcha.com *.hcaptcha.com;
+    frame-ancestors ${frameAncestorsSelf ? "'self'" : "'none'"};
     connect-src 'self' www.googletagmanager.com www.google-analytics.com ws1.postescanada-canadapost.ca hcaptcha.com *.hcaptcha.com *.forms-staging.cdssandbox.xyz *.forms-formulaires.alpha.canada.ca *.s3.ca-central-1.amazonaws.com;
     block-all-mixed-content;
     upgrade-insecure-requests;

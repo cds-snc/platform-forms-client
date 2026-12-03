@@ -17,14 +17,16 @@ const linkHelper = ({
   segment,
   id,
   language,
+  query,
 }: {
   route: string;
   segment: string | null;
   id?: string;
   language: string;
+  query?: string;
 }) => {
   return {
-    href: `/${language}/form-builder${id ? `/${id}` : ""}/${route}`,
+    href: `/${language}/form-builder${id ? `/${id}` : ""}/${route}${query ? `?${query}` : ""}`,
     isActive: segment ? route.includes(segment) : false,
   };
 };
@@ -38,10 +40,12 @@ export const LeftNavigation = ({ id }: { id: string }) => {
     isPublished,
     id: storeId,
     currentDraftVersionId,
+    translationLanguagePriority,
   } = useTemplateStore((s) => ({
     isPublished: s.isPublished,
     id: s.id,
     currentDraftVersionId: s.currentDraftVersionId,
+    translationLanguagePriority: s.translationLanguagePriority,
   }));
   const formId = storeId && storeId !== id ? storeId : id;
 
@@ -64,7 +68,13 @@ export const LeftNavigation = ({ id }: { id: string }) => {
         <li>
           <LeftNav
             testid="preview"
-            {...linkHelper({ route: "preview", id: formId, segment, language })}
+            {...linkHelper({
+              route: "preview-full",
+              id: formId,
+              segment,
+              language,
+              query: `previewLanguage=${translationLanguagePriority}`,
+            })}
             title={t("test")}
           >
             <NavPreviewIcon />

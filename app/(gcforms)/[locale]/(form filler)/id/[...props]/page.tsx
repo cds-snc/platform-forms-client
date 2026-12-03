@@ -1,4 +1,6 @@
 import { getPublicTemplateByID } from "@lib/templates/queries/getPublicTemplateByID";
+import { getFullTemplateByID } from "@lib/templates/queries/getFullTemplateByID";
+import { mapTemplateToPublicFormRecord } from "@lib/templates/internal";
 import { dateHasPast } from "@lib/utils";
 import { getLocalizedProperty, LocalizedElementProperties, Language } from "@lib/utils";
 import { notFound } from "next/navigation";
@@ -17,16 +19,25 @@ import { getAppSettingAsBoolean } from "@lib/appSettings";
 // See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
 export const instant = false;
 
+const getFormRecord = async (formID: string, draftPreview: boolean) => {
+  if (!draftPreview) return getPublicTemplateByID(formID);
+
+  // Draft previews must bypass the published-form cache and read the authorized template directly.
+  const formRecord = await getFullTemplateByID(formID);
+  return formRecord ? mapTemplateToPublicFormRecord(formRecord) : null;
+};
+
 export async function generateMetadata(props0: {
   params: Promise<{ locale: Language; props: string[] }>;
+  searchParams: Promise<{ draftPreview?: string | string[] }>;
 }): Promise<Metadata> {
-  const params = await props0.params;
+  const [params, searchParams] = await Promise.all([props0.params, props0.searchParams]);
 
   const { locale, props } = params;
 
   const formID = props[0];
   const step = props[1] ?? "";
-  const publicForm = await getPublicTemplateByID(formID);
+  const publicForm = await getFormRecord(formID, searchParams.draftPreview === "true");
   if (!publicForm) return {};
 
   const { t } = await serverTranslation(["form-builder"], { lang: locale });
@@ -43,18 +54,24 @@ export async function generateMetadata(props0: {
 
 export default async function Page(props0: {
   params: Promise<{ locale: Language; props: string[] }>;
+  searchParams: Promise<{
+    frameSizing?: string | string[];
+    draftPreview?: string | string[];
+  }>;
 }) {
   const pathname = (await headers()).get("x-path") ?? "";
-  const params = await props0.params;
+  const [params, searchParams] = await Promise.all([props0.params, props0.searchParams]);
 
   const { locale, props } = params;
+  const hasResponsiveEmbeddedSizing = searchParams.frameSizing === "content-height";
 
   const formId = props[0];
   const step = props[1] ?? "";
-  const formRecord = await getPublicTemplateByID(formId);
+  const isDraftPreview = searchParams.draftPreview === "true";
+  const formRecord = await getFormRecord(formId, isDraftPreview);
 
-  // Redirect if form doesn't exist and only retrieve published forms
-  if (!formRecord || !formRecord?.isPublished) {
+  // Hide missing forms and keep ordinary form-filler requests limited to published forms.
+  if (!formRecord || (!isDraftPreview && !formRecord.isPublished)) {
     notFound();
   }
 
@@ -93,6 +110,7 @@ export default async function Page(props0: {
         step={step}
         saveAndResume={saveAndResume}
         footer={footer}
+        responsiveEmbeddedSizing={hasResponsiveEmbeddedSizing}
       >
         <GCFormsProvider formRecord={formRecord} hCaptchaEnabledSetting={hCaptchaEnabledSetting}>
           <PageContent

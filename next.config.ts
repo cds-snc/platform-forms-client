@@ -38,6 +38,11 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      {
+        source: "/:locale/id/:id",
+        has: [{ type: "query", key: "frameSizing", value: "content-height" }],
+        headers: [{ key: "X-Frame-Options", value: "SAMEORIGIN" }],
+      },
     ];
   },
 

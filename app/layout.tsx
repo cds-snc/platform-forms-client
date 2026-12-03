@@ -48,6 +48,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
   const headerSet = await headers();
   const nonce = headerSet.get("x-nonce") ?? "";
   const cryptoKey = headerSet.get("x-crypto-key");
+  const responsiveEmbeddedSizing = headerSet.get("x-responsive-embedded-sizing") === "true";
   const session = await auth();
 
   return (
@@ -58,6 +59,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
         <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon" sizes="32x32" />
         <meta name="authenticated" content={session ? "true" : "false"} />
         {cryptoKey && <meta name="crypto-key" content={cryptoKey} />}
+        {responsiveEmbeddedSizing && <meta name="responsive-embedded-sizing" />}
 
         {/* Currently wrapped in a suspense element because react does not handle SSR well when
         3rd party plugins add tags.  Our issue is that Cypress injects it's own tag in <head>
