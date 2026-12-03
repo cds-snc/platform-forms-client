@@ -12,6 +12,7 @@ const fieldTypesWithInlineRequiredControl = new Set<ElementOption["id"]>([
   "formattedDate",
   "number",
   "attestation",
+  "addressComplete",
 ]);
 
 const choiceTypesWithInlineRequiredControl = new Set<ElementOption["id"]>([

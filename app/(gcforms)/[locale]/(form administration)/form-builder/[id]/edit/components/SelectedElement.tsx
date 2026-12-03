@@ -76,6 +76,8 @@ const useGetSelectedOption = (item: FormElementWithIndex): ElementOption => {
   // For non-standard types, we want to set the id to the type as the type isn't avaliable in the elementOptions
   if (selectedType === "email") {
     filteredItem.id = "textField";
+  } else if (selectedType === "date") {
+    filteredItem.id = "date";
   }
 
   return filteredItem;
@@ -219,7 +221,13 @@ export const SelectedElement = ({
       element = fieldTypeLabel("111-222-3333", "phone");
       break;
     case "date":
-      element = fieldTypeLabel("mm/dd/yyyy", "date");
+      element = fieldTypeLabel(
+        <>
+          <span>{t("addElementDialog.date.title")}</span>
+          <span className="ml-2 inline-block text-sm text-slate-600">mm/dd/yyyy</span>
+        </>,
+        "date"
+      );
       break;
     case "formattedDate":
       element = (
@@ -247,6 +255,9 @@ export const SelectedElement = ({
           <Options item={item} formId={formId} />
         </>
       );
+      break;
+    case "addressComplete":
+      element = fieldTypeLabel(t("addElementDialog.addressComplete.title"));
       break;
     default:
       element = null;
