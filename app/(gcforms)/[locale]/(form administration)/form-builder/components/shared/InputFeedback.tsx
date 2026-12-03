@@ -68,7 +68,6 @@ const ConnectedInputFeedback = ({
       id={getErrorMessageId(inputId)}
       state={feedback?.state}
       message={feedback?.message}
-      reservedMessage={checkEmpty}
       liveRegion={checks}
       onBlur={(event) => {
         const input = event.target;
@@ -79,11 +78,18 @@ const ConnectedInputFeedback = ({
         ) {
           return;
         }
-        if (!input.value.trim()) {
-          setInputFeedback(inputId, { state: "error", message: checkEmpty }, language);
-        } else if (localFeedback?.message === checkEmpty) {
-          setInputFeedback(inputId, null, language);
-        }
+        // Let the click that caused blur finish before the error changes layout.
+        window.setTimeout(() => {
+          if (!input.isConnected || input.ownerDocument.activeElement === input) {
+            return;
+          }
+
+          if (!input.value.trim()) {
+            setInputFeedback(inputId, { state: "error", message: checkEmpty }, language);
+          } else if (localFeedback?.message === checkEmpty) {
+            setInputFeedback(inputId, null, language);
+          }
+        }, 100);
       }}
     >
       {children}
@@ -137,8 +143,7 @@ export const InputFeedback = ({
   children,
   className,
   onBlur,
-  reservedMessage,
-  liveRegion = Boolean(reservedMessage),
+  liveRegion = false,
 }: {
   /** Error message element id; defaults to a generated id. */
   id?: string;
@@ -147,8 +152,6 @@ export const InputFeedback = ({
   children: React.ReactNode;
   className?: string;
   onBlur?: React.FocusEventHandler<HTMLDivElement>;
-  /** Invisible placeholder text that reserves space for a blur error to avoid layout shift. */
-  reservedMessage?: string;
   /** Keep an always-present alert region so errors added after blur are announced. */
   liveRegion?: boolean;
 }) => {
@@ -180,16 +183,10 @@ export const InputFeedback = ({
             role="alert"
             className={cn(
               "text-red-default text-sm wrap-anywhere",
-              (hasMessage || reservedMessage) && "mt-1"
+              hasMessage ? "mt-1" : "sr-only"
             )}
           >
-            {hasMessage
-              ? message
-              : reservedMessage && (
-                  <span aria-hidden="true" className="invisible">
-                    {reservedMessage}
-                  </span>
-                )}
+            {hasMessage ? message : null}
           </p>
         ) : (
           hasMessage && (
