@@ -887,6 +887,7 @@
     "duplicateRules": "Remove or change duplicate rules.",
     "emptyList": "Add at least one entry.",
     "tooMany": "Remove some options.",
+    "tooManyWithLimit": "Remove some options. The maximum number of options is {{maximum}}.",
     "invalidFormat": "Review or update form element.",
     "required": "Enter all parts for this question",
     "invalid": "Adjust question: {{detail}}.",

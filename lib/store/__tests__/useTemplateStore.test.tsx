@@ -35,6 +35,31 @@ const promise = Promise.resolve();
 
 describe("TemplateStore", () => {
   it.each([1, 2])(
+    "maps single-language duplicate-choice problems only to that language (schema %s)",
+    async (schemaVersion) => {
+      const result = await createStore();
+      await act(async () => {
+        await result.current.add(0, FormElementTypes.checkbox);
+      });
+      const form = structuredClone(result.current.form);
+      form.schemaVersion = schemaVersion;
+      const element = form.elements[0];
+      element.properties.choices = [
+        { en: "test", fr: "test" },
+        { en: "test2", fr: "test" },
+      ];
+      const problems =
+        schemaVersion === 1 ? getTemplateMigrationProblems(form) : validateTemplate(form).problems;
+      const t = (key: string) => key;
+      expect(mapMigrationProblemsToInputFeedback(form, problems, "en", t)).toEqual({});
+      expect(mapMigrationProblemsToInputFeedback(form, problems, "fr", t)).toEqual({
+        [`fr:option--${element.id}--1`]: { state: "error", message: "duplicateChoice" },
+        [`fr:option--${element.id}--2`]: { state: "error", message: "duplicateChoice" },
+      });
+    }
+  );
+
+  it.each([1, 2])(
     "targets only the missing choice language for schema %s",
     async (schemaVersion) => {
       const result = await createStore();

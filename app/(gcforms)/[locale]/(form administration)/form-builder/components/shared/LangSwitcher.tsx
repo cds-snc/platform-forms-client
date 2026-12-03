@@ -18,55 +18,39 @@ export const LangSwitcher = (props: LangSwitcherProps) => {
     })
   );
 
-  const switchLang = () => {
-    toggleTranslationLanguagePriority();
-  };
+  const selectedLanguageId = React.useId();
 
   return (
     <div className="flex items-baseline">
-      <span
-        id="switch-heading"
-        className="mr-2 whitespace-nowrap text-sm font-bold"
-        aria-hidden="true"
-      >
-        {t(descriptionLangKey)}
-      </span>
-      <div
+      <span className="mr-2 text-sm font-bold whitespace-nowrap">{t(descriptionLangKey)}</span>
+      <button
+        type="button"
         data-testid="lang-switcher"
-        role="button spinbutton"
-        tabIndex={0}
-        aria-activedescendant={
-          translationLanguagePriority === "en" ? "switch-english" : "switch-french"
-        }
-        onClick={() => switchLang()}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            switchLang();
-          }
-        }}
+        aria-label={`${t(descriptionLangKey)}: ${t("english")} / ${t("french")}`}
+        aria-describedby={selectedLanguageId}
+        onClick={toggleTranslationLanguagePriority}
         className="cursor-pointer whitespace-nowrap"
       >
         <span
-          id="switch-english"
+          id={translationLanguagePriority === "en" ? selectedLanguageId : undefined}
           className="mr-1 text-sm"
-          aria-label={`${t(descriptionLangKey)} ${t("english")}`}
         >
           {t("english")}
         </span>
-        {translationLanguagePriority === "en" && (
-          <ToggleLeft className="inline-block w-12 fill-violet-300" />
-        )}
-        {translationLanguagePriority === "fr" && (
-          <ToggleRight className="inline-block w-12 fill-fuchsia-300" />
-        )}
+        <span aria-hidden="true">
+          {translationLanguagePriority === "en" ? (
+            <ToggleLeft className="inline-block w-12 fill-violet-300" />
+          ) : (
+            <ToggleRight className="inline-block w-12 fill-fuchsia-300" />
+          )}
+        </span>
         <span
-          id="switch-french"
+          id={translationLanguagePriority === "fr" ? selectedLanguageId : undefined}
           className="ml-1 text-sm"
-          aria-label={`${t(descriptionLangKey)} ${t("french")}`}
         >
           {t("french")}
         </span>
-      </div>
+      </button>
     </div>
   );
 };
