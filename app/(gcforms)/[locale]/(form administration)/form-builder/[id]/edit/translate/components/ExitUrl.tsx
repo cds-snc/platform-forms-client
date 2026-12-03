@@ -58,7 +58,7 @@ export const ExitUrl = ({
       <div>
         <fieldset>
           <FieldsetLegend>{t("logic.exitUrl.label")}</FieldsetLegend>
-          <div className="mb-10 flex gap-px divide-x-2 border-y border-r border-gray-300">
+          <div className="mb-10 flex gap-px divide-x-2 border border-gray-300">
             <FieldInput groupId={groupId} val={group[fieldPrimary] || ""} lang={primaryLanguage} />
             <FieldInput
               groupId={groupId}

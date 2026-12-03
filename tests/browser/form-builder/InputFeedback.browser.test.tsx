@@ -123,9 +123,7 @@ describe("<InputFeedback />", () => {
       await toggle.click();
       await expect.element(input).toHaveValue("");
       await expect.element(input).toHaveAttribute("aria-invalid", "true");
-      await expect
-        .element(input)
-        .toHaveAccessibleDescription("Enter all parts for this question");
+      await expect.element(input).toHaveAccessibleDescription("Enter all parts for this question");
       await toggle.click();
       await expect.element(input).not.toHaveAttribute("aria-invalid", "true");
       await toggle.click();
@@ -482,7 +480,7 @@ describe("<InputFeedback />", () => {
     const before = button.element().getBoundingClientRect().top;
 
     await expect.element(alert).toBeInTheDocument();
-    expect(alert.element().getBoundingClientRect().height).toBe(0);
+    expect(getComputedStyle(alert.element()).position).toBe("absolute");
     expect(button.element().getBoundingClientRect().top).toBe(before);
 
     await userEvent.click(control);
@@ -612,21 +610,21 @@ describe("<InputFeedback />", () => {
     const button = page.getByRole("button", { name: "Blur question", exact: true });
     const before = button.element().getBoundingClientRect();
     await expect.element(control).not.toHaveAttribute("aria-describedby");
-    await expect.element(page.getByText("Enter a question title.")).not.toBeVisible();
     const alert = page.getByRole("alert");
     await expect.element(alert).toBeInTheDocument();
-    expect(alert.element().textContent).toBe("Enter a question title.");
-    expect(alert.element().querySelector("[aria-hidden=true]")).not.toBeNull();
+    expect(alert.element().textContent).toBe("");
+    expect(getComputedStyle(alert.element()).position).toBe("absolute");
+    expect(button.element().getBoundingClientRect().top).toBe(before.top);
     await userEvent.click(control);
     await userEvent.click(button);
     expect(onBlur).toHaveBeenCalledOnce();
     expect(onClick).toHaveBeenCalledOnce();
-    expect(button.element().getBoundingClientRect().top).toBe(before.top);
     await expect.element(control).toHaveAccessibleDescription("Enter a question title.");
     // The live region is the same element, so screen readers announce the new text.
     expect(page.getByRole("alert").element()).toBe(alert.element());
-    expect(alert.element().querySelector("[aria-hidden=true]")).toBeNull();
     await expect.element(alert).toHaveTextContent("Enter a question title.");
+    expect(getComputedStyle(alert.element()).position).toBe("static");
+    expect(alert.element().getBoundingClientRect().height).toBeGreaterThan(0);
   });
 
   it("maps migration problems to the affected choices and clears them after correction", async () => {

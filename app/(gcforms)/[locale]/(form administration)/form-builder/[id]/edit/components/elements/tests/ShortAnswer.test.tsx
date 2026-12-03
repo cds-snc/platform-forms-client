@@ -27,4 +27,18 @@ describe("ShortAnswer", () => {
     );
     expect(rendered.container).toBeTruthy();
   });
+
+  it("renders trailing content beside the field label", () => {
+    const rendered = withProviders(
+      // @ts-expect-error - store has string type but FormProperties expects FormElementTypes
+      store,
+      <ShortAnswer trailingContent={<span data-testid="required-control">Required</span>}>
+        Checkboxes
+      </ShortAnswer>
+    );
+
+    const requiredControl = rendered.getByTestId("required-control");
+    expect(requiredControl.parentElement).toHaveClass("flex", "items-center", "justify-between");
+    expect(requiredControl.parentElement).toHaveTextContent("Checkboxes");
+  });
 });
