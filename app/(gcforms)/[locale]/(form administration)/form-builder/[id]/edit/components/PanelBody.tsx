@@ -50,6 +50,21 @@ export const PanelBody = ({
 
   const describedById = description ? `item${item.id}-describedby` : undefined;
   const isCanadianOnly = item.properties.addressComponents?.canadianOnly ?? true;
+  const autocompleteDetails = item.properties.autoComplete && (
+    <div data-testid={`autocomplete-${item.id}`} className="mt-5 text-sm">
+      <strong>{t("autocompleteIsSetTo")}</strong>{" "}
+      {t(`autocompleteOptions.${item.properties.autoComplete}`)}
+    </div>
+  );
+  const managedDataDetails = item.properties.managedChoices && <ManagedDataDetails item={item} />;
+  const requiredControl = (
+    <ElementRequired
+      inline
+      onRequiredChange={onRequiredChange}
+      item={item}
+      key={"element-required-" + item.id}
+    />
+  );
 
   return (
     <>
@@ -83,14 +98,17 @@ export const PanelBody = ({
             </div>
           </div>
 
-          <div className="mb-4 flex gap-8 text-sm">
-            <div className="grow">
+          <div className="mb-4 text-sm">
+            <div>
               <QuestionDescription item={item} describedById={describedById} />
-              <>
-                <div>
-                  <SelectedElement item={item} elIndex={elIndex} formId={formId} />
-                </div>
-              </>
+              <SelectedElement
+                item={item}
+                elIndex={elIndex}
+                formId={formId}
+                requiredControl={requiredControl}
+              />
+              {autocompleteDetails}
+              {managedDataDetails}
 
               {maxLength && (
                 <div className="disabled pointer-events-none">
@@ -136,20 +154,6 @@ export const PanelBody = ({
                   </div>
                 </div>
               )}
-            </div>
-            <div className="w-64">
-              {item.properties.autoComplete && (
-                <div data-testid={`autocomplete-${item.id}`} className="mt-5 text-sm">
-                  <strong>{t("autocompleteIsSetTo")}</strong>{" "}
-                  {t(`autocompleteOptions.${item.properties.autoComplete}`)}
-                </div>
-              )}
-              {item.properties.managedChoices && <ManagedDataDetails item={item} />}
-              <ElementRequired
-                onRequiredChange={onRequiredChange}
-                item={item}
-                key={"element-required-" + item.id}
-              />
             </div>
           </div>
         </div>
