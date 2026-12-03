@@ -243,7 +243,7 @@ export const SelectedElement = ({
     case "attestation":
       element = (
         <>
-          {requiredControl && <div className="flex justify-end">{requiredControl}</div>}
+          {fieldTypeLabel(t("addElementDialog.attestation.title"))}
           <Options item={item} formId={formId} />
         </>
       );
