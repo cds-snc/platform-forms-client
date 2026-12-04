@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Update AWS SDK packages to latest versions
 
+## [1.2.4] - 2026-12-04
+
+- Update Node.js type definitions to v26.
+
 ## [1.2.2] - 2026-10-29
 
 - Add the `nagwareEnabled` app setting to control overdue-response banners and download restrictions, disabled by default.
