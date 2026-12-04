@@ -1,4 +1,4 @@
-FROM node:24-alpine AS base
+FROM node:26-alpine AS base
 
 ENV NODE_ENV=production
 ENV NEXT_OUTPUT_STANDALONE=true
@@ -33,7 +33,7 @@ RUN corepack enable && yarn set version stable
 RUN yarn workspaces focus gcforms
 RUN yarn build
 
-FROM node:24-alpine AS final
+FROM node:26-alpine AS final
 LABEL maintainer="-"
 
 ENV PORT=3000
