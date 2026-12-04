@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Add "date" to `ValidationInputType`.
 
+## [1.0.46] - 2026-12-04
+
+- Update Node.js type definitions to v26.
+
 ## [1.0.44] - 2026-09-16
 
 - Add wordCount to ValidationProperties.

@@ -1,4 +1,4 @@
-FROM node:24-alpine
+FROM node:26-alpine
 
 ARG USERNAME=node
 ARG USER_UID=1000
@@ -7,9 +7,9 @@ ARG USER_GID=$USER_UID
 COPY . /src
 WORKDIR /src
 
-RUN yarn install
+RUN npm install --global corepack@0.36.0 && corepack enable && yarn install
 
-FROM mcr.microsoft.com/vscode/devcontainers/javascript-node:0-20@sha256:a20adf8775b442587c7fe3d5ce6f2f2bc084cd4e9dacc27b1a2d0840f28e57c9
+FROM mcr.microsoft.com/devcontainers/javascript-node:26@sha256:294bebcbbc229249a8eb0867cf305e82aee9c307e95d46b02518c3335a663b51
 LABEL maintainer="-"
 
 ARG USERNAME=node
