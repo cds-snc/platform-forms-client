@@ -1,4 +1,4 @@
-FROM node:24-alpine AS base
+FROM node:26-alpine AS base
 
 ENV NODE_ENV=production
 ENV NEXT_OUTPUT_STANDALONE=true
@@ -29,11 +29,11 @@ ENV NEXT_PUBLIC_API_URL=$API_URL
 # Disable Prisma usage data collection (see https://www.prisma.io/docs/orm/v6/tools/prisma-cli#telemetry)
 ENV CHECKPOINT_DISABLE=1
 
-RUN corepack enable && yarn set version stable
+RUN npm install --global corepack@0.36.0 && corepack enable && yarn set version stable
 RUN yarn workspaces focus gcforms
 RUN yarn build
 
-FROM node:24-alpine AS final
+FROM node:26-alpine AS final
 LABEL maintainer="-"
 
 ENV PORT=3000

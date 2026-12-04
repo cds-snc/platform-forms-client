@@ -8,16 +8,18 @@ import { FormElementWithIndex } from "@lib/types/form-builder-types";
 export const ElementRequired = ({
   item,
   onRequiredChange,
+  inline = false,
 }: {
   item: FormElementWithIndex;
   onRequiredChange: (itemId: number, checked: boolean) => void;
+  inline?: boolean;
 }) => {
   const { t } = useTranslation("form-builder");
   const allRequired = item.properties.validation?.all;
   const checked = item.properties.validation?.required;
 
   return (
-    <div className="mt-5 [&>div>label]:!pt-[5px]">
+    <div className={inline ? "[&>div>label]:pt-1.25!" : "mt-5 [&>div>label]:pt-1.25!"}>
       <Checkbox
         disabled={item.properties.validation?.all}
         id={`required-${item.id}-id`}

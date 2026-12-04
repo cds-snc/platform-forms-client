@@ -4,7 +4,7 @@ FROM ${ECR_ACCOUNT_ID}.dkr.ecr.ca-central-1.amazonaws.com/ecr-public/awsguru/aws
 
 # Form viewier that runs as a Lambda function.  It is used to create 
 # Lambda function review environments for each PR.
-FROM node:24-alpine AS build
+FROM node:26-alpine AS build
 
 ENV NODE_ENV=production
 ENV NEXT_OUTPUT_STANDALONE=true
@@ -36,11 +36,11 @@ ENV INDEX_SITE=$INDEX_SITE
 # Disable Prisma usage data collection (see https://www.prisma.io/docs/orm/v6/tools/prisma-cli#telemetry)
 ENV CHECKPOINT_DISABLE=1
 
-RUN corepack enable && yarn set version stable
+RUN npm install --global corepack@0.36.0 && corepack enable && yarn set version stable
 RUN yarn workspaces focus gcforms
 RUN yarn build
 
-FROM node:24-alpine AS final
+FROM node:26-alpine AS final
 LABEL maintainer="-"
 
 ARG COGNITO_APP_CLIENT_ID
@@ -77,7 +77,7 @@ COPY .yarn ./.yarn
 COPY public ./public
 COPY scripts/pr-review-entrypoint.sh ./entrypoint.sh
 # Update to latest yarn version
-RUN corepack enable && yarn set version stable
+RUN npm install --global corepack@0.36.0 && corepack enable && yarn set version stable
 # Required by the entrypoint.sh to load the SSM ParameterStore environment variables
 RUN apk update && apk add --no-cache aws-cli
 
