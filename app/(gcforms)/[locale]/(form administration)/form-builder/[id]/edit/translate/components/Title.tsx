@@ -6,6 +6,7 @@ import { useTranslation } from "@i18n/client";
 import { FormElement } from "@lib/types";
 import { LanguageLabel } from "@formBuilder/components/shared/LanguageLabel";
 import { FieldsetLegend } from ".";
+import { TranslationTextArea } from "./TranslationTextArea";
 
 export const Title = ({
   element,
@@ -29,7 +30,7 @@ export const Title = ({
         <FieldsetLegend>
           {t(`addElementDialog.${element.type}.title`)}: {t("questionTitle")}
         </FieldsetLegend>
-        <div className="mb-10 flex gap-px divide-x-2 border-y border-r border-gray-300">
+        <div className="mb-10 flex gap-px divide-x-2 border border-gray-300">
           <label className="sr-only" htmlFor={`element-${element.id}-title-${primaryLanguage}`}>
             {primaryLanguage}
           </label>
@@ -40,8 +41,7 @@ export const Title = ({
             >
               <>{primaryLanguage}</>
             </LanguageLabel>
-            <textarea
-              className="size-full p-4 focus:outline-blue-focus"
+            <TranslationTextArea
               id={`element-${element.id}-title-${primaryLanguage}`}
               aria-describedby={`element-${element.id}-title-${primaryLanguage}-language`}
               value={element.properties[localizeField(field, primaryLanguage)]}
@@ -60,8 +60,7 @@ export const Title = ({
             >
               <>{secondaryLanguage}</>
             </LanguageLabel>
-            <textarea
-              className="size-full p-4 focus:outline-blue-focus"
+            <TranslationTextArea
               id={`element-${element.id}-title-${secondaryLanguage}`}
               aria-describedby={`element-${element.id}-title-${secondaryLanguage}-language`}
               value={element.properties[localizeField(field, secondaryLanguage)]}

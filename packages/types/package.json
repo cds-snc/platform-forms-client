@@ -1,6 +1,6 @@
 {
   "name": "@gcforms/types",
-  "version": "1.0.44",
+  "version": "1.0.46",
   "author": "Canadian Digital Service",
   "license": "MIT",
   "publishConfig": {
@@ -25,7 +25,7 @@
     "types:prepack": "yarn prepack"
   },
   "devDependencies": {
-    "@types/node": "^24.6.1",
+    "@types/node": "^26.0.0",
     "tsup": "^8.3.6",
     "typescript": "^6.0.2"
   },

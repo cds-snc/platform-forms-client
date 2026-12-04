@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Update AWS SDK packages to latest versions
 
+## [3.0.4] - 2026-12-04
+
+- Update Node.js type definitions to v26.
+
 ## [3.0.2] - 2026-09-17
 
 - Update AWS SDK packages to latest versions
