@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## [3.0.14] - 2026-12-07
 
-- Export `isFieldResponseValid` for single-field validation adapters.
+- Update form validation character count and repeating sets
 
 ## [3.0.13] - 2026-12-01
 
