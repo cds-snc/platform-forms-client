@@ -1,6 +1,6 @@
 "use client";
 
-import React, { ReactElement, type JSX } from "react";
+import React, { ReactElement, type JSX, useContext } from "react";
 import { logMessage } from "@lib/logger";
 import {
   Description,
@@ -32,7 +32,12 @@ import { getLocalizedProperty, LocalizedElementProperties, type Language } from 
 import { managedData } from "@lib/managedData";
 import { AddressComplete } from "@clientComponents/forms/AddressComplete/AddressComplete";
 import { DateFormat } from "@clientComponents/forms/FormattedDate/types";
-import { isNumberInput } from "@gcforms/core";
+import { isNumberInput, isFieldResponseValid } from "@gcforms/core";
+import { useTranslation } from "@i18n/client";
+import { formatFieldError } from "@lib/validation/formatErrors";
+import { FormikContext, setIn } from "formik";
+import { useGCFormsContext } from "@lib/hooks/useGCFormContext";
+import { filterShownElements } from "@lib/formContext";
 
 // This function is used for select/radio/checkbox i18n change of form labels
 function getLocaleChoices(choices: Array<PropertyChoices> | undefined, lang: Language) {
@@ -51,7 +56,11 @@ function getLocaleChoices(choices: Array<PropertyChoices> | undefined, lang: Lan
 }
 
 // This function renders the form elements with passed in properties.
-function _buildForm(element: FormElement, lang: Language): ReactElement {
+function _buildForm(
+  element: FormElement,
+  lang: Language,
+  textValidation: Pick<React.ComponentProps<typeof TextInput>, "validate" | "getValidationResult">
+): ReactElement {
   const id = element.subId ?? element.id;
 
   let choices =
@@ -181,6 +190,7 @@ function _buildForm(element: FormElement, lang: Language): ReactElement {
           {labelComponent}
           {description && <Description id={`${id}`}>{description}</Description>}
           <TextInput
+            {...textValidation}
             questionLabel={labelText}
             type={textType}
             spellCheck={spellCheck}
@@ -201,6 +211,7 @@ function _buildForm(element: FormElement, lang: Language): ReactElement {
           {labelComponent}
           {description && <Description id={`${id}`}>{description}</Description>}
           <TextArea
+            {...textValidation}
             questionLabel={labelText}
             id={`${id}`}
             name={`${id}`}
@@ -535,7 +546,43 @@ type GenerateElementProps = {
 };
 export const GenerateElement = (props: GenerateElementProps): React.ReactElement => {
   const { element, language, isTestMode } = props;
-  const generatedElement = _buildForm(element, language);
+  const { t } = useTranslation("common", { lng: language });
+  const formik = useContext(FormikContext);
+  const { formRecord } = useGCFormsContext();
+  const name = String(element.subId ?? element.id);
+
+  const getValidationResult = (value: unknown) =>
+    element.properties.validation ? isFieldResponseValid(value, element) : null;
+
+  const generatedElement = _buildForm(element, language, {
+    getValidationResult,
+    validate: (value) => {
+      const currentValues = setIn(formik.values, name, value);
+
+      // Formik runs field validators on Continue and Submit too, even for hidden inputs.
+      // Only return errors for questions that are visible on the current page.
+      const visible = filterShownElements(
+        formRecord,
+        currentValues,
+        currentValues.currentGroup as string
+      ).some((candidate) => String(candidate.id) === name.split(".")[0]);
+
+      // Question is hidden or outside the current page
+      if (!visible) return undefined;
+
+      const error = getValidationResult(value);
+
+      // for repeating fields, convert the zero-based row index into a human-friendly number
+      const row = element.subId ? Number(name.split(".")[1]) + 1 : undefined;
+
+      if (error && !Array.isArray(error) && !("fields" in error)) {
+        return formatFieldError(error, element, language, t, row);
+      }
+
+      // No field error
+      return undefined;
+    },
+  });
 
   if (isTestMode) {
     return generatedElement;

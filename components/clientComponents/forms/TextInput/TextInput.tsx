@@ -1,6 +1,7 @@
 "use client";
-import React, { type JSX } from "react";
-import { useField } from "formik";
+import React, { type JSX, useEffect, useRef } from "react";
+import { useField, useFormikContext, type FieldValidator } from "formik";
+import type { FieldValidationResult } from "@gcforms/core";
 import { ErrorMessage } from "@clientComponents/forms";
 import { InputFieldProps, HTMLTextInputTypeAttribute } from "@lib/types";
 import { cn } from "@lib/utils";
@@ -8,6 +9,8 @@ import { useCharacterCount } from "@lib/hooks/useCharacterCount";
 import { getErrorMessageId } from "@lib/a11yHelpers";
 
 export interface TextInputProps extends InputFieldProps {
+  validate?: FieldValidator;
+  getValidationResult?: (value: unknown) => FieldValidationResult;
   questionLabel?: string;
   type: Exclude<HTMLTextInputTypeAttribute, "number">;
   placeholder?: string;
@@ -28,24 +31,34 @@ export const TextInput = (
     maxLength,
     spellCheck,
     lang,
-    questionLabel,
   } = props;
   const [field, meta, helpers] = useField(props);
+  const { validateField } = useFormikContext();
+  const previousValue = useRef(field.value);
 
-  const { updateCharacterError, hasCharacterError, ariaDescribedByIds, CharacterCountDisplay } =
-    useCharacterCount({
-      maxLength,
-      id: id ?? "",
-      lang,
-      value: field.value,
-      error: meta.error,
-      setError: helpers.setError,
-      questionLabel,
-    });
+  useEffect(() => {
+    const changed = previousValue.current !== field.value;
+    previousValue.current = field.value;
+    // Wait until Formik has the new value so we don't validate the previous one
+    if (changed && meta.error && props.validate) {
+      // No need to await validation, Formik updates the error when it finishes
+      void validateField(props.name);
+    }
+  }, [field.value, meta.error, props.validate, props.name, validateField]);
+
+  const result = props.getValidationResult?.(field.value);
+  const code = result && !Array.isArray(result) && !("fields" in result) ? result.code : undefined;
+
+  const { hasCharacterError, ariaDescribedByIds, CharacterCountDisplay } = useCharacterCount({
+    maxLength,
+    id: id ?? "",
+    lang,
+    value: field.value,
+    hasCountError: !!meta.error && code === "max-length",
+  });
 
   const handleTextInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    helpers.setValue(event.target.value);
-    updateCharacterError(event.target.value);
+    void helpers.setValue(event.target.value, false);
   };
 
   const classes = cn("gcds-input-text", className, meta.error && "gcds-error");

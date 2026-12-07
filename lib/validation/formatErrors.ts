@@ -93,33 +93,10 @@ export const formatErrors = (
   language: Language,
   t: Translate
 ): Responses => {
-  const translateError = (error: ValidationError): string => {
-    const key = validationErrorKeys[error.code];
-    switch (error.code) {
-      case "input-too-long":
-        return (
-          t(key, { lng: language }) +
-          " " +
-          t("formElements.characterCount.exceeded", { count: error.count, lng: language })
-        );
-      case "max-length":
-        return t(key, { count: error.count, lng: language });
-      case "min-value":
-        return t(key, { min: String(error.min), lng: language });
-      case "max-value":
-        return t(key, { max: String(error.max), lng: language });
-      default:
-        return t(key, { lng: language });
-    }
-  };
-
   const formatMessage = (error: ValidationError, element: FormElement, entryNumber?: number) =>
-    error.code === "required" || error.code === "all-checkboxes-required"
-      ? getRequiredErrorMessage(element, language, t, entryNumber)
-      : formatInvalidError(
-          translateError(error),
-          language === "fr" ? element.properties.titleFr : element.properties.titleEn
-        );
+    formatFieldError(error, element, language, t, entryNumber);
+
+  const translateError = (error: ValidationError) => translateValidationError(error, language, t);
 
   const formatElementError = (
     error: FieldValidationError,
@@ -176,4 +153,45 @@ export const formatErrors = (
     }
   }
   return formatted;
+};
+
+const translateValidationError = (
+  error: ValidationError,
+  language: Language,
+  t: Translate
+): string => {
+  const key = validationErrorKeys[error.code];
+  switch (error.code) {
+    case "input-too-long":
+      return (
+        t(key, { lng: language }) +
+        " " +
+        t("formElements.characterCount.exceeded", { count: error.count, lng: language })
+      );
+    case "max-length":
+      return t(key, { count: error.count, lng: language });
+    case "min-value":
+      return t(key, { min: String(error.min), lng: language });
+    case "max-value":
+      return t(key, { max: String(error.max), lng: language });
+    default:
+      return t(key, { lng: language });
+  }
+};
+
+export const formatFieldError = (
+  error: ValidationError,
+  element: FormElement,
+  language: Language,
+  t: Translate,
+  entryNumber?: number
+): string => {
+  if (error.code === "required" || error.code === "all-checkboxes-required") {
+    return getRequiredErrorMessage(element, language, t, entryNumber);
+  }
+
+  return formatInvalidError(
+    translateValidationError(error, language, t),
+    language === "fr" ? element.properties.titleFr : element.properties.titleEn
+  );
 };

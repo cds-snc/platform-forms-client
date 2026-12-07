@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Export `isFieldResponseValid` for single-field validation adapters.
+
 ## [3.0.13] - 2026-12-01
 
 - Update form validation to use error codes

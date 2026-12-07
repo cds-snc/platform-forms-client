@@ -8,13 +8,56 @@ import { render, screen, fireEvent, waitFor, cleanup } from "@testing-library/re
 import { TextInput } from "@clientComponents/forms/TextInput/TextInput";
 import { TextArea } from "@clientComponents/forms/TextArea/TextArea";
 import en from "../../../i18n/translations/en/common.json";
+import fr from "../../../i18n/translations/fr/common.json";
+import { isFieldResponseValid, validateOnSubmit } from "@gcforms/core";
+import {
+  FormElementTypes,
+  type FormElement,
+  type PublicFormRecord,
+  type Responses,
+} from "@gcforms/types";
+import { formatFieldError, formatErrors } from "@lib/validation/formatErrors";
+import { GenerateElement } from "@lib/formBuilder";
+import { GCFormsProvider } from "@lib/hooks/useGCFormContext";
+
+const validationProps = (name: string, maxLength?: number, email = false, language = "en") => {
+  const element = {
+    id: 1,
+    type: FormElementTypes.textField,
+    properties: {
+      titleEn: "Question",
+      titleFr: "Question",
+      validation: { required: true, maxLength, type: email ? "email" : "text" },
+    },
+  } as FormElement;
+  const getValidationResult = (value: unknown) => isFieldResponseValid(value, element);
+  return {
+    getValidationResult,
+    validate: (value: unknown) => {
+      const error = getValidationResult(value);
+      return error && !Array.isArray(error) && !("fields" in error)
+        ? formatFieldError(
+            error,
+            element,
+            language === "fr" ? "fr" : "en",
+            i18n.t.bind(i18n),
+            name.includes(".") ? 1 : undefined
+          )
+        : undefined;
+    },
+  };
+};
 
 const i18n = createInstance();
 vi.mock("@i18n/client", () => ({
   useTranslation: () => ({ t: i18n.t.bind(i18n) }),
 }));
 beforeAll(async () => {
-  await i18n.init({ resources: { en: { common: en } }, lng: "en", defaultNS: "common" });
+  await i18n.init({
+    resources: { en: { common: en }, fr: { common: fr } },
+    lng: "en",
+    defaultNS: "common",
+  });
 });
 afterEach(cleanup);
 
@@ -22,6 +65,120 @@ const Summary = ({ name }: { name: string }) => {
   const { errors } = useFormikContext();
   return <div data-testid="summary">{getIn(errors, name)}</div>;
 };
+
+const Continue = () => {
+  const { validateForm } = useFormikContext();
+  return (
+    <button type="button" onClick={() => void validateForm()}>
+      Continue
+    </button>
+  );
+};
+
+test("validates the textarea's retained word-truncated value", async () => {
+  const config = validationProps("answer", 3);
+  const { container } = render(
+    <Formik
+      initialValues={{ answer: "" }}
+      initialErrors={{ answer: config.validate("") }}
+      validateOnChange={false}
+      onSubmit={vi.fn()}
+    >
+      <Form>
+        <Summary name="answer" />
+        <TextArea {...config} id="answer" name="answer" maxLength={3} maxWords={2} />
+      </Form>
+    </Formik>
+  );
+  const input = screen.getByRole("textbox");
+  fireEvent.change(input, { target: { value: "one two three" } });
+  expect(input).toHaveValue("one two");
+  await waitFor(() =>
+    expect(screen.getByTestId("summary")).toHaveTextContent(config.validate("one two")!)
+  );
+  expect(screen.getByTestId("errorMessage")).toHaveTextContent(config.validate("one two")!);
+  expect(container.querySelector("#characterCountMessageanswer")).toBeNull();
+  expect(new Set(input.getAttribute("aria-describedby")?.split(" ")).size).toBe(
+    input.getAttribute("aria-describedby")?.split(" ").length
+  );
+});
+
+test.each(["en", "fr"] as const)(
+  "builder native validation respects global visibility and repeating paths (%s)",
+  async (language) => {
+    const child = {
+      id: 2,
+      subId: "1.0.0",
+      type: FormElementTypes.textField,
+      properties: {
+        titleEn: "Email",
+        titleFr: "Courriel",
+        validation: { required: true, type: "email" },
+      },
+    } as FormElement;
+    const hidden = {
+      ...child,
+      id: 3,
+      subId: undefined,
+    } as FormElement;
+    const row = {
+      id: 1,
+      type: FormElementTypes.dynamicRow,
+      properties: {
+        subElements: [{ ...child, subId: undefined }],
+        validation: { required: false },
+      },
+    } as FormElement;
+    const formRecord = {
+      id: "0000",
+      form: {
+        elements: [row, hidden],
+        groups: {
+          start: { name: "Start", elements: ["1"] },
+          other: { name: "Other", elements: ["3"] },
+        },
+      },
+    } as unknown as PublicFormRecord;
+    const validate = (values: Responses) =>
+      formatErrors(
+        validateOnSubmit(values, { formRecord }),
+        [row, hidden],
+        language,
+        i18n.t.bind(i18n)
+      );
+    render(
+      <GCFormsProvider formRecord={formRecord}>
+        <Formik
+          initialValues={{ 1: [{ 0: "" }], 3: "", currentGroup: "start" }}
+          validateOnChange={false}
+          validateOnBlur={false}
+          validate={validate}
+          onSubmit={vi.fn()}
+        >
+          <Form>
+            <Summary name="1.0.0" />
+            <GenerateElement element={child} language={language} isTestMode />
+            <GenerateElement element={hidden} language={language} isTestMode />
+            <Continue />
+          </Form>
+        </Formik>
+      </GCFormsProvider>
+    );
+    fireEvent.click(screen.getByRole("button"));
+    const required = getIn(validate({ 1: [{ 0: "" }], 3: "", currentGroup: "start" }), "1.0.0");
+    await waitFor(() => expect(screen.getAllByTestId("errorMessage")).toHaveLength(1));
+    expect(screen.getByTestId("summary")).toHaveTextContent(required);
+    const input = screen.getAllByRole("textbox")[0];
+    fireEvent.change(input, { target: { value: "bad" } });
+    const invalid = getIn(validate({ 1: [{ 0: "bad" }], 3: "", currentGroup: "start" }), "1.0.0");
+    await waitFor(() => expect(screen.getByTestId("summary")).toHaveTextContent(invalid));
+    expect(invalid).not.toContain("Entry 1");
+    fireEvent.change(input, { target: { value: "a@b.ca" } });
+    await waitFor(() => expect(screen.queryByTestId("errorMessage")).not.toBeInTheDocument());
+    fireEvent.change(input, { target: { value: "bad again" } });
+    expect(screen.queryByTestId("errorMessage")).not.toBeInTheDocument();
+  }
+);
 
 describe.each(["input", "textarea"] as const)("%s character errors", (kind) => {
   test.each(["answer", "rows.0.0"])(
@@ -41,9 +198,22 @@ describe.each(["input", "textarea"] as const)("%s character errors", (kind) => {
           <Form>
             <Summary name={name} />
             {kind === "input" ? (
-              <TextInput id={name} name={name} type="text" maxLength={2} questionLabel="Question" />
+              <TextInput
+                {...validationProps(name, 2)}
+                id={name}
+                name={name}
+                type="text"
+                maxLength={2}
+                questionLabel="Question"
+              />
             ) : (
-              <TextArea id={name} name={name} maxLength={2} questionLabel="Question" />
+              <TextArea
+                {...validationProps(name, 2)}
+                id={name}
+                name={name}
+                maxLength={2}
+                questionLabel="Question"
+              />
             )}
             <button type="submit">Submit</button>
           </Form>
@@ -51,7 +221,6 @@ describe.each(["input", "textarea"] as const)("%s character errors", (kind) => {
       );
       fireEvent.click(screen.getByRole("button"));
       await waitFor(() => expect(screen.getByTestId("errorMessage")).toHaveTextContent(required));
-      fireEvent.change(screen.getByRole("textbox"), { target: { value: "a" } });
       fireEvent.change(screen.getByRole("textbox"), { target: { value: "abc" } });
       await waitFor(() => expect(screen.getByTestId("errorMessage")).toHaveTextContent(exceeded));
       expect(screen.getByTestId("summary")).toHaveTextContent(exceeded);
@@ -79,9 +248,22 @@ describe.each(["input", "textarea"] as const)("%s character errors", (kind) => {
           <Form>
             <Summary name={name} />
             {kind === "input" ? (
-              <TextInput id={name} name={name} type="text" maxLength={2} questionLabel="Question" />
+              <TextInput
+                {...validationProps(name, 2)}
+                id={name}
+                name={name}
+                type="text"
+                maxLength={2}
+                questionLabel="Question"
+              />
             ) : (
-              <TextArea id={name} name={name} maxLength={2} questionLabel="Question" />
+              <TextArea
+                {...validationProps(name, 2)}
+                id={name}
+                name={name}
+                maxLength={2}
+                questionLabel="Question"
+              />
             )}
             <button type="submit">Submit</button>
           </Form>
@@ -112,6 +294,44 @@ describe.each(["input", "textarea"] as const)("%s character errors", (kind) => {
 
       fireEvent.change(input, { target: { value: "abc" } });
       expect(screen.getByText(message(1))).toBeInTheDocument();
+      expect(screen.queryByTestId("errorMessage")).not.toBeInTheDocument();
+    }
+  );
+
+  test.each(["en", "fr"])(
+    "revalidates required and email without a limit (%s)",
+    async (language) => {
+      const config = validationProps("rows.0.0", undefined, true, language);
+      const required = config.validate("");
+      render(
+        <Formik
+          initialValues={{ rows: [{ 0: "" }] }}
+          validateOnChange={false}
+          validateOnBlur={false}
+          validate={() => ({ rows: [{ 0: required }] })}
+          onSubmit={vi.fn()}
+        >
+          <Form>
+            <Summary name="rows.0.0" />
+            {kind === "input" ? (
+              <TextInput {...config} id="rows.0.0" name="rows.0.0" type="text" />
+            ) : (
+              <TextArea {...config} id="rows.0.0" name="rows.0.0" />
+            )}
+            <button type="submit">Continue</button>
+          </Form>
+        </Formik>
+      );
+      const input = screen.getByRole("textbox");
+      fireEvent.click(screen.getByRole("button"));
+      await waitFor(() => expect(screen.getByTestId("errorMessage")).toHaveTextContent(required!));
+      fireEvent.change(input, { target: { value: "invalid" } });
+      await waitFor(() =>
+        expect(screen.getByTestId("summary")).toHaveTextContent(config.validate("invalid")!)
+      );
+      fireEvent.change(input, { target: { value: "a@b.ca" } });
+      await waitFor(() => expect(screen.queryByTestId("errorMessage")).not.toBeInTheDocument());
+      fireEvent.change(input, { target: { value: "invalid again" } });
       expect(screen.queryByTestId("errorMessage")).not.toBeInTheDocument();
     }
   );
