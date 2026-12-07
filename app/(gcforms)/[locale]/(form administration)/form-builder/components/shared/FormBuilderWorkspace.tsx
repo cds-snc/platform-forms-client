@@ -52,35 +52,37 @@ export const FormBuilderWorkspace = ({
 
   return (
     <div className="relative flex w-full min-w-0">
-      <Group
-        id="form-builder-workspace"
-        orientation="horizontal"
-        className="h-full min-h-0 w-full min-w-0"
-        resizeTargetMinimumSize={{ coarse: 32, fine: 16 }}
-      >
-        <Panel id="form-builder-canvas" className="min-h-0 min-w-0">
-          {main}
-        </Panel>
-        {open && (
-          <Separator
-            id="form-builder-resize-handle"
-            aria-label={t("rightPanel.resizePanel")}
-            className="w-1 bg-slate-200 transition-colors hover:bg-indigo-500 focus-visible:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-indigo-600"
-          />
-        )}
-        {open && (
-          <Panel
-            id="form-builder-treeview"
-            defaultSize={448}
-            minSize={448}
-            maxSize="65%"
-            className="h-full min-h-0 min-w-0 overflow-hidden border-l border-slate-200 bg-white"
-          >
-            <RightPanel id={id} lang={lang} />
+      <main id="content" className="my-7 min-h-[calc(100vh-300px)] w-full" tabIndex={-1}>
+        <Group
+          id="form-builder-workspace"
+          orientation="horizontal"
+          className="h-full min-h-0 w-full min-w-0"
+          resizeTargetMinimumSize={{ coarse: 32, fine: 16 }}
+        >
+          <Panel id="form-builder-canvas" className="min-h-0 min-w-0">
+            <div className="form-builder mr-2.5 w-[calc(100%-10px)]">{children}</div>
           </Panel>
-        )}
-      </Group>
-      {!open && <RightPanelToggle />}
+          {open && (
+            <Separator
+              id="form-builder-resize-handle"
+              aria-label={t("rightPanel.resizePanel")}
+              className="w-1 bg-slate-200 transition-colors hover:bg-indigo-500 focus-visible:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-indigo-600"
+            />
+          )}
+          {open && (
+            <Panel
+              id="form-builder-treeview"
+              defaultSize={448}
+              minSize={448}
+              maxSize="65%"
+              className="h-full min-h-0 min-w-0 overflow-hidden border-l border-slate-200 bg-white"
+            >
+              <RightPanel id={id} lang={lang} />
+            </Panel>
+          )}
+        </Group>
+        {!open && <RightPanelToggle />}
+      </main>
     </div>
   );
 };
