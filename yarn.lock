@@ -9811,6 +9811,7 @@ __metadata:
     react-dom: "npm:19.3.1"
     react-i18next: "npm:^17.0.8"
     react-loading-skeleton: "npm:^3.5.0"
+    react-resizable-panels: "npm:^4.27.1"
     react-roving-tabindex: "npm:^3.2.0"
     react-select: "npm:5.10.2"
     react-swipeable: "npm:^7.0.2"
@@ -13472,6 +13473,20 @@ __metadata:
     "@types/react":
       optional: true
   checksum: 10c0/b5f3315bead75e72853f492c0b51ba8fb4fa09a4534d7fc42d6fcd59ca3e047cf213279ffc1e35b337e314ef5a04cb2b12544c85e0078802271731c27c09e5aa
+  languageName: node
+  linkType: hard
+
+"react-resizable-panels@npm:^4.27.1":
+  version: 4.27.1
+  resolution: "react-resizable-panels@npm:4.27.1"
+  peerDependencies:
+    "@types/react": ^18.2.6 || ^19.0.0
+    react: ^18.0.0 || ^19.0.0
+    react-dom: ^18.0.0 || ^19.0.0
+  peerDependenciesMeta:
+    "@types/react":
+      optional: true
+  checksum: 10c0/6c6b9ae8050853084e07bd985abd8ca9f96670a58d5cd2f8e3e6fb0621e549d91e6fffdf65b5511efcd9229093e1ebf364415d2d3225d1dc1c809353847238b0
   languageName: node
   linkType: hard
 
