@@ -134,6 +134,7 @@
     "react-dom": "19.3.1",
     "react-i18next": "^17.0.8",
     "react-loading-skeleton": "^3.5.0",
+    "react-resizable-panels": "^4.27.1",
     "react-roving-tabindex": "^3.2.0",
     "react-select": "5.10.2",
     "react-swipeable": "^7.0.2",

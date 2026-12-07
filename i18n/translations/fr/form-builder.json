@@ -1502,6 +1502,7 @@
     "title": "Panneau de configuration du formulaire",
     "openPanel": "Configuration du formulaire",
     "closePanel": "Fermer le panneau",
+    "resizePanel": "Redimensionner l’éditeur de formulaire et le panneau de configuration",
     "pages": "Pages",
     "logic": "Embranchements",
     "translation": "Traductions",

@@ -1493,6 +1493,7 @@
     "title": "Form set-up panel",
     "openPanel": "Form set-up",
     "closePanel": "Close panel",
+    "resizePanel": "Resize form editor and set-up panel",
     "pages": "Pages",
     "logic": "Branching",
     "translation": "Translations",
