@@ -3,8 +3,9 @@
   "signUpText": "If you do not have an account, you can",
   "signUpLink": "create one now.",
   "migrationPanel": {
-    "title": "Migrate to new GC Platform sign in",
-    "bodyLead": "<strong>Use the same email address as your GC Forms account.</strong> Keep existing forms and responses.",
+    "title": "Join GC Platform",
+    "bodyLead": "To keep using GC Forms, create a GC Platform account. <strong>Use the same email address as your GC Forms account.</strong> ",
+    "bodyContinue": "This new account will keep all your existing forms and responses.",
     "createAccount": "Create GC Platform account",
     "signInWithGcPlatform": "Sign in with GC Platform"
   },
