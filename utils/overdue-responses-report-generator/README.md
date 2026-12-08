@@ -7,7 +7,7 @@ Before running the tool, complete the following steps:
 1. **Install dependencies**
 
    ```bash
-   yarn install
+   pnpm install
    ```
 
 2. **Configure environment variables**
@@ -44,7 +44,7 @@ Before running the tool, complete the following steps:
 Once all prerequisites are completed, run:
 
 ```bash
-yarn generate
+pnpm generate
 ```
 
 The tool will execute using the environment variables and AWS profile configured in your current shell.

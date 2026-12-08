@@ -9,7 +9,7 @@ jobs:
     name: Vitest Browser Mode
     runs-on: ubuntu-latest
     container:
-      # Keep the image version aligned with Playwright in yarn.lock.
+      # Keep the image version aligned with Playwright in pnpm-lock.yaml.
       image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
       options: --ipc=host
     steps:
@@ -24,22 +24,22 @@ jobs:
       - name: Enable Corepack
         run: npm install --global corepack@0.36.0 && corepack enable
 
-      - name: Get yarn cache directory path
-        id: yarn-cache-dir-path
-        run: echo "dir=$(yarn config get cacheFolder)" >> $GITHUB_OUTPUT
+      - name: Get pnpm store directory path
+        id: pnpm-store-path
+        run: echo "dir=$(pnpm store path)" >> $GITHUB_OUTPUT
 
       - uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v4.5.0
-        id: yarn-cache
+        id: pnpm-cache
         with:
           path: |
-            ${{ steps.yarn-cache-dir-path.outputs.dir }}
+            ${{ steps.pnpm-store-path.outputs.dir }}
             ${{ github.workspace }}/.next/cache
-          key: linux-yarn-${{ hashFiles('**/yarn.lock') }}
+          key: linux-pnpm-${{ hashFiles('pnpm-lock.yaml') }}
           restore-keys: |
-            linux-yarn-
+            linux-pnpm-
 
       - name: "Install dependencies"
-        run: yarn workspaces focus gcforms
+        run: pnpm install --frozen-lockfile
 
       - name: Run Vitest Browser Tests
-        run: yarn test:vitest:browser
+        run: pnpm test:vitest:browser
