@@ -177,6 +177,11 @@ const MultiActionSelectorInner = ({
   };
 
   const updateChoiceId = (index: number, id: string) => {
+    if (!id) {
+      toast.error(t("logic.choiceSelect.selectOption"));
+      return;
+    }
+
     const rules = [...nextActions];
     rules[index] = { groupId: rules[index]["groupId"], choiceId: ensureChoiceId(id) };
     setNextActions(rules);
