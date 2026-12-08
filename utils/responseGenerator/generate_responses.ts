@@ -2,7 +2,7 @@
 import readline from "readline";
 import { LambdaClient, InvokeCommand } from "@aws-sdk/client-lambda";
 import { config } from "dotenv";
-import { chunkArray } from "../../lib/utils";
+
 import axios from "axios";
 import {
   getRandomInt,
@@ -11,6 +11,12 @@ import {
   TestFile,
 } from "./lib/responseGenerator";
 import { uploadFile } from "./lib/fileUpload";
+
+function chunkArray<T>(arr: T[], size: number): T[][] {
+  return Array.from({ length: Math.ceil(arr.length / size) }, (v, i) =>
+    arr.slice(i * size, i * size + size)
+  );
+}
 
 interface SubmissionRequestBody {
   [key: string]: Response;
