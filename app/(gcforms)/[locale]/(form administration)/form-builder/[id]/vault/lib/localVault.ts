@@ -132,7 +132,7 @@ export class EncryptedVault {
   }
 
   public async getRecord(submissionId: string) {
-    return new Promise<SubmissionRecord>(async (resolve) => {
+    return new Promise<SubmissionRecord | undefined>(async (resolve) => {
       const transaction = this.db.transaction([RESPONSE_STORE, FILE_STORE], "readwrite");
       const responseStore = transaction.objectStore(RESPONSE_STORE);
 
@@ -152,7 +152,7 @@ export class EncryptedVault {
   }
 
   public async getRecords(submissionIds: IDBValidKey[]) {
-    return new Promise<Map<IDBValidKey, SubmissionRecord>>(async (resolve) => {
+    return new Promise<Map<IDBValidKey, SubmissionRecord | undefined>>(async (resolve) => {
       const transaction = this.db.transaction([RESPONSE_STORE, FILE_STORE], "readwrite");
       const responseStore = transaction.objectStore(RESPONSE_STORE);
 
@@ -173,7 +173,7 @@ export class EncryptedVault {
   }
 
   public async getFile(fileId: string) {
-    return new Promise<FileRecord>(async (resolve) => {
+    return new Promise<FileRecord | undefined>(async (resolve) => {
       const transaction = this.db.transaction([RESPONSE_STORE, FILE_STORE], "readwrite");
       const fileStore = transaction.objectStore(FILE_STORE);
 
@@ -192,7 +192,7 @@ export class EncryptedVault {
   }
 
   public async getFiles(fileIds: string[]) {
-    return new Promise<Map<string, FileRecord>>(async (resolve) => {
+    return new Promise<Map<string, FileRecord | undefined>>(async (resolve) => {
       const transaction = this.db.transaction([RESPONSE_STORE, FILE_STORE], "readwrite");
       const fileStore = transaction.objectStore(FILE_STORE);
 
@@ -251,6 +251,35 @@ export class EncryptedVault {
       };
       transaction.oncomplete = () => {
         resolve(ids);
+      };
+    });
+  }
+
+  public async removeRecord(recordId: string) {
+    return new Promise<void>(async (resolve) => {
+      const transaction = this.db.transaction([RESPONSE_STORE, FILE_STORE], "readwrite");
+      const responseStore = transaction.objectStore(RESPONSE_STORE);
+      const fileStore = transaction.objectStore(FILE_STORE);
+
+      const req = responseStore.get(recordId);
+
+      req.onsuccess = () => {
+        const record: SubmissionRecord = req.result;
+        for (const fileId of record.attachments.keys()) {
+          const fileReq = fileStore.delete(fileId);
+          fileReq.onsuccess = () => {
+            logMessage.info(`File: ${fileId} deleted`);
+          };
+        }
+        const delReq = responseStore.delete(recordId);
+
+        delReq.onsuccess = () => {
+          logMessage.info(`Record: ${record.submissionId} deleted`);
+        };
+      };
+
+      transaction.oncomplete = () => {
+        resolve();
       };
     });
   }

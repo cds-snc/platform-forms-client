@@ -37,6 +37,7 @@ export type VaultFileAttachment = {
   path: string;
   scanStatus: ScanStatus;
   isPotentiallyMalicious: boolean;
+  md5: string;
 };
 
 export type VaultSubmissionOverview = {

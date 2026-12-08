@@ -82,7 +82,7 @@ export const FileIcon = () => {
       aria-hidden="true"
       width="20"
       height="20"
-      className={cn("inline-block mr-2")}
+      className={cn("mr-2 inline-block")}
     />
   );
 };
@@ -103,7 +103,7 @@ export const FolderIcon = ({ level }: { level?: number }) => {
       aria-hidden="true"
       width="20"
       height="20"
-      className={cn("inline-block mr-2", levelClass)}
+      className={cn("mr-2 inline-block", levelClass)}
     />
   );
 };

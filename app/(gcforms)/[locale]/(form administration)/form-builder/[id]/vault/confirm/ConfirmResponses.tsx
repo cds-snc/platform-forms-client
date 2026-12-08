@@ -1,15 +1,18 @@
 "use client";
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import { Button } from "@root/components/clientComponents/globals";
 import { useResponsesContext } from "../context/ResponsesContext";
 import { useResponsesApp } from "../context";
 import { useDropzone } from "react-dropzone";
 import { Processing } from "./Processing";
-import { verifyZipWithChecksums } from "./lib/confirm";
+import { verifyZipWithChecksums } from "../lib/confirm";
+import { logMessage } from "@lib/logger";
 
 export const ConfirmResponses = ({ locale, id }: { locale: string; id: string }) => {
   const { t, router } = useResponsesApp();
   const [processing, setProcessing] = useState(false);
+  const [confirmedCount, setConfirmedCount] = useState(0);
+  const [currentMode, setCurrentMode] = useState<"Validating" | "Confirming">("Validating");
 
   const { acceptedFiles, getRootProps, getInputProps } = useDropzone({
     accept: { "application/zip": [".zip"], "application/x-zip-compressed": [".zip"] },
@@ -22,13 +25,48 @@ export const ConfirmResponses = ({ locale, id }: { locale: string; id: string })
     </span>
   ))[0];
 
-  const { hasMaliciousAttachments, localVault } = useResponsesContext();
+  const { hasMaliciousAttachments, apiClient } = useResponsesContext();
+
+  if (!apiClient) {
+    throw new Error("Missing  api manager");
+  }
 
   const handleGoBack = () => {
     router.push(`/${locale}/form-builder/${id}/vault?reset=true`);
   };
 
-  const handleNext = () => {};
+  const incrementConfirmedCount = () => {
+    setConfirmedCount((prev) => prev + 1);
+  };
+
+  const setMode = (val: "Validating" | "Confirming") => {
+    setCurrentMode(val);
+  };
+
+  const handleNext = async () => {
+    setProcessing(true);
+    setConfirmedCount(0);
+    const result = await verifyZipWithChecksums(
+      acceptedFiles[0],
+      apiClient,
+      incrementConfirmedCount,
+      setMode
+    );
+    if (!result.valid) {
+      logMessage.error(result.error);
+      setProcessing(false);
+    }
+    // check if there are responses that could not be confirmed
+    if (result.couldNotConfirm?.length > 0) {
+      // Do something with the error messaging eventually
+    }
+    setProcessing(false);
+    router.push(`/${locale}/form-builder/${id}/vault/result`);
+  };
+
+  if (processing) {
+    return <Processing currentMode={currentMode} confirmedCount={confirmedCount} />;
+  }
 
   return (
     <div>

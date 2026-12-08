@@ -1,6 +1,6 @@
 import { ResponseHtml } from "@root/lib/responseDownloadFormats/html/components/ResponseHtml";
 
-import { mapAnswers } from "@root/lib/responses/mapper/mapAnswers";
+import { mapAnswers } from "@gcforms/core";
 import { FormProperties, FormRecord, SecurityAttribute, Response } from "@root/lib/types";
 
 import { Submission } from "@root/lib/responseDownloadFormats/types";

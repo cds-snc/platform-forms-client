@@ -104,7 +104,6 @@ export const SelectApiKey = ({ locale, id }: { locale: string; id: string }) => 
           <LoadKey onLoadKey={handleLoadApiKey} />
           <LostKeyLink />
           <LostKeyPopover locale={locale} id={id} />
-          <ResponseActionButtons />
         </div>
       )}
       {apiClient && <Responses actions={<ResponseActionButtons />} />}

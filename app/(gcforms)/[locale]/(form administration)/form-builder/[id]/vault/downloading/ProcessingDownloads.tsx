@@ -21,17 +21,29 @@ export const ProcessingDownloads = ({ locale, id }: { locale: string; id: string
     setInterrupt,
     logger,
     processedSubmissionsCount,
+    resetProcessedSubmissionsCount,
   } = useResponsesContext();
 
   useEffect(() => {
     if (processingCompleted) {
       const timer = setTimeout(() => {
+        resetProcessedSubmissionsCount();
+
         router.push(`/${locale}/form-builder/${id}/vault/confirm`);
+
+        resetProcessingCompleted();
       }, 2000); // 2 seconds delay
 
       return () => clearTimeout(timer); // Cleanup on unmount or if processingCompleted changes
     }
-  }, [id, locale, processingCompleted, router]);
+  }, [
+    id,
+    locale,
+    processingCompleted,
+    resetProcessedSubmissionsCount,
+    resetProcessingCompleted,
+    router,
+  ]);
 
   useEffect(() => {
     setTimeout(() => {
@@ -57,13 +69,23 @@ export const ProcessingDownloads = ({ locale, id }: { locale: string; id: string
     setInterrupt(true);
     isInterruptedRef.current = true;
     resetProcessingCompleted();
+    resetProcessedSubmissionsCount();
 
     // Wait for async operations to see the interrupt and cleanup
     await new Promise((resolve) => setTimeout(resolve, INTERRUPT_CLEANUP_DELAY_MS));
 
     // Now navigate
-    router.push(`/${locale}/form-builder/${id}/vault/result`);
-  }, [isNavigating, logger, setInterrupt, resetProcessingCompleted, router, locale, id]);
+    router.push(`/${locale}/form-builder/${id}/vault`);
+  }, [
+    isNavigating,
+    logger,
+    setInterrupt,
+    resetProcessingCompleted,
+    resetProcessedSubmissionsCount,
+    router,
+    locale,
+    id,
+  ]);
 
   return (
     <div>

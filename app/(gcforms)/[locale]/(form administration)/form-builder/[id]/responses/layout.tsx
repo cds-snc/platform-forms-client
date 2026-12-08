@@ -18,7 +18,7 @@ export default async function ResponsesLayout(props: {
     session: null,
   }));
 
-  // Early redirect check before rendering any children
+  //Early redirect check before rendering any children
   if (session) {
     redirect(`/${locale}/form-builder/${id}/vault`);
   }

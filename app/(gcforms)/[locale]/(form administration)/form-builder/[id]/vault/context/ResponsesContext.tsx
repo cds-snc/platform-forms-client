@@ -16,7 +16,7 @@ import {
 import { NewFormSubmission, PrivateApiKey } from "../lib/types";
 import { GCFormsApiClient } from "../lib/apiClient";
 import { toast } from "../../../components/shared/Toast";
-import { useTranslation } from "@root/i18n/client";
+
 import {
   ErrorRetreivingSubmissions,
   TemplateFailed,
@@ -25,16 +25,31 @@ import {
   QuotaExceededError as QuotaExceededErrorToast,
   NotAllowedError as NotAllowedErrorToast,
 } from "../components/Toasts";
-import { HTML_DOWNLOAD_FOLDER } from "../lib/constants";
+
+import {
+  ATTACHMENTS_FOLDER,
+  MALICIOUS_ATTACHMENTS_FOLDER,
+  MAPPING_FILENAME,
+  RAW_RESPONSE_FOLDER,
+  SOURCE_FOLDER,
+  HTML_DOWNLOAD_FOLDER,
+} from "../lib/constants";
+
 import { ResponseDownloadLogger } from "../lib/logger";
-import { processResponsesToZip } from "../lib/processResponse";
+import {
+  processHTMLResponseToZip,
+  retrieveNewResponse,
+  streamDownloadViaSW,
+} from "../lib/processResponse";
 import { importPrivateKeyDecrypt } from "../lib/utils";
 import { formatDuration } from "../lib/formatDuration";
 import { EncryptedVault } from "../lib/localVault";
 import { fetchNewSubmissions, newResponsesExist } from "../actions";
-import { StartFromExclusiveResponse, VaultSubmissionOverview } from "@lib/types";
+import { VaultSubmissionOverview } from "@lib/types";
 import { chunkArray } from "@lib/utils";
-import { downloadResponse } from "../lib/processResponse";
+import { ZipWriter } from "@zip.js/zip.js/lib/zip-core-writer.js";
+import { logMessage } from "@lib/logger";
+
 // Singleton logger instance
 const responseLogger = new ResponseDownloadLogger();
 
@@ -46,16 +61,13 @@ interface ResponsesContextType {
   setPrivateApiKey: Dispatch<SetStateAction<PrivateApiKey | null>>;
   apiClient: GCFormsApiClient | null;
   setApiClient: Dispatch<SetStateAction<GCFormsApiClient | null>>;
-  retrieveResponses: () => Promise<void>;
+
   checkForNewResponses: () => Promise<boolean>;
   processedSubmissionsCount: number;
   incrementProcessedSubmissionsCount: () => void;
   resetProcessedSubmissionsCount: () => void;
   setProcessedSubmissionsCount: (count: number) => void;
-  processResponses: (
-    initialSubmissions?: NewFormSubmission[],
-    format?: "csv" | "html"
-  ) => Promise<void>;
+
   processingCompleted: boolean;
   resetProcessingCompleted: () => void;
   hasError: boolean;
@@ -73,6 +85,7 @@ interface ResponsesContextType {
   resetState: () => void;
   logger: ResponseDownloadLogger;
   localVault: EncryptedVault | null;
+  downloadAndProcessResponses: () => Promise<void>;
 }
 
 const ResponsesContext = createContext<ResponsesContextType | undefined>(undefined);
@@ -95,6 +108,7 @@ export const ResponsesProvider = ({
   const [newFormSubmissions, setNewFormSubmissions] = useState<VaultSubmissionOverview[] | null>(
     null
   );
+
   const [processingCompleted, setProcessingCompleted] = useState(false);
   const [hasError, setHasError] = useState(false);
   const [selectedFormat, setSelectedFormat] = useState<string>("");
@@ -106,8 +120,6 @@ export const ResponsesProvider = ({
 
   const [isProcessingInterrupted, setIsProcessingInterrupted] = useState(false);
   const interruptRef = useRef<boolean>(false);
-
-  const { t } = useTranslation("my-forms");
 
   const setInterrupt: Dispatch<SetStateAction<boolean>> = useCallback(
     (value) => {
@@ -135,7 +147,7 @@ export const ResponsesProvider = ({
   }, []);
 
   const setProcessedSubmissionsCount = useCallback((count: number) => {
-    setProcessedSubmissionsCountState(count);
+    setProcessedSubmissionsCountState((prev) => count + prev);
     processedSubmissionsCountRef.current = count;
   }, []);
 
@@ -185,19 +197,44 @@ export const ResponsesProvider = ({
     return result;
   }, [formId]);
 
-  const retrieveResponses = useCallback(async () => {
+  const downloadAndProcessResponses = useCallback(async () => {
     if (!apiClient || !privateApiKey || !localVault) {
       throw new Error("Could not retrieve responses, missing requirement");
     }
 
+    const versionNumber = selectedVersion ? parseInt(selectedVersion) : 1;
+
+    // reset state
+
+    setInterrupt(false);
     setProcessingCompleted(false);
+
+    // Create the zip file stream and attach it to
+
+    const zipFileStream = new TransformStream();
+
+    // initiate service worker download
+
+    const downloadPromise = streamDownloadViaSW(
+      zipFileStream.readable,
+      `${formId}-${versionNumber}-${selectedFormat}.zip`
+    );
+    const controller = new AbortController();
+
+    const zipWriter = new ZipWriter(zipFileStream.writable, {
+      zip64: true,
+      signal: controller.signal,
+      useWebWorkers: false,
+    });
+
+    await zipWriter.add(ATTACHMENTS_FOLDER, undefined, { directory: true });
 
     responseLogger.info("Retrieving new form submissions");
     let lastProcessedKey = undefined;
 
-    let totalFetched = 0;
-
     try {
+      const formTemplate = await apiClient.getFormTemplate(versionNumber);
+
       while (lastProcessedKey !== null) {
         // eslint-disable-next-line no-await-in-loop
         const response = await fetchNewSubmissions({
@@ -216,132 +253,48 @@ export const ResponsesProvider = ({
 
         const chunks = chunkArray(submissions, 5);
         for (const chunk of chunks) {
+          if (interruptRef.current) break;
           // eslint-disable-next-line no-await-in-loop
           await Promise.all(
             chunk.map((submission) =>
-              downloadResponse({
+              retrieveNewResponse({
                 apiClient,
                 localVault,
                 responseName: submission.name,
                 logger: responseLogger,
-              }).then((result) =>
-                localVault.addRecord({
-                  ...result,
-                  version: submission.version,
-                  status: submission.status,
-                })
-              )
+              }).then((response) => {
+                switch (selectedFormat) {
+                  case "html":
+                    return processHTMLResponseToZip({
+                      setHasMaliciousAttachments,
+                      zipWriter,
+                      submission: response,
+                      formId,
+                      formTemplate,
+                      versionNumber,
+                    }).then(() => incrementProcessedSubmissionsCount());
+
+                  default:
+                    logMessage.error(`Invalid format selected: ${selectedFormat}`);
+                }
+              })
             )
           );
         }
-        totalFetched += submissions.length;
       }
-
-      setProcessedSubmissionsCount(totalFetched);
     } catch (error) {
       responseLogger.error("Error loading submissions:", error);
-
       toast.error(<ErrorRetreivingSubmissions />, "wide");
     } finally {
+      await zipWriter.close();
+      await downloadPromise;
       setProcessingCompleted(true);
     }
-  }, [apiClient, privateApiKey, setProcessedSubmissionsCount, localVault]);
+  }, [apiClient, formId, localVault, setInterrupt, privateApiKey, selectedFormat, selectedVersion]);
 
   const resetProcessingCompleted = useCallback(() => {
     setProcessingCompleted(false);
   }, []);
-
-  const processResponses = useCallback(async () => {
-    responseLogger.info("Beginning processing of form responses");
-
-    if (!apiClient || !privateApiKey || !localVault) {
-      throw new Error("Could not process responses, missing requirement");
-    }
-
-    // Timer start
-    const startTime = Date.now();
-    let sessionCompleted = false;
-
-    // Reset interrupt state
-    setInterrupt(false);
-    setHasError(false);
-
-    const formResponseIds = await localVault.getSubmissionIdsForVersion(1);
-
-    responseLogger.info(
-      `Processing ${formResponseIds.length} submissions for form ID ${formId} and version ${
-        selectedVersion || 1
-      }`
-    );
-
-    let formTemplate;
-    try {
-      formTemplate = await apiClient.getFormTemplate(
-        selectedVersion ? parseInt(selectedVersion, 10) : 1
-      );
-      responseLogger.info(`Loaded form template successfully version ${selectedVersion || 1}`);
-    } catch (error) {
-      responseLogger.error("Error loading form template: ", error);
-      toast.error(<TemplateFailed />, "wide");
-      return;
-    }
-
-    // Import decryption key once
-
-    await processResponsesToZip({
-      incrementProcessedSubmissionsCount,
-      setHasMaliciousAttachments,
-      apiClient,
-      localVault,
-      formResponseIds,
-      selectedFormat,
-      formId: String(formId),
-      formTemplate: formTemplate!,
-      versionNumber: selectedVersion ? parseInt(selectedVersion) : 1,
-      logger: responseLogger,
-      interruptRef,
-    });
-
-    // Get subsequent submissions (always fetch full set, then filter)
-    // eslint-disable-next-line no-await-in-loop
-    // formResponses = await retrieveResponses();
-    // if (activeSelectedVersion) {
-    //   formResponses = formResponses.filter((s) => String(s.version) === activeSelectedVersion);
-    // }
-    // }
-
-    // Timer end
-    const endTime = Date.now();
-
-    const durationMs = endTime - startTime;
-    const durationStr = formatDuration(durationMs);
-
-    // Determine completion status
-    sessionCompleted = !interruptRef.current;
-
-    if (sessionCompleted) {
-      responseLogger.info(`Processing session completed in ${durationStr}.`);
-    } else {
-      responseLogger.warn(`Processing session interrupted after ${durationStr}.`);
-    }
-
-    responseLogger.info(`Processed ${processedSubmissionsCountRef.current} submissions.`);
-
-    // Cleanup
-    interruptRef.current = false;
-    setNewFormSubmissions(null);
-    setCurrentSubmissionId(null);
-    setProcessingCompleted(true);
-  }, [
-    apiClient,
-    incrementProcessedSubmissionsCount,
-    privateApiKey,
-    selectedFormat,
-    setInterrupt,
-    formId,
-    localVault,
-    selectedVersion,
-  ]);
 
   const resetState = useCallback(() => {
     setPrivateApiKey(null);
@@ -373,8 +326,7 @@ export const ResponsesProvider = ({
       incrementProcessedSubmissionsCount,
       resetProcessedSubmissionsCount,
       setProcessedSubmissionsCount,
-      processResponses,
-      retrieveResponses,
+
       processingCompleted,
       resetProcessingCompleted,
       hasError,
@@ -392,6 +344,7 @@ export const ResponsesProvider = ({
       resetState,
       localVault,
       logger: responseLogger,
+      downloadAndProcessResponses,
     }),
     [
       locale,
@@ -399,13 +352,13 @@ export const ResponsesProvider = ({
       isCompatible,
       privateApiKey,
       apiClient,
-      retrieveResponses,
+
       newFormSubmissions,
       processedSubmissionsCount,
       incrementProcessedSubmissionsCount,
       resetProcessedSubmissionsCount,
       setProcessedSubmissionsCount,
-      processResponses,
+
       processingCompleted,
       resetProcessingCompleted,
       hasError,
@@ -421,6 +374,7 @@ export const ResponsesProvider = ({
       resetState,
       checkForNewResponses,
       localVault,
+      downloadAndProcessResponses,
     ]
   );
 

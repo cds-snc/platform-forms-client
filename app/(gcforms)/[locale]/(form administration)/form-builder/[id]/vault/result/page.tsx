@@ -31,9 +31,7 @@ export default async function Page(props: {
   return (
     <div>
       <ApiClientGuard>
-        <FormatGuard>
-          <Confirmation locale={locale} id={id} />
-        </FormatGuard>
+        <Confirmation locale={locale} id={id} />
       </ApiClientGuard>
     </div>
   );

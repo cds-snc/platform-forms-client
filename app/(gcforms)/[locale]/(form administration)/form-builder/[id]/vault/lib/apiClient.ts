@@ -10,6 +10,7 @@ import type {
 import { FormProperties } from "@root/lib/types";
 import { addRateLimitTrackingInterceptor } from "./apiClientInterceptors";
 import { getAccessTokenFromApiKey } from "./utils";
+import { logMessage } from "@lib/logger";
 
 class TokenRateLimitError extends Error {
   constructor(message: string) {
@@ -44,7 +45,7 @@ export class GCFormsApiClient {
 
     this.httpClient = axios.create({
       baseURL: apiUrl,
-      timeout: 3000,
+      timeout: 10000,
     });
 
     // Add request interceptor to refresh token and set auth header
@@ -131,7 +132,11 @@ export class GCFormsApiClient {
       });
   }
 
-  public confirmFormSubmission(submissionName: string, confirmationCode: string): Promise<unknown> {
+  public async confirmFormSubmission(
+    submissionName: string,
+    confirmationCode: string
+  ): Promise<unknown> {
+    await this.checkRateLimit();
     return this.httpClient
       .put<unknown>(
         `/forms/${this.formId}/submission/${submissionName}/confirm/${confirmationCode}`,
@@ -139,14 +144,16 @@ export class GCFormsApiClient {
       )
       .then((response) => response)
       .catch((error) => {
+        logMessage.error(error);
         throw new Error("Failed to confirm form submission", { cause: error });
       });
   }
 
-  public reportProblemWithFormSubmission(
+  public async reportProblemWithFormSubmission(
     submissionName: string,
     problem: FormSubmissionProblem
   ): Promise<void> {
+    await this.checkRateLimit();
     return this.httpClient
       .post<void>(`/forms/${this.formId}/submission/${submissionName}/problem`, problem, {
         headers: {
