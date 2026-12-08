@@ -1539,6 +1539,7 @@
     },
     "groupSelect": {
       "default": "Select a page",
+      "required": "Select a destination page.",
       "catchAllGroup": "For remaining values"
     },
     "actionsSaved": "Actions saved",

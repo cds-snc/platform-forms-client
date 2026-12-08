@@ -1548,6 +1548,7 @@
     },
     "groupSelect": {
       "default": "Sélectionner une page",
+      "required": "Sélectionnez une page de destination.",
       "catchAllGroup": "Pour toute autre valeur"
     },
     "actionsSaved": "Actions enregistrées",

@@ -159,7 +159,7 @@ describe("MultiActionSelector incomplete rule reproduction", () => {
     ]);
   });
 
-  it("reproduces saving a new branch without selecting a destination", async () => {
+  it("blocks saving a missing destination and saves after it is corrected", async () => {
     const user = userEvent.setup();
     renderRules([]);
 
@@ -169,13 +169,55 @@ describe("MultiActionSelector incomplete rule reproduction", () => {
       "6.1"
     );
 
-    expect(screen.getByRole("combobox", { name: "Go to page" })).toHaveValue("");
+    const destination = screen.getByRole("combobox", { name: "Go to page" });
+    expect(destination).toHaveValue("");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(destination).toHaveAttribute("aria-invalid", "true");
+    expect(destination).toHaveAccessibleDescription("Select a destination page.");
+    expect(destination).toHaveFocus();
+    expect(screen.getByRole("combobox", { name: "If option selected is:" })).toHaveValue("6.1");
+    expect(mocks.setGroupNextAction).not.toHaveBeenCalled();
+    expect(mocks.saveDraftIfNeeded).not.toHaveBeenCalled();
+    expect(mocks.success).not.toHaveBeenCalled();
+
+    await user.selectOptions(destination, "destination");
+
+    expect(destination).not.toHaveAttribute("aria-invalid");
+    expect(destination).not.toHaveAttribute("aria-describedby");
+    expect(screen.queryByText("Select a destination page.")).not.toBeInTheDocument();
+
     await user.click(screen.getByRole("button", { name: "Save" }));
 
     expect(mocks.setGroupNextAction).toHaveBeenCalledWith("source", [
-      { groupId: "", choiceId: "6.1" },
+      { groupId: "destination", choiceId: "6.1" },
     ]);
     expect(mocks.saveDraftIfNeeded).toHaveBeenCalledOnce();
     expect(mocks.success).toHaveBeenCalledOnce();
+  });
+
+  it("marks every missing destination and focuses the first one on each save attempt", async () => {
+    const user = userEvent.setup();
+    renderRules([
+      { groupId: "", choiceId: "6.0" },
+      { groupId: "", choiceId: "6.1" },
+    ]);
+
+    const destinations = screen.getAllByRole("combobox", { name: "Go to page" });
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    for (const destination of destinations) {
+      expect(destination).toHaveAccessibleDescription("Select a destination page.");
+      expect(destination).toHaveAttribute("aria-invalid", "true");
+    }
+    expect(destinations[0]).toHaveFocus();
+
+    await user.selectOptions(destinations[0], "destination");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(destinations[1]).toHaveFocus();
+    expect(mocks.setGroupNextAction).not.toHaveBeenCalled();
+    expect(mocks.saveDraftIfNeeded).not.toHaveBeenCalled();
+    expect(mocks.success).not.toHaveBeenCalled();
   });
 });
