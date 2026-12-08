@@ -1,3 +1,4 @@
+import { ValidationErrorCode } from "./validation/validationErrorTypes";
 import { FormElement, FormElementTypes, PublicFormRecord } from "@gcforms/types";
 import contactFormRecord from "../__fixtures__/contactformRecord.json";
 
@@ -27,7 +28,7 @@ it("preserves rule-less nested mismatch diagnostics and sparse row indexes", () 
   if (!Array.isArray(rows)) throw new Error("Expected repeating row errors");
   expect(rows).toHaveLength(2);
   expect(0 in rows).toBe(false);
-  expect(rows[1]).toEqual({ 0: { code: "mismatched-type" } });
+  expect(rows[1]).toEqual({ 0: { code: ValidationErrorCode.MismatchedType } });
   expect(valueMatchErrors).toEqual({
     2: [
       {
@@ -56,8 +57,8 @@ describe("Form validation - start page", () => {
     });
 
     expect(errors).toStrictEqual({
-      "11": { code: "required" }, // Preferred language
-      "2": { code: "required" }, // Your name
+      "11": { code: ValidationErrorCode.Required }, // Preferred language
+      "2": { code: ValidationErrorCode.Required }, // Your name
     });
   });
 
@@ -72,7 +73,7 @@ describe("Form validation - start page", () => {
     });
 
     expect(errors).toStrictEqual({
-      "2": { code: "required" }, // Your name
+      "2": { code: ValidationErrorCode.Required }, // Your name
     });
   });
 
@@ -156,7 +157,7 @@ describe("Form validation - details page", () => {
     });
 
     expect(errors).toStrictEqual({
-      "12": { code: "required" }, // Reason for reaching out
+      "12": { code: ValidationErrorCode.Required }, // Reason for reaching out
     });
   });
 });

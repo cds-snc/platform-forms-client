@@ -1,3 +1,4 @@
+import { ValidationErrorCode } from "./validationErrorTypes";
 import { describe, it, expect } from "vitest";
 import type { ValidationProperties } from "@gcforms/types";
 import { isValidAddress } from "./isValidAddress";
@@ -6,7 +7,7 @@ describe("isValidAddress", () => {
   it("returns required error when value is missing and required is true", () => {
     const validator: ValidationProperties = { required: true };
     const result = isValidAddress(undefined, validator);
-    expect(result).toEqual({ code: "required" });
+    expect(result).toEqual({ code: ValidationErrorCode.Required });
   });
 
   it("returns per-field errors when any address subfield is empty", () => {
@@ -20,7 +21,7 @@ describe("isValidAddress", () => {
     const result = isValidAddress(value, validator);
     expect(result).toEqual({
       fields: {
-        streetAddress: { code: "required" },
+        streetAddress: { code: ValidationErrorCode.Required },
         city: null,
         province: null,
         postalCode: null,

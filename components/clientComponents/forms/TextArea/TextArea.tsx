@@ -1,4 +1,5 @@
 "use client";
+import { ValidationErrorCode } from "@gcforms/core";
 import React, { type JSX, useEffect, useRef } from "react";
 import { useField, useFormikContext } from "formik";
 import type { TextInputProps } from "../TextInput/TextInput";
@@ -56,12 +57,12 @@ export const TextArea = (
     id: id ?? "",
     lang,
     value: field.value,
-    hasCountError: !!meta.error && code === "max-length",
+    hasCountError: !!meta.error && code === ValidationErrorCode.MaxLength,
   });
   const wordCountResult = useWordCount({
     maxWords,
     value: field.value,
-    hasCountError: !!meta.error && code === "max-words",
+    hasCountError: !!meta.error && code === ValidationErrorCode.MaxWords,
     id: id ?? "",
     lang,
   });

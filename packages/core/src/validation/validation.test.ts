@@ -1,3 +1,4 @@
+import { ValidationErrorCode } from "./validationErrorTypes";
 import { FormElement, FormElementTypes } from "@gcforms/types";
 import { isFieldResponseValid } from "./validation";
 import { MAX_FILE_SIZE } from "./file";
@@ -15,12 +16,12 @@ const textField: FormElement = {
 describe("structured field validation", () => {
   it("preserves input cap, required, pattern and length priority", () => {
     expect(isFieldResponseValid("x".repeat(10002), textField)).toEqual({
-      code: "input-too-long",
+      code: ValidationErrorCode.InputTooLong,
       count: 2,
     });
-    expect(isFieldResponseValid("", textField)).toEqual({ code: "required" });
-    expect(isFieldResponseValid("bad", textField)).toEqual({ code: "invalid-email" });
-    expect(isFieldResponseValid("a@b.ca", textField)).toEqual({ code: "max-length", count: 4 });
+    expect(isFieldResponseValid("", textField)).toEqual({ code: ValidationErrorCode.Required });
+    expect(isFieldResponseValid("bad", textField)).toEqual({ code: ValidationErrorCode.InvalidEmail });
+    expect(isFieldResponseValid("a@b.ca", textField)).toEqual({ code: ValidationErrorCode.MaxLength, count: 4 });
   });
 
   it("keeps the file size limit as metadata without changing file error priority", () => {
@@ -30,10 +31,10 @@ describe("structured field validation", () => {
       properties: { ...textField.properties, validation: { required: true } },
     };
     expect(isFieldResponseValid({ name: "test.exe", size: MAX_FILE_SIZE + 1 }, element)).toEqual({
-      code: "invalid-file-type",
+      code: ValidationErrorCode.InvalidFileType,
     });
     expect(isFieldResponseValid({ name: "test.pdf", size: MAX_FILE_SIZE + 1 }, element)).toEqual({
-      code: "file-too-large",
+      code: ValidationErrorCode.FileTooLarge,
       maxSizeInMb: 10,
     });
     expect(isFieldResponseValid({ name: "test.pdf", size: MAX_FILE_SIZE }, element)).toBeNull();
@@ -78,7 +79,7 @@ describe("structured field validation", () => {
         1: {
           fields: {
             streetAddress: null,
-            city: { code: "required" },
+            city: { code: ValidationErrorCode.Required },
             province: null,
             postalCode: null,
           },

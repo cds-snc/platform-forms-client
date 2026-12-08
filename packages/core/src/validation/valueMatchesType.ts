@@ -1,3 +1,4 @@
+import { ValidationErrorCode } from "./validationErrorTypes";
 import { FormElement, FormElementTypes, Responses, DateObject } from "@gcforms/types";
 import { isValidDate } from "../validation/date";
 import { isValidEmail } from "../validation/isValidEmail";
@@ -29,7 +30,7 @@ export const valueMatchesType = (
   | { error: ValidationError; details: SubElementTypeMismatch[] | ElementTypeMismatch }
   | undefined => {
   const result = valueMatches(value, type, formElement);
-  const error: ValidationError = { code: "mismatched-type" };
+  const error: ValidationError = { code: ValidationErrorCode.MismatchedType };
 
   // Return sub-element mismatches (passes back results from dynamic rows)
   if (Array.isArray(result) && result.length > 0) {

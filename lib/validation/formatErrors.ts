@@ -1,3 +1,4 @@
+import { ValidationErrorCode } from "@gcforms/core";
 import { FormElement, FormElementTypes, Language, Responses } from "@gcforms/types";
 import type {
   AddressDisplayError,
@@ -12,26 +13,26 @@ import { getAddressFieldLabel } from "@clientComponents/forms/AddressComplete/ut
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 
 const validationErrorKeys = {
-  required: "input-validation.required",
-  "all-checkboxes-required": "input-validation.all-checkboxes-required",
-  "input-too-long": "input-validation.too-many-characters",
-  "max-length": "formElements.characterCount.exceeded",
-  "max-words": "input-validation.too-many-words",
-  "min-value": "input-validation.too-small",
-  "max-value": "input-validation.too-large",
-  "min-digits": "input-validation.too-few-digits",
-  "max-digits": "input-validation.too-many-digits",
-  "invalid-email": "input-validation.email",
-  "invalid-alphanumeric": "input-validation.alphanumeric",
-  "invalid-number": "input-validation.number",
-  "invalid-date-format": "input-validation.date",
-  "invalid-date": "input-validation.date-invalid",
-  "invalid-phone": "input-validation.phone",
-  "pattern-mismatch": "input-validation.regex",
-  "unsafe-regex": "input-validation.invalidRegex",
-  "mismatched-type": "input-validation.mismatched-type",
-  "invalid-file-type": "input-validation.file-type-invalid",
-  "file-too-large": "input-validation.file-size-too-large",
+  [ValidationErrorCode.Required]: "input-validation.required",
+  [ValidationErrorCode.AllCheckboxesRequired]: "input-validation.all-checkboxes-required",
+  [ValidationErrorCode.InputTooLong]: "input-validation.too-many-characters",
+  [ValidationErrorCode.MaxLength]: "formElements.characterCount.exceeded",
+  [ValidationErrorCode.MaxWords]: "input-validation.too-many-words",
+  [ValidationErrorCode.MinValue]: "input-validation.too-small",
+  [ValidationErrorCode.MaxValue]: "input-validation.too-large",
+  [ValidationErrorCode.MinDigits]: "input-validation.too-few-digits",
+  [ValidationErrorCode.MaxDigits]: "input-validation.too-many-digits",
+  [ValidationErrorCode.InvalidEmail]: "input-validation.email",
+  [ValidationErrorCode.InvalidAlphanumeric]: "input-validation.alphanumeric",
+  [ValidationErrorCode.InvalidNumber]: "input-validation.number",
+  [ValidationErrorCode.InvalidDateFormat]: "input-validation.date",
+  [ValidationErrorCode.InvalidDate]: "input-validation.date-invalid",
+  [ValidationErrorCode.InvalidPhone]: "input-validation.phone",
+  [ValidationErrorCode.PatternMismatch]: "input-validation.regex",
+  [ValidationErrorCode.UnsafeRegex]: "input-validation.invalidRegex",
+  [ValidationErrorCode.MismatchedType]: "input-validation.mismatched-type",
+  [ValidationErrorCode.InvalidFileType]: "input-validation.file-type-invalid",
+  [ValidationErrorCode.FileTooLarge]: "input-validation.file-size-too-large",
 } satisfies Record<ValidationError["code"], string>;
 
 export const getRequiredErrorMessage = (
@@ -144,7 +145,7 @@ export const formatElementError = (
       const fieldError = error.fields[fieldKey];
       if (!fieldError) return;
 
-      if (fieldError.code === "required") {
+      if (fieldError.code === ValidationErrorCode.Required) {
         fields[fieldKey] = t("input-validation.error-list.default", {
           question: getEntryQuestion(
             getAddressFieldLabel(fieldKey, language),
@@ -177,17 +178,17 @@ const translateValidationError = (
 ): string => {
   const key = validationErrorKeys[error.code];
   switch (error.code) {
-    case "input-too-long":
+    case ValidationErrorCode.InputTooLong:
       return (
         t(key, { lng: language }) +
         " " +
         t("formElements.characterCount.exceeded", { count: error.count, lng: language })
       );
-    case "max-length":
+    case ValidationErrorCode.MaxLength:
       return t(key, { count: error.count, lng: language });
-    case "min-value":
+    case ValidationErrorCode.MinValue:
       return t(key, { min: String(error.min), lng: language });
-    case "max-value":
+    case ValidationErrorCode.MaxValue:
       return t(key, { max: String(error.max), lng: language });
     default:
       return t(key, { lng: language });
@@ -201,7 +202,10 @@ export const formatFieldError = (
   t: Translate,
   entryNumber?: number
 ): string => {
-  if (error.code === "required" || error.code === "all-checkboxes-required") {
+  if (
+    error.code === ValidationErrorCode.Required ||
+    error.code === ValidationErrorCode.AllCheckboxesRequired
+  ) {
     return getRequiredErrorMessage(element, language, t, entryNumber);
   }
 

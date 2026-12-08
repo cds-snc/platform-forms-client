@@ -1,4 +1,5 @@
 "use client";
+import { ValidationErrorCode } from "@gcforms/core";
 import React, { type JSX, useEffect, useRef } from "react";
 import { useField, useFormikContext, type FieldValidator } from "formik";
 import type { FieldValidationResult } from "@gcforms/core";
@@ -54,7 +55,7 @@ export const TextInput = (
     id: id ?? "",
     lang,
     value: field.value,
-    hasCountError: !!meta.error && code === "max-length",
+    hasCountError: !!meta.error && code === ValidationErrorCode.MaxLength,
   });
 
   const handleTextInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {

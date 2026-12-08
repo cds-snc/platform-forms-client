@@ -83,6 +83,7 @@ export type {
   RawAnswers,
   ResponseFilenameMapping,
 } from "./responses";
+export { ValidationErrorCode } from "./validation/validationErrorTypes";
 export type {
   ValidationError,
   AddressValidationError,

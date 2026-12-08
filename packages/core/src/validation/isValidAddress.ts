@@ -1,3 +1,4 @@
+import { ValidationErrorCode } from "./validationErrorTypes";
 import { ValidationProperties } from "@gcforms/types";
 import type {
   AddressDisplayError,
@@ -10,7 +11,7 @@ export const isValidAddress = (
   validator: ValidationProperties
 ): ValidationError | AddressValidationError | null => {
   if (validator.required) {
-    if (!value) return { code: "required" };
+    if (!value) return { code: ValidationErrorCode.Required };
 
     try {
       const parsed: unknown = JSON.parse(String(value));
@@ -22,10 +23,10 @@ export const isValidAddress = (
         const postal = String(record.postalCode ?? "").trim();
 
         const fields: AddressValidationError["fields"] = {
-          streetAddress: street ? null : { code: "required" },
-          city: city ? null : { code: "required" },
-          province: province ? null : { code: "required" },
-          postalCode: postal ? null : { code: "required" },
+          streetAddress: street ? null : { code: ValidationErrorCode.Required },
+          city: city ? null : { code: ValidationErrorCode.Required },
+          province: province ? null : { code: ValidationErrorCode.Required },
+          postalCode: postal ? null : { code: ValidationErrorCode.Required },
         };
 
         const missingKeys = Object.keys(fields).filter(

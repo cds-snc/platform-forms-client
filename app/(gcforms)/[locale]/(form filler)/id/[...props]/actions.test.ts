@@ -56,7 +56,11 @@ import { getTemplateClosureState } from "@lib/templates/queries/getTemplateClosu
 import { verifyHCaptchaToken } from "@gcforms/hcaptcha/server";
 import { getAppSettingAsBoolean } from "@lib/appSettings";
 import { dateHasPast } from "@lib/utils";
-import { validateVisibleElements, valuesMatchErrorContainsElementType } from "@gcforms/core";
+import {
+  ValidationErrorCode,
+  validateVisibleElements,
+  valuesMatchErrorContainsElementType,
+} from "@gcforms/core";
 import {
   getFormNotificationInterval,
   prepareFormSubmissionEmail,
@@ -188,7 +192,7 @@ describe("submitForm", () => {
 
   it("keeps non-file structured validation errors in passive mode", async () => {
     (validateVisibleElements as Mock).mockReturnValue({
-      errors: { 1: { code: "required" } },
+      errors: { 1: { code: ValidationErrorCode.Required } },
       valueMatchErrors: {},
     });
 
