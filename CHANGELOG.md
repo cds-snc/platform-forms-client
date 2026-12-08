@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.34.0](https://github.com/cds-snc/platform-forms-client/compare/v4.33.0...v4.34.0) (2026-12-08)
+
+
+### Features
+
+* Add resizable panel for tree view ([#8292](https://github.com/cds-snc/platform-forms-client/issues/8292)) ([301b0a2](https://github.com/cds-snc/platform-forms-client/commit/301b0a29370d034fb303a160712f0075230cb9c3))
+
+
+### Miscellaneous Chores
+
+* Minor SSO-related content updates ([#8287](https://github.com/cds-snc/platform-forms-client/issues/8287)) ([54f6b7f](https://github.com/cds-snc/platform-forms-client/commit/54f6b7fbbd5ed813ebbeb2f9f8abcbfbd8cd0a41))
+* use info for migrate warnings ([#8296](https://github.com/cds-snc/platform-forms-client/issues/8296)) ([1b357a6](https://github.com/cds-snc/platform-forms-client/commit/1b357a6592b5e04ae9382712906c711f38681066))
+
 ## [4.33.0](https://github.com/cds-snc/platform-forms-client/compare/v4.32.0...v4.33.0) (2026-12-07)
 
 
