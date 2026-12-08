@@ -2,7 +2,7 @@
 
 ## [3.0.14] - 2026-12-07
 
-- Export isFieldResponseValid and ValidationErrorCode
+- Update to use shared validation error codes and exports isFieldResponseValid and ValidationErrorCode
 
 ## [3.0.13] - 2026-12-01
 
