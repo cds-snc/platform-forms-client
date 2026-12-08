@@ -186,6 +186,78 @@ test.each([
   }
 );
 
+test.each([true, false])(
+  "checks the repeating parent without inspecting unrelated questions (visible=%s)",
+  async (visible) => {
+    const child: FormElement = {
+      id: 2,
+      subId: "1.0.0",
+      type: FormElementTypes.textField,
+      properties: { titleEn: "Answer", titleFr: "Answer", validation: { required: true } },
+    };
+    const unrelatedRules = vi.fn(() => undefined);
+    const record = {
+      form: {
+        elements: [
+          {
+            id: 9,
+            type: FormElementTypes.radio,
+            properties: { choices: [{ en: "Yes", fr: "Yes" }, { en: "No", fr: "No" }] },
+          },
+          {
+            id: 1,
+            type: FormElementTypes.dynamicRow,
+            properties: {
+              conditionalRules: [{ choiceId: "9.0" }],
+              subElements: [child],
+            },
+          },
+          {
+            id: 3,
+            type: FormElementTypes.textField,
+            properties: {
+              get conditionalRules() {
+                return unrelatedRules();
+              },
+            },
+          },
+        ],
+      },
+    } as PublicFormRecord;
+    const finished = vi.fn();
+    render(
+      <GCFormsProvider formRecord={record}>
+        <Formik
+          initialValues={{ 1: [{ 0: "" }], 9: visible ? "Yes" : "No" }}
+          validateOnChange={false}
+          validateOnBlur={false}
+          onSubmit={vi.fn()}
+        >
+          {({ validateForm }) => (
+            <Form>
+              <Summary name="1.0.0" />
+              <GenerateElement element={child} language="en" isTestMode />
+              <button
+                type="button"
+                onClick={async () => {
+                  await validateForm();
+                  finished();
+                }}
+              >
+                Continue
+              </button>
+            </Form>
+          )}
+        </Formik>
+      </GCFormsProvider>
+    );
+    fireEvent.click(screen.getByRole("button"));
+    await waitFor(() => expect(finished).toHaveBeenCalledOnce());
+    expect(screen.getByTestId("summary").textContent !== "").toBe(visible);
+    expect(unrelatedRules).not.toHaveBeenCalled();
+  }
+);
+
 describe.each(["input", "textarea"] as const)("%s character errors", (kind) => {
   test.each([
     [undefined, 2, undefined, false],

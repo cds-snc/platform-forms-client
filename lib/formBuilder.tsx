@@ -32,12 +32,11 @@ import { getLocalizedProperty, LocalizedElementProperties, type Language } from 
 import { managedData } from "@lib/managedData";
 import { AddressComplete } from "@clientComponents/forms/AddressComplete/AddressComplete";
 import { DateFormat } from "@clientComponents/forms/FormattedDate/types";
-import { isNumberInput, validateFieldResponse } from "@gcforms/core";
+import { isNumberInput, isElementVisible, validateFieldResponse } from "@gcforms/core";
 import { useTranslation } from "@i18n/client";
 import { formatFieldError } from "@lib/validation/formatErrors";
 import { FormikContext, setIn } from "formik";
 import { useGCFormsContext } from "@lib/hooks/useGCFormContext";
-import { filterShownElements } from "@lib/formContext";
 
 // This function is used for select/radio/checkbox i18n change of form labels
 function getLocaleChoices(choices: Array<PropertyChoices> | undefined, lang: Language) {
@@ -550,6 +549,9 @@ export const GenerateElement = (props: GenerateElementProps): React.ReactElement
   const formik = useContext(FormikContext);
   const { formRecord } = useGCFormsContext();
   const name = String(element.subId ?? element.id);
+  const parentElement = formRecord?.form?.elements?.find(
+    (candidate) => String(candidate.id) === name.split(".")[0]
+  );
 
   const getValidationResult = (value: unknown) => validateFieldResponse(value, element).error;
 
@@ -560,11 +562,15 @@ export const GenerateElement = (props: GenerateElementProps): React.ReactElement
 
       // Formik runs field validators on Continue and Submit too, even for hidden inputs.
       // Only return errors for questions that are visible on the current page.
-      const visible = filterShownElements(
-        formRecord,
-        currentValues,
-        currentValues.currentGroup as string
-      ).some((candidate) => String(candidate.id) === name.split(".")[0]);
+      const visible =
+        parentElement &&
+        isElementVisible(
+          currentValues.currentGroup as string,
+          formRecord.form.groups ?? {},
+          currentValues,
+          formRecord,
+          parentElement
+        );
 
       // Question is hidden or outside the current page
       if (!visible) return undefined;
