@@ -103,9 +103,14 @@ test("validates the textarea's retained word-truncated value", async () => {
   );
 });
 
-test.each(["en", "fr"] as const)(
-  "builder native validation respects global visibility and repeating paths (%s)",
-  async (language) => {
+test.each([
+  ["en", "email", undefined],
+  ["fr", "email", undefined],
+  ["en", "text", "email"],
+  ["fr", "text", "email"],
+] as const)(
+  "builder validation respects visibility and repeating paths (%s, %s, %s)",
+  async (language, type, autoComplete) => {
     const child = {
       id: 2,
       subId: "1.0.0",
@@ -113,7 +118,8 @@ test.each(["en", "fr"] as const)(
       properties: {
         titleEn: "Email",
         titleFr: "Courriel",
-        validation: { required: true, type: "email" },
+        validation: { required: true, type },
+        autoComplete,
       },
     } as FormElement;
     const hidden = {
@@ -181,6 +187,46 @@ test.each(["en", "fr"] as const)(
 );
 
 describe.each(["input", "textarea"] as const)("%s character errors", (kind) => {
+  test.each([
+    [undefined, 2, undefined, false],
+    ["Existing error", undefined, undefined, false],
+    ["Existing error", 2, undefined, true],
+    ["Existing error", undefined, 2, true],
+  ] as const)(
+    "only validates counters when needed (error=%s, characters=%s, words=%s)",
+    (error, maxLength, maxWords, expected) => {
+      const getValidationResult = vi.fn(() => null);
+      render(
+        <Formik
+          initialValues={{ answer: "abc" }}
+          initialErrors={error ? { answer: error } : {}}
+          onSubmit={vi.fn()}
+        >
+          {kind === "input" ? (
+            <TextInput
+              id="answer"
+              name="answer"
+              type="text"
+              maxLength={maxLength}
+              getValidationResult={getValidationResult}
+            />
+          ) : (
+            <TextArea
+              id="answer"
+              name="answer"
+              maxLength={maxLength}
+              maxWords={maxWords}
+              getValidationResult={getValidationResult}
+            />
+          )}
+        </Formik>
+      );
+      expect(getValidationResult.mock.calls.length > 0).toBe(
+        expected && (kind === "textarea" || !!maxLength)
+      );
+    }
+  );
+
   test.each(["answer", "rows.0.0"])(
     "replaces a submitted required error when %s exceeds its limit",
     async (name) => {

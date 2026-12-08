@@ -32,7 +32,7 @@ import { getLocalizedProperty, LocalizedElementProperties, type Language } from 
 import { managedData } from "@lib/managedData";
 import { AddressComplete } from "@clientComponents/forms/AddressComplete/AddressComplete";
 import { DateFormat } from "@clientComponents/forms/FormattedDate/types";
-import { isNumberInput, isFieldResponseValid } from "@gcforms/core";
+import { isNumberInput, isFieldResponseValid, valueMatchesType, hasValue } from "@gcforms/core";
 import { useTranslation } from "@i18n/client";
 import { formatFieldError } from "@lib/validation/formatErrors";
 import { FormikContext, setIn } from "formik";
@@ -551,8 +551,15 @@ export const GenerateElement = (props: GenerateElementProps): React.ReactElement
   const { formRecord } = useGCFormsContext();
   const name = String(element.subId ?? element.id);
 
-  const getValidationResult = (value: unknown) =>
-    element.properties.validation ? isFieldResponseValid(value, element) : null;
+  const getValidationResult = (value: unknown) => {
+    const error = element.properties.validation ? isFieldResponseValid(value, element) : null;
+    if (error) return error;
+
+    // Text fields also need the type checks used during whole-form validation
+    return typeof value === "string" && hasValue(value)
+      ? (valueMatchesType(value, element.type, element)?.error ?? null)
+      : null;
+  };
 
   const generatedElement = _buildForm(element, language, {
     getValidationResult,

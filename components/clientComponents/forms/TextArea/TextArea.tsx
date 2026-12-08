@@ -47,7 +47,8 @@ export const TextArea = (
     }
   }, [field.value, meta.error, props.validate, props.name, validateField]);
 
-  const result = props.getValidationResult?.(field.value);
+  const result =
+    meta.error && (maxLength || maxWords) ? props.getValidationResult?.(field.value) : null;
   const code = result && !Array.isArray(result) && !("fields" in result) ? result.code : undefined;
 
   const characterCountResult = useCharacterCount({
