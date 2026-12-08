@@ -10,7 +10,6 @@ import { useCallback, useEffect } from "react";
 import { LinkButton } from "@root/components/serverComponents/globals/Buttons/LinkButton";
 import { FocusHeader } from "@root/app/(gcforms)/[locale]/(support)/components/client/FocusHeader";
 import { getStepOf } from "../lib/getStepOf";
-import { VersionSelector } from "../components/VersionSelector";
 
 import {
   CsvDirectory,
@@ -77,7 +76,7 @@ export const SelectFormat = ({ locale, id }: { locale: string; id: string }) => 
       <FocusHeader headingTag="h2" dataTestId="format-page-title">
         {t("formatPage.title")}
       </FocusHeader>
-      <VersionSelector />
+
       <div className="mb-12">
         <p>
           <strong>{t("formatPage.subheading")}</strong>

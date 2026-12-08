@@ -13,42 +13,22 @@ import {
   type SetStateAction,
 } from "react";
 
-import { NewFormSubmission, PrivateApiKey } from "../lib/types";
+import { PrivateApiKey } from "../lib/types";
 import { GCFormsApiClient } from "../lib/apiClient";
 import { toast } from "../../../components/shared/Toast";
 
-import {
-  ErrorRetreivingSubmissions,
-  TemplateFailed,
-  FileWriteError,
-  InvalidStateError as InvalidStateErrorToast,
-  QuotaExceededError as QuotaExceededErrorToast,
-  NotAllowedError as NotAllowedErrorToast,
-} from "../components/Toasts";
+import { ErrorRetreivingSubmissions } from "../components/Toasts";
 
-import {
-  ATTACHMENTS_FOLDER,
-  MALICIOUS_ATTACHMENTS_FOLDER,
-  MAPPING_FILENAME,
-  RAW_RESPONSE_FOLDER,
-  SOURCE_FOLDER,
-  HTML_DOWNLOAD_FOLDER,
-} from "../lib/constants";
+import { ATTACHMENTS_FOLDER } from "../lib/constants";
 
 import { ResponseDownloadLogger } from "../lib/logger";
-import {
-  processHTMLResponseToZip,
-  retrieveNewResponse,
-  streamDownloadViaSW,
-} from "../lib/processResponse";
+import { commonProcessing, retrieveNewResponse, streamDownloadViaSW } from "../lib/processResponse";
 import { importPrivateKeyDecrypt } from "../lib/utils";
-import { formatDuration } from "../lib/formatDuration";
-import { EncryptedVault } from "../lib/localVault";
+
 import { fetchNewSubmissions, newResponsesExist } from "../actions";
 import { VaultSubmissionOverview } from "@lib/types";
 import { chunkArray } from "@lib/utils";
 import { ZipWriter } from "@zip.js/zip.js/lib/zip-core-writer.js";
-import { logMessage } from "@lib/logger";
 
 // Singleton logger instance
 const responseLogger = new ResponseDownloadLogger();
@@ -84,7 +64,7 @@ interface ResponsesContextType {
   setCurrentSubmissionId: Dispatch<SetStateAction<string | null>>;
   resetState: () => void;
   logger: ResponseDownloadLogger;
-  localVault: EncryptedVault | null;
+
   downloadAndProcessResponses: () => Promise<void>;
 }
 
@@ -104,7 +84,6 @@ export const ResponsesProvider = ({
   );
   const [privateApiKey, setPrivateApiKey] = useState<PrivateApiKey | null>(null);
   const [apiClient, setApiClient] = useState<GCFormsApiClient | null>(null);
-  const [localVault, setLocalVault] = useState<EncryptedVault | null>(null);
   const [newFormSubmissions, setNewFormSubmissions] = useState<VaultSubmissionOverview[] | null>(
     null
   );
@@ -151,19 +130,6 @@ export const ResponsesProvider = ({
     processedSubmissionsCountRef.current = count;
   }, []);
 
-  useEffect(() => {
-    if (apiClient && privateApiKey?.key) {
-      // Import decryption key once
-      importPrivateKeyDecrypt(privateApiKey.key)
-        .then(async (decryptionKey) => {
-          return EncryptedVault.init(decryptionKey, apiClient.getFormId());
-        })
-        .then((vault) => {
-          setLocalVault(vault);
-        });
-    }
-  }, [apiClient, privateApiKey]);
-
   // Cleanup on unmount
   useEffect(() => {
     return () => {
@@ -198,10 +164,10 @@ export const ResponsesProvider = ({
   }, [formId]);
 
   const downloadAndProcessResponses = useCallback(async () => {
-    if (!apiClient || !privateApiKey || !localVault) {
+    if (!apiClient || !privateApiKey) {
       throw new Error("Could not retrieve responses, missing requirement");
     }
-
+    const decryptionKey = await importPrivateKeyDecrypt(privateApiKey.key);
     const versionNumber = selectedVersion ? parseInt(selectedVersion) : 1;
 
     // reset state
@@ -259,24 +225,19 @@ export const ResponsesProvider = ({
             chunk.map((submission) =>
               retrieveNewResponse({
                 apiClient,
-                localVault,
+                decryptionKey,
                 responseName: submission.name,
                 logger: responseLogger,
-              }).then((response) => {
-                switch (selectedFormat) {
-                  case "html":
-                    return processHTMLResponseToZip({
-                      setHasMaliciousAttachments,
-                      zipWriter,
-                      submission: response,
-                      formId,
-                      formTemplate,
-                      versionNumber,
-                    }).then(() => incrementProcessedSubmissionsCount());
-
-                  default:
-                    logMessage.error(`Invalid format selected: ${selectedFormat}`);
-                }
+              }).then(async (response) => {
+                return commonProcessing({
+                  setHasMaliciousAttachments,
+                  zipWriter,
+                  submission: response,
+                  formId,
+                  formTemplate,
+                  versionNumber,
+                  selectedFormat,
+                }).then(() => incrementProcessedSubmissionsCount());
               })
             )
           );
@@ -290,7 +251,7 @@ export const ResponsesProvider = ({
       await downloadPromise;
       setProcessingCompleted(true);
     }
-  }, [apiClient, formId, localVault, setInterrupt, privateApiKey, selectedFormat, selectedVersion]);
+  }, [apiClient, formId, setInterrupt, privateApiKey, selectedFormat, selectedVersion]);
 
   const resetProcessingCompleted = useCallback(() => {
     setProcessingCompleted(false);
@@ -342,7 +303,7 @@ export const ResponsesProvider = ({
       setHasMaliciousAttachments,
       setCurrentSubmissionId,
       resetState,
-      localVault,
+
       logger: responseLogger,
       downloadAndProcessResponses,
     }),
@@ -373,7 +334,7 @@ export const ResponsesProvider = ({
       setCurrentSubmissionId,
       resetState,
       checkForNewResponses,
-      localVault,
+
       downloadAndProcessResponses,
     ]
   );

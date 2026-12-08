@@ -31,7 +31,9 @@ export default async function Page(props: {
   return (
     <div>
       <ApiClientGuard>
-        <ProcessingDownloads locale={locale} id={id} />
+        <FormatGuard>
+          <ProcessingDownloads locale={locale} id={id} />
+        </FormatGuard>
       </ApiClientGuard>
     </div>
   );

@@ -45,7 +45,7 @@ export class GCFormsApiClient {
 
     this.httpClient = axios.create({
       baseURL: apiUrl,
-      timeout: 10000,
+      timeout: 3000,
     });
 
     // Add request interceptor to refresh token and set auth header

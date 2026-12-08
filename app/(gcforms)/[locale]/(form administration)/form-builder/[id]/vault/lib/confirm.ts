@@ -12,7 +12,8 @@ import { SubmissionRecord } from "./localVault";
 import { ResponseFilenameMapping } from "./processResponse";
 import { ExtendMapValue } from "@lib/tsUtils";
 import { GCFormsApiClient } from "./apiClient";
-
+import { withRetry } from "@root/lib/utils/retry";
+import { ResponseDownloadLogger } from "./logger";
 interface LoadedSubmission extends Partial<SubmissionRecord> {
   checksum: string;
   submissionId: string;
@@ -21,6 +22,8 @@ interface LoadedSubmission extends Partial<SubmissionRecord> {
 }
 
 type ExtendedFilenameMapping = ExtendMapValue<ResponseFilenameMapping, { filePath: string }>;
+
+const logger = new ResponseDownloadLogger();
 
 const parseRawResponse = (filename: string, content: string): LoadedSubmission => {
   let parsed: unknown;
@@ -178,7 +181,27 @@ export const verifyZipWithChecksums = async (
         continue;
       }
 
-      await apiClient.confirmFormSubmission(responseId, confirmationCode);
+      await withRetry(() => apiClient.confirmFormSubmission(responseId, confirmationCode), {
+        maxRetries: 6,
+        onRetry: (attempt, error) => {
+          const cause = error instanceof Error && error.cause ? error.cause : null;
+          logger.info(`Attempt ${attempt} to confirm submission ${responseId} failed: ${error}`, {
+            cause,
+          });
+        },
+        onFinalFailure: async (error, totalAttempts) => {
+          const cause = error instanceof Error && error.cause ? error.cause : null;
+          logger.error(
+            `Failed to confirm submission ${responseId} after ${totalAttempts} attempts: ${error}`,
+            { cause }
+          );
+        },
+        isRetryable: (error) => {
+          const err = error as { response?: { status?: number } };
+          // Retry on network errors or 5xx server errors, but not on 4xx client errors
+          return !err.response || (err.response.status !== undefined && err.response.status >= 500);
+        },
+      });
       incrementConfirmed();
     }
 
