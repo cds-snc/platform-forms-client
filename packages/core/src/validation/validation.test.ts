@@ -1,6 +1,7 @@
 import { ValidationErrorCode } from "./validationErrorTypes";
 import { FormElement, FormElementTypes } from "@gcforms/types";
 import { isFieldResponseValid } from "./validation";
+import { validateFieldResponse } from "./validateFieldResponse";
 import { MAX_FILE_SIZE } from "./file";
 
 const textField: FormElement = {
@@ -12,6 +13,50 @@ const textField: FormElement = {
     validation: { required: true, type: "email", maxLength: 2 },
   },
 };
+
+describe("combined field validation", () => {
+  const email: FormElement = {
+    ...textField,
+    properties: { ...textField.properties, autoComplete: "email" },
+  };
+
+  it("preserves rule priority without losing type diagnostics", () => {
+    const result = validateFieldResponse("bad", email);
+    expect(result.error).toEqual({ code: ValidationErrorCode.InvalidEmail });
+    expect(result.ruleError).toEqual(result.error);
+    expect(result.typeMismatch).toEqual({
+      error: { code: ValidationErrorCode.MismatchedType },
+      details: { elementId: 1, type: FormElementTypes.textField, value: "bad" },
+    });
+  });
+
+  it("checks types without configured rules", () => {
+    const element = { ...email, properties: { ...email.properties, validation: undefined } };
+    expect(validateFieldResponse("bad", element).error).toEqual({
+      code: ValidationErrorCode.MismatchedType,
+    });
+  });
+
+  it.each([undefined, null, ""])("skips type checks for empty optional answers: %j", (value) => {
+    const element = {
+      ...email,
+      properties: { ...email.properties, validation: { required: false } },
+    };
+    expect(validateFieldResponse(value, element)).toEqual({
+      error: null,
+      ruleError: null,
+      typeMismatch: undefined,
+    });
+  });
+
+  it("retains required errors without a type diagnostic for empty answers", () => {
+    expect(validateFieldResponse("", email)).toEqual({
+      error: { code: ValidationErrorCode.Required },
+      ruleError: { code: ValidationErrorCode.Required },
+      typeMismatch: undefined,
+    });
+  });
+});
 
 describe("structured field validation", () => {
   it("preserves input cap, required, pattern and length priority", () => {

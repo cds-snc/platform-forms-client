@@ -10,6 +10,7 @@ export {
 export { isValidEmail } from "./validation/isValidEmail";
 
 export { MAX_NUMBER_INPUT_DIGITS, isFieldResponseValid } from "./validation/validation";
+export { validateFieldResponse } from "./validation/validateFieldResponse";
 
 export {
   type SubElementTypeMismatch,

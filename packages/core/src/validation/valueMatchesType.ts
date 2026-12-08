@@ -3,7 +3,6 @@ import { FormElement, FormElementTypes, Responses, DateObject } from "@gcforms/t
 import { isValidDate } from "../validation/date";
 import { isValidEmail } from "../validation/isValidEmail";
 import { isFileExtensionValid } from "../validation/file";
-import { Response } from "@gcforms/types";
 import type { ValidationError } from "./validationErrorTypes";
 
 export type SubElementTypeMismatch = {
@@ -11,19 +10,19 @@ export type SubElementTypeMismatch = {
   responseKey: number;
   subElementId: number;
   type: FormElementTypes;
-  value: Response;
+  value: unknown;
 };
 
 export type ElementTypeMismatch = {
   elementId: number;
   type: FormElementTypes;
-  value: Response;
+  value: unknown;
 };
 
 export type ValueMatchErrors = Record<string, SubElementTypeMismatch[] | ElementTypeMismatch>;
 
 export const valueMatchesType = (
-  value: Response,
+  value: unknown,
   type: string,
   formElement: FormElement
 ):
