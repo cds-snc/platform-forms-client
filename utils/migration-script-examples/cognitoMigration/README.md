@@ -8,6 +8,6 @@ Things to remember:
 
 ## Convert email address to lowercase command
 
-`yarn convert-email-address-to-lowercase {user_pool_id}`
+`pnpm convert-email-address-to-lowercase {user_pool_id}`
 
 - `{user_pool_id}` is the id of the user pool you want to migrate users data from.

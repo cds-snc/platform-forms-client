@@ -11,7 +11,7 @@
       "console": "integratedTerminal",
       "internalConsoleOptions": "neverOpen",
       "cwd": "${workspaceFolder}",
-      "runtimeExecutable": "yarn",
+      "runtimeExecutable": "pnpm",
       "args": ["test", "--runInBand", "--watchAll=false"]
     },
     {
@@ -20,7 +20,7 @@
       "request": "launch",
       "cwd": "${workspaceFolder}",
       "console": "integratedTerminal",
-      "runtimeExecutable": "yarn",
+      "runtimeExecutable": "pnpm",
       "args": ["dev:debug"],
       "skipFiles": ["<node_internals>/**"],
       "sourceMapPathOverrides": {
