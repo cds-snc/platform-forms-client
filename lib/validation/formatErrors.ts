@@ -93,66 +93,81 @@ export const formatErrors = (
   language: Language,
   t: Translate
 ): Responses => {
-  const formatMessage = (error: ValidationError, element: FormElement, entryNumber?: number) =>
-    formatFieldError(error, element, language, t, entryNumber);
-
-  const translateError = (error: ValidationError) => translateValidationError(error, language, t);
-
-  const formatElementError = (
-    error: FieldValidationError,
-    element: FormElement,
-    entryNumber?: number
-  ): Responses[string] => {
-    if (Array.isArray(error)) {
-      return error.map((row, rowIndex) => {
-        const formattedRow: Record<string, unknown> = { ...row };
-        element.properties.subElements?.forEach((subElement, index) => {
-          if (index in row) {
-            formattedRow[index] = formatElementError(row[index], subElement, rowIndex + 1);
-          }
-        });
-        return formattedRow;
-      });
+  const formatted: Responses = { ...errors };
+  elements.forEach((element) => {
+    if (element.id in formatted) {
+      formatted[element.id] = formatElementError(errors[element.id], element, language, t);
     }
-    if ("fields" in error) {
-      const fields: AddressDisplayError["fields"] = {
-        streetAddress: null,
-        city: null,
-        province: null,
-        postalCode: null,
-      };
-      for (const fieldKey of Object.keys(fields) as Array<keyof typeof fields>) {
-        const fieldError = error.fields[fieldKey];
-        if (fieldError?.code === "required") {
-          fields[fieldKey] = t("input-validation.error-list.default", {
-            question: getEntryQuestion(
-              getAddressFieldLabel(fieldKey, language),
-              language,
-              t,
-              entryNumber
-            ),
-            lng: language,
-            interpolation: { escapeValue: false },
-          });
-        } else if (fieldError) {
-          fields[fieldKey] = formatInvalidError(
-            translateError(fieldError),
-            getAddressFieldLabel(fieldKey, language)
+  });
+  return formatted;
+};
+
+// Used during form validation and to refresh entry numbers after deleting a repeating row.
+export const formatElementError = (
+  error: FieldValidationError,
+  element: FormElement,
+  language: Language,
+  t: Translate,
+  entryNumber?: number
+): Responses[string] => {
+  // Format each repeating set item's errors using its current entry number
+  if (Array.isArray(error)) {
+    return error.map((row, rowIndex) => {
+      const formattedRow: Record<string, unknown> = { ...row };
+      element.properties.subElements?.forEach((subElement, index) => {
+        // Row errors use subelement indexes, not question IDs
+        if (index in row) {
+          formattedRow[index] = formatElementError(
+            row[index],
+            subElement,
+            language,
+            t,
+            rowIndex + 1
           );
         }
-      }
-      return { fields };
-    }
-    return formatMessage(error, element, entryNumber);
-  };
-
-  const formatted: Responses = { ...errors };
-  for (const element of elements) {
-    if (element.id in formatted) {
-      formatted[element.id] = formatElementError(errors[element.id], element);
-    }
+      });
+      return formattedRow;
+    });
   }
-  return formatted;
+
+  // Handle Address Complete
+  if ("fields" in error) {
+    const fields: AddressDisplayError["fields"] = {
+      streetAddress: null,
+      city: null,
+      province: null,
+      postalCode: null,
+    };
+
+    const fieldKeys = Object.keys(fields) as Array<keyof typeof fields>;
+    fieldKeys.forEach((fieldKey) => {
+      const fieldError = error.fields[fieldKey];
+      if (!fieldError) return;
+
+      if (fieldError.code === "required") {
+        fields[fieldKey] = t("input-validation.error-list.default", {
+          question: getEntryQuestion(
+            getAddressFieldLabel(fieldKey, language),
+            language,
+            t,
+            entryNumber
+          ),
+          lng: language,
+          interpolation: { escapeValue: false },
+        });
+        return;
+      }
+
+      fields[fieldKey] = formatInvalidError(
+        translateValidationError(fieldError, language, t),
+        getAddressFieldLabel(fieldKey, language)
+      );
+    });
+
+    return { fields };
+  }
+
+  return formatFieldError(error, element, language, t, entryNumber);
 };
 
 const translateValidationError = (
