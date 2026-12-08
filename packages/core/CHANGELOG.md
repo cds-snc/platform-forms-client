@@ -1,8 +1,12 @@
 # Changelog
 
-## [3.0.14] - 2026-12-07
+## [3.0.15] - 2026-12-07
 
 - Update to use shared validation error codes and exports isFieldResponseValid and ValidationErrorCode
+
+## [3.0.14] - 2026-12-08
+
+- Switch package management to pnpm.
 
 ## [3.0.13] - 2026-12-01
 

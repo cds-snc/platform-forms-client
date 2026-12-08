@@ -1,6 +1,6 @@
 {
   "name": "@gcforms/connectors",
-  "version": "3.0.4",
+  "version": "3.0.5",
   "author": "Canadian Digital Service",
   "license": "MIT",
   "publishConfig": {
@@ -21,8 +21,8 @@
   ],
   "scripts": {
     "build": "tsdown src/index.ts --format cjs,esm --dts --clean --splitting",
-    "prepack": "yarn build",
-    "connectors:prepack": "yarn prepack"
+    "prepack": "pnpm build",
+    "connectors:prepack": "pnpm prepack"
   },
   "dependencies": {
     "@aws-sdk/client-dynamodb": "^3.1161.0",
@@ -37,5 +37,5 @@
     "tsdown": "^0.15.6",
     "typescript": "^6.0.2"
   },
-  "packageManager": "yarn@4.10.3"
+  "packageManager": "pnpm@11.26.0"
 }

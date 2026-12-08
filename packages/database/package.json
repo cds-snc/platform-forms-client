@@ -1,13 +1,13 @@
 {
   "name": "@gcforms/database",
-  "version": "1.2.4",
+  "version": "1.2.5",
   "author": "Canadian Digital Service",
   "license": "MIT",
   "publishConfig": {
     "access": "public"
   },
   "type": "module",
-  "packageManager": "yarn@4.10.3",
+  "packageManager": "pnpm@11.26.0",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -28,9 +28,9 @@
     "db:dev": "prisma migrate dev && prisma db seed -- --environment development",
     "db:test": "prisma migrate reset --force && prisma db seed -- --environment test",
     "clean": "rm -fr ./src/generated && rm -fr ./dist",
-    "prebuild": "yarn clean && yarn db:generate",
-    "build": "yarn prebuild && tsdown",
-    "prepack": "yarn build"
+    "prebuild": "pnpm clean && pnpm db:generate",
+    "build": "pnpm prebuild && tsdown",
+    "prepack": "pnpm build"
   },
   "dependencies": {
     "@aws-sdk/client-secrets-manager": "^3.1161.0",
