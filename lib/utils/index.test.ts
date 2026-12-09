@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { chunkMap } from "./index";
 
 describe("chunkMap", () => {
-  it("returns an empty array for an empty map", () => {
-    expect(chunkMap(new Map<string, number>(), 2)).toEqual([]);
+  it("yields no chunks for an empty map", () => {
+    expect(Array.from(chunkMap(new Map<string, number>(), 2))).toEqual([]);
   });
 
   it("preserves insertion order and includes a final partial chunk", () => {
@@ -13,7 +13,7 @@ describe("chunkMap", () => {
       [2, "two"],
     ]);
 
-    expect(chunkMap(map, 2)).toEqual([
+    expect(Array.from(chunkMap(map, 2))).toEqual([
       [
         [3, "three"],
         [1, "one"],
@@ -30,7 +30,7 @@ describe("chunkMap", () => {
       ["d", 4],
     ]);
 
-    expect(chunkMap(map, 2)).toEqual([
+    expect(Array.from(chunkMap(map, 2))).toEqual([
       [
         ["a", 1],
         ["b", 2],

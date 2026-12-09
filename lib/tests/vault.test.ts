@@ -209,6 +209,7 @@ describe("Vault submission attachment scan statuses", () => {
         path: "threat.txt",
         scanStatus: "THREATS_FOUND",
         isPotentiallyMalicious: true,
+        md5: undefined,
       },
       {
         id: "unknown",
@@ -216,6 +217,7 @@ describe("Vault submission attachment scan statuses", () => {
         path: "unknown.txt",
         scanStatus: "THREATS_FOUND",
         isPotentiallyMalicious: true,
+        md5: null,
       },
     ]);
   });
