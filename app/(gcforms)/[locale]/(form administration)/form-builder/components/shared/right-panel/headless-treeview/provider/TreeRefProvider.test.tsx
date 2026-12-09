@@ -11,8 +11,14 @@ const wrapper = ({ children }: { children: React.ReactNode }) => (
 );
 
 describe("TreeRefProvider", () => {
-  it("starts with the right panel closed and still allows toggling", () => {
+  it("starts with the right panel open and still allows toggling", () => {
     const { result } = renderHook(() => useTreeRef(), { wrapper });
+
+    expect(result.current.open).toBe(true);
+
+    act(() => {
+      result.current.togglePanel?.(false);
+    });
 
     expect(result.current.open).toBe(false);
 

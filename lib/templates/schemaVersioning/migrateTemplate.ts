@@ -50,7 +50,7 @@ export const migrateTemplate = (
     } catch (error) {
       const reason = error instanceof Error ? error.message : String(error);
       if (options.logFailure !== false) {
-        logMessage.warn(
+        logMessage.info(
           `[templates][migrateTemplate]${
             options.templateId ? ` [templateId=${options.templateId}]` : ""
           } Migration from schema version ${version} to ${version + 1} failed; keeping version ${version}: ${reason}`

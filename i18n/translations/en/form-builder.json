@@ -1493,6 +1493,7 @@
     "title": "Form set-up panel",
     "openPanel": "Form set-up",
     "closePanel": "Close panel",
+    "resizePanel": "Resize form editor and set-up panel",
     "pages": "Pages",
     "logic": "Branching",
     "translation": "Translations",
@@ -1538,6 +1539,7 @@
     },
     "groupSelect": {
       "default": "Select a page",
+      "required": "Select a destination page.",
       "catchAllGroup": "For remaining values"
     },
     "actionsSaved": "Actions saved",

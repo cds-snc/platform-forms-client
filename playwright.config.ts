@@ -98,7 +98,7 @@ export default defineConfig({
 
   /* Run your local dev server before starting the tests */
   webServer: {
-    command: "yarn db:test && yarn build:test && yarn start:test",
+    command: "pnpm --filter @gcforms/database db:test && pnpm build:test && pnpm start:test",
     env: webServerEnv,
     url: playwrightBaseUrl,
     reuseExistingServer: process.env.PLAYWRIGHT_REUSE_SERVER === "true",

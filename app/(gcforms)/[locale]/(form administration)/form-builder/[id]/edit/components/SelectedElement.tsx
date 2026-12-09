@@ -10,6 +10,7 @@ import { useElementOptions } from "@lib/hooks/form-builder/useElementOptions";
 import { StarRatingSelector } from "./elements/StarRatingSelector";
 import { DateElement } from "./elements/DateElement";
 import { DateFormat } from "@clientComponents/forms/FormattedDate/types";
+import { hasInlineRequiredControl } from "./hasInlineRequiredControl";
 
 const filterSelected = (
   item: FormElementWithIndex,
@@ -75,6 +76,8 @@ const useGetSelectedOption = (item: FormElementWithIndex): ElementOption => {
   // For non-standard types, we want to set the id to the type as the type isn't avaliable in the elementOptions
   if (selectedType === "email") {
     filteredItem.id = "textField";
+  } else if (selectedType === "date") {
+    filteredItem.id = "date";
   }
 
   return filteredItem;
@@ -84,28 +87,38 @@ export const SelectedElement = ({
   item,
   elIndex = -1,
   formId,
+  requiredControl,
 }: {
   item: FormElementWithIndex;
   elIndex: number;
   formId: string;
+  requiredControl?: React.ReactNode;
 }) => {
   const { t } = useTranslation("form-builder");
   let element = null;
 
   const selected = useGetSelectedOption(item);
+  const fieldTypeLabel = (children: React.ReactNode, testId?: string) => {
+    return (
+      <ShortAnswer data-testid={testId} trailingContent={requiredControl}>
+        {children}
+      </ShortAnswer>
+    );
+  };
+  const shouldRenderRequiredInline = hasInlineRequiredControl(selected.id, elIndex);
 
   switch (selected.id) {
     case "textField":
-      element = <ShortAnswer>{t("shortAnswerText")}</ShortAnswer>;
+      element = fieldTypeLabel(t("shortAnswerText"));
       break;
     case "richText":
       element = <RichText id={item.id} elIndex={item.index} />;
       break;
     case "textArea":
-      element = <ShortAnswer>{t("longAnswerText")}</ShortAnswer>;
+      element = fieldTypeLabel(t("longAnswerText"));
       break;
     case "fileInput":
-      element = <ShortAnswer>{t("addElementDialog.fileInput.title")}</ShortAnswer>;
+      element = fieldTypeLabel(t("addElementDialog.fileInput.title"));
       break;
     case "radio":
       if (elIndex !== -1) {
@@ -113,7 +126,7 @@ export const SelectedElement = ({
       } else {
         element = (
           <>
-            <ShortAnswer>{t("addElementDialog.radio.title")}</ShortAnswer>
+            {fieldTypeLabel(t("addElementDialog.radio.title"))}
             <Options item={item} formId={formId} />
           </>
         );
@@ -122,7 +135,7 @@ export const SelectedElement = ({
     case FormElementTypes.starRating:
       element = (
         <>
-          <ShortAnswer>{t("addElementDialog.starRating.title")}</ShortAnswer>
+          {fieldTypeLabel(t("addElementDialog.starRating.title"))}
           <StarRatingSelector item={item} />
         </>
       );
@@ -133,12 +146,12 @@ export const SelectedElement = ({
       } else {
         element = (
           <>
-            <ShortAnswer>
+            {fieldTypeLabel(
               <div className="flex items-center">
                 <CheckIcon />
                 <span className="ml-2 text-lg">{t("addElementDialog.checkbox.title")}</span>
               </div>
-            </ShortAnswer>
+            )}
             <Options item={item} formId={formId} />
           </>
         );
@@ -152,7 +165,7 @@ export const SelectedElement = ({
         const sortOptions = sortOrder ? t(`sortOptions.${sortOrder}`) : t("sortOptions.none");
         element = (
           <>
-            <ShortAnswer>{t("addElementDialog.dropdown.title")}</ShortAnswer>
+            {fieldTypeLabel(t("addElementDialog.dropdown.title"))}
             <div className="inline-block text-sm text-slate-600">
               <span className="mr-2 inline-block">{t("sortOptions.label")}</span>
               {sortOptions}
@@ -166,7 +179,7 @@ export const SelectedElement = ({
       if (elIndex !== -1) {
         element = (
           <>
-            <ShortAnswer>
+            {fieldTypeLabel(
               <>
                 {t("addElementDialog.combobox.title")}
 
@@ -176,7 +189,7 @@ export const SelectedElement = ({
                   </div>
                 )}
               </>
-            </ShortAnswer>
+            )}
 
             {!item.properties.managedChoices && <SubOptions item={item} />}
           </>
@@ -184,7 +197,7 @@ export const SelectedElement = ({
       } else {
         element = (
           <>
-            <ShortAnswer>
+            {fieldTypeLabel(
               <>
                 {t("addElementDialog.combobox.title")}
 
@@ -194,7 +207,7 @@ export const SelectedElement = ({
                   </div>
                 )}
               </>
-            </ShortAnswer>
+            )}
 
             {!item.properties.managedChoices && <Options item={item} formId={formId} />}
           </>
@@ -202,36 +215,60 @@ export const SelectedElement = ({
       }
       break;
     case "email":
-      element = <ShortAnswer data-testid="email">name@example.com</ShortAnswer>;
+      element = fieldTypeLabel("name@example.com", "email");
       break;
     case "phone":
-      element = <ShortAnswer data-testid="phone">111-222-3333</ShortAnswer>;
+      element = fieldTypeLabel("111-222-3333", "phone");
       break;
     case "date":
-      element = <ShortAnswer data-testid="date">mm/dd/yyyy</ShortAnswer>;
+      element = fieldTypeLabel(
+        <>
+          <span>{t("addElementDialog.date.title")}</span>
+          <span className="ml-2 inline-block text-sm text-slate-600">mm/dd/yyyy</span>
+        </>,
+        "date"
+      );
       break;
     case "formattedDate":
       element = (
-        <DateElement
-          data-testid="formattedDate"
-          dateFormat={
-            item.properties.dateFormat ? (item.properties.dateFormat as DateFormat) : undefined
-          }
-        />
+        <div className="flex items-start justify-between">
+          <DateElement
+            data-testid="formattedDate"
+            dateFormat={
+              item.properties.dateFormat ? (item.properties.dateFormat as DateFormat) : undefined
+            }
+          />
+          {requiredControl && <div className="mt-4">{requiredControl}</div>}
+        </div>
       );
       break;
     case "number":
-      element = <ShortAnswer data-testid="number">0123456789</ShortAnswer>;
+      element = fieldTypeLabel("0123456789", "number");
       break;
     case "dynamicRow":
       element = <SubElement item={item} elIndex={item.index} formId={formId} />;
       break;
     case "attestation":
-      element = <Options item={item} formId={formId} />;
+      element = (
+        <>
+          {fieldTypeLabel(t("addElementDialog.attestation.title"))}
+          <Options item={item} formId={formId} />
+        </>
+      );
+      break;
+    case "addressComplete":
+      element = fieldTypeLabel(t("addElementDialog.addressComplete.title"));
       break;
     default:
       element = null;
   }
 
-  return <>{element}</>;
+  return (
+    <>
+      {element}
+      {requiredControl && !shouldRenderRequiredInline && (
+        <div className="flex justify-end">{requiredControl}</div>
+      )}
+    </>
+  );
 };

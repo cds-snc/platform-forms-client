@@ -1,5 +1,5 @@
 "use client";
-import React, { useMemo, useState, useId } from "react";
+import React, { useEffect, useMemo, useRef, useState, useId } from "react";
 import { useTranslation } from "@i18n/client";
 import { cn } from "@lib/utils";
 
@@ -36,6 +36,7 @@ const GroupAndChoiceSelect = ({
   updateGroupId,
   removeSelector,
   nextActions,
+  showDestinationErrors,
 }: {
   groupId: string | null;
   item: FormElement;
@@ -45,6 +46,7 @@ const GroupAndChoiceSelect = ({
   updateGroupId: (index: number, id: string) => void;
   removeSelector: (index: number) => void;
   nextActions: NextActionRule[];
+  showDestinationErrors: boolean;
 }) => {
   const { t } = useTranslation(["form-builder", "common"]);
   const { language } = useTemplateStore((s) => ({
@@ -129,7 +131,14 @@ const GroupAndChoiceSelect = ({
             />
           </div>
           <div className="mb-4">
-            <GroupSelect selected={groupId} groups={groupItems} onChange={handleGroupChange} />
+            <GroupSelect
+              selected={groupId}
+              groups={groupItems}
+              onChange={handleGroupChange}
+              error={
+                showDestinationErrors && !groupId ? t("logic.groupSelect.required") : undefined
+              }
+            />
           </div>
           <Button className="mb-8 inline-block text-sm" theme="link" onClick={handleRemove}>
             {t("addConditionalRules.removeRule")}
@@ -157,6 +166,15 @@ const MultiActionSelectorInner = ({
     filterNextActionRulesForItem(item.id, initialNextActionRules)
   );
   const [invalidRule, setInvalidRule] = useState<{ source: string; target: string } | null>(null);
+  const [destinationValidationAttempts, setDestinationValidationAttempts] = useState(0);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    if (destinationValidationAttempts > 0) {
+      formRef.current?.querySelector<HTMLSelectElement>('select[aria-invalid="true"]')?.focus();
+    }
+  }, [destinationValidationAttempts]);
+
   const findParentGroup = useGroupStore((state) => state.findParentGroup);
   const getGroups = useGroupStore((state) => state.getGroups);
   const setGroupNextAction = useGroupStore((state) => state.setGroupNextAction);
@@ -177,6 +195,11 @@ const MultiActionSelectorInner = ({
   };
 
   const updateChoiceId = (index: number, id: string) => {
+    if (!id) {
+      toast.error(t("logic.choiceSelect.selectOption"));
+      return;
+    }
+
     const rules = [...nextActions];
     rules[index] = { groupId: rules[index]["groupId"], choiceId: ensureChoiceId(id) };
     setNextActions(rules);
@@ -210,6 +233,7 @@ const MultiActionSelectorInner = ({
         updateChoiceId={updateChoiceId}
         removeSelector={removeSelector}
         nextActions={nextActions}
+        showDestinationErrors={destinationValidationAttempts > 0}
       />
     );
 
@@ -219,6 +243,11 @@ const MultiActionSelectorInner = ({
   const disableAdd = nextActions.some((action) => action.choiceId.includes("catch-all"));
 
   const handleSaveRules = () => {
+    if (nextActions.some((action) => !action.groupId)) {
+      setDestinationValidationAttempts((attempts) => attempts + 1);
+      return;
+    }
+
     // Resolve the page that owns this question and keep only its branch rules.
     const group = findParentGroup(String(item.id));
     const parent = group?.index ? String(group.index) : undefined;
@@ -285,6 +314,7 @@ const MultiActionSelectorInner = ({
       </div>
 
       <form
+        ref={formRef}
         onSubmit={(e: React.FormEvent<HTMLFormElement>) => e.preventDefault()}
         id={formId}
         {...(descriptionId && { "aria-describedby": descriptionId })}

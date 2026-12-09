@@ -27,7 +27,7 @@ test.describe("Test FormBuilder", () => {
     await page.fill("#formTitle", "Cypress Test Form");
     await expect(page.locator("#formTitle")).toHaveValue("Cypress Test Form");
 
-    await page.getByRole("button", { name: "Form set-up" }).click();
+    await expect(page.getByRole("tree")).toBeVisible();
 
     // Form description
     await page

@@ -32,9 +32,8 @@ export type NextActionRule = { groupId: string; choiceId: string };
 export type HTMLTextInputTypeAttribute =
   "text" | "email" | "name" | "number" | "password" | "search" | "tel" | "url";
 
-// Extends HTMLTextInputTypeAttribute with validation-only strategies that do not
-// map directly to an HTML <input type> value.
-export type ValidationInputType = HTMLTextInputTypeAttribute | "custom";
+// "date" is a form validation type, but not a generic text input type.
+export type ValidationInputType = HTMLTextInputTypeAttribute | "custom" | "date";
 
 // all the possible types of form elements
 export const FormElementTypes = {
