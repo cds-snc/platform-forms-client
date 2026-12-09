@@ -435,6 +435,7 @@ const parseSubmissionAttachments = (value: unknown): VaultFileAttachment[] | und
           path: attachment.path,
           scanStatus,
           isPotentiallyMalicious: scanStatus === ScanStatus.THREATS_FOUND,
+          md5: attachment.md5,
         },
       ];
     });

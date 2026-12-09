@@ -166,6 +166,7 @@ describe("Vault submission attachment scan statuses", () => {
                 name: "clean.txt",
                 path: "clean.txt",
                 scanStatus: "NO_THREATS_FOUND",
+                md5: "665ef60a4f6217b7a7b91fcb2ca9dfbd",
               },
               {
                 id: "threat",
@@ -178,6 +179,7 @@ describe("Vault submission attachment scan statuses", () => {
                 name: "unknown.txt",
                 path: "unknown.txt",
                 scanStatus: "FUTURE_STATUS",
+                md5: null,
               },
             ]),
             ConfirmationCode: "confirmation",
@@ -199,6 +201,7 @@ describe("Vault submission attachment scan statuses", () => {
         path: "clean.txt",
         scanStatus: "NO_THREATS_FOUND",
         isPotentiallyMalicious: false,
+        md5: "665ef60a4f6217b7a7b91fcb2ca9dfbd",
       },
       {
         id: "threat",

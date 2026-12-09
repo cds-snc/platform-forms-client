@@ -1,6 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { type TFunction } from "i18next";
 import { ResponseHtml } from "./components/ResponseHtml";
 import { type FormRecord } from "@lib/types";
 import { type Submission } from "../types";
@@ -37,11 +36,6 @@ const submission = {
   answers: [],
 } as Submission;
 
-const t = ((key: string) => {
-  if (key === "responseTemplate.versionNumber") return "Version";
-  return key;
-}) as TFunction<string | string[], undefined>;
-
 describe("ResponseHtml", () => {
   it("renders the version badge in the html output", () => {
     const markup = renderToStaticMarkup(
@@ -53,7 +47,6 @@ describe("ResponseHtml", () => {
         createdAt: 1_700_000_000_000,
         securityAttribute: "Protected A",
         showCodes: false,
-        t,
       })
     );
 

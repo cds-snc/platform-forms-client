@@ -116,8 +116,6 @@ export const ResponsesProvider = ({
   const [isProcessingInterrupted, setIsProcessingInterrupted] = useState(false);
   const interruptRef = useRef<boolean>(false);
 
-  const { t } = useTranslation("my-forms");
-
   const setInterrupt: Dispatch<SetStateAction<boolean>> = useCallback(
     (value) => {
       const nextValue =
@@ -339,7 +337,6 @@ export const ResponsesProvider = ({
               formId: String(formId),
               formTemplate: formTemplate!,
               versionNumber: activeSelectedVersion ? parseInt(activeSelectedVersion, 10) : 1,
-              t,
               logger: responseLogger,
             });
           } catch (error) {
@@ -420,7 +417,6 @@ export const ResponsesProvider = ({
       selectedFormat,
       activeSelectedVersion,
       setInterrupt,
-      t,
     ]
   );
 
