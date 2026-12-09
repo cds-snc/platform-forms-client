@@ -52,7 +52,7 @@ interface ResponsesContextType {
   hasMaliciousAttachments: boolean;
   resetState: () => void;
   logger: ResponseDownloadLogger;
-
+  setProcessedSubmissionsCount: (val: number) => void;
   downloadAndProcessResponses: () => Promise<void>;
 }
 
@@ -85,6 +85,10 @@ export const ResponsesProvider = ({
 
   const incrementProcessedSubmissionsCount = useCallback(() => {
     setProcessedSubmissionsCountState((prev) => prev + 1);
+  }, []);
+
+  const setProcessedSubmissionsCount = useCallback((val: number) => {
+    setProcessedSubmissionsCountState(val);
   }, []);
 
   const resetProcessedSubmissionsCount = useCallback(() => {
@@ -244,7 +248,7 @@ export const ResponsesProvider = ({
       checkForNewResponses,
       processedSubmissionsCount,
       resetProcessedSubmissionsCount,
-
+      setProcessedSubmissionsCount,
       processingCompleted,
       resetProcessingCompleted,
       selectedFormat,
@@ -261,7 +265,7 @@ export const ResponsesProvider = ({
       formId,
       isCompatible,
       apiClient,
-
+      setProcessedSubmissionsCount,
       processedSubmissionsCount,
       resetProcessedSubmissionsCount,
 

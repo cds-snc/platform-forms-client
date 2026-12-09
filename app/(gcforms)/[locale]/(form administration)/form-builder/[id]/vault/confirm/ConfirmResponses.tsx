@@ -25,7 +25,8 @@ export const ConfirmResponses = ({ locale, id }: { locale: string; id: string })
     </span>
   ))[0];
 
-  const { hasMaliciousAttachments, apiClient } = useResponsesContext();
+  const { hasMaliciousAttachments, apiClient, setProcessedSubmissionsCount } =
+    useResponsesContext();
 
   if (!apiClient) {
     throw new Error("Missing  api manager");
@@ -61,6 +62,7 @@ export const ConfirmResponses = ({ locale, id }: { locale: string; id: string })
       // Do something with the error messaging eventually
     }
     setProcessing(false);
+    setProcessedSubmissionsCount(confirmedCount);
     router.push(`/${locale}/form-builder/${id}/vault/result`);
   };
 

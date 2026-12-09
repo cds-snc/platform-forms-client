@@ -96,8 +96,6 @@ export const verifyZipWithChecksums = async (
           continue;
       }
 
-      logMessage.debug(`fileName: ${entry.filename}`);
-
       switch (entryType) {
         case "response": {
           // Decompresses entry and verifies ZIP's internal CRC-32
