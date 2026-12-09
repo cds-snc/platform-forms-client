@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.34.2](https://github.com/cds-snc/platform-forms-client/compare/v4.34.1...v4.34.2) (2026-12-09)
+
+
+### Miscellaneous Chores
+
+* add Digital Transformation Canada ([#8308](https://github.com/cds-snc/platform-forms-client/issues/8308)) ([01cdade](https://github.com/cds-snc/platform-forms-client/commit/01cdadef2c834e992dd3d78291223df47aa22653))
+
 ## [4.34.1](https://github.com/cds-snc/platform-forms-client/compare/v4.34.0...v4.34.1) (2026-12-09)
 
 
