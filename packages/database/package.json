@@ -1,8 +1,12 @@
 {
   "name": "@gcforms/database",
-  "version": "1.2.6",
+  "version": "1.2.7",
   "author": "Canadian Digital Service",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cds-snc/platform-forms-client"
+  },
   "publishConfig": {
     "access": "public"
   },
