@@ -322,6 +322,13 @@
     "notify_organisation_id": "722a631f-bcfd-484c-9243-8c3e715f6334"
   },
   {
+    "id": "000000000000DTCTNC",
+    "name_eng": "Digital Transformation Canada",
+    "name_fra": "Transformation numérique Canada",
+    "type": "GC Department",
+    "notify_organisation_id": null
+  },
+  {
     "id": "001I9000004Vt5nIAC",
     "name_eng": "Elections Canada",
     "name_fra": "Élections Canada",
