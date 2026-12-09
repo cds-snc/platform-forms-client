@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.34.1](https://github.com/cds-snc/platform-forms-client/compare/v4.34.0...v4.34.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* form-builder empty rule and branching selection ([#8301](https://github.com/cds-snc/platform-forms-client/issues/8301)) ([ca29b57](https://github.com/cds-snc/platform-forms-client/commit/ca29b57028fac3a665a4784a8b2e461abd49daa0))
+* remove tsx due to node 26 ([#8304](https://github.com/cds-snc/platform-forms-client/issues/8304)) ([27da291](https://github.com/cds-snc/platform-forms-client/commit/27da29103f2de3730817630237f4c7721a77b74d))
+
+
+### Miscellaneous Chores
+
+* add cookie check for profile ([#8302](https://github.com/cds-snc/platform-forms-client/issues/8302)) ([df8b093](https://github.com/cds-snc/platform-forms-client/commit/df8b09300493859c730785235325f82be657c554))
+* add provenance for db package ([#8305](https://github.com/cds-snc/platform-forms-client/issues/8305)) ([49aeccc](https://github.com/cds-snc/platform-forms-client/commit/49aecccde9aa52b9bb6709420ec98478ed3aff54))
+* remove deprecated husky post install ([#8303](https://github.com/cds-snc/platform-forms-client/issues/8303)) ([c6c3af0](https://github.com/cds-snc/platform-forms-client/commit/c6c3af0c116400b37eb7756c28ef0269c6379d3e))
+* replace yarn with pnpm ([#8297](https://github.com/cds-snc/platform-forms-client/issues/8297)) ([c494b2b](https://github.com/cds-snc/platform-forms-client/commit/c494b2bb62fd69e78aa5ed53cbe19560a25d9181))
+
 ## [4.34.0](https://github.com/cds-snc/platform-forms-client/compare/v4.33.0...v4.34.0) (2026-12-08)
 
 
