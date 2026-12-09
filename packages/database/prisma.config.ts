@@ -7,7 +7,7 @@ export default defineConfig({
   },
   schema: "prisma/schema.prisma",
   migrations: {
-    seed: "node ./src/seed.ts",
+    seed: "tsx ./src/seed.ts",
     path: "./prisma/migrations",
   },
 });
