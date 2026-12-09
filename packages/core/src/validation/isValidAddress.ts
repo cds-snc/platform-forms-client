@@ -1,5 +1,6 @@
 import { ValidationErrorCode } from "./validationErrorTypes";
 import { ValidationProperties } from "@gcforms/types";
+import { isAddressResponse, parseResponseObject } from "./responseShape";
 import type {
   AddressDisplayError,
   AddressValidationError,
@@ -10,38 +11,30 @@ export const isValidAddress = (
   value: unknown,
   validator: ValidationProperties
 ): ValidationError | AddressValidationError | null => {
-  if (validator.required) {
-    if (!value) return { code: ValidationErrorCode.Required };
+  if (value === undefined || value === null || value === "") {
+    return validator.required ? { code: ValidationErrorCode.Required } : null;
+  }
 
-    try {
-      const parsed: unknown = JSON.parse(String(value));
-      if (parsed && typeof parsed === "object") {
-        const record = parsed as Record<string, unknown>;
-        const street = String(record.streetAddress ?? "").trim();
-        const city = String(record.city ?? "").trim();
-        const province = String(record.province ?? "").trim();
-        const postal = String(record.postalCode ?? "").trim();
+  const parsed = parseResponseObject(value);
+  if (!isAddressResponse(parsed)) {
+    return { code: ValidationErrorCode.MismatchedType };
+  }
+  if (!validator.required) return null;
 
-        const fields: AddressValidationError["fields"] = {
-          streetAddress: street ? null : { code: ValidationErrorCode.Required },
-          city: city ? null : { code: ValidationErrorCode.Required },
-          province: province ? null : { code: ValidationErrorCode.Required },
-          postalCode: postal ? null : { code: ValidationErrorCode.Required },
-        };
+  const street = (parsed.streetAddress ?? "").trim();
+  const city = (parsed.city ?? "").trim();
+  const province = (parsed.province ?? "").trim();
+  const postal = (parsed.postalCode ?? "").trim();
 
-        const missingKeys = Object.keys(fields).filter(
-          (k) => (fields as Record<string, unknown>)[k]
-        );
+  const fields: AddressValidationError["fields"] = {
+    streetAddress: street ? null : { code: ValidationErrorCode.Required },
+    city: city ? null : { code: ValidationErrorCode.Required },
+    province: province ? null : { code: ValidationErrorCode.Required },
+    postalCode: postal ? null : { code: ValidationErrorCode.Required },
+  };
 
-        if (missingKeys.length) {
-          return {
-            fields: fields,
-          };
-        }
-      }
-    } catch (e) {
-      // If parse fails, treat as present (don't mark as missing subfields)
-    }
+  if (Object.values(fields).some(Boolean)) {
+    return { fields };
   }
 
   return null;

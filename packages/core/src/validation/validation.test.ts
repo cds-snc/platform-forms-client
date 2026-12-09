@@ -56,6 +56,22 @@ describe("combined field validation", () => {
       typeMismatch: undefined,
     });
   });
+
+  it("keeps malformed rule-less answers in the shared type details", () => {
+    const element = {
+      ...email,
+      type: FormElementTypes.formattedDate,
+      properties: { ...email.properties, validation: undefined },
+    };
+    const result = validateFieldResponse("not json", element);
+    expect(result.ruleError).toBeNull();
+    expect(result.error).toEqual({ code: ValidationErrorCode.MismatchedType });
+    expect(result.typeMismatch?.details).toEqual({
+      elementId: 1,
+      type: FormElementTypes.formattedDate,
+      value: "not json",
+    });
+  });
 });
 
 describe("structured field validation", () => {
@@ -65,8 +81,13 @@ describe("structured field validation", () => {
       count: 2,
     });
     expect(isFieldResponseValid("", textField)).toEqual({ code: ValidationErrorCode.Required });
-    expect(isFieldResponseValid("bad", textField)).toEqual({ code: ValidationErrorCode.InvalidEmail });
-    expect(isFieldResponseValid("a@b.ca", textField)).toEqual({ code: ValidationErrorCode.MaxLength, count: 4 });
+    expect(isFieldResponseValid("bad", textField)).toEqual({
+      code: ValidationErrorCode.InvalidEmail,
+    });
+    expect(isFieldResponseValid("a@b.ca", textField)).toEqual({
+      code: ValidationErrorCode.MaxLength,
+      count: 4,
+    });
   });
 
   it("keeps the file size limit as metadata without changing file error priority", () => {
@@ -133,15 +154,15 @@ describe("structured field validation", () => {
     ]);
   });
 
-  it("does not change JSON or custom regex exception behavior", () => {
-    expect(() =>
+  it("returns structured errors for malformed JSON and custom regex syntax", () => {
+    expect(
       isFieldResponseValid("not json", {
         id: 1,
         type: FormElementTypes.formattedDate,
         properties: { ...textField.properties, validation: { required: false } },
       })
-    ).toThrow(SyntaxError);
-    expect(() =>
+    ).toEqual({ code: ValidationErrorCode.InvalidDate });
+    expect(
       isFieldResponseValid("value", {
         ...textField,
         properties: {
@@ -149,6 +170,73 @@ describe("structured field validation", () => {
           validation: { required: false, type: "custom", regex: "[" },
         },
       })
-    ).toThrow(SyntaxError);
+    ).toEqual({ code: ValidationErrorCode.UnsafeRegex });
+  });
+
+  it.each([
+    [FormElementTypes.dynamicRow, {}],
+    [FormElementTypes.dynamicRow, [null]],
+    [FormElementTypes.dynamicRow, [[]]],
+    [FormElementTypes.fileInput, { name: 12, size: "large" }],
+    [FormElementTypes.fileInput, { name: "test.pdf", size: -1 }],
+    [FormElementTypes.checkbox, ["valid", {}]],
+    [FormElementTypes.textField, {}],
+    [FormElementTypes.addressComplete, '{"city":42}'],
+  ])("returns a mismatch for malformed %s responses", (type, value) => {
+    expect(
+      isFieldResponseValid(value, {
+        ...textField,
+        type,
+        properties: { ...textField.properties, validation: { required: false } },
+      })
+    ).toEqual({ code: ValidationErrorCode.MismatchedType });
+  });
+
+  it.each([undefined, null, "", { name: null, size: null, content: null }])(
+    "allows an empty optional file response: %j",
+    (value) => {
+      const element: FormElement = {
+        ...textField,
+        type: FormElementTypes.fileInput,
+        properties: { ...textField.properties, validation: { required: false } },
+      };
+      expect(isFieldResponseValid(value, element)).toBeNull();
+      expect(validateFieldResponse(value, element).error).toBeNull();
+      element.properties.validation = { required: true };
+      expect(isFieldResponseValid(value, element)).toEqual({ code: ValidationErrorCode.Required });
+    }
+  );
+
+  it.each([FormElementTypes.textField, FormElementTypes.textArea, FormElementTypes.combobox])(
+    "treats a missing %s answer as empty",
+    (type) => {
+      expect(isFieldResponseValid(undefined, { ...textField, type })).toEqual({
+        code: ValidationErrorCode.Required,
+      });
+      expect(
+        isFieldResponseValid(undefined, {
+          ...textField,
+          type,
+          properties: { ...textField.properties, validation: { required: false, maxLength: 2 } },
+        })
+      ).toBeNull();
+    }
+  );
+
+  it("does not hide unexpected parser failures", () => {
+    const failure = new Error("Unexpected parser failure");
+    const parse = vi.spyOn(JSON, "parse").mockImplementation(() => {
+      throw failure;
+    });
+    try {
+      expect(() =>
+        isFieldResponseValid("{}", {
+          ...textField,
+          type: FormElementTypes.formattedDate,
+        })
+      ).toThrow(failure);
+    } finally {
+      parse.mockRestore();
+    }
   });
 });

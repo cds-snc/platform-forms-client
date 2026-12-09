@@ -1,5 +1,5 @@
 import { ValidationErrorCode } from "./validation/validationErrorTypes";
-import { FormElement, FormElementTypes, PublicFormRecord } from "@gcforms/types";
+import { FormElement, FormElementTypes, PublicFormRecord, Responses } from "@gcforms/types";
 import contactFormRecord from "../__fixtures__/contactformRecord.json";
 
 import { validate, validateVisibleElements } from "./process";
@@ -159,5 +159,70 @@ describe("Form validation - details page", () => {
     expect(errors).toStrictEqual({
       "12": { code: ValidationErrorCode.Required }, // Reason for reaching out
     });
+  });
+});
+
+describe("malformed response details", () => {
+  const date: FormElement = {
+    id: 1,
+    type: FormElementTypes.formattedDate,
+    properties: { titleEn: "Date", titleFr: "Date", validation: { required: false } },
+  };
+  const record = (elements: FormElement[]) => ({ form: { elements } }) as PublicFormRecord;
+
+  it.each([
+    [FormElementTypes.dynamicRow, [null]],
+    [FormElementTypes.fileInput, { name: "test.pdf", size: -1 }],
+    [FormElementTypes.checkbox, ["valid", {}]],
+    [FormElementTypes.addressComplete, '{"city":42}'],
+  ])("detects malformed rule-less %s answers", (type, value) => {
+    const element = { ...date, type, properties: { titleEn: "Question", titleFr: "Question" } };
+    const result = validateVisibleElements({ 1: value } as Responses, {
+      formRecord: record([element]),
+    });
+    expect(result.hasMalformedPayload).toBe(true);
+    expect(result.errors[1]).toEqual({ code: ValidationErrorCode.MismatchedType });
+  });
+
+  it.each(["not json", "null", "[]", '{"YYYY":"2025"}'])(
+    "flags malformed dates separately from their answer errors: %s",
+    (value) => {
+      const result = validateVisibleElements({ 1: value }, { formRecord: record([date]) });
+      expect(result.hasMalformedPayload).toBe(true);
+      expect(result.errors[1]).toEqual({ code: ValidationErrorCode.InvalidDate });
+      expect(result.valueMatchErrors[1]).toEqual({
+        elementId: 1,
+        type: FormElementTypes.formattedDate,
+        value,
+      });
+    }
+  );
+
+  it.each(["", "{}", '{"YYYY":2025}', '{"YYYY":null}', '{"YYYY":2025,"MM":2,"DD":31}'])(
+    "does not flag empty, partial or impossible dates as malformed: %s",
+    (value) => {
+      const result = validateVisibleElements({ 1: value }, { formRecord: record([date]) });
+      expect(result.hasMalformedPayload).toBe(false);
+      if (value) expect(result.errors[1]).toEqual({ code: ValidationErrorCode.InvalidDate });
+    }
+  );
+
+  it("checks nested repeating answers without validation rules", () => {
+    const nested: FormElement = {
+      id: 2,
+      type: FormElementTypes.dynamicRow,
+      properties: {
+        titleEn: "Rows",
+        titleFr: "Rows",
+        subElements: [{ ...date, properties: { titleEn: "Date", titleFr: "Date" } }],
+      },
+    };
+    const outer = { ...nested, id: 3, properties: { ...nested.properties, subElements: [nested] } };
+    const result = validateVisibleElements(
+      { 3: [{ 0: [{ 0: "not json" }] }] },
+      { formRecord: record([outer]) }
+    );
+    expect(result.hasMalformedPayload).toBe(true);
+    expect(result.errors[3]).toEqual([{ 0: { code: ValidationErrorCode.MismatchedType } }]);
   });
 });

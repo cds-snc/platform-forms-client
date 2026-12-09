@@ -1,9 +1,10 @@
 import { ValidationErrorCode } from "./validationErrorTypes";
-import { FormElement, FormElementTypes, Responses, DateObject } from "@gcforms/types";
+import { FormElement, FormElementTypes, Responses } from "@gcforms/types";
 import { isValidDate } from "../validation/date";
 import { isValidEmail } from "../validation/isValidEmail";
 import { isFileExtensionValid } from "../validation/file";
 import type { ValidationError } from "./validationErrorTypes";
+import { isResponseShapeValid, parseResponseObject } from "./responseShape";
 
 export type SubElementTypeMismatch = {
   rowIndex: number;
@@ -59,10 +60,11 @@ export const valueMatches = (
     // We don't have a value to validate
     throw new Error("Invalid value");
   }
+  if (!isResponseShapeValid(value, formElement)) return false;
 
   switch (type) {
     case FormElementTypes.formattedDate:
-      if (value && isValidDate(JSON.parse(value as string) as DateObject)) {
+      if (value && isValidDate(parseResponseObject(value))) {
         return true;
       }
       return false;
@@ -133,7 +135,7 @@ export const valueMatches = (
 
             const result = valueMatches(responseValue, subElement.type, subElement);
 
-            if (!result) {
+            if (result === false || (Array.isArray(result) && result.length > 0)) {
               rowErrors.push({
                 rowIndex: rowCounter,
                 responseKey: parseInt(responseKey),

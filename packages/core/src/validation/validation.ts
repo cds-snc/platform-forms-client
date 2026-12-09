@@ -5,17 +5,17 @@ import {
   FormElementTypes,
   ValidationProperties,
   FileInputResponse,
-  DateObject,
 } from "@gcforms/types";
 
 import { isInputTooLong, inputLengthOverLimit, isWordCountTooHigh } from "./text";
 import { isValidDate } from "./date";
-import { getRegexByType } from "./regex";
+import { getRegexByType, isValidRegex } from "./regex";
 import { isFileExtensionValid, isIndividualFileSizeValid, MAX_FILE_SIZE } from "./file";
 import { isSafeRegex } from "./regex";
 import { isNumberInput } from "../utils/isNumberInput";
 import { isValidAddress } from "./isValidAddress";
 import type { FieldValidationResult, ValidationErrors } from "./validationErrorTypes";
+import { isResponseShapeValid, parseResponseObject } from "./responseShape";
 
 // Number.MAX_SAFE_INTEGER (9,007,199,254,740,991) has 16 digits — the largest integer JS
 // can represent exactly. This hard cap (independent of any form-configured maxDigits) keeps
@@ -32,14 +32,23 @@ export const isFieldResponseValid = (
     return { code: ValidationErrorCode.InputTooLong, count: inputLengthOverLimit(value as string) };
   }
 
+  if (!isResponseShapeValid(value, formElement)) {
+    return {
+      code:
+        formElement.type === FormElementTypes.formattedDate
+          ? ValidationErrorCode.InvalidDate
+          : ValidationErrorCode.MismatchedType,
+    };
+  }
+
   const componentType = formElement.type;
-  const validator = formElement.properties.validation as ValidationProperties;
+  const validator: ValidationProperties = formElement.properties.validation || { required: false };
 
   switch (componentType) {
     case FormElementTypes.textField:
     case FormElementTypes.numberInput: {
       // Required check first
-      const typedValue = String(value).trim();
+      const typedValue = String(value ?? "").trim();
       if (validator.required && !typedValue) return { code: ValidationErrorCode.Required };
 
       // Handle NumberInput validation with backwards compatibility
@@ -100,6 +109,9 @@ export const isFieldResponseValid = (
         break;
       }
 
+      if (validator.type === "custom" && validator.regex && !isValidRegex(validator.regex)) {
+        return { code: ValidationErrorCode.UnsafeRegex };
+      }
       const currentRegex = getRegexByType(validator.type, validator.regex);
 
       if (validator.type && currentRegex && currentRegex.regex) {
@@ -115,7 +127,7 @@ export const isFieldResponseValid = (
         }
       }
 
-      if (validator.maxLength && (value as string).length > validator.maxLength) {
+      if (validator.maxLength && String(value ?? "").length > validator.maxLength) {
         return {
           code: ValidationErrorCode.MaxLength,
           count: (value as string).length - validator.maxLength,
@@ -125,12 +137,12 @@ export const isFieldResponseValid = (
       break;
     }
     case FormElementTypes.textArea: {
-      const typedValue = String(value).trim();
+      const typedValue = String(value ?? "").trim();
       if (validator.required && !typedValue) return { code: ValidationErrorCode.Required };
       if (validator.maxWords && isWordCountTooHigh(String(value), validator.maxWords)) {
         return { code: ValidationErrorCode.MaxWords };
       }
-      if (validator.maxLength && (value as string).length > validator.maxLength) {
+      if (validator.maxLength && String(value ?? "").length > validator.maxLength) {
         return {
           code: ValidationErrorCode.MaxLength,
           count: (value as string).length - validator.maxLength,
@@ -158,14 +170,14 @@ export const isFieldResponseValid = (
     case FormElementTypes.radio:
     case FormElementTypes.starRating:
     case FormElementTypes.dropdown: {
-      if (validator.required && (value === undefined || value === "")) {
+      if (validator.required && (value === undefined || value === null || value === "")) {
         return { code: ValidationErrorCode.Required };
       }
       break;
     }
     case FormElementTypes.combobox: {
-      const trimmedValue = String(value).trim();
-      if (validator.required && (trimmedValue === undefined || trimmedValue === "")) {
+      const trimmedValue = String(value ?? "").trim();
+      if (validator.required && trimmedValue === "") {
         return { code: ValidationErrorCode.Required };
       }
       break;
@@ -180,11 +192,11 @@ export const isFieldResponseValid = (
         return { code: ValidationErrorCode.Required };
       }
 
-      if (fileInputResponse.name && !isFileExtensionValid(fileInputResponse.name))
+      if (fileInputResponse?.name && !isFileExtensionValid(fileInputResponse.name))
         return { code: ValidationErrorCode.InvalidFileType };
 
       // Check file size client-side
-      if (fileInputResponse.size && !isIndividualFileSizeValid(fileInputResponse.size)) {
+      if (fileInputResponse?.size && !isIndividualFileSizeValid(fileInputResponse.size)) {
         return { code: ValidationErrorCode.FileTooLarge, maxSizeInMb: MAX_FILE_SIZE / 1024 / 1024 };
       }
 
@@ -195,7 +207,7 @@ export const isFieldResponseValid = (
         return { code: ValidationErrorCode.Required };
       }
 
-      if (value && !isValidDate(JSON.parse(value as string) as DateObject)) {
+      if (value && !isValidDate(parseResponseObject(value))) {
         return { code: ValidationErrorCode.InvalidDate };
       }
 
@@ -207,6 +219,9 @@ export const isFieldResponseValid = (
       break;
     }
     case FormElementTypes.dynamicRow: {
+      if (value === undefined || value === null || value === "") {
+        return validator.required ? { code: ValidationErrorCode.Required } : null;
+      }
       // deterministic switch to return an error object or not
       // required because returning any object (including nulls) blocks the submit action
       let dynamicRowHasErrors = false;
@@ -237,7 +252,7 @@ export const isFieldResponseValid = (
     case FormElementTypes.richText:
       break;
     default:
-      throw `Validation for component ${componentType} is not handled`;
+      throw new Error(`Validation for component ${componentType} is not handled`);
   }
   return null;
 };

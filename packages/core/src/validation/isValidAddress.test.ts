@@ -4,10 +4,11 @@ import type { ValidationProperties } from "@gcforms/types";
 import { isValidAddress } from "./isValidAddress";
 
 describe("isValidAddress", () => {
-  it("returns required error when value is missing and required is true", () => {
-    const validator: ValidationProperties = { required: true };
-    const result = isValidAddress(undefined, validator);
-    expect(result).toEqual({ code: ValidationErrorCode.Required });
+  it.each([undefined, null, ""])("handles an empty answer: %j", (value) => {
+    expect(isValidAddress(value, { required: true })).toEqual({
+      code: ValidationErrorCode.Required,
+    });
+    expect(isValidAddress(value, { required: false })).toBeNull();
   });
 
   it("returns per-field errors when any address subfield is empty", () => {
@@ -53,10 +54,10 @@ describe("isValidAddress", () => {
     expect(result).toBeNull();
   });
 
-  it("tolerates invalid JSON by treating non-empty raw value as present", () => {
-    const validator: ValidationProperties = { required: true };
+  it.each([true, false])("rejects malformed JSON even when required is %s", (required) => {
+    const validator: ValidationProperties = { required };
     const value = "not a json string";
     const result = isValidAddress(value, validator);
-    expect(result).toBeNull();
+    expect(result).toEqual({ code: ValidationErrorCode.MismatchedType });
   });
 });

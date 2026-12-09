@@ -4,6 +4,7 @@ import type { ValidationErrors } from "./validation/validationErrorTypes";
 import { inGroup } from "./helpers";
 import { checkVisibilityRecursive } from "./visibility";
 import { type ValueMatchErrors, type SubElementTypeMismatch } from "./validation/valueMatchesType";
+import { hasMalformedResponse } from "./validation/responseShape";
 
 /*
  Wrapper function to validate form responses - to ensure signature consistency  for validateOnSubmit
@@ -50,10 +51,12 @@ export const validateVisibleElements = (
   errors: ValidationErrors;
   visibility: Map<string, boolean>;
   valueMatchErrors: ValueMatchErrors;
+  hasMalformedPayload: boolean;
 } => {
   const errors: ValidationErrors = {};
   const visibilityMap = new Map<string, boolean>();
   const valueMatchErrors: ValueMatchErrors = {};
+  let hasMalformedPayload = false;
 
   for (const formElement of props.formRecord.form.elements) {
     const responseValue = values[formElement.id];
@@ -79,6 +82,10 @@ export const validateVisibleElements = (
     }
 
     visibilityMap.set(String(formElement.id), isVisible);
+
+    if (hasMalformedResponse(responseValue, formElement)) {
+      hasMalformedPayload = true;
+    }
 
     const {
       error,
@@ -117,5 +124,5 @@ export const validateVisibleElements = (
     }
   }
 
-  return { errors, visibility: visibilityMap, valueMatchErrors };
+  return { errors, visibility: visibilityMap, valueMatchErrors, hasMalformedPayload };
 };
