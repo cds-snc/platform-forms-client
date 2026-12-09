@@ -8,17 +8,18 @@ import {
   RAW_RESPONSE_FOLDER,
   SOURCE_FOLDER,
 } from "./constants";
-import { SubmissionRecord } from "./localVault";
+import { Response } from "@lib/types";
 import { ResponseFilenameMapping } from "./processResponse";
 import { ExtendMapValue } from "@lib/tsUtils";
 import { GCFormsApiClient } from "./apiClient";
 import { withRetry } from "@root/lib/utils/retry";
 import { ResponseDownloadLogger } from "./logger";
-interface LoadedSubmission extends Partial<SubmissionRecord> {
+interface LoadedSubmission {
   checksum: string;
   submissionId: string;
   confirmationCode: string;
-  rawAnswers: SubmissionRecord["rawAnswers"];
+  rawAnswers: Record<string, Response>;
+  attachments?: ResponseFilenameMapping;
 }
 
 type ExtendedFilenameMapping = ExtendMapValue<ResponseFilenameMapping, { filePath: string }>;
@@ -34,7 +35,7 @@ const parseRawResponse = (filename: string, content: string): LoadedSubmission =
   }
 
   const { rawAnswers, checksum, confirmationCode, submissionId, attachments } = (parsed ??
-    {}) as Partial<SubmissionRecord>;
+    {}) as Partial<LoadedSubmission>;
   if (
     typeof rawAnswers !== "object" ||
     typeof checksum !== "string" ||
@@ -76,7 +77,7 @@ export const verifyZipWithChecksums = async (
   try {
     setMode("Validating");
     for await (const entry of zipReader.getEntriesGenerator()) {
-      let entryType: "attachment" | "response" | "mapping";
+      let entryType: "attachment" | "response";
 
       switch (true) {
         case entry.directory:
@@ -96,8 +97,6 @@ export const verifyZipWithChecksums = async (
       }
 
       logMessage.debug(`fileName: ${entry.filename}`);
-
-      // Figure out how to ensure file md5 matches without confirming the response
 
       switch (entryType) {
         case "response": {

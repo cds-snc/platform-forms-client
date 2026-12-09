@@ -38,8 +38,6 @@ export const writeHtml = async ({
   formId: string;
   versionNumber?: number | null;
 }) => {
-  //const renderToStaticMarkup = (await import("react-dom/server")).renderToStaticMarkup;
-
   const mappedAnswers = mapAnswers({
     formTemplate,
     rawAnswers: submission.rawAnswers,
@@ -81,23 +79,5 @@ export const writeHtml = async ({
       showCodes: false,
     })
   );
-  // const html = renderToStaticMarkup(
-  //   ResponseHtml({
-  //     response: submissionObj,
-  //     formRecord,
-  //     confirmationCode: "",
-  //     responseID: submissionObj.id,
-  //     createdAt: submissionObj.createdAt,
-  //     securityAttribute: formRecord.securityAttribute,
-  //     showCodes: false,
-  //   })
-  // );
-
-  // const htmlStream = new TransformStream();
-
-  // htmlStream.writable.getWriter().write(html);
-
-  // return htmlStream.readable;
-
   return stream;
 };

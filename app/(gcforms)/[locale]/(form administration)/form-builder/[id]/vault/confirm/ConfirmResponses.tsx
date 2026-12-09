@@ -70,30 +70,6 @@ export const ConfirmResponses = ({ locale, id }: { locale: string; id: string })
 
   return (
     <div>
-      {/* <p className="mb-0 text-base">
-        {hasError
-          ? processedSubmissionsCount > 0
-            ? t("confirmationPage.partialSuccessTitle")
-            : t("confirmationPage.errorTitle")
-          : t("confirmationPage.successTitle")}
-      </p>
-      <FocusHeader headingTag="h2" dataTestId="confirmation-page-title">
-        {(() => {
-          // If error occurred with no successful downloads, show error message
-          if (hasError && processedSubmissionsCount === 0) {
-            return t("confirmationPage.errorOccurred");
-          }
-
-          const count = processedSubmissionsCount || 0;
-          const formatted = new Intl.NumberFormat(locale).format(count);
-          const key =
-            count === 1
-              ? "confirmationPage.downloadedResponsesOne"
-              : "confirmationPage.downloadedResponsesOther";
-          return t(key, { count, formattedCount: formatted });
-        })()}
-      </FocusHeader> */}
-
       {hasMaliciousAttachments && (
         <div className="mb-8 bg-yellow-50 p-4">
           <h3>

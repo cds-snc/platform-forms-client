@@ -26,7 +26,6 @@ import { commonProcessing, retrieveNewResponse, streamDownloadViaSW } from "../l
 import { importPrivateKeyDecrypt } from "../lib/utils";
 
 import { fetchNewSubmissions, newResponsesExist } from "../actions";
-import { VaultSubmissionOverview } from "@lib/types";
 import { chunkArray } from "@lib/utils";
 import { ZipWriter } from "@zip.js/zip.js/lib/zip-core-writer.js";
 
@@ -37,31 +36,20 @@ interface ResponsesContextType {
   locale: string;
   formId: string;
   isCompatible: boolean;
-  privateApiKey: PrivateApiKey | null;
   setPrivateApiKey: Dispatch<SetStateAction<PrivateApiKey | null>>;
   apiClient: GCFormsApiClient | null;
   setApiClient: Dispatch<SetStateAction<GCFormsApiClient | null>>;
 
   checkForNewResponses: () => Promise<boolean>;
   processedSubmissionsCount: number;
-  incrementProcessedSubmissionsCount: () => void;
   resetProcessedSubmissionsCount: () => void;
-  setProcessedSubmissionsCount: (count: number) => void;
 
   processingCompleted: boolean;
   resetProcessingCompleted: () => void;
-  hasError: boolean;
-  setHasError: Dispatch<SetStateAction<boolean>>;
   selectedFormat: string;
   setSelectedFormat: Dispatch<SetStateAction<string>>;
-  selectedVersion: string | null;
-  setSelectedVersion: Dispatch<SetStateAction<string | null>>;
-  interrupt: boolean;
-  setInterrupt: Dispatch<SetStateAction<boolean>>;
-  currentSubmissionId: string | null;
+  setInterrupt: (value: boolean) => void;
   hasMaliciousAttachments: boolean;
-  setHasMaliciousAttachments: Dispatch<SetStateAction<boolean>>;
-  setCurrentSubmissionId: Dispatch<SetStateAction<string | null>>;
   resetState: () => void;
   logger: ResponseDownloadLogger;
 
@@ -84,50 +72,23 @@ export const ResponsesProvider = ({
   );
   const [privateApiKey, setPrivateApiKey] = useState<PrivateApiKey | null>(null);
   const [apiClient, setApiClient] = useState<GCFormsApiClient | null>(null);
-  const [newFormSubmissions, setNewFormSubmissions] = useState<VaultSubmissionOverview[] | null>(
-    null
-  );
-
   const [processingCompleted, setProcessingCompleted] = useState(false);
-  const [hasError, setHasError] = useState(false);
   const [selectedFormat, setSelectedFormat] = useState<string>("");
-  const [selectedVersion, setSelectedVersion] = useState<string | null>(null);
-  const [currentSubmissionId, setCurrentSubmissionId] = useState<string | null>(null);
   const [hasMaliciousAttachments, setHasMaliciousAttachments] = useState<boolean>(false);
   const [processedSubmissionsCount, setProcessedSubmissionsCountState] = useState<number>(0);
-  const processedSubmissionsCountRef = useRef<number>(0);
 
-  const [isProcessingInterrupted, setIsProcessingInterrupted] = useState(false);
   const interruptRef = useRef<boolean>(false);
 
-  const setInterrupt: Dispatch<SetStateAction<boolean>> = useCallback(
-    (value) => {
-      const nextValue =
-        typeof value === "function"
-          ? (value as (v: boolean) => boolean)(isProcessingInterrupted)
-          : value;
-
-      setIsProcessingInterrupted(nextValue);
-
-      // Sync ref with state value
-      interruptRef.current = nextValue;
-    },
-    [isProcessingInterrupted]
-  );
+  const setInterrupt = useCallback((value: boolean) => {
+    interruptRef.current = value;
+  }, []);
 
   const incrementProcessedSubmissionsCount = useCallback(() => {
     setProcessedSubmissionsCountState((prev) => prev + 1);
-    processedSubmissionsCountRef.current += 1;
   }, []);
 
   const resetProcessedSubmissionsCount = useCallback(() => {
     setProcessedSubmissionsCountState(0);
-    processedSubmissionsCountRef.current = 0;
-  }, []);
-
-  const setProcessedSubmissionsCount = useCallback((count: number) => {
-    setProcessedSubmissionsCountState((prev) => count + prev);
-    processedSubmissionsCountRef.current = count;
   }, []);
 
   // Cleanup on unmount
@@ -141,7 +102,7 @@ export const ResponsesProvider = ({
   }, []);
 
   useEffect(() => {
-    const handleBeforeUnload = (_event: BeforeUnloadEvent) => {
+    const handleBeforeUnload = () => {
       if (!processingCompleted) {
         responseLogger.warn("Window unloading, interrupting processing if active.");
         setInterrupt(true);
@@ -168,7 +129,7 @@ export const ResponsesProvider = ({
       throw new Error("Could not retrieve responses, missing requirement");
     }
     const decryptionKey = await importPrivateKeyDecrypt(privateApiKey.key);
-    const versionNumber = selectedVersion ? parseInt(selectedVersion) : 1;
+    const versionNumber = 1;
 
     // reset state
 
@@ -185,11 +146,8 @@ export const ResponsesProvider = ({
       zipFileStream.readable,
       `${formId}-${versionNumber}-${selectedFormat}.zip`
     );
-    const controller = new AbortController();
-
     const zipWriter = new ZipWriter(zipFileStream.writable, {
       zip64: true,
-      signal: controller.signal,
       useWebWorkers: false,
     });
 
@@ -251,7 +209,14 @@ export const ResponsesProvider = ({
       await downloadPromise;
       setProcessingCompleted(true);
     }
-  }, [apiClient, formId, setInterrupt, privateApiKey, selectedFormat, selectedVersion]);
+  }, [
+    apiClient,
+    formId,
+    setInterrupt,
+    privateApiKey,
+    selectedFormat,
+    incrementProcessedSubmissionsCount,
+  ]);
 
   const resetProcessingCompleted = useCallback(() => {
     setProcessingCompleted(false);
@@ -261,15 +226,11 @@ export const ResponsesProvider = ({
     setPrivateApiKey(null);
     setApiClient(null);
 
-    setNewFormSubmissions(null);
     resetProcessingCompleted();
     resetProcessedSubmissionsCount();
     setHasMaliciousAttachments(false);
     setSelectedFormat("csv");
-    setSelectedVersion(null);
-    setHasError(false);
     setInterrupt(false);
-    interruptRef.current = false;
   }, [resetProcessedSubmissionsCount, resetProcessingCompleted, setInterrupt]);
 
   const contextValue = useMemo(
@@ -277,31 +238,19 @@ export const ResponsesProvider = ({
       locale,
       formId,
       isCompatible,
-      privateApiKey,
       setPrivateApiKey,
       apiClient,
       setApiClient,
       checkForNewResponses,
-      newFormSubmissions,
       processedSubmissionsCount,
-      incrementProcessedSubmissionsCount,
       resetProcessedSubmissionsCount,
-      setProcessedSubmissionsCount,
 
       processingCompleted,
       resetProcessingCompleted,
-      hasError,
-      setHasError,
       selectedFormat,
       setSelectedFormat,
-      selectedVersion,
-      setSelectedVersion,
-      interrupt: isProcessingInterrupted,
       setInterrupt,
-      currentSubmissionId,
       hasMaliciousAttachments,
-      setHasMaliciousAttachments,
-      setCurrentSubmissionId,
       resetState,
 
       logger: responseLogger,
@@ -311,27 +260,17 @@ export const ResponsesProvider = ({
       locale,
       formId,
       isCompatible,
-      privateApiKey,
       apiClient,
 
-      newFormSubmissions,
       processedSubmissionsCount,
-      incrementProcessedSubmissionsCount,
       resetProcessedSubmissionsCount,
-      setProcessedSubmissionsCount,
 
       processingCompleted,
       resetProcessingCompleted,
-      hasError,
       selectedFormat,
       setSelectedFormat,
-      isProcessingInterrupted,
       setInterrupt,
-      currentSubmissionId,
       hasMaliciousAttachments,
-      selectedVersion,
-      setSelectedVersion,
-      setCurrentSubmissionId,
       resetState,
       checkForNewResponses,
 

@@ -2,7 +2,6 @@ import { Metadata } from "next";
 import { serverTranslation } from "@i18n";
 import { Confirmation } from "./Confirmation";
 import { ApiClientGuard } from "../guards/ApiClientGuard";
-import { FormatGuard } from "../guards/FormatGuard";
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
 // Remove this opt-out after verifying the segment passes validation without it.
@@ -21,10 +20,7 @@ export async function generateMetadata(props: {
   };
 }
 
-export default async function Page(props: {
-  children: React.ReactNode;
-  params: Promise<{ locale: string; id: string }>;
-}) {
+export default async function Page(props: { params: Promise<{ locale: string; id: string }> }) {
   const params = await props.params;
 
   const { locale, id } = params;

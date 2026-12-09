@@ -5,7 +5,7 @@ import { FeatureFlags } from "@lib/cache/types";
 import { featureFlagAllowedForUser } from "@lib/userFeatureFlags";
 import { redirect } from "next/navigation";
 import { ResponsesProvider } from "./context/ResponsesContext";
-import { ResponsesAppProvider } from "./context/ResponsesAppProvider";
+import { ResponsesAppProvider } from "./context";
 import { ContentWrapper } from "./ContentWrapper";
 import { PilotBadge } from "@clientComponents/globals/PilotBadge";
 import { CompatibilityGuard } from "./guards/CompatibilityGuard";
@@ -44,12 +44,11 @@ export default async function ResponsesLayout(props: {
   const isEmailDelivery = template?.deliveryOption?.emailAddress !== undefined;
 
   if (!hasAccess || isEmailDelivery) {
-    // Clear the cookie to prevent redirect loop
     redirect(`/${locale}/form-builder/${id}/responses`);
   }
 
   return (
-    <ResponsesAppProvider _locale={locale}>
+    <ResponsesAppProvider>
       <ResponsesProvider locale={locale} formId={id}>
         <CompatibilityGuard>
           <h1 className="mb-4">{t("section-title")}</h1>

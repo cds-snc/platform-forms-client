@@ -5,12 +5,6 @@ export type PrivateApiKey = {
   formId: string;
 };
 
-export type NewFormSubmission = {
-  name: string;
-  createdAt: number;
-  version: number;
-};
-
 export type EncryptedFormSubmission = {
   encryptedResponses: string;
   encryptedKey: string;
@@ -18,12 +12,6 @@ export type EncryptedFormSubmission = {
   encryptedAuthTag: string;
   name: string;
   confirmationCode: string;
-};
-
-export type FormSubmissionProblem = {
-  contactEmail: string;
-  description: string;
-  preferredLanguage: string;
 };
 
 export const SubmissionStatus = {

@@ -1,30 +1,19 @@
 "use client";
-import { useCallback, useState } from "react";
 import { Button } from "@root/components/clientComponents/globals";
 import { useResponsesContext } from "../context/ResponsesContext";
 import { useResponsesApp } from "../context";
-import { Responses } from "../Responses";
-import { CheckForResponsesButton } from "../components/CheckForResponsesButton";
 import { FocusHeader } from "@root/app/(gcforms)/[locale]/(support)/components/client/FocusHeader";
 
 export const Confirmation = ({ locale, id }: { locale: string; id: string }) => {
   const { t, router } = useResponsesApp();
 
-  const {
-    resetProcessingCompleted,
+  const { resetProcessingCompleted, hasMaliciousAttachments, processedSubmissionsCount } =
+    useResponsesContext();
 
-    hasError,
-    setHasError,
-    hasMaliciousAttachments,
-
-    processedSubmissionsCount,
-  } = useResponsesContext();
-
-  const handleNext = useCallback(() => {
+  const handleNext = () => {
     resetProcessingCompleted();
-    setHasError(false);
     router.push(`/${locale}/form-builder/${id}/vault/confirm`);
-  }, [resetProcessingCompleted, setHasError]);
+  };
 
   const handleGoBack = () => {
     router.push(`/${locale}/form-builder/${id}/vault?reset=true`);
@@ -32,20 +21,9 @@ export const Confirmation = ({ locale, id }: { locale: string; id: string }) => 
 
   return (
     <div>
-      <p className="mb-0 text-base">
-        {hasError
-          ? processedSubmissionsCount > 0
-            ? t("confirmationPage.partialSuccessTitle")
-            : t("confirmationPage.errorTitle")
-          : t("confirmationPage.successTitle")}
-      </p>
+      <p className="mb-0 text-base">{t("confirmationPage.successTitle")}</p>
       <FocusHeader headingTag="h2" dataTestId="confirmation-page-title">
         {(() => {
-          // If error occurred with no successful downloads, show error message
-          if (hasError && processedSubmissionsCount === 0) {
-            return t("confirmationPage.errorOccurred");
-          }
-
           const count = processedSubmissionsCount || 0;
           const formatted = new Intl.NumberFormat(locale).format(count);
           const key =

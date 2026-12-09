@@ -31,21 +31,12 @@ const ResponsesAppContext = createContext<ResponsesAppContextType | null>(null);
 
 interface ResponsesAppProviderProps {
   children: ReactNode;
-  _locale: string; // Passed for future use, currently unused
-  namespace?: string;
-  // Optional overrides for testing
-  overrides?: Partial<ResponsesAppContextType>;
 }
 
-export const ResponsesAppProvider = ({
-  children,
-  _locale,
-  namespace = "response-api",
-  overrides = {},
-}: ResponsesAppProviderProps) => {
+export const ResponsesAppProvider = ({ children }: ResponsesAppProviderProps) => {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { t, i18n } = useTranslation(namespace);
+  const { t, i18n } = useTranslation("response-api");
 
   const value: ResponsesAppContextType = {
     router,
@@ -57,7 +48,6 @@ export const ResponsesAppProvider = ({
     apiUrl: process.env.NEXT_PUBLIC_API_URL ?? "275372254274006635", // default to staging
     projectId: process.env.NEXT_PUBLIC_ZITADEL_PROJECT_ID ?? "",
     isDevelopment: process.env.NODE_ENV === "development",
-    ...overrides, // Allow test overrides
   };
 
   return <ResponsesAppContext.Provider value={value}>{children}</ResponsesAppContext.Provider>;
