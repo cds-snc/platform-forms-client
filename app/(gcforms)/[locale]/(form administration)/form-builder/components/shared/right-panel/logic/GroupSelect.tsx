@@ -25,7 +25,7 @@ export const GroupSelect = ({
   const { t } = useTranslation("form-builder");
 
   return (
-    <div className="mb-4">
+    <div className="mb-4 pr-8!">
       <label className="mb-2 block text-sm" id={labelId}>
         {selected === "exit" && <span className="sr-only">{t("disabled")}</span>}{" "}
         {t("logic.gotoPage")}
@@ -36,9 +36,9 @@ export const GroupSelect = ({
         data-selected={selected || ""}
         onChange={onChange}
         className={cn(
-          "center-right-15px form-builder-dropdown text-black-default my-0 inline-block w-[375px] border-1 border-black p-2 text-sm",
+          "form-builder-dropdown text-black-default my-0 inline-block w-full max-w-[375px] min-w-0 truncate border-1 border-black p-2 pr-10 text-sm",
           className,
-          error && "border-red-default",
+          error && "border-red-default border-2",
           selected === "exit" && "cursor-not-allowed opacity-50"
         )}
         aria-labelledby={labelId}
@@ -57,7 +57,7 @@ export const GroupSelect = ({
         })}
       </select>
       {error && (
-        <p id={errorId} className="text-red-default mt-2 font-bold">
+        <p id={errorId} className="text-red-default mt-1 text-sm">
           {error}
         </p>
       )}

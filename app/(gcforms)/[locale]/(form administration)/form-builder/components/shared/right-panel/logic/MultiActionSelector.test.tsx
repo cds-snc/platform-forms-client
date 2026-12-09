@@ -174,6 +174,8 @@ describe("MultiActionSelector incomplete rule reproduction", () => {
     await user.click(screen.getByRole("button", { name: "Save" }));
 
     expect(destination).toHaveAttribute("aria-invalid", "true");
+    expect(destination).toHaveClass("truncate", "pr-10", "border-red-default");
+    expect(destination.parentElement).toHaveClass("pr-8!");
     expect(destination).toHaveAccessibleDescription("Select a destination page.");
     expect(destination).toHaveFocus();
     expect(screen.getByRole("combobox", { name: "If option selected is:" })).toHaveValue("6.1");
