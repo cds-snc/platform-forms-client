@@ -1,12 +1,7 @@
 import axios, { type AxiosInstance } from "axios";
 
-import type {
-  EncryptedFormSubmission,
-  NewFormSubmission,
-  FormSubmissionProblem,
-  PrivateApiKey,
-} from "./types";
-
+import type { EncryptedFormSubmission, PrivateApiKey } from "./types";
+import { NewFormSubmission, FormSubmissionProblem } from "./types";
 import { FormProperties } from "@root/lib/types";
 import { addRateLimitTrackingInterceptor } from "./apiClientInterceptors";
 import { getAccessTokenFromApiKey } from "./utils";
@@ -22,7 +17,7 @@ class TokenRateLimitError extends Error {
 export class GCFormsApiClient {
   private formId: string;
   private httpClient: AxiosInstance;
-  private cachedFormTemplate: FormProperties | null = null;
+  private cachedFormTemplate = new Map<number, FormProperties>();
   private rateLimitRemaining: number | null = null;
   private privateApiKey: PrivateApiKey;
   private accessToken: string;
@@ -86,8 +81,10 @@ export class GCFormsApiClient {
 
   public getFormTemplate(selectedVersion: number = 1): Promise<FormProperties> {
     // Return cached template if available
-    if (this.cachedFormTemplate) {
-      return Promise.resolve(this.cachedFormTemplate);
+
+    const cached = this.cachedFormTemplate.get(selectedVersion);
+    if (cached) {
+      return Promise.resolve(cached);
     }
 
     const endpoint = `/forms/${this.formId}/template?version=${selectedVersion ? selectedVersion : "1"}`;
@@ -96,7 +93,7 @@ export class GCFormsApiClient {
       .get<FormProperties>(endpoint)
       .then((response) => {
         // Cache the template for future calls
-        this.cachedFormTemplate = response.data;
+        this.cachedFormTemplate.set(selectedVersion, response.data);
         return response.data;
       })
       .catch((error) => {

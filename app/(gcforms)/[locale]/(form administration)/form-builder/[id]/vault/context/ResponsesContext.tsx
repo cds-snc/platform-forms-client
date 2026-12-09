@@ -133,7 +133,6 @@ export const ResponsesProvider = ({
       throw new Error("Could not retrieve responses, missing requirement");
     }
     const decryptionKey = await importPrivateKeyDecrypt(privateApiKey.key);
-    const versionNumber = 1;
 
     // reset state
 
@@ -148,7 +147,7 @@ export const ResponsesProvider = ({
 
     const downloadPromise = streamDownloadViaSW(
       zipFileStream.readable,
-      `${formId}-${versionNumber}-${selectedFormat}.zip`
+      `${formId}-${selectedFormat}.zip`
     );
     const zipWriter = new ZipWriter(zipFileStream.writable, {
       zip64: true,
@@ -161,8 +160,6 @@ export const ResponsesProvider = ({
     let lastProcessedKey = undefined;
 
     try {
-      const formTemplate = await apiClient.getFormTemplate(versionNumber);
-
       while (lastProcessedKey !== null) {
         // eslint-disable-next-line no-await-in-loop
         const response = await fetchNewSubmissions({
@@ -196,9 +193,8 @@ export const ResponsesProvider = ({
                   zipWriter,
                   submission: response,
                   formId,
-                  formTemplate,
-                  versionNumber,
                   selectedFormat,
+                  apiClient,
                 }).then(() => incrementProcessedSubmissionsCount());
               })
             )

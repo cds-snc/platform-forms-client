@@ -38,4 +38,17 @@ export type FormSubmission = {
   answers: string;
   checksum: string;
   attachments?: CompleteAttachment[];
+  version?: number;
+};
+
+export type NewFormSubmission = {
+  name: string;
+  createdAt: number;
+  version: number;
+};
+
+export type FormSubmissionProblem = {
+  contactEmail: string;
+  description: string;
+  preferredLanguage: string;
 };

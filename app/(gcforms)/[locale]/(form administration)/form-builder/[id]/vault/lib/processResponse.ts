@@ -25,16 +25,14 @@ export const commonProcessing = async ({
   submission,
   selectedFormat,
   formId,
-  formTemplate,
-  versionNumber,
+  apiClient,
 }: {
   setHasMaliciousAttachments: React.Dispatch<React.SetStateAction<boolean>>;
   zipWriter: ZipWriter<unknown>;
   submission: Awaited<ReturnType<typeof retrieveNewResponse>>;
   formId: string;
-  formTemplate: FormProperties;
-  versionNumber?: number | null;
   selectedFormat: string;
+  apiClient: GCFormsApiClient;
 }) => {
   // Download Files and transform response to saving
   // check if there are files to download
@@ -92,6 +90,9 @@ export const commonProcessing = async ({
     ]).stream()
   );
 
+  // get template version from api client cache
+  const formTemplate = await apiClient.getFormTemplate(submission.version);
+
   switch (selectedFormat) {
     case "html": {
       return processHTMLResponseToZip({
@@ -99,7 +100,7 @@ export const commonProcessing = async ({
         submission,
         formId,
         formTemplate,
-        versionNumber,
+        versionNumber: submission.version,
         fileNameMapping,
       });
     }
@@ -205,6 +206,7 @@ export const retrieveNewResponse = async ({
     createdAt: new Date(decryptedResponse.createdAt).toISOString(),
     rawAnswers: JSON.parse(decryptedResponse.answers),
     attachments: decryptedResponse.attachments,
+    version: decryptedResponse.version ?? 1,
   };
 };
 
