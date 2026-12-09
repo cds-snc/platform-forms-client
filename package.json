@@ -31,7 +31,7 @@
     "playwright:headless:ci": "CI=true playwright test",
     "playwright:headless:local": "playwright install chromium --with-deps && PLAYWRIGHT_ISOLATE_DB=true playwright test --trace on",
     "playwright:ui:local": "playwright install chromium --with-deps && PLAYWRIGHT_ISOLATE_DB=true playwright test --ui --trace on",
-    "postinstall": "pnpm node -e \"process.env.NODE_ENV != 'production' && process.exit(1)\" || pnpm exec husky install && pnpm --filter @gcforms/core run build:styles && pnpm --filter @gcforms/database run db:generate",
+    "postinstall": "pnpm node -e \"process.env.NODE_ENV != 'production' && process.exit(1)\" || pnpm exec husky && pnpm --filter @gcforms/core run build:styles && pnpm --filter @gcforms/database run db:generate",
     "prisma:studio": "dotenv -- pnpm --filter @gcforms/database run db:studio",
     "start": "NODE_OPTIONS=\"--max-old-space-size=3584\" next start -p ${PORT:-3000}",
     "start:test": "APP_ENV=test NEXT_PUBLIC_APP_ENV=test next start",
