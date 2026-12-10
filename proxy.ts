@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { allowedOrigin } from "./lib/origin";
 import { fallbackLng, languages } from "./i18n/settings";
 import type { NextFetchEvent, NextMiddleware, NextRequest } from "next/server";
-import { generateCSP } from "@lib/cspScripts";
+import { generateCSP, isStaticCspRoute } from "@lib/cspScripts";
 import { logMessage } from "@lib/logger";
 import CredentialsProvider from "next-auth/providers/credentials";
 import NextAuth, { Session } from "next-auth";
@@ -130,7 +130,16 @@ export default async function proxy(req: NextRequest, ctx: NextFetchEvent) {
 
   // Layer 0 - Set CORS on API routes
 
-  const layer0 = setCORS(req, pathname);
+  const actionRewrite =
+    req.headers.get("next-action") !== null && !pathname.startsWith("/api")
+      ? localeProxy(req).headers.get("x-middleware-rewrite")
+      : null;
+
+  const layer0 = setCORS(
+    req,
+    pathname,
+    actionRewrite ? new URL(actionRewrite, req.url) : undefined
+  );
   if (layer0) return layer0;
 
   const cookieLang = req.cookies.get("i18next")?.value;
@@ -196,12 +205,15 @@ export default async function proxy(req: NextRequest, ctx: NextFetchEvent) {
  * Set the CORS headers on API routes
  */
 
-const setCORS = (req: NextRequest, pathname: string) => {
+const setCORS = (req: NextRequest, pathname: string, actionRewriteUrl?: URL) => {
   const reqHeaders = new Headers(req.headers);
   // Response
   if (pathname.startsWith("/api") || reqHeaders.get("next-action")) {
     debugLogger(`Middleware: API / Server Action path = ${pathname}`);
-    const response = NextResponse.next();
+    // Server actions post to the clean URL, so they need the same locale rewrite as page requests
+    const response = actionRewriteUrl
+      ? NextResponse.rewrite(actionRewriteUrl)
+      : NextResponse.next();
     const host = reqHeaders.get("host");
 
     // If host header is not set something is seriously wrong.
@@ -240,7 +252,7 @@ const setCSP = (
   rewriteUrl?: URL
 ) => {
   // Set the Content Security Policy (CSP) header
-  const { csp, nonce } = generateCSP();
+  const { csp, nonce } = generateCSP(isStaticCspRoute(pathname));
   const requestHeaders = new Headers(req.headers);
 
   requestHeaders.set("x-nonce", nonce);

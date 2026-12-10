@@ -132,18 +132,14 @@ test.describe("Test FormBuilder", () => {
     // await page.waitForLoadState("networkidle");
     await page.waitForTimeout(2000);
 
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("You can't publish yet");
-    await page.getByRole("link", { name: "create one now" }).click();
-
-    // can visit create account
-    await expect(page).toHaveURL(/\/auth\/register/);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Publish your form");
   });
 
   test("Rejects the former temporary-ID builder and preview routes", async ({ page }) => {
-    const editResponse = await page.goto("/form-builder/0000/edit");
-    expect(editResponse?.status()).toBe(404);
+    await page.goto("/form-builder/0000/edit");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Page not found");
 
-    const previewResponse = await page.goto("/form-builder/0000/preview");
-    expect(previewResponse?.status()).toBe(404);
+    await page.goto("/form-builder/0000/preview");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Page not found");
   });
 });

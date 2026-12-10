@@ -19,7 +19,7 @@ test.describe("Logout Page test", () => {
 
   test("Go to login page", async ({ page }) => {
     await page.locator("div[id='login-menu'] > a").click();
-    await expect(page).toHaveURL(/\/en\/auth\/login/);
+    await expect(page).toHaveURL(/\/auth\/login/);
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Sign in");
   });
 });

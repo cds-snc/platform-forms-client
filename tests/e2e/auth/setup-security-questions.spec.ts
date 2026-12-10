@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { prisma } from "@gcforms/database";
 
 test.describe("Security Questions Page", () => {
   test.use({ storageState: { cookies: [], origins: [] } });
@@ -12,6 +13,11 @@ test.describe("Security Questions Page", () => {
   let sessionCookie: string | undefined;
 
   test.beforeAll(async ({ browser }) => {
+    // Earlier runs against a persistent database leave answers behind
+    await prisma.securityAnswer.deleteMany({
+      where: { user: { email: "test.withoutsecurityanswers@cds-snc.ca" } },
+    });
+
     const context = await browser.newContext();
     const page = await context.newPage();
 
@@ -35,7 +41,7 @@ test.describe("Security Questions Page", () => {
     await page.getByTestId("verify-submit").click();
 
     // Wait for security questions page
-    await page.waitForURL(/\/en\/auth\/setup-security-questions/);
+    await page.waitForURL(/\/auth\/setup-security-questions/);
     await expect(
       page.getByRole("heading", { name: "Set up security questions", level: 1 })
     ).toBeVisible();

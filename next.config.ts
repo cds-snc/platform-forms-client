@@ -64,6 +64,7 @@ const nextConfig: NextConfig = {
   experimental: {
     agentUpgrade: "latest",
     globalNotFound: true,
+    sri: { algorithm: "sha256" },
     serverActions: {
       // Note: this matches values in constants.ts
       bodySizeLimit: "10mb",

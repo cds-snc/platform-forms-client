@@ -16,7 +16,7 @@ test.describe("Terms and Conditions Page", () => {
     await page.locator("a[lang='fr']").click();
 
     // Verify URL changed to French
-    await expect(page).toHaveURL(/\/fr/);
+    await expect(page.locator("html")).toHaveAttribute("lang", "fr");
 
     // Verify French heading is displayed
     await expect(

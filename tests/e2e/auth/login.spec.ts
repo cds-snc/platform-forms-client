@@ -18,7 +18,7 @@ test.describe("Login Page", () => {
       await page.locator("a[lang='fr']").click();
       // Ensure page has fully loaded
       await expect(page.locator("main")).toBeVisible();
-      await expect(page).toHaveURL(/\/fr/);
+      await expect(page.locator("html")).toHaveAttribute("lang", "fr");
       await expect(page.getByRole("heading", { level: 1 })).toContainText("Se connecter");
     });
 

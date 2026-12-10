@@ -26,7 +26,7 @@ test.describe("Basic Site Functionality", () => {
     await page.goto("/en/form-builder");
 
     // Verify the page loads
-    await expect(page).toHaveURL(/.*\/en\/form-builder/);
+    await expect(page).toHaveURL(/.*\/form-builder/);
 
     // Wait for the page to be fully loaded
     await page.waitForLoadState("networkidle");
