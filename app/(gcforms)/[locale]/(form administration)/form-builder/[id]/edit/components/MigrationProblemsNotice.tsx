@@ -20,6 +20,12 @@ import { useRefsContext } from "./RefsContext";
 import { useTemplateValidationProblems } from "@lib/store/hooks/useTemplateValidationProblems";
 import { type TemplateValidationProblem } from "@lib/utils/form-builder/validate";
 import { useTemplateContext } from "@lib/hooks/form-builder/useTemplateContext";
+import { getSchemaFromState } from "@lib/utils/form-builder";
+import Markdown from "markdown-to-jsx/react";
+import {
+  createTemplateValidationDiagnostics,
+  downloadTemplateValidationDiagnostics,
+} from "@lib/utils/form-builder/templateValidationDiagnostics";
 
 const TemplateProblemList = ({ problems }: { problems: TemplateValidationProblem[] }) => {
   const { t, i18n } = useTranslation("form-builder");
@@ -130,9 +136,11 @@ const TemplateProblemList = ({ problems }: { problems: TemplateValidationProblem
 const TemplateProblemsSummary = ({
   problems,
   variant,
+  onDownloadDiagnostics,
 }: {
   problems: TemplateValidationProblem[];
   variant: "validation" | "migration";
+  onDownloadDiagnostics?: () => void;
 }) => {
   const { t } = useTranslation("form-builder");
   const isValidation = variant === "validation";
@@ -155,6 +163,25 @@ const TemplateProblemsSummary = ({
         >
           <TemplateProblemList problems={problems} />
         </InfoDetails>
+        {isValidation && onDownloadDiagnostics && (
+          <div className="mt-6">
+            <div className="mb-2 text-sm">
+              <Markdown
+                options={{
+                  forceBlock: true,
+                  overrides: {
+                    a: { props: { target: "_blank", rel: "noopener noreferrer" } },
+                  },
+                }}
+              >
+                {t("validationProblems.downloadDiagnosticsDescription")}
+              </Markdown>
+            </div>
+            <Button theme="secondary" onClick={onDownloadDiagnostics}>
+              {t("validationProblems.downloadDiagnostics")}
+            </Button>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -164,11 +191,28 @@ export const TemplateValidationErrors = () => {
   const { showValidationErrors } = useTemplateContext();
   const problems = useTemplateValidationProblems();
   const migrationProblems = useTemplateMigrationProblems();
+  const { formId, form } = useTemplateStore((state) => ({
+    formId: state.getId(),
+    form: state.form,
+  }));
   useMigrationProblemFeedback([...migrationProblems, ...problems]);
 
   if (!showValidationErrors || problems.length === 0) return null;
 
-  return <TemplateProblemsSummary problems={problems} variant="validation" />;
+  return (
+    <TemplateProblemsSummary
+      problems={problems}
+      variant="validation"
+      onDownloadDiagnostics={() => {
+        const diagnostics = createTemplateValidationDiagnostics({
+          formId,
+          template: getSchemaFromState({ form }),
+          problems,
+        });
+        downloadTemplateValidationDiagnostics(diagnostics);
+      }}
+    />
+  );
 };
 
 export const MigrationProblemsNotice = () => {

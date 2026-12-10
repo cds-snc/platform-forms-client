@@ -875,7 +875,9 @@
     "notice": "Ajustez ces éléments du formulaire :",
     "show": "Afficher",
     "hide": "Masquer",
-    "saveBlocked": "Non enregistré"
+    "saveBlocked": "Échec de l'enregistrement",
+    "downloadDiagnosticsDescription": "Besoin d’aide? [Communiquez avec l’équipe de soutien](/fr/support).",
+    "downloadDiagnostics": "Télécharger un instantané pour l’équipe de soutien"
   },
   "migrationProblems": {
     "title": "Nous mettons continuellement à jour Formulaires GC",
@@ -885,6 +887,7 @@
     "untitled": "Saisir une question",
     "duplicateChoices": "Supprimer ou modifier les options en double.",
     "duplicateRules": "Supprimer ou modifier les règles en double.",
+    "conflictingSettings": "Certains paramètres de cette question sont en conflit. Vérifiez les options de validation et les attributs de la question.",
     "emptyList": "Ajouter au moins une entrée.",
     "tooMany": "Supprimer certaines options.",
     "tooManyWithLimit": "Supprimer certaines options. Le nombre maximal d’options est {{maximum}}.",
