@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.35.0](https://github.com/cds-snc/platform-forms-client/compare/v4.34.2...v4.35.0) (2026-12-10)
+
+
+### Features
+
+* add snapshot button for failed saves ([#8314](https://github.com/cds-snc/platform-forms-client/issues/8314)) ([fe4edf2](https://github.com/cds-snc/platform-forms-client/commit/fe4edf25e361d072bada307fb3d983d40d02336d))
+
+
+### Bug Fixes
+
+* start each admin account note empty ([#8313](https://github.com/cds-snc/platform-forms-client/issues/8313)) ([1949469](https://github.com/cds-snc/platform-forms-client/commit/19494699351603389bccb63305bd81fe3b3ad0c9)), closes [#6617](https://github.com/cds-snc/platform-forms-client/issues/6617)
+
+
+### Miscellaneous Chores
+
+* fix browser test ([#8316](https://github.com/cds-snc/platform-forms-client/issues/8316)) ([2f4304c](https://github.com/cds-snc/platform-forms-client/commit/2f4304ce439d8d6bd97050467ae9df8eeae44612))
+
 ## [4.34.2](https://github.com/cds-snc/platform-forms-client/compare/v4.34.1...v4.34.2) (2026-12-09)
 
 
