@@ -21,6 +21,7 @@ import { useTemplateValidationProblems } from "@lib/store/hooks/useTemplateValid
 import { type TemplateValidationProblem } from "@lib/utils/form-builder/validate";
 import { useTemplateContext } from "@lib/hooks/form-builder/useTemplateContext";
 import { getSchemaFromState } from "@lib/utils/form-builder";
+import Markdown from "markdown-to-jsx/react";
 import {
   createTemplateValidationDiagnostics,
   downloadTemplateValidationDiagnostics,
@@ -163,7 +164,19 @@ const TemplateProblemsSummary = ({
           <TemplateProblemList problems={problems} />
         </InfoDetails>
         {isValidation && onDownloadDiagnostics && (
-          <div className="mt-2">
+          <div className="mt-6">
+            <div className="mb-2 text-sm">
+              <Markdown
+                options={{
+                  forceBlock: true,
+                  overrides: {
+                    a: { props: { target: "_blank", rel: "noopener noreferrer" } },
+                  },
+                }}
+              >
+                {t("validationProblems.downloadDiagnosticsDescription")}
+              </Markdown>
+            </div>
             <Button theme="secondary" onClick={onDownloadDiagnostics}>
               {t("validationProblems.downloadDiagnostics")}
             </Button>

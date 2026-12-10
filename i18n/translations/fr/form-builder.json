@@ -876,6 +876,7 @@
     "show": "Afficher",
     "hide": "Masquer",
     "saveBlocked": "Non enregistré",
+    "downloadDiagnosticsDescription": "Besoin d’aide? [Communiquez avec l’équipe de soutien](/fr/support).",
     "downloadDiagnostics": "Télécharger un instantané pour l’équipe de soutien"
   },
   "migrationProblems": {

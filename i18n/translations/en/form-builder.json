@@ -876,6 +876,7 @@
     "show": "Show",
     "hide": "Hide",
     "saveBlocked": "Not saved",
+    "downloadDiagnosticsDescription": "Need help? [Contact support](/en/support).",
     "downloadDiagnostics": "Download a support snapshot"
   },
   "migrationProblems": {

@@ -242,20 +242,17 @@ describe("MigrationProblemsNotice", () => {
     expect(screen.getByText("Province en français")).toBeVisible();
   });
 
-  it.each(["migration", "validation"])(
-    "lists %s problems without an element target without a link or button",
-    (variant) => {
-      mock.path = "schemaVersion";
-      if (variant === "migration") mock.count = 1;
-      else mock.validationCount = 1;
-      render(variant === "migration" ? <MigrationProblemsNotice /> : <TemplateValidationErrors />);
-      fireEvent.click(screen.getByText("Show"));
-      expect(screen.getAllByRole("listitem")).toHaveLength(1);
-      expect(screen.queryByRole("link")).toBeNull();
-      expect(screen.queryByRole("button", { name: "Province" })).toBeNull();
-      expect(mock.setId).not.toHaveBeenCalled();
-    }
-  );
+  it.each(["migration", "validation"])("lists %s problems without an element target", (variant) => {
+    mock.path = "schemaVersion";
+    if (variant === "migration") mock.count = 1;
+    else mock.validationCount = 1;
+    render(variant === "migration" ? <MigrationProblemsNotice /> : <TemplateValidationErrors />);
+    fireEvent.click(screen.getByText("Show"));
+    expect(screen.getAllByRole("listitem")).toHaveLength(1);
+    expect(screen.queryByRole("link")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Province" })).toBeNull();
+    expect(mock.setId).not.toHaveBeenCalled();
+  });
 
   it("switches to the element's page before focusing and scrolling to it", () => {
     mock.count = 1;
