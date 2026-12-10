@@ -23,6 +23,7 @@ export const describeTemplateProblem = (
   if (problem.name === "uniqueItems" && problem.path.endsWith(".conditionalRules")) {
     return t("migrationProblems.duplicateRules");
   }
+  if (problem.name === "not") return t("migrationProblems.conflictingSettings");
   if (problem.name === "minItems") return t("migrationProblems.emptyList");
   if (problem.name === "maxItems") {
     return t("migrationProblems.tooManyWithLimit", { maximum: MAX_CHOICE_AMOUNT });

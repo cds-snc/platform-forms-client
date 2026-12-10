@@ -875,7 +875,9 @@
     "notice": "Adjust these form elements:",
     "show": "Show",
     "hide": "Hide",
-    "saveBlocked": "Not saved"
+    "saveBlocked": "Saving failed",
+    "downloadDiagnosticsDescription": "Need help? [Contact support](/en/support).",
+    "downloadDiagnostics": "Download a support snapshot"
   },
   "migrationProblems": {
     "title": "We continuously update GC Forms",
@@ -885,6 +887,7 @@
     "untitled": "Enter a question",
     "duplicateChoices": "Remove or change duplicate options.",
     "duplicateRules": "Remove or change duplicate rules.",
+    "conflictingSettings": "Some settings on this question conflict. Review the question's validation options and attributes.",
     "emptyList": "Add at least one entry.",
     "tooMany": "Remove some options.",
     "tooManyWithLimit": "Remove some options. The maximum number of options is {{maximum}}.",
