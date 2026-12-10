@@ -61,7 +61,6 @@ import { BetaComponentsError, checkForBetaComponents } from "../validation/betaC
 import { useFeatureFlags } from "../hooks/useFeatureFlags";
 import { ErrorPanel } from "@clientComponents/globals/ErrorPanel";
 import { useTranslation } from "@root/i18n/client";
-import { getImportedTemplate } from "./importBuffer";
 import { useRehydrate } from "./hooks/useRehydrate";
 
 import { logMessage } from "@lib/logger";
@@ -323,14 +322,6 @@ const TemplateStoreProviderContent = ({
     return createTemplateStore(getFlag, props);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []); // Empty array - create store only once, never recreate
-
-  // Check for imported template from file upload (bypasses session storage race condition)
-  useEffect(() => {
-    const importedTemplate = getImportedTemplate();
-    if (importedTemplate) {
-      store.getState().importTemplate(importedTemplate);
-    }
-  }, [store]);
 
   useEffect(() => {
     // Persisted session storage can rehydrate stale publish/version metadata,

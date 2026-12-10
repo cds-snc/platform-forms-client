@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { startNewForm } from "../../helpers";
 
 test.describe("Test FormBuilder language switching", () => {
   test("Can enter English and French text in Description", async ({ page }) => {
@@ -11,7 +12,7 @@ test.describe("Test FormBuilder language switching", () => {
     const privacyStatement = page.locator('[aria-label="Privacy statement"]');
 
     // Navigate to form builder
-    await page.goto("/en/form-builder/0000/edit");
+    await startNewForm(page);
 
     // Lang switcher only appears after page hydration
     await expect(langSwitcher).toBeVisible();

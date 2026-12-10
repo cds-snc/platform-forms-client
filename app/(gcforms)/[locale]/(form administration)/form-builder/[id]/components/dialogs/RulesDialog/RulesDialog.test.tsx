@@ -73,7 +73,7 @@ vi.mock("@lib/store/useTemplateStore", () => {
         getFormElementWithIndexById: () => source,
         updateField: mocks.updateField,
         setChangeKey: mocks.setChangeKey,
-        getId: () => "0000",
+        getId: () => "form-id",
       }),
   };
 });

@@ -55,7 +55,7 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/:locale/form-builder/edit",
-        destination: "/:locale/form-builder/0000/edit",
+        destination: "/:locale/form-builder",
         permanent: true,
       },
     ];
@@ -63,6 +63,7 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["@aws-sdk/lib-dynamodb", "pino", "@opentelemetry/sdk-node", "recheck"],
   experimental: {
     agentUpgrade: "latest",
+    globalNotFound: true,
     serverActions: {
       // Note: this matches values in constants.ts
       bodySizeLimit: "10mb",

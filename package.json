@@ -126,6 +126,7 @@
     "native-file-system-adapter": "^3.0.1",
     "next": "16.5.0",
     "next-auth": "5.0.0-beta.32",
+    "next-i18next": "^16.5.2",
     "node-fetch": "^3.3.2",
     "pino": "10.4.0",
     "react": "19.3.1",

@@ -2,7 +2,6 @@ import { serverTranslation } from "@i18n";
 import { Metadata } from "next";
 import { authorization } from "@lib/privileges";
 import { authCheckAndThrow } from "@lib/actions";
-import { WaitForId } from "../components/WaitForId";
 import { LoggedOutTab, LoggedOutTabName } from "@serverComponents/form-builder/LoggedOutTab";
 import { Language } from "@lib/types/form-builder-types";
 import { cn } from "@lib/utils";
@@ -40,10 +39,6 @@ export default async function Page(props: { params: Promise<{ id: string; locale
 
   if (!session) {
     return <LoggedOutTab tabName={LoggedOutTabName.PUBLISH} />;
-  }
-
-  if (id === "0000") {
-    return <WaitForId locale={locale as Language} path="publish" />;
   }
 
   const templateVersionState = await getTemplateVersionState(id);

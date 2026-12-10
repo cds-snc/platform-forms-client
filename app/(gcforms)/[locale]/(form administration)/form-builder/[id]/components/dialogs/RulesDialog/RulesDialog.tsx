@@ -16,6 +16,7 @@ import { type ChoiceRule } from "@gcforms/types";
 import { choiceRulesToConditonalRules, cleanChoiceIdsFromRules } from "@gcforms/core";
 import { getPathString } from "@lib/utils/form-builder/getPath";
 import { useRefsContext } from "@formBuilder/[id]/edit/components/RefsContext";
+import { logMessage } from "@lib/logger";
 
 type RulesDialogEventDetails = {
   mode: "add" | "edit";
@@ -27,7 +28,7 @@ type RulesDialogEventDetails = {
 
 export const RulesDialog = () => {
   const [isOpen, setIsOpen] = React.useState(false);
-  const { t, i18n } = useTranslation("form-builder");
+  const { t } = useTranslation("form-builder");
   const { Event } = useCustomEvent();
   const dialog = useDialogRef();
   const { togglePanel } = useTreeRef();
@@ -134,11 +135,15 @@ export const RulesDialog = () => {
   }, [isOpen, item, refs]);
 
   const handletryLogicView = () => {
-    const id = getId() || "0000";
+    const id = getId();
+    if (!id) {
+      logMessage.error("Cannot open the logic editor before the form has been saved.");
+      return;
+    }
 
     // Toggle the panel open as it may be closed.
     togglePanel && togglePanel(true);
-    router.push(`/${i18n.language}/form-builder/${id}/edit/logic`);
+    router.push(`/form-builder/${id}/edit/logic`);
   };
 
   return (

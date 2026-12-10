@@ -7,6 +7,7 @@ import { SkipLink } from "@serverComponents/globals/SkipLink";
 import { AccessControlError } from "@lib/auth/errors";
 import { getTemplateWithAssignedUsers } from "@lib/templates/queries/getTemplateWithAssignedUsers";
 import { redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { SaveTemplateProvider } from "@lib/hooks/form-builder/useTemplateContext";
 import { RefStoreProvider } from "@lib/hooks/form-builder/useRefStore";
 import { FormBuilderWorkspace } from "@formBuilder/components/shared/FormBuilderWorkspace";
@@ -53,14 +54,17 @@ export default async function Layout(props: {
     ability: null,
   }));
 
-  // User is not authenticated and is trying to access a form that is not the default form (0000)
-  if (!session && id !== "0000") {
+  if (id === "0000") {
+    notFound();
+  }
+
+  if (!session) {
     redirect(`/${locale}/auth/login`);
   }
 
   const formID = id || null;
 
-  const shareUsesManageAccess = formID !== "0000";
+  const shareUsesManageAccess = true;
   const publishFormsEnabled = session
     ? await authorization.hasPublishFormsPrivilege().catch(() => false)
     : false;
@@ -68,7 +72,7 @@ export default async function Layout(props: {
     await getAppSetting("editLockRedirectIdleMs")
   );
 
-  if (session && formID && formID !== "0000") {
+  if (session && formID) {
     const templateWithUsers = await getTemplateWithAssignedUsers(formID).catch((e) => {
       if (e instanceof AccessControlError) {
         redirect(`/${locale}/admin/unauthorized`);
@@ -94,10 +98,7 @@ export default async function Layout(props: {
   try {
     // No need to fetch in test, it will always not exist
     if (formID) {
-      apiKeyId =
-        process.env.APP_ENV === "test" || formID === "0000"
-          ? undefined
-          : await checkKeyExists(formID);
+      apiKeyId = process.env.APP_ENV === "test" ? undefined : await checkKeyExists(formID);
     }
   } catch (e) {
     // no-op

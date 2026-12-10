@@ -13,7 +13,7 @@ import { useSubscibeToTemplateStore } from "@lib/store/hooks/useSubscibeToTempla
 import { useTemplateContext } from "@lib/hooks/form-builder/useTemplateContext";
 import { formatDateTime } from "@lib/utils/form-builder";
 import { SavedFailIcon, SavedCheckIcon } from "@serverComponents/icons";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { ErrorSaving } from "./ErrorSaving";
 import { FormServerErrorCodes } from "@lib/types/form-builder-types";
 import { useTemplateValidationProblems } from "@lib/store/hooks/useTemplateValidationProblems";
@@ -108,8 +108,7 @@ const ErrorSavingForm = ({
 };
 
 export const SaveButton = () => {
-  const { t, i18n } = useTranslation("form-builder");
-  const router = useRouter();
+  const { t } = useTranslation("form-builder");
   const lockChecksEnabled = process.env.NEXT_PUBLIC_APP_ENV !== "test";
   const { isPublished, id, isLockedByOther, editLock, currentDraftVersionId } = useTemplateStore(
     (s) => ({
@@ -181,25 +180,8 @@ export const SaveButton = () => {
       return;
     }
 
-    if (result.status === "saved" && pathname?.includes("/form-builder/0000/")) {
-      const formId = result.formId;
-
-      if (formId && formId !== "0000") {
-        router.replace(pathname.replace("/form-builder/0000/", `/form-builder/${formId}/`));
-      }
-    }
-
     setSaveState("idle");
-  }, [
-    lockOwnerName,
-    lockedByOther,
-    pathname,
-    router,
-    saveDraft,
-    setShowValidationErrors,
-    status,
-    t,
-  ]);
+  }, [lockOwnerName, lockedByOther, saveDraft, setShowValidationErrors, status, t]);
 
   useEffect(() => {
     isLockedByOtherRef.current = lockedByOther;
@@ -278,11 +260,11 @@ export const SaveButton = () => {
             handleSave={handleSave}
             templateIsDirty={templateIsDirty.current}
           />
-          {hasValidationErrors && (
+          {hasValidationErrors && id && (
             <span className="inline-flex items-center text-red-700">
               <SavedFailIcon aria-hidden="true" className="mx-1 inline-block fill-red-700" />
               <Link
-                href={`/${i18n.language}/form-builder/${id || "0000"}/edit#template-validation-errors`}
+                href={`/form-builder/${id}/edit#template-validation-errors`}
                 className="mr-2 underline hover:no-underline"
               >
                 {t("validationProblems.saveBlocked")}

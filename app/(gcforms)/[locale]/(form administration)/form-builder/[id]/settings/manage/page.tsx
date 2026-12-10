@@ -2,7 +2,6 @@ import { Metadata } from "next";
 import { serverTranslation } from "@i18n";
 import { Session } from "next-auth";
 import { getTemplateClosureState } from "@lib/templates/queries/getTemplateClosureState";
-import { authorization } from "@lib/privileges";
 import { AuthenticatedPage } from "@lib/pages/auth";
 import { SetClosingDate } from "./components/close/SetClosingDate";
 import { Notifications } from "./components/notifications/Notifications";
@@ -35,19 +34,8 @@ export default AuthenticatedPage(
   }) => {
     const { id } = await props.params;
 
-    let closedDetails;
-
-    const canSetClosingDate =
-      id !== "0000" ||
-      (await authorization
-        .canEditForm(id)
-        .then(() => true)
-        .catch(() => false));
-
-    if (canSetClosingDate) {
-      const closedData = await getTemplateClosureState(id);
-      closedDetails = closedData?.closedDetails;
-    }
+    const closedData = await getTemplateClosureState(id);
+    const closedDetails = closedData?.closedDetails;
 
     // Get list of users and their notification settings for this form
     const userNotificationsForForm = await getNotificationsUsersForForm(id);
@@ -62,7 +50,7 @@ export default AuthenticatedPage(
 
     return (
       <>
-        {canSetClosingDate && <SetClosingDate formId={id} closedDetails={closedDetails} />}
+        <SetClosingDate formId={id} closedDetails={closedDetails} />
         <Notifications
           formId={id}
           userIsNotifiable={userIsNotifiable}

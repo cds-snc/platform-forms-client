@@ -14,9 +14,9 @@ import { ga } from "@lib/client/clientHelpers";
 import { transformFormProperties } from "@lib/store/helpers/elements/transformFormProperties";
 import { BetaComponentsError, checkForBetaComponents } from "@lib/validation/betaCheck";
 import { useFeatureFlags } from "@lib/hooks/useFeatureFlags";
-import { setImportedTemplate } from "@lib/store/importBuffer";
 import { logMessage } from "@lib/logger";
 import { migrateTemplate } from "@lib/templates/schemaVersioning/migrateTemplate";
+import { useTemplateContext } from "@lib/hooks/form-builder/useTemplateContext";
 
 export const Start = () => {
   const {
@@ -27,9 +27,33 @@ export const Start = () => {
   const { initialize } = useTemplateStore((s) => ({
     initialize: s.initialize,
   }));
+  const importTemplate = useTemplateStore((s) => s.importTemplate);
+  const { saveDraft } = useTemplateContext();
 
   const [errors, setErrors] = useState<errorMessage[]>();
+  const [isSaving, setIsSaving] = useState(false);
   const { getFlag } = useFeatureFlags();
+
+  const saveAndNavigate = async (destination: "edit" | "preview") => {
+    setIsSaving(true);
+    setErrors(undefined);
+
+    try {
+      const result = await saveDraft();
+      if (result.status !== "saved" || !result.formId) {
+        logMessage.error(`Unable to create form before opening ${destination}: ${result.status}`);
+        setErrors([{ message: t("startErrorSave") }]);
+        return;
+      }
+
+      router.push(`/form-builder/${result.formId}/${destination}`);
+    } catch (error) {
+      logMessage.error(`Unable to create form before opening ${destination}: ${String(error)}`);
+      setErrors([{ message: t("startErrorSave") }]);
+    } finally {
+      setIsSaving(false);
+    }
+  };
 
   // Prevent prototype pollution in JSON.parse https://stackoverflow.com/a/63927372
   const cleaner = (key: string, value: string) =>
@@ -48,7 +72,7 @@ export const Start = () => {
       const fileReader = new FileReader();
 
       fileReader.readAsText(e.target.files[0], "UTF-8");
-      fileReader.onload = (e) => {
+      fileReader.onload = async (e) => {
         if (!e.target || !e.target.result || typeof e.target.result !== "string") return;
 
         const result = e.target.result;
@@ -99,14 +123,17 @@ export const Start = () => {
         try {
           checkForBetaComponents(data.elements, getFlag);
 
-          setImportedTemplate(data);
           clearTemplateStore();
+          await importTemplate(data);
 
           ga("open_form_file");
-          router.push(`/${language}/form-builder/0000/preview`);
+          await saveAndNavigate("preview");
         } catch (e) {
           if (e instanceof BetaComponentsError) {
             setErrors([{ message: t("beta.loadingError") }]);
+          } else {
+            logMessage.error(`Unable to import form into the builder: ${String(e)}`);
+            setErrors([{ message: t("startErrorSave") }]);
           }
         }
       };
@@ -151,12 +178,13 @@ export const Start = () => {
         <button
           data-testid="start-new-form"
           className={boxClass}
+          disabled={isSaving}
           onClick={async (e) => {
             e.preventDefault();
             // clear any existing form data
             clearTemplateStore();
             initialize(language);
-            router.push(`/${language}/form-builder/0000/edit`);
+            await saveAndNavigate("edit");
           }}
         >
           <DesignIcon className="mb-2 scale-125" />
@@ -179,7 +207,13 @@ export const Start = () => {
             <ExternalLinkIcon className="mb-2 scale-125" />
             <h2 className="mb-1 p-0 group-hover:underline group-focus:underline">{t("startH3")}</h2>
             <p className="text-sm">{t("startP2")}</p>
-            <input id="file-upload" type="file" onChange={handleChange} className="hidden" />
+            <input
+              id="file-upload"
+              type="file"
+              onChange={handleChange}
+              className="hidden"
+              disabled={isSaving}
+            />
           </div>
         </label>
       </div>
