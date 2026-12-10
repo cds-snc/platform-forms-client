@@ -2,11 +2,7 @@ import { ReactNode } from "react";
 import { render as vitestRender, cleanup } from "vitest-browser-react";
 import { BrowserFormBuilderProvider } from "./context/BrowserFormBuilderProvider";
 import { TemplateStoreProvider } from "@lib/store/useTemplateStore";
-
-// Import to trigger i18next initialization
-import "@root/i18n/client";
-// Import i18next instance
-import i18next from "i18next";
+import { I18nTestProvider } from "../I18nTestProvider";
 
 interface RenderWithProvidersOptions {
   locale?: string;
@@ -18,11 +14,13 @@ interface RenderWithProvidersOptions {
 /**
  * Wraps component with standard test providers
  */
-export function TestWrapper({ overrides, children }: RenderWithProvidersOptions) {
+export function TestWrapper({ locale = "en", overrides, children }: RenderWithProvidersOptions) {
   return (
-    <TemplateStoreProvider id="test-form-id">
-      <BrowserFormBuilderProvider overrides={overrides}>{children}</BrowserFormBuilderProvider>
-    </TemplateStoreProvider>
+    <I18nTestProvider locale={locale}>
+      <TemplateStoreProvider id="test-form-id">
+        <BrowserFormBuilderProvider overrides={overrides}>{children}</BrowserFormBuilderProvider>
+      </TemplateStoreProvider>
+    </I18nTestProvider>
   );
 }
 
@@ -37,9 +35,6 @@ export async function render(
   children: ReactNode,
   options?: Omit<RenderWithProvidersOptions, "children">
 ) {
-  // Wait for i18next to load translations
-  await i18next.loadNamespaces(["form-builder", "manage-form-access", "admin-users"]);
-
   const result = vitestRender(
     <TestWrapper {...options} locale={options?.locale}>
       {children}

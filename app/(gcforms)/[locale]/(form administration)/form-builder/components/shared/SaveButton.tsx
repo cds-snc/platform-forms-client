@@ -108,7 +108,7 @@ const ErrorSavingForm = ({
 };
 
 export const SaveButton = () => {
-  const { t } = useTranslation("form-builder");
+  const { t, i18n } = useTranslation("form-builder");
   const lockChecksEnabled = process.env.NEXT_PUBLIC_APP_ENV !== "test";
   const { isPublished, id, isLockedByOther, editLock, currentDraftVersionId } = useTemplateStore(
     (s) => ({
@@ -264,7 +264,7 @@ export const SaveButton = () => {
             <span className="inline-flex items-center text-red-700">
               <SavedFailIcon aria-hidden="true" className="mx-1 inline-block fill-red-700" />
               <Link
-                href={`/form-builder/${id}/edit#template-validation-errors`}
+                href={`/${i18n.language}/form-builder/${id}/edit#template-validation-errors`}
                 className="mr-2 underline hover:no-underline"
               >
                 {t("validationProblems.saveBlocked")}

@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useResponsesApp } from "../context";
 import type { FileSystemDirectoryHandle } from "native-file-system-adapter";
 import { Button } from "@clientComponents/globals";
@@ -17,6 +17,7 @@ import { LOGS_FOLDER, SOURCE_FOLDER } from "../lib/constants";
 export const SelectLocation = ({ locale, id }: { locale: string; id: string }) => {
   const { t, router, searchParams } = useResponsesApp();
   const { directoryHandle, setDirectoryHandle, logger } = useResponsesContext();
+  const focusContinueAfterDirectorySelection = useRef(false);
 
   const setDirectory = useCallback(
     async (handle: FileSystemDirectoryHandle | null) => {
@@ -34,12 +35,9 @@ export const SelectLocation = ({ locale, id }: { locale: string; id: string }) =
         return;
       }
 
+      focusContinueAfterDirectorySelection.current = true;
       setDirectoryHandle(handle);
       toast.success(<LocationSelected directoryName={handle.name} />, "wide");
-
-      // Wait a tick to ensure the button is rendered
-      await new Promise((resolve) => setTimeout(resolve, 0));
-      document.getElementById("continue-button")?.focus();
 
       const sourceDirectoryHandle = await handle.getDirectoryHandle(SOURCE_FOLDER, {
         create: true,
@@ -53,6 +51,20 @@ export const SelectLocation = ({ locale, id }: { locale: string; id: string }) =
     },
     [logger, setDirectoryHandle]
   );
+
+  useEffect(() => {
+    if (!directoryHandle || !focusContinueAfterDirectorySelection.current) {
+      return;
+    }
+
+    focusContinueAfterDirectorySelection.current = false;
+    // Let the page heading's initial focus complete before moving focus to Continue.
+    const timeout = window.setTimeout(() => {
+      document.getElementById("continue-button")?.focus();
+    }, 50);
+
+    return () => window.clearTimeout(timeout);
+  }, [directoryHandle]);
 
   const handleNext = () => {
     router.push(`/${locale}/form-builder/${id}/responses-pilot/format`);
@@ -77,7 +89,7 @@ export const SelectLocation = ({ locale, id }: { locale: string; id: string }) =
       <FocusHeader headingTag="h2" dataTestId="location-page-title">
         {t("locationPage.title")}
       </FocusHeader>
-      <p className="mb-4 mt-2 font-bold">{t("locationPage.subheading")}</p>
+      <p className="mt-2 mb-4 font-bold">{t("locationPage.subheading")}</p>
       <p className="mb-6 text-sm text-slate-700">{t("locationPage.detail")}</p>
 
       {!directoryHandle && (
