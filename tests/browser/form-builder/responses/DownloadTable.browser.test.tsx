@@ -59,7 +59,7 @@ const makeResponse = (name: string, status: VaultStatus, age: number): VaultSubm
   name,
   status,
   createdAt: Date.now() - age * 86400000,
-  version: "1",
+  version: 1,
 });
 
 const defaultProps = {

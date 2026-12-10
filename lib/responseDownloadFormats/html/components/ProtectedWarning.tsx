@@ -1,15 +1,15 @@
 import React from "react";
 import { SecurityAttribute } from "@lib/types";
-import { TFunction } from "i18next";
+import { useTranslation } from "@i18n/client";
 
 interface ProtectedWarningProps {
   securityAttribute: SecurityAttribute;
   lang: string;
-  t: TFunction<string | string[], undefined>;
 }
 
 export const ProtectedWarning = (props: ProtectedWarningProps) => {
-  const { lang, t } = props;
+  const { lang } = props;
+  const { t } = useTranslation("my-forms");
 
   const renderSecurityAttribute = () => {
     switch (props.securityAttribute) {

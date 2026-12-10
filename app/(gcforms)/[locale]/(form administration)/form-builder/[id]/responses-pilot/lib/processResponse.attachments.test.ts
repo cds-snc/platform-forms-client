@@ -3,7 +3,6 @@ import InMemoryDirectoryHandle from "./__tests__/fsMock";
 import {
   prepareTestEnvFromFixtures,
   defaultIncrementProcessedSubmissionsCount,
-  defaultT,
   testLogger,
 } from "./__tests__/testHelpers";
 
@@ -73,7 +72,6 @@ describe("processResponse - attachment handling", () => {
         selectedFormat: "html",
         formId: formId,
         formTemplate,
-        t: defaultT,
         logger,
       });
 
@@ -117,7 +115,6 @@ describe("processResponse - attachment handling", () => {
         selectedFormat: "html",
         formId: formId,
         formTemplate,
-        t: defaultT,
         logger,
       });
 
@@ -208,7 +205,6 @@ describe("processResponse - attachment handling", () => {
         selectedFormat: "html",
         formId: formId,
         formTemplate,
-        t: defaultT,
         logger,
       });
 
@@ -256,7 +252,6 @@ describe("processResponse - attachment handling", () => {
         selectedFormat: "html",
         formId: formId,
         formTemplate,
-        t: defaultT,
         logger,
       });
 
@@ -324,7 +319,6 @@ describe("processResponse - attachment handling", () => {
         selectedFormat: "html",
         formId: formId,
         formTemplate,
-        t: defaultT,
         logger,
       });
 
@@ -404,7 +398,6 @@ describe("processResponse - attachment handling", () => {
         selectedFormat: "html",
         formId: formId,
         formTemplate,
-        t: defaultT,
         logger,
       });
 
@@ -451,7 +444,6 @@ describe("processResponse - attachment handling", () => {
         selectedFormat: "html",
         formId: formId,
         formTemplate,
-        t: defaultT,
         logger,
       });
 
@@ -517,7 +509,6 @@ describe("processResponse - attachment handling", () => {
         selectedFormat: "html",
         formId: formId,
         formTemplate,
-        t: defaultT,
         logger,
       });
 
@@ -564,7 +555,6 @@ describe("processResponse - attachment handling", () => {
         selectedFormat: "html",
         formId: formId,
         formTemplate,
-        t: defaultT,
         logger,
       });
 

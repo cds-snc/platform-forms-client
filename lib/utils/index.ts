@@ -11,6 +11,20 @@ export function chunkArray<T>(arr: T[], size: number): T[][] {
   );
 }
 
+export function* chunkMap<K, V>(map: Map<K, V>, chunkSize: number): Generator<[K, V][]> {
+  let chunk: [K, V][] = [];
+  for (const entry of map) {
+    chunk.push(entry);
+    if (chunk.length === chunkSize) {
+      yield chunk;
+      chunk = [];
+    }
+  }
+  if (chunk.length > 0) {
+    yield chunk;
+  }
+}
+
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }

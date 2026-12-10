@@ -1,10 +1,8 @@
-
 import { describe, it, expect, beforeEach } from "vitest";
 import InMemoryDirectoryHandle from "./__tests__/fsMock";
 import {
   prepareTestEnvFromFixtures,
   defaultIncrementProcessedSubmissionsCount,
-  defaultT,
   type SubmissionFixture,
   type PreparedTestEnv,
 } from "./__tests__/testHelpers";
@@ -24,7 +22,10 @@ describe("processResponse", () => {
   let dir: InMemoryDirectoryHandle;
   beforeEach(() => {
     // Re-create prepared environment using explicit fixtures
-    preparedEnv = prepareTestEnvFromFixtures(submissionFixture as unknown as SubmissionFixture, templateFixture as unknown);
+    preparedEnv = prepareTestEnvFromFixtures(
+      submissionFixture as unknown as SubmissionFixture,
+      templateFixture as unknown
+    );
     dir = preparedEnv.dir;
   });
 
@@ -51,7 +52,6 @@ describe("processResponse", () => {
     })) as unknown as FileSystemFileHandle;
 
     const incrementProcessedSubmissionsCount = defaultIncrementProcessedSubmissionsCount;
-    const t = defaultT;
 
     await processResponse({
       incrementProcessedSubmissionsCount,
@@ -65,7 +65,6 @@ describe("processResponse", () => {
       selectedFormat: "csv",
       formId: formId,
       formTemplate,
-      t,
       logger,
     });
 
@@ -116,7 +115,6 @@ describe("processResponse with null values", () => {
     })) as unknown as FileSystemFileHandle;
 
     const incrementProcessedSubmissionsCount = defaultIncrementProcessedSubmissionsCount;
-    const t = defaultT;
 
     await processResponse({
       incrementProcessedSubmissionsCount,
@@ -130,7 +128,6 @@ describe("processResponse with null values", () => {
       selectedFormat: "csv",
       formId: formId,
       formTemplate,
-      t,
       logger,
     });
 

@@ -2,11 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { FileSystemDirectoryHandle } from "native-file-system-adapter";
 import type { FormProperties } from "@root/lib/types";
 import type { GCFormsApiClient } from "./apiClient";
-import {
-  defaultT,
-  prepareTestEnvFromFixtures,
-  type PreparedTestEnv,
-} from "./__tests__/testHelpers";
+import { prepareTestEnvFromFixtures, type PreparedTestEnv } from "./__tests__/testHelpers";
 import submissionFixture from "./__tests__/fixtures/response-get-support.json";
 import templateFixture from "./__tests__/fixtures/template-get-support-cmeaj61dl0001xf01aja6mnpf.json";
 import { RAW_RESPONSE_FOLDER, SOURCE_FOLDER } from "./constants";
@@ -44,7 +40,6 @@ describe("processResponse failure diagnostics without attachments", () => {
       selectedFormat: "csv",
       formId: "test-form",
       formTemplate,
-      t: defaultT,
       logger: env.logger,
     };
     return { processResponse, options, increment, log };
