@@ -135,7 +135,7 @@ it("deduplicates and focuses returned save errors, then clears them when the leg
   await expect
     .element(page.getByText("Adjust these form elements:", { exact: true }))
     .toBeVisible();
-  await expect.element(page.getByRole("link", { name: "Not saved" })).toBeVisible();
+  await expect.element(page.getByRole("link", { name: "Saving failed" })).toBeVisible();
   await page.getByText("Show", { exact: true }).click();
   expect(summary.element().querySelectorAll("li")).toHaveLength(1);
   await expect.element(page.getByRole("button", { name: "Nested question" })).toBeVisible();
@@ -144,7 +144,7 @@ it("deduplicates and focuses returned save errors, then clears them when the leg
 
   await page.getByRole("button", { name: "Fix nested duplicate" }).click();
   await expect.element(summary).not.toBeInTheDocument();
-  await expect.element(page.getByRole("link", { name: "Not saved" })).not.toBeInTheDocument();
+  await expect.element(page.getByRole("link", { name: "Saving failed" })).not.toBeInTheDocument();
 });
 
 it("lists a form-level save error without an element link", async () => {
@@ -160,6 +160,10 @@ it("lists a form-level save error without an element link", async () => {
   await page.getByRole("button", { name: "Save draft" }).click();
   await expect.element(page.getByRole("alert")).toHaveFocus();
   await page.getByText("Show", { exact: true }).click();
-  expect(page.getByRole("alert").element().querySelectorAll("li")).toHaveLength(1);
-  await expect.element(page.getByRole("alert").getByRole("link")).not.toBeInTheDocument();
+  const alert = page.getByRole("alert");
+  expect(alert.element().querySelectorAll("li")).toHaveLength(1);
+  expect(alert.element().querySelectorAll("a")).toHaveLength(1);
+  await expect
+    .element(alert.getByRole("link", { name: "Contact support" }))
+    .toHaveAttribute("href", "/en/support");
 });
