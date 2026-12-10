@@ -21,6 +21,8 @@ const mock = vi.hoisted(() => ({
   findParentGroup: vi.fn(() => ({ index: "page-2" })),
   focus: vi.fn(),
   scrollIntoView: vi.fn(),
+  createDiagnostics: vi.fn(() => ({ diagnosticsVersion: 1 })),
+  downloadDiagnostics: vi.fn(),
 }));
 
 vi.mock("@lib/hooks/form-builder/useTemplateContext", () => ({
@@ -76,7 +78,9 @@ vi.mock("@lib/store/useTemplateStore", () => ({
   useTemplateStore: (select: (state: Record<string, unknown>) => unknown) =>
     select({
       id: "form-1",
+      getId: () => "form-1",
       form: {
+        schemaVersion: 2,
         elements: [
           {
             id: 1,
@@ -102,6 +106,11 @@ vi.mock("@lib/store/useTemplateStore", () => ({
     }),
 }));
 
+vi.mock("@lib/utils/form-builder/templateValidationDiagnostics", () => ({
+  createTemplateValidationDiagnostics: mock.createDiagnostics,
+  downloadTemplateValidationDiagnostics: mock.downloadDiagnostics,
+}));
+
 vi.mock("@i18n/client", () => ({
   useTranslation: () => ({
     i18n: { language: mock.language },
@@ -114,6 +123,7 @@ vi.mock("@i18n/client", () => ({
       if (key === "validationProblems.notice") return "Adjust these form elements:";
       if (key === "validationProblems.show") return "Show";
       if (key === "validationProblems.hide") return "Hide";
+      if (key === "validationProblems.downloadDiagnostics") return "Download a support snapshot";
       if (key === "english") return mock.language === "fr" ? "anglais" : "English";
       if (key === "french") return mock.language === "fr" ? "français" : "French";
       return key;
@@ -169,6 +179,32 @@ describe("MigrationProblemsNotice", () => {
     mock.count = 0;
     view.rerender(<MigrationProblemsNotice />);
     expect(screen.queryByText("Show")).toBeNull();
+  });
+
+  it("downloads a support snapshot after the validation details", () => {
+    mock.validationCount = 1;
+    render(<TemplateValidationErrors />);
+
+    const details = screen.getByText("Show").closest("details")!;
+    const button = screen.getByRole("button", { name: "Download a support snapshot" });
+    expect(details.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.click(button);
+
+    expect(mock.createDiagnostics).toHaveBeenCalledWith({
+      formId: "form-1",
+      template: expect.objectContaining({
+        schemaVersion: 2,
+        elements: expect.any(Array),
+      }),
+      problems: [
+        {
+          path: "elements[0].properties.choices",
+          name: "uniqueItems",
+          message: "Duplicate choices",
+        },
+      ],
+    });
+    expect(mock.downloadDiagnostics).toHaveBeenCalledWith({ diagnosticsVersion: 1 });
   });
 
   it("shows the problem list inline and updates the label when toggled", async () => {
