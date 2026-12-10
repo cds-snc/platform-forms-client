@@ -28,6 +28,8 @@ export const AddNoteDialog = () => {
   const handleOpenDialog = (detail: AddNoteDialogEventDetails) => {
     if (detail) {
       setUserId(detail.userId);
+      // the dialog stays mounted between accounts; start each note empty
+      setNote(null);
       setIsOpen(true);
     }
   };
