@@ -5,8 +5,7 @@ import { FeatureFlags, Flags } from "@lib/cache/types";
 import { FeatureFlagsContext } from "@lib/hooks/useFeatureFlags";
 
 export async function AppProviders({ children }: { children: React.ReactNode }) {
-  const session = await auth();
-  const featureFlags = await checkAll();
+  const [session, featureFlags] = await Promise.all([auth(), checkAll()]);
   const userFeatureFlags = session?.user?.featureFlags ?? [];
   const mergedFeatureFlags = userFeatureFlags.reduce<Flags>(
     (flags, flag) => {
