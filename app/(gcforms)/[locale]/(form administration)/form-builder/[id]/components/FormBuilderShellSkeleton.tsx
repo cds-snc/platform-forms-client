@@ -1,4 +1,4 @@
-import { Footer } from "@serverComponents/globals/Footer";
+import { CachedFooter } from "@serverComponents/globals/CachedFooter";
 import Link from "next/link";
 import { SiteLogo } from "@serverComponents/icons";
 import { SkipLink } from "@serverComponents/globals/SkipLink";
@@ -61,7 +61,7 @@ export const FormBuilderShellSkeleton = ({
           </main>
         </div>
       </div>
-      <Footer displayFormBuilderFooter className="mt-0 lg:mt-0" />
+      <CachedFooter language={locale} displayFormBuilderFooter className="mt-0 lg:mt-0" />
     </div>
   </div>
 );
