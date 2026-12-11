@@ -25,12 +25,12 @@ export const declineInvitation = async (invitationId: string) => {
   }
   const ability = await getAbility();
 
-  const user = await getUser(ability.user.id).catch(() => {
+  const user = await getUser(invitation.email).catch(() => {
     throw new UserNotFoundError();
   });
 
   // Ensures the logged in user is the user that was invited
-  if (ability.user.id !== invitation.id) {
+  if (ability.user.id !== user.id) {
     throw new AccessControlError(
       ability.user.id,
       "You do not have permission to decline this invitation"
