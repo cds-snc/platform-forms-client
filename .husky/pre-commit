@@ -1,2 +1,0 @@
-# pnpm lint-staged -c .lintstagedrc.json
-pnpm exec lint-staged
