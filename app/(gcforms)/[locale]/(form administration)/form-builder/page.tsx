@@ -11,6 +11,7 @@ import { CachedFooter } from "@serverComponents/globals/CachedFooter";
 import { SiteLogo } from "@serverComponents/icons";
 import { TemplateStoreProvider } from "@lib/store/useTemplateStore";
 import { authorization } from "@root/lib/privileges";
+import { io } from "next/cache";
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
 // Remove this opt-out after verifying the segment passes validation without it.
@@ -33,6 +34,7 @@ export async function generateMetadata(props: {
 }
 
 const HeaderWithAccountMenu = async () => {
+  await io();
   const publishFormsEnabled = await authorization.hasPublishFormsPrivilege().catch(() => false);
 
   return (
