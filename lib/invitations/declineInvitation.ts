@@ -30,7 +30,7 @@ export const declineInvitation = async (invitationId: string) => {
   });
 
   // Ensures the logged in user is the user that was invited
-  if (ability.user.id !== user.id) {
+  if (ability.user.id !== invitation.id) {
     throw new AccessControlError(
       ability.user.id,
       "You do not have permission to decline this invitation"
