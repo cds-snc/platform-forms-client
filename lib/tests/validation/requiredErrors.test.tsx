@@ -1,6 +1,7 @@
 /**
  * @vitest-environment jsdom
  */
+import { ValidationErrorCode } from "@gcforms/core";
 import { createInstance } from "i18next";
 import { FormElement, FormElementTypes } from "@gcforms/types";
 import { validateOnSubmit, type ValidationError, type ValidationErrors } from "@gcforms/core";
@@ -24,11 +25,11 @@ beforeAll(async () => {
 
 describe.each(["en", "fr"] as const)("required errors (%s)", (language) => {
   test.each([
-    ["pattern-mismatch", "regex"],
-    ["invalid-email", "email"],
-    ["invalid-phone", "phone"],
-    ["invalid-date", "date-invalid"],
-    ["invalid-file-type", "file-type-invalid"],
+    [ValidationErrorCode.PatternMismatch, "regex"],
+    [ValidationErrorCode.InvalidEmail, "email"],
+    [ValidationErrorCode.InvalidPhone, "phone"],
+    [ValidationErrorCode.InvalidDate, "date-invalid"],
+    [ValidationErrorCode.InvalidFileType, "file-type-invalid"],
   ] as const)(
     "formats %s identically for inline and summary without entry numbers",
     async (code, errorKey) => {
@@ -87,7 +88,7 @@ describe.each(["en", "fr"] as const)("required errors (%s)", (language) => {
       };
       const t = (key: string, options?: Record<string, unknown>) => i18n.t(key, options);
       const required: ValidationError = {
-        code: type === FormElementTypes.attestation ? "all-checkboxes-required" : "required",
+        code: type === FormElementTypes.attestation ? ValidationErrorCode.AllCheckboxesRequired : ValidationErrorCode.Required,
       };
       const errors = { 1: required, 2: [{ 0: required }, { 0: required }] };
       const formatted = formatErrors(errors, [element, parent], language, t);
@@ -121,7 +122,7 @@ describe.each(["en", "fr"] as const)("required errors (%s)", (language) => {
     };
     const t = (key: string, options?: Record<string, unknown>) => i18n.t(key, options);
     const invalid = t("input-validation.email");
-    expect(formatErrors({ 1: { code: "invalid-email" } }, [element], language, t)).toEqual({
+    expect(formatErrors({ 1: { code: ValidationErrorCode.InvalidEmail } }, [element], language, t)).toEqual({
       1: `${invalid.replace(/\.$/, "")}: ${language === "en" ? "Address" : "Adresse"}`,
     });
     const formatted = formatErrors(
@@ -129,7 +130,7 @@ describe.each(["en", "fr"] as const)("required errors (%s)", (language) => {
         1: {
           fields: {
             streetAddress: null,
-            city: { code: "required" },
+            city: { code: ValidationErrorCode.Required },
             province: null,
             postalCode: null,
           },
@@ -171,9 +172,9 @@ describe.each(["en", "fr"] as const)("required errors (%s)", (language) => {
           0: {
             fields: {
               streetAddress: null,
-              city: { code: "required" },
+              city: { code: ValidationErrorCode.Required },
               province: null,
-              postalCode: { code: "pattern-mismatch" },
+              postalCode: { code: ValidationErrorCode.PatternMismatch },
             },
           },
         },
@@ -206,11 +207,11 @@ describe.each(["en", "fr"] as const)("required errors (%s)", (language) => {
   });
 
   test.each([
-    [{ code: "min-value", min: -2.5 }, "input-validation.too-small", { min: "-2.5" }],
-    [{ code: "max-value", max: 10 }, "input-validation.too-large", { max: "10" }],
-    [{ code: "max-length", count: 1 }, "formElements.characterCount.exceeded", { count: 1 }],
-    [{ code: "max-length", count: 3 }, "formElements.characterCount.exceeded", { count: 3 }],
-    [{ code: "file-too-large", maxSizeInMb: 10 }, "input-validation.file-size-too-large", {}],
+    [{ code: ValidationErrorCode.MinValue, min: -2.5 }, "input-validation.too-small", { min: "-2.5" }],
+    [{ code: ValidationErrorCode.MaxValue, max: 10 }, "input-validation.too-large", { max: "10" }],
+    [{ code: ValidationErrorCode.MaxLength, count: 1 }, "formElements.characterCount.exceeded", { count: 1 }],
+    [{ code: ValidationErrorCode.MaxLength, count: 3 }, "formElements.characterCount.exceeded", { count: 3 }],
+    [{ code: ValidationErrorCode.FileTooLarge, maxSizeInMb: 10 }, "input-validation.file-size-too-large", {}],
   ] satisfies Array<[ValidationError, string, Record<string, unknown>]>)(
     "interpolates %j at the presentation boundary",
     (error, key, params) => {
@@ -239,7 +240,7 @@ describe.each(["en", "fr"] as const)("required errors (%s)", (language) => {
       { count: 2, lng: language }
     )}`;
     expect(
-      formatErrors({ 1: { code: "input-too-long", count: 2 } }, [element], language, t)
+      formatErrors({ 1: { code: ValidationErrorCode.InputTooLong, count: 2 } }, [element], language, t)
     ).toEqual({
       1: `${message.replace(/\.$/, "")}: ${language === "en" ? "Question" : "Question FR"}`,
     });

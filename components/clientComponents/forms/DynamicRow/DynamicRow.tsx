@@ -2,13 +2,32 @@
 "use client";
 import React, { useState, useEffect, createRef, useRef } from "react";
 import { cn } from "@lib/utils";
-import { useField } from "formik";
+import { FieldArray, useField, getIn, setIn, type FieldArrayRenderProps } from "formik";
 import { GenerateElement } from "@lib/formBuilder";
 import { FormElement, FormElementTypes, Language } from "@gcforms/types";
 import { Description } from "@clientComponents/forms";
 import { Button } from "@clientComponents/globals";
 import { useTranslation } from "@i18n/client";
 import { announce } from "@gcforms/announce";
+import { isFieldResponseValid } from "@gcforms/core";
+import { formatElementError } from "@lib/validation/formatErrors";
+
+// Only update messages that match our validator's output and leave other errors unchanged
+const refreshKnownErrors = (existing: unknown, previous: unknown, next: unknown): unknown => {
+  if (previous === undefined || next === undefined) return existing;
+  if (typeof existing === "string") {
+    return existing === previous ? next : existing;
+  }
+  if (existing && typeof existing === "object") {
+    return Object.fromEntries(
+      Object.entries(existing).map(([key, value]) => [
+        key,
+        refreshKnownErrors(value, getIn(previous, key), getIn(next, key)),
+      ])
+    );
+  }
+  return existing;
+};
 
 interface DynamicGroupProps {
   name: string;
@@ -35,14 +54,25 @@ interface DynamicRowProps {
 const DynamicRow = (props: DynamicRowProps) => {
   const { name, elements, lang } = props;
   const rowGroup = elements.map((subItem, subIndex) => {
-    subItem.subId = `${name}.${subIndex}`;
-    return <GenerateElement key={subItem.subId} element={subItem} language={lang} />;
+    // Each row needs its own field path without changing the shared definition.
+    const element = { ...subItem, subId: `${name}.${subIndex}` };
+    return <GenerateElement key={subIndex} element={element} language={lang} />;
   });
 
   return <div>{rowGroup}</div>;
 };
 
 export const DynamicGroup = (props: DynamicGroupProps): React.ReactElement => {
+  return (
+    <FieldArray name={props.name} validateOnChange={false}>
+      {(arrayHelpers) => <DynamicGroupFields {...props} arrayHelpers={arrayHelpers} />}
+    </FieldArray>
+  );
+};
+
+const DynamicGroupFields = (
+  props: DynamicGroupProps & { arrayHelpers: FieldArrayRenderProps }
+): React.ReactElement => {
   const {
     className,
     title,
@@ -54,8 +84,9 @@ export const DynamicGroup = (props: DynamicGroupProps): React.ReactElement => {
     addButtonText,
     removeButtonText,
     maxNumberOfRows,
+    arrayHelpers,
   } = props;
-  const [field, , helpers] = useField(props);
+  const [field] = useField(props.name);
 
   // Helper function to create initial values for a new row
   const createInitialRowValue = () => {
@@ -74,16 +105,29 @@ export const DynamicGroup = (props: DynamicGroupProps): React.ReactElement => {
   const fieldValue =
     Array.isArray(field.value) && field.value.length > 0 ? field.value : [createInitialRowValue()]; // Initialize with proper field defaults
 
-  const [rows, setRows] = useState(() => Array(fieldValue.length).fill(rowElements));
+  // Keep row IDs the same after a deletion so React doesn't swap inputs between rows
+  // and trigger validation as though someone edited them
+  const [rows, setRows] = useState(() => Array.from({ length: fieldValue.length }, (_, i) => i));
+  const nextRowId = useRef(fieldValue.length);
+  const initialized = useRef(false);
   const rowRefs = useRef<Array<React.RefObject<HTMLFieldSetElement | null>>>(
-    Array(fieldValue.length).fill(createRef<HTMLFieldSetElement>())
+    Array.from({ length: fieldValue.length }, () => createRef<HTMLFieldSetElement>())
   );
   const focusedRow = useRef<number | null>(null);
 
   // Compute this value directly instead of using state
   const hasReachedMaxNumberOfRows = maxNumberOfRows ? rows.length >= maxNumberOfRows : false;
 
-  const { t } = useTranslation();
+  const { t } = useTranslation("common", { lng: lang });
+
+  useEffect(() => {
+    if (!initialized.current) {
+      initialized.current = true;
+      if (!Array.isArray(field.value) || field.value.length === 0) {
+        arrayHelpers.push(createInitialRowValue());
+      }
+    }
+  });
 
   useEffect(() => {
     if (focusedRow.current !== null) {
@@ -102,11 +146,9 @@ export const DynamicGroup = (props: DynamicGroupProps): React.ReactElement => {
   const addRow = () => {
     if (hasReachedMaxNumberOfRows) return;
     // Set the newly added row's initial value with proper defaults for all fields
-    const newValue = [...fieldValue];
-    newValue.push(createInitialRowValue()); // Push an object with proper field defaults
-    helpers.setValue(newValue);
+    arrayHelpers.push(createInitialRowValue());
     // Add the new row to the rows state
-    setRows([...rows, rowElements]);
+    setRows([...rows, nextRowId.current++]);
     // Add a new ref to the rowRefs state
     rowRefs.current.push(createRef<HTMLFieldSetElement>());
     // Do not subtract one because the rows state has not yet updated its length when this is called
@@ -117,9 +159,31 @@ export const DynamicGroup = (props: DynamicGroupProps): React.ReactElement => {
 
   const deleteRow = (index: number) => {
     // Remove the value from the formik state
-    const newValues = [...fieldValue];
-    newValues.splice(index, 1);
-    helpers.setValue(newValues);
+    arrayHelpers.remove(index);
+
+    // This runs after remove, using the shifted values and errors before React renders.
+    arrayHelpers.form.setFormikState((state) => {
+      let errors = state.errors;
+      const values = getIn(state.values, field.name);
+      for (let rowIndex = index; rowIndex < values.length; rowIndex++) {
+        rowElements.forEach((element, subIndex) => {
+          const path = `${field.name}.${rowIndex}.${subIndex}`;
+
+          const existing = getIn(errors, path);
+          if (!existing || !element.properties.validation) return;
+
+          const result = isFieldResponseValid(values[rowIndex][subIndex], element);
+          if (!result) return;
+
+          // The row moved up one position: compare against its old entry number, then use the new one.
+          const previous = formatElementError(result, element, lang, t, rowIndex + 2);
+          const next = formatElementError(result, element, lang, t, rowIndex + 1);
+          errors = setIn(errors, path, refreshKnownErrors(existing, previous, next));
+        });
+      }
+      return { ...state, errors };
+    });
+
     // Remove the row from the rows state
     setRows((prevState) => {
       const newState = [...prevState];
@@ -147,50 +211,47 @@ export const DynamicGroup = (props: DynamicGroupProps): React.ReactElement => {
     <div id={field.name} data-testid={`formGroup-${field.name}`} className={classes} tabIndex={0}>
       {title && <div className="gcds-label">{title}</div>}
       {description && <Description id={`${field.name}-desc`}>{description}</Description>}
-      {rows.map((row, index) => {
-        return (
-          <fieldset
-            key={`${field.name}.${index}`}
-            id={`${field.name}.${index}`}
-            className="gc-item-row"
-            data-testid={`dynamic-row-${index + 1}`}
-            ref={rowRefs.current[index]}
-          >
-            <legend tabIndex={-1}>
-              {rowLabel ? rowLabel : "Item"}
-              {((maxNumberOfRows && maxNumberOfRows != 1) || !maxNumberOfRows) &&
-                ` - ${index + 1} `}
-            </legend>
-            <DynamicRow
-              key={`${field.name}.${index}`}
-              elements={row}
-              name={`${field.name}.${index}`}
-              lang={lang}
-            />
-            <div className="mb-4">
-              {!hasReachedMaxNumberOfRows && index === rows.length - 1 && (
-                <Button
-                  theme="secondary"
-                  className="mr-4"
-                  onClick={addRow}
-                  dataTestId={`add-row-button-${field.name}`}
-                >
-                  {`${addButtonLabel}`}
-                </Button>
-              )}
-              {rows.length > 1 && (
-                <Button
-                  theme="destructive"
-                  onClick={() => deleteRow(index)}
-                  dataTestId={`delete-row-button-${field.name}.${index}`}
-                >
-                  {`${deleteButtonLabel} ${index + 1}`}
-                </Button>
-              )}
-            </div>
-          </fieldset>
-        );
-      })}
+      {Array.isArray(field.value) &&
+        field.value.length > 0 &&
+        rows.map((row, index) => {
+          return (
+            <fieldset
+              key={row}
+              id={`${field.name}.${index}`}
+              className="gc-item-row"
+              data-testid={`dynamic-row-${index + 1}`}
+              ref={rowRefs.current[index]}
+            >
+              <legend tabIndex={-1}>
+                {rowLabel ? rowLabel : "Item"}
+                {((maxNumberOfRows && maxNumberOfRows != 1) || !maxNumberOfRows) &&
+                  ` - ${index + 1} `}
+              </legend>
+              <DynamicRow elements={rowElements} name={`${field.name}.${index}`} lang={lang} />
+              <div className="mb-4">
+                {!hasReachedMaxNumberOfRows && index === rows.length - 1 && (
+                  <Button
+                    theme="secondary"
+                    className="mr-4"
+                    onClick={addRow}
+                    dataTestId={`add-row-button-${field.name}`}
+                  >
+                    {`${addButtonLabel}`}
+                  </Button>
+                )}
+                {rows.length > 1 && (
+                  <Button
+                    theme="destructive"
+                    onClick={() => deleteRow(index)}
+                    dataTestId={`delete-row-button-${field.name}.${index}`}
+                  >
+                    {`${deleteButtonLabel} ${index + 1}`}
+                  </Button>
+                )}
+              </div>
+            </fieldset>
+          );
+        })}
     </div>
   );
 };

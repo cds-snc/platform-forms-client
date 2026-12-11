@@ -1,6 +1,7 @@
 /**
  * @vitest-environment jsdom
  */
+import { ValidationErrorCode } from "@gcforms/core";
 import { createInstance } from "i18next";
 import { FormElement, FormElementTypes } from "@gcforms/types";
 import { isFieldResponseValid } from "../../../packages/core/src/validation/validation";
@@ -43,7 +44,7 @@ describe.each(["en", "fr"] as const)("character-limit errors (%s)", (language) =
         const expected = i18n.t("formElements.characterCount.exceeded", {
           count: value.length - 2,
         });
-        expect(error).toEqual({ code: "max-length", count: value.length - 2 });
+        expect(error).toEqual({ code: ValidationErrorCode.MaxLength, count: value.length - 2 });
         if (error === null) throw new Error("Expected a text validation error");
 
         const parent: FormElement = {

@@ -56,7 +56,11 @@ import { getTemplateClosureState } from "@lib/templates/queries/getTemplateClosu
 import { verifyHCaptchaToken } from "@gcforms/hcaptcha/server";
 import { getAppSettingAsBoolean } from "@lib/appSettings";
 import { dateHasPast } from "@lib/utils";
-import { validateVisibleElements, valuesMatchErrorContainsElementType } from "@gcforms/core";
+import {
+  ValidationErrorCode,
+  validateVisibleElements,
+  valuesMatchErrorContainsElementType,
+} from "@gcforms/core";
 import {
   getFormNotificationInterval,
   prepareFormSubmissionEmail,
@@ -188,7 +192,7 @@ describe("submitForm", () => {
 
   it("keeps non-file structured validation errors in passive mode", async () => {
     (validateVisibleElements as Mock).mockReturnValue({
-      errors: { 1: { code: "required" } },
+      errors: { 1: { code: ValidationErrorCode.Required } },
       valueMatchErrors: {},
     });
 
@@ -198,6 +202,88 @@ describe("submitForm", () => {
       fileURLMap: {},
     });
     expect(processFormData).toHaveBeenCalled();
+  });
+
+  it.each([
+    ["not json", true],
+    ['{"YYYY":2025,"MM":2,"DD":31}', false],
+    ['{"YYYY":2025}', false],
+  ])("only rejects malformed dates, not ordinary invalid answers: %s", async (value, malformed) => {
+    const actualCore = await vi.importActual<typeof import("@gcforms/core")>("@gcforms/core");
+    (validateVisibleElements as Mock).mockImplementation(actualCore.validateVisibleElements);
+    (getPublicTemplateByID as Mock).mockResolvedValue({
+      ...mockTemplate,
+      form: {
+        ...mockTemplate.form,
+        elements: [
+          {
+            id: 1,
+            type: FormElementTypes.formattedDate,
+            properties: { titleEn: "Date", titleFr: "Date", validation: { required: false } },
+          },
+        ],
+      },
+    });
+
+    const result = await submitForm({ 1: value }, mockLanguage, mockFormId, false);
+    if (malformed) {
+      expect(result).toEqual({
+        id: mockFormId,
+        error: {
+          name: "MissingFormDataError",
+          message: "Form data validation failed due to malformed responses",
+        },
+      });
+      expect(normalizeFormResponses).not.toHaveBeenCalled();
+      expect(processFormData).not.toHaveBeenCalled();
+    } else {
+      expect(result).toEqual({
+        id: mockFormId,
+        submissionId: "test-submission-id",
+        fileURLMap: {},
+      });
+      expect(processFormData).toHaveBeenCalled();
+    }
+  });
+
+  it("rejects malformed rule-less nested answers before normalization", async () => {
+    const actualCore = await vi.importActual<typeof import("@gcforms/core")>("@gcforms/core");
+    (validateVisibleElements as Mock).mockImplementation(actualCore.validateVisibleElements);
+    (getPublicTemplateByID as Mock).mockResolvedValue({
+      ...mockTemplate,
+      form: {
+        ...mockTemplate.form,
+        elements: [
+          {
+            id: 1,
+            type: FormElementTypes.dynamicRow,
+            properties: {
+              titleEn: "Rows",
+              titleFr: "Rows",
+              subElements: [
+                {
+                  id: 2,
+                  type: FormElementTypes.addressComplete,
+                  properties: { titleEn: "Address", titleFr: "Address" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    });
+
+    await expect(
+      submitForm({ 1: [{ 0: '{"city":42}' }] }, mockLanguage, mockFormId, false)
+    ).resolves.toEqual({
+      id: mockFormId,
+      error: {
+        name: "MissingFormDataError",
+        message: "Form data validation failed due to malformed responses",
+      },
+    });
+    expect(normalizeFormResponses).not.toHaveBeenCalled();
+    expect(processFormData).not.toHaveBeenCalled();
   });
 
   it("should send a first submission notification when form is eligible and no prior marker exists", async () => {

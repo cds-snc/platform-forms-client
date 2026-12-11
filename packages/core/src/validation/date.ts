@@ -25,7 +25,8 @@ export const isValidDateObject = (obj: unknown): obj is DateObject => {
  * @param dateObject
  * @returns boolean
  */
-export const isValidDate = (dateObject: DateObject): boolean => {
+export const isValidDate = (dateObject: unknown): boolean => {
+  // Parsed answers might not be date objects, so check the shape first
   if (!isValidDateObject(dateObject)) {
     return false;
   }

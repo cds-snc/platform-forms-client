@@ -1,6 +1,8 @@
 "use client";
-import React, { type JSX } from "react";
-import { useField } from "formik";
+import { ValidationErrorCode } from "@gcforms/core";
+import React, { type JSX, useEffect, useRef } from "react";
+import { useField, useFormikContext } from "formik";
+import type { TextInputProps } from "../TextInput/TextInput";
 import { ErrorMessage } from "@clientComponents/forms";
 import { InputFieldProps } from "@lib/types";
 import { cn } from "@lib/utils";
@@ -9,6 +11,8 @@ import { useWordCount } from "@lib/hooks/useWordCount";
 import { getErrorMessageId } from "@lib/a11yHelpers";
 
 export interface TextAreaProps extends InputFieldProps {
+  validate?: TextInputProps["validate"];
+  getValidationResult?: TextInputProps["getValidationResult"];
   questionLabel?: string;
   children?: React.ReactNode;
   maxWords?: number;
@@ -28,28 +32,39 @@ export const TextArea = (
     maxLength,
     maxWords,
     lang,
-    questionLabel,
   } = props;
 
   const [field, meta, helpers] = useField(props);
+  const { validateField } = useFormikContext();
+  const previousValue = useRef(field.value);
+
+  useEffect(() => {
+    const changed = previousValue.current !== field.value;
+    previousValue.current = field.value;
+    // Wait until Formik has the new value so we don't validate the previous one
+    if (changed && meta.error && props.validate) {
+      // No need to await validation, Formik updates the error when it finishes
+      void validateField(props.name);
+    }
+  }, [field.value, meta.error, props.validate, props.name, validateField]);
+
+  const result =
+    meta.error && (maxLength || maxWords) ? props.getValidationResult?.(field.value) : null;
+  const code = result && !Array.isArray(result) && !("fields" in result) ? result.code : undefined;
 
   const characterCountResult = useCharacterCount({
     maxLength,
     id: id ?? "",
     lang,
     value: field.value,
-    error: meta.error,
-    setError: helpers.setError,
-    questionLabel,
+    hasCountError: !!meta.error && code === ValidationErrorCode.MaxLength,
   });
   const wordCountResult = useWordCount({
     maxWords,
     value: field.value,
-    error: meta.error,
-    setError: helpers.setError,
+    hasCountError: !!meta.error && code === ValidationErrorCode.MaxWords,
     id: id ?? "",
     lang,
-    questionLabel,
   });
 
   // Merge the aria-describedby values
@@ -74,15 +89,11 @@ export const TextArea = (
       const words = nextValue.split(/\s+/).filter(Boolean);
       if (words.length > maxWords) {
         const truncatedValue = words.slice(0, maxWords).join(" ");
-        helpers.setValue(truncatedValue);
-        characterCountResult.updateCharacterError(truncatedValue);
-        wordCountResult.updateWordError(truncatedValue);
+        void helpers.setValue(truncatedValue, false);
         return;
       }
     }
-    helpers.setValue(nextValue);
-    characterCountResult.updateCharacterError(nextValue);
-    wordCountResult.updateWordError(nextValue);
+    void helpers.setValue(nextValue, false);
   };
 
   const classes = cn("gcds-textarea", className, meta.error && "gcds-error");
