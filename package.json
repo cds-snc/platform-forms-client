@@ -11,11 +11,10 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check-types": "turbo run check-types",
-    "postinstall": "pnpm node -e \"process.env.NODE_ENV != 'production' && process.exit(1)\" || husky install && pnpm --filter '@gcforms/core' build:styles && pnpm --filter '@gcforms/database' db:generate"
+    "postinstall": "pnpm node -e \"process.env.NODE_ENV != 'production' && process.exit(1)\" || pnpm --filter '@gcforms/core' build:styles && pnpm --filter '@gcforms/database' db:generate"
   },
   "devDependencies": {
     "dotenv-cli": "^11.0.0",
-    "husky": "^9.0.10",
     "prettier": "^3.8.4",
     "turbo": "^2.10.13",
     "typescript": "^6.0.3",

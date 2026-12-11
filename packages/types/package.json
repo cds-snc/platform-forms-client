@@ -20,14 +20,14 @@
     "dist"
   ],
   "scripts": {
-    "build": "tsup src/index.ts --format cjs,esm --dts --clean",
+    "build": "tsdown src/index.ts --format cjs,esm --dts --clean --splitting",
     "prepack": "pnpm build",
     "types:prepack": "pnpm prepack"
   },
   "devDependencies": {
     "@gcforms/typescript-config": "workspace:*",
     "@types/node": "^26.0.0",
-    "tsup": "^8.3.6",
+    "tsdown": "^0.15.6",
     "typescript": "^6.0.2"
   },
   "packageManager": "pnpm@11.26.0"

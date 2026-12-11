@@ -1,6 +1,6 @@
 import { formatUserInput } from "@lib/utils/strings";
 import { FormItem } from "../helpers";
-import { isNumberInput } from "@root/packages/core/src";
+import { isNumberInput } from "@gcforms/core";
 import { formatNumberForDisplay } from "../../NumberInput/utils";
 import { Language } from "@root/lib/types/form-builder-types";
 

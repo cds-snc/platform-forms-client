@@ -114,3 +114,6 @@ next-env.d.ts
 
 # Ignore generated styles
 packages/core/styles/
+
+# Ignore turbo cache
+.turbo
