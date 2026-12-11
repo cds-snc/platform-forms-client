@@ -59,7 +59,7 @@ export const EditLockProvider = ({
     lockedEditingEnabled &&
     process.env.NEXT_PUBLIC_APP_ENV !== "test" &&
     (isEditPath(pathname) || isSettingsPath(pathname)) &&
-    activeFormId !== "0000";
+    Boolean(activeFormId);
 
   const { takeover, getIsActiveTab, hasSessionExpired } = useEditLock({
     formId: activeFormId,

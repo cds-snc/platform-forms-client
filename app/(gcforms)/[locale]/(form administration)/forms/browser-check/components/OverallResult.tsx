@@ -25,7 +25,7 @@ interface OverallResultProps {
 }
 
 export const OverallResult = ({ tests, testResults, locale, userEmail }: OverallResultProps) => {
-  const { t } = useTranslation("browser-check", { lang: locale });
+  const { t } = useTranslation("browser-check", { lng: locale });
   const [submitted, setSubmitted] = useState(false);
 
   const passed = tests.filter((test) => test === true).length;

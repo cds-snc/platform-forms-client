@@ -3,6 +3,7 @@
  */
 import React from "react";
 import { render, screen } from "@testing-library/react";
+import { FeatureFlags } from "@lib/cache/types";
 import Page from "./page";
 
 const { checkOne, cookies, authCheckAndThrow, redirect } = vi.hoisted(() => ({
@@ -14,6 +15,10 @@ const { checkOne, cookies, authCheckAndThrow, redirect } = vi.hoisted(() => ({
 
 vi.mock("@lib/cache/flags", () => ({
   checkOne,
+}));
+
+vi.mock("@i18n", () => ({
+  serverTranslation: async () => ({ t: (key: string) => key }),
 }));
 
 vi.mock("next/headers", () => ({
@@ -72,6 +77,24 @@ describe("login page", () => {
       })
     );
 
+    expect(screen.getByTestId("login-form")).toBeInTheDocument();
+    expect(screen.queryByTestId("oidc-redirect")).not.toBeInTheDocument();
+  });
+
+  it("does not redirect a hinted user when the Zitadel login flag is disabled", async () => {
+    checkOne.mockResolvedValue(false);
+    cookies.mockResolvedValue({
+      get: vi.fn(() => ({ value: "gc-platform" })),
+    });
+
+    render(
+      await Page({
+        params: Promise.resolve({ locale: "en" }),
+        searchParams: Promise.resolve({}),
+      })
+    );
+
+    expect(checkOne).toHaveBeenCalledWith(FeatureFlags.zitadelLogin);
     expect(screen.getByTestId("login-form")).toBeInTheDocument();
     expect(screen.queryByTestId("oidc-redirect")).not.toBeInTheDocument();
   });

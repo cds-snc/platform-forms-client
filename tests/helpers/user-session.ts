@@ -78,7 +78,7 @@ export async function userSession(
 
     // Click and wait for navigation with a longer timeout
     await Promise.all([
-      page.waitForURL("**/en/forms", { timeout: 30000 }),
+      page.waitForURL("**/forms", { timeout: 30000 }),
       acceptButton.click({ timeout: 10000 }),
     ]);
 

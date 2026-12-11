@@ -25,7 +25,9 @@ test.describe("Form Ownership", () => {
       await page.goto(`/en/admin/accounts/${accountId}/manage-forms`);
       // Expect a redirect to the unauthorized page
       await page.waitForURL(/.*\/unauthorized/, { timeout: 10000 });
-      await expect(page.getByRole("heading", { level: 1 })).toContainText("Page not found");
+      await expect(page.getByRole("heading", { level: 1 })).toContainText(
+        "Administrative privileges required"
+      );
     });
   });
 

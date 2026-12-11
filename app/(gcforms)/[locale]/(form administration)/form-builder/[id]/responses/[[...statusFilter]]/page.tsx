@@ -8,6 +8,7 @@ import { ResponsesContainer } from "./components/ResponsesContainer";
 import { redirect } from "next/navigation";
 import { StatusFilter } from "./types";
 import { getOverdueTemplateIds } from "@lib/overdue";
+import { FormBuilderConfigProvider } from "@lib/hooks/useFormBuilderConfig";
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
 // Remove this opt-out after verifying the segment passes validation without it.
@@ -120,7 +121,8 @@ export default async function Page(props: {
     );
   }
 
-  const isApiRetrieval = id !== "0000" && !!(await checkKeyExists(id));
+  const apiKeyId = await checkKeyExists(id);
+  const isApiRetrieval = !!apiKeyId;
 
   const statusFilter = validateStatusFilterOrRedirect(
     statusFilterParams,
@@ -133,16 +135,18 @@ export default async function Page(props: {
   const hasOverdue = overdueTemplateIds.length > 0;
 
   return (
-    <ResponsesContainer
-      hasOverdue={hasOverdue}
-      responseDownloadLimit={Number(await getAppSetting("responseDownloadLimit"))}
-      responsesDownloadZipMaxSizeMB={Number(await getAppSetting("responsesDownloadZipMaxSizeMB"))}
-      overdueAfter={Number(await getAppSetting("nagwarePhaseEncouraged"))}
-      nagwarePromptAfter={Number(await getAppSetting("nagwarePhasePrompted"))}
-      nagwareWarnAfter={Number(await getAppSetting("nagwarePhaseWarned"))}
-      nagwareEnabled={await getAppSettingAsBoolean("nagwareEnabled")}
-      statusFilter={statusFilter as StatusFilter}
-      isApiRetrieval={isApiRetrieval}
-    />
+    <FormBuilderConfigProvider formBuilderConfig={{ apiKeyId: apiKeyId || false }}>
+      <ResponsesContainer
+        hasOverdue={hasOverdue}
+        responseDownloadLimit={Number(await getAppSetting("responseDownloadLimit"))}
+        responsesDownloadZipMaxSizeMB={Number(await getAppSetting("responsesDownloadZipMaxSizeMB"))}
+        overdueAfter={Number(await getAppSetting("nagwarePhaseEncouraged"))}
+        nagwarePromptAfter={Number(await getAppSetting("nagwarePhasePrompted"))}
+        nagwareWarnAfter={Number(await getAppSetting("nagwarePhaseWarned"))}
+        nagwareEnabled={await getAppSettingAsBoolean("nagwareEnabled")}
+        statusFilter={statusFilter as StatusFilter}
+        isApiRetrieval={isApiRetrieval}
+      />
+    </FormBuilderConfigProvider>
   );
 }

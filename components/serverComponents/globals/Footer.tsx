@@ -9,14 +9,15 @@ interface FooterProps {
   disableGcBranding?: boolean;
   displayFormBuilderFooter?: boolean;
   className?: string;
+  language?: string;
 }
 
 const BulletPoint = () => {
   return <span className="px-3">&#x2022;</span>;
 };
 
-const FormBuilderLinks = async () => {
-  const { t } = await serverTranslation("common");
+const FormBuilderLinks = async ({ language }: { language?: string }) => {
+  const { t } = await serverTranslation("common", language ? { lang: language } : undefined);
   return (
     <span className="mr-10 inline-block">
       <a className="whitespace-nowrap" href={t("footer.about.link")} target="_blank">
@@ -36,8 +37,8 @@ const FormBuilderLinks = async () => {
   );
 };
 
-const DefaultLinks = async () => {
-  const { t } = await serverTranslation("common");
+const DefaultLinks = async ({ language }: { language?: string }) => {
+  const { t } = await serverTranslation("common", language ? { lang: language } : undefined);
   return (
     <a href={t("footer.terms-and-conditions.link")}>{t("footer.terms-and-conditions.desc")}</a>
   );
@@ -48,8 +49,9 @@ export const Footer = async ({
   disableGcBranding,
   displayFormBuilderFooter = false,
   className = "",
+  language,
 }: FooterProps) => {
-  const { t } = await serverTranslation("common");
+  const { t } = await serverTranslation("common", language ? { lang: language } : undefined);
 
   const isFormBuilder = displayFormBuilderFooter ? true : false;
 
@@ -60,13 +62,13 @@ export const Footer = async ({
   return (
     <footer
       className={cn(
-        "mt-16 flex-none border-0 bg-gray-100 px-[1rem] tablet:px-[4rem] py-0 lg:mt-10 laptop:px-32",
+        "tablet:px-[4rem] laptop:px-32 mt-16 flex-none border-0 bg-gray-100 px-[1rem] py-0 lg:mt-10",
         className
       )}
       data-server="true"
       data-testid="footer"
     >
-      <div className="flex flex-row items-center justify-between pb-5 pt-10 lg:flex-col lg:items-start lg:gap-4">
+      <div className="flex flex-row items-center justify-between pt-10 pb-5 lg:flex-col lg:items-start lg:gap-4">
         <div>
           {!isFormBuilder && versionNumber}
 
@@ -76,7 +78,11 @@ export const Footer = async ({
                 aria-label={t("footer.ariaLabel")}
                 className={cn(!isFormBuilder && "inline-block")}
               >
-                {displayFormBuilderFooter ? <FormBuilderLinks /> : <DefaultLinks />}
+                {displayFormBuilderFooter ? (
+                  <FormBuilderLinks language={language} />
+                ) : (
+                  <DefaultLinks language={language} />
+                )}
               </nav>
             </>
           )}

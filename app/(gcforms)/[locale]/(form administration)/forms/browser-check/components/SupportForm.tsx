@@ -53,7 +53,7 @@ export const SupportForm = ({
   testResults,
   onSubmitSuccess,
 }: SupportFormProps) => {
-  const { t } = useTranslation("browser-check", { lang: locale });
+  const { t } = useTranslation("browser-check", { lng: locale });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<ErrorStates>({ validationErrors: [] });
 

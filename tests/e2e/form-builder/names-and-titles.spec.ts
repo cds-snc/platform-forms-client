@@ -1,8 +1,9 @@
 import { test, expect, Page } from "@playwright/test";
+import { startNewForm } from "../../helpers";
 
 test.describe("Form builder names and titles", () => {
   test.beforeEach(async ({ page }: { page: Page }) => {
-    await page.goto("/en/form-builder/0000/edit");
+    await startNewForm(page);
   });
 
   test("Autocompletes name with title on focus", async ({ page }) => {

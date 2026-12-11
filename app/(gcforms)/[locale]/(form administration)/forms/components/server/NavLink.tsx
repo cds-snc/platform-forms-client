@@ -26,7 +26,6 @@ export const NavLink = ({
       id={id}
       className={cn(baseClasses, active ? activeClasses : inactiveClasses)}
       {...(active && { "aria-current": "page" })}
-      prefetch={false}
     >
       {children}
     </Link>

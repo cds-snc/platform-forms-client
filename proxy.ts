@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { allowedOrigin } from "./lib/origin";
 import { fallbackLng, languages } from "./i18n/settings";
 import type { NextFetchEvent, NextMiddleware, NextRequest } from "next/server";
-import { generateCSP } from "@lib/cspScripts";
+import { generateCSP, isStaticCspRoute } from "@lib/cspScripts";
 import { logMessage } from "@lib/logger";
 import CredentialsProvider from "next-auth/providers/credentials";
 import NextAuth, { Session } from "next-auth";
@@ -10,8 +10,11 @@ import type { NextAuthRequest } from "next-auth";
 import { JWT } from "next-auth/jwt";
 import { BODY_SIZE_LIMIT } from "@root/constants";
 import { getOrigin } from "./lib/origin";
+import { createProxy } from "next-i18next/proxy";
+import i18nConfig from "./i18n/config";
 
 const verboseDebug = false;
+const localeProxy = createProxy(i18nConfig);
 
 const debugLogger = async (message: string) => {
   if (verboseDebug) {
@@ -87,7 +90,6 @@ export const config = {
 
 export default async function proxy(req: NextRequest, ctx: NextFetchEvent) {
   const pathname = req.nextUrl.pathname;
-  const searchParams = req.nextUrl.searchParams.toString();
 
   // console.log(`Middleware: ${pathname} ${searchParams}`);
 
@@ -128,25 +130,38 @@ export default async function proxy(req: NextRequest, ctx: NextFetchEvent) {
 
   // Layer 0 - Set CORS on API routes
 
-  const layer0 = setCORS(req, pathname);
+  const actionRewrite =
+    req.headers.get("next-action") !== null && !pathname.startsWith("/api")
+      ? localeProxy(req).headers.get("x-middleware-rewrite")
+      : null;
+
+  const layer0 = setCORS(
+    req,
+    pathname,
+    actionRewrite ? new URL(actionRewrite, req.url) : undefined
+  );
   if (layer0) return layer0;
 
-  const pathLang = pathname.split("/")[1];
   const cookieLang = req.cookies.get("i18next")?.value;
+  const legacyLocale = pathname.match(new RegExp(`^/(${languages.join("|")})(?=/|$)`))?.[1];
+
+  if (legacyLocale) {
+    const redirectUrl = req.nextUrl.clone();
+    redirectUrl.pathname = pathname.slice(legacyLocale.length + 1) || "/";
+    const response = NextResponse.redirect(redirectUrl);
+    response.cookies.set("i18next", legacyLocale, { path: "/", sameSite: "lax" });
+    return response;
+  }
+
+  const localeResponse = localeProxy(req);
+  const rewriteHeader = localeResponse.headers.get("x-middleware-rewrite");
+  const localizedUrl = rewriteHeader ? new URL(rewriteHeader, req.url) : req.nextUrl.clone();
+  const pathLang = localizedUrl.pathname.split("/")[1];
+  const routePath = pathname === "/" ? "/" : localizedUrl.pathname;
 
   const prefetchedRoute = Boolean(req.headers.get("next-url"));
 
   debugLogger(`Middleware: ${prefetchedRoute ? "PREFECTHED LINK" : ""} path = ${pathname}`);
-
-  // Layer 1 - Redirect to language selector if app path is not provided
-
-  const layer1 = languageSelectorRedirect(req, pathname, pathLang);
-  if (layer1) return layer1;
-
-  // Layer 2 - Redirect to url with locale if lng in path is not present or supported
-
-  const layer2 = addLangToPath(req, pathname, cookieLang, searchParams);
-  if (layer2) return layer2;
 
   // Add Session Data to the req for the remaining levels
 
@@ -155,18 +170,24 @@ export default async function proxy(req: NextRequest, ctx: NextFetchEvent) {
     event: NextFetchEvent
   ) => ReturnType<NextMiddleware> = (reqWithAuth, _event) => {
     // Layer 3 - Pages with Required Auth
-    const layer3 = pageRequiresAuth(reqWithAuth, pathname, pathLang);
+    const layer3 = pageRequiresAuth(reqWithAuth, routePath, pathLang);
     if (layer3) return layer3;
 
     // Layer 4 - Auth Users Redirect
     // Skip auth flow redirects for prefetched routes to prevent navigation issues
     if (!prefetchedRoute) {
-      const layer4 = authFlowRedirect(reqWithAuth, pathname, pathLang, cookieLang);
+      const layer4 = authFlowRedirect(reqWithAuth, routePath, pathLang, cookieLang);
       if (layer4) return layer4;
     }
 
     // Final Layer - Set Content Security Policy
-    return setCSP(reqWithAuth, pathname, cookieLang, pathLang);
+    return setCSP(
+      reqWithAuth,
+      routePath,
+      cookieLang,
+      pathLang,
+      pathname === "/" ? undefined : localizedUrl
+    );
   };
 
   const authMiddleware = auth(authCallback);
@@ -184,12 +205,15 @@ export default async function proxy(req: NextRequest, ctx: NextFetchEvent) {
  * Set the CORS headers on API routes
  */
 
-const setCORS = (req: NextRequest, pathname: string) => {
+const setCORS = (req: NextRequest, pathname: string, actionRewriteUrl?: URL) => {
   const reqHeaders = new Headers(req.headers);
   // Response
   if (pathname.startsWith("/api") || reqHeaders.get("next-action")) {
     debugLogger(`Middleware: API / Server Action path = ${pathname}`);
-    const response = NextResponse.next();
+    // Server actions post to the clean URL, so they need the same locale rewrite as page requests
+    const response = actionRewriteUrl
+      ? NextResponse.rewrite(actionRewriteUrl)
+      : NextResponse.next();
     const host = reqHeaders.get("host");
 
     // If host header is not set something is seriously wrong.
@@ -218,60 +242,17 @@ const setCORS = (req: NextRequest, pathname: string) => {
 };
 
 /**
- * Redirect to the language selection page if `/en` or /fr` is the page path
- */
-const languageSelectorRedirect = (req: NextRequest, pathname: string, pathLang: string) => {
-  if (languages.some((lang) => new RegExp(`^/${lang}/?$`).test(pathname))) {
-    const redirect = NextResponse.redirect(new URL("/", req.url));
-    // Set cookie on response back to browser so client can render correct language on client components
-    redirect.cookies.set("i18next", pathLang);
-    debugLogger(
-      `Middleware Action: Redirecting to language selector: ${pathname} pathlang: ${pathLang} `
-    );
-    return redirect;
-  }
-};
-
-/**
- * Ensure the the language param is always in the path.
- * Set the language param using the cookie language if param is missing or not supported.
- */
-const addLangToPath = (
-  req: NextRequest,
-  pathname: string,
-  cookieLang: string | undefined,
-  searchParams: string
-) => {
-  if (pathname !== "/" && !languages.some((loc) => new RegExp(`^/${loc}/.+$`).test(pathname))) {
-    // Check to see if language cookie is present
-    if (languages.some((lang) => lang === cookieLang)) {
-      // Cookies language is already supported, redirect to that language
-      logMessage.debug(
-        `Middleware Action: Adding language to path: ${cookieLang}, pathname: ${pathname}`
-      );
-
-      return NextResponse.redirect(
-        new URL(`/${cookieLang}${pathname}${searchParams && "?" + searchParams}`, req.url)
-      );
-    } else {
-      // Redirect to fallback language
-      debugLogger(`Middleware Action: Adding default language to path:  ${pathname}`);
-      return NextResponse.redirect(new URL(`/${fallbackLng}${pathname}`, req.url));
-    }
-  }
-};
-
-/**
  * Set the Content Security Policy
  */
 const setCSP = (
   req: NextRequest,
   pathname: string,
   cookieLang: string | undefined,
-  pathLang: string
+  pathLang: string,
+  rewriteUrl?: URL
 ) => {
   // Set the Content Security Policy (CSP) header
-  const { csp, nonce } = generateCSP();
+  const { csp, nonce } = generateCSP(isStaticCspRoute(pathname));
   const requestHeaders = new Headers(req.headers);
 
   requestHeaders.set("x-nonce", nonce);
@@ -279,6 +260,7 @@ const setCSP = (
   if (cryptoKey) {
     requestHeaders.set("x-crypto-key", cryptoKey);
   }
+  requestHeaders.set("x-i18next-current-language", pathLang);
   if (process.env.NODE_ENV !== "development") {
     // Set the CSP header on the request to the server
     requestHeaders.set("content-security-policy", csp);
@@ -287,11 +269,17 @@ const setCSP = (
   requestHeaders.set("x-path", pathname);
 
   // Create base Next Response with CSP header and i18n cookie
-  const response = NextResponse.next({
-    request: {
-      headers: requestHeaders,
-    },
-  });
+  const response = rewriteUrl
+    ? NextResponse.rewrite(rewriteUrl, {
+        request: {
+          headers: requestHeaders,
+        },
+      })
+    : NextResponse.next({
+        request: {
+          headers: requestHeaders,
+        },
+      });
 
   // Set the CSP header on the response to the browser on the built version of the app only
   if (process.env.NODE_ENV !== "development") response.headers.set("content-security-policy", csp);
@@ -377,6 +365,7 @@ const pageRequiresAuth = (req: NextAuthRequest, pathname: string, pathLang: stri
   const pathsRequiringAuth = [
     "/admin",
     "/forms",
+    "/form-builder",
     "/unlock-publishing",
     "/profile",
     "/auth/setup-security-questions",

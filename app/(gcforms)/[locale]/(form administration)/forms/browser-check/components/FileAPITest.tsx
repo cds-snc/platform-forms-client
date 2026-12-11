@@ -33,7 +33,7 @@ export const FileAPITest = ({ locale, userEmail }: { locale: string; userEmail?:
     null
   );
 
-  const { t } = useTranslation("browser-check", { lang: locale });
+  const { t } = useTranslation("browser-check", { lng: locale });
 
   const runTests = useCallback(async () => {
     setIsRunning(true);
