@@ -1,19 +1,7 @@
 {
+  "extends": "@gcforms/typescript-config/nextjs.json",
   "compilerOptions": {
-    "typeRoots": ["./types", "./node_modules/@types"],
     "target": "es2020",
-    "lib": ["dom", "dom.iterable", "esnext"],
-    "allowJs": true,
-    "skipLibCheck": true,
-    "strict": true,
-    "forceConsistentCasingInFileNames": true,
-    "noEmit": true,
-    "esModuleInterop": true,
-    "module": "esnext",
-    "moduleResolution": "bundler",
-    "resolveJsonModule": true,
-    "isolatedModules": true,
-    "jsx": "react-jsx",
     "paths": {
       "@lib/*": ["./lib/*"],
       "@api/*": ["./app/api/*"],
@@ -29,9 +17,6 @@
       "@i18n/*": ["./i18n/*"],
       "@content/*": ["./public/static/content/*"],
       "@public/*": ["./public/*"],
-      "@gcforms/hcaptcha/client": ["./packages/hcaptcha/src/client/index.ts"],
-      "@gcforms/hcaptcha/server": ["./packages/hcaptcha/src/server/index.ts"],
-      "@gcforms/*": ["./packages/*/src"],
       "@toast/*": ["./node_modules/react-toastify/dist/*"],
       "app/*": ["./app/*"],
       "components/*": ["./components/*"],
@@ -39,13 +24,7 @@
       "__fixtures__/*": ["./__fixtures__/*"],
       "__utils__/*": ["./__utils__/*"],
       "@root/*": ["./*"]
-    },
-    "incremental": true,
-    "plugins": [
-      {
-        "name": "next"
-      }
-    ]
+    }
   },
   "include": [
     "next-env.d.ts",
@@ -53,7 +32,12 @@
     "**/*.ts",
     "**/*.tsx",
     ".next/types/**/*.ts",
-    ".next/dev/types/**/*.ts"
+    ".next/dev/types/**/*.ts",
+    "../filler/components/formBuilder/BackButton.tsx",
+    "../../packages/form-render/src/context/useGCFormContext.tsx",
+    "../../packages/form-render/src/wrappers/PreviewFormWrapper.tsx",
+    "../../packages/form-render/src/lib/formContext.ts",
+    "../../packages/form-render/src/lib/formHasGroups.ts"
   ],
   "exclude": ["node_modules", "utils", ".next", "__tests__"]
 }

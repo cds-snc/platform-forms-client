@@ -6,7 +6,6 @@ import { spawnSync } from "node:child_process";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const packageRoot = path.resolve(__dirname, "..");
-const workspaceRoot = path.resolve(packageRoot, "..", "..");
 const sourceDir = path.join(packageRoot, "src", "styles");
 const distDir = path.join(packageRoot, "dist");
 const distStylesDir = path.join(distDir, "styles");
@@ -15,7 +14,7 @@ const entries = ["forms", "header", "gc-header", "icons", "typography", "toast"]
 
 const run = (command, args) => {
   const result = spawnSync(command, args, {
-    cwd: workspaceRoot,
+    cwd: packageRoot,
     stdio: "inherit",
   });
 
@@ -24,7 +23,7 @@ const run = (command, args) => {
   }
 };
 
-const binPath = (name) => path.join(workspaceRoot, "node_modules", ".bin", name);
+const binPath = (name) => path.join(packageRoot, "node_modules", ".bin", name);
 
 mkdirSync(distStylesDir, { recursive: true });
 mkdirSync(packageStylesDir, { recursive: true });

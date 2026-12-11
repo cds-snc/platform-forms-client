@@ -1,15 +1,9 @@
 {
+  "extends": "@gcforms/typescript-config/react-library.json",
   "compilerOptions": {
-    "target": "es2023",
-    "module": "esnext",
-    "declaration": true,
-    "declarationMap": true,
-    "composite": true,
-    "strict": true,
-    "esModuleInterop": true,
-    "typeRoots": ["./node_modules/@types"],
-    "moduleResolution": "bundler"
+    "outDir": "dist",
+    "strictNullChecks": true
   },
-  "include": ["src", "tsdown.config.ts"],
+  "include": ["src"],
   "exclude": ["node_modules", "dist"]
 }
