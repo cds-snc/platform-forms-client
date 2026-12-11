@@ -1,5 +1,5 @@
 import { authCheckAndThrow } from "@lib/actions";
-import { LeftNavigation } from "./components/LeftNavigation";
+import { FormBuilderLeftNav } from "./components/FormBuilderLeftNav";
 import { ToastContainer } from "@formBuilder/components/shared/Toast";
 import { Footer } from "@serverComponents/globals/Footer";
 import { Header } from "@clientComponents/globals/Header/Header";
@@ -7,6 +7,9 @@ import { SkipLink } from "@serverComponents/globals/SkipLink";
 import { AccessControlError } from "@lib/auth/errors";
 import { getTemplateWithAssignedUsers } from "@lib/templates/queries/getTemplateWithAssignedUsers";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import { serverTranslation } from "@i18n";
+import { FormBuilderShellSkeleton } from "./components/FormBuilderShellSkeleton";
 import { notFound } from "next/navigation";
 import { SaveTemplateProvider } from "@lib/hooks/form-builder/useTemplateContext";
 import { RefStoreProvider } from "@lib/hooks/form-builder/useRefStore";
@@ -41,13 +44,7 @@ export default async function Layout(props: {
   children: React.ReactNode;
   params: Promise<{ locale: string; id: string }>;
 }) {
-  const params = await props.params;
-
-  const { locale, id } = params;
-
-  const { children } = props;
-
-  let initialForm: FormRecord | null = null;
+  const { locale, id } = await props.params;
 
   const { session } = await authCheckAndThrow().catch(() => ({
     session: null,
@@ -61,6 +58,43 @@ export default async function Layout(props: {
   if (!session) {
     redirect(`/${locale}/auth/login`);
   }
+
+  const { t } = await serverTranslation("form-builder", { lang: locale });
+  const { t: tCommon } = await serverTranslation("common", { lang: locale });
+  const leftNav = <FormBuilderLeftNav id={id} />;
+
+  return (
+    <Suspense
+      fallback={
+        <FormBuilderShellSkeleton
+          loadingText={t("loading")}
+          logoTitle={tCommon("title")}
+          locale={locale}
+          leftNav={leftNav}
+        />
+      }
+    >
+      <FormBuilderProviders locale={locale} id={id} session={session} leftNav={leftNav}>
+        {props.children}
+      </FormBuilderProviders>
+    </Suspense>
+  );
+}
+
+async function FormBuilderProviders({
+  children,
+  locale,
+  id,
+  session,
+  leftNav,
+}: {
+  children: React.ReactNode;
+  leftNav: React.ReactNode;
+  locale: string;
+  id: string;
+  session: NonNullable<Awaited<ReturnType<typeof authCheckAndThrow>>["session"]>;
+}) {
+  let initialForm: FormRecord | null = null;
 
   const formID = id || null;
 
@@ -149,9 +183,7 @@ export default async function Layout(props: {
                       <div className="flex grow flex-row gap-7">
                         <div id="left-nav" className="z-10">
                           <div className={"sticky top-0 flex h-full min-h-0 flex-col"}>
-                            <div className="min-h-0 flex-1 overflow-y-auto">
-                              <LeftNavigation id={id} />
-                            </div>
+                            <div className="min-h-0 flex-1 overflow-y-auto">{leftNav}</div>
                             {session && (
                               <AccountMenu
                                 locale={locale}
