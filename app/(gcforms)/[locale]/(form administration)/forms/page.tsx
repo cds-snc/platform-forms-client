@@ -1,8 +1,10 @@
 import { serverTranslation } from "@i18n";
 import { Metadata } from "next";
+import { io } from "next/cache";
 import { authCheckAndRedirect } from "@lib/actions";
 import { AccessControlError } from "@lib/auth/errors";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 import { Navigation } from "./components/server/Navigation";
 import { Cards } from "./components/client/Cards";
 import { AccountDetails } from "./components/server/AccountDetails";
@@ -19,6 +21,7 @@ import { UpdatePublishedHelp } from "./components/server/UpdatePublishedHelp";
 import type { FormsTemplate, FormsTemplateWithLockInfo, FormTabStatus } from "./components/types";
 import { TAB_STATUS } from "./components/types";
 import { CreateDraftConfirmDialog } from "../form-builder/[id]/components/dialogs/CreateDraftConfirmDialog/CreateDraftConfirmDialog";
+import { FormsDashboardSkeleton } from "./components/server/FormsDashboardSkeleton";
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
 // Remove this opt-out after verifying the segment passes validation without it.
@@ -94,19 +97,15 @@ async function combineTemplatesWithLockInfo(
   });
 }
 
-const FALLBACK_DATE = Date.now().toString();
-
-export default async function Page(props: {
+type FormsPageProps = {
   params: Promise<{ locale: string }>;
   searchParams: Promise<{ status: FormTabStatus }>;
-}) {
-  const [params, searchParams] = await Promise.all([props.params, props.searchParams]);
+};
+type FormsPageSession = Awaited<ReturnType<typeof authCheckAndRedirect>>["session"];
 
-  const { status = TAB_STATUS.RECENTLY_EDITED } = searchParams;
-
-  const { locale } = params;
-
-  let session;
+export default async function Page(props: FormsPageProps) {
+  const { locale } = await props.params;
+  let session: FormsPageSession;
   try {
     const result = await authCheckAndRedirect();
     session = result.session;
@@ -117,6 +116,27 @@ export default async function Page(props: {
     throw e;
   }
 
+  const { t } = await serverTranslation("my-forms", { lang: locale });
+
+  return (
+    <Suspense fallback={<FormsDashboardSkeleton loadingText={t("loading")} />}>
+      <FormsDashboardContent {...props} session={session} />
+    </Suspense>
+  );
+}
+
+async function FormsDashboardContent(
+  props: FormsPageProps & {
+    session: FormsPageSession;
+  }
+) {
+  const [params, searchParams] = await Promise.all([props.params, props.searchParams]);
+  const { status = TAB_STATUS.RECENTLY_EDITED } = searchParams;
+  const { locale } = params;
+  const { session } = props;
+  await io();
+  // eslint-disable-next-line react-hooks/purity
+  const fallbackDate = Date.now().toString();
   const { t } = await serverTranslation("my-forms", { lang: locale });
 
   // Moved from Cards to Page to avoid component being cached when navigating back to this page
@@ -187,7 +207,7 @@ export default async function Page(props: {
       deliveryOption: deliveryOption as DeliveryOption,
       name,
       isPublished,
-      date: updatedAt ?? FALLBACK_DATE,
+      date: updatedAt ?? fallbackDate,
       overdue: false,
       ttl: ttl ? new Date(ttl) : null,
       hasEditLock: templateIdsWithEditLocks.has(id),

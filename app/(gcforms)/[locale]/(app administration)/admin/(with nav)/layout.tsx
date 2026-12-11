@@ -50,9 +50,7 @@ export default AuthenticatedLayout(
               >
                 <ul className="mt-2 flex list-none px-0 text-base">
                   <li className="tablet:mr-4 mr-2 py-2 text-base">
-                    <Link href={`/${locale}/forms`} prefetch={false}>
-                      {t("adminNav.myForms", { ns: "common" })}
-                    </Link>
+                    <Link href={`/${locale}/forms`}>{t("adminNav.myForms", { ns: "common" })}</Link>
                   </li>
 
                   <li className="tablet:mr-4 mr-2 py-2">

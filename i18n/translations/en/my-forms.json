@@ -1,5 +1,6 @@
 {
   "title": "Forms",
+  "loading": "Loading forms",
   "nav": {
     "drafts": "Drafts",
     "published": "Published",

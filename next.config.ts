@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
     compilationMode: "annotation",
   },
   cacheComponents: true,
-  partialPrefetching: false,
+  partialPrefetching: true,
   sassOptions: {
     includePaths: ["./styles"],
   },
