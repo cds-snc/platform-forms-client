@@ -20,13 +20,11 @@ import { Language } from "@lib/types/form-builder-types";
 import { FormRecord } from "@lib/types";
 import { logMessage } from "@lib/logger";
 import { authorization } from "@lib/privileges";
-import { checkKeyExists } from "@lib/serviceAccount";
 import { getAppSetting } from "@lib/appSettings";
 import { normalizeEditLockRedirectIdleMs } from "@lib/utils/form-builder/editLockRedirectIdleMs";
 import { shouldEnforceTemplateEditLockWithVerifiedUserCount } from "@lib/editLocks";
 import {
   FormBuilderConfigProvider,
-  FormBuilderConfig,
   formBuilderConfigDefault,
 } from "@lib/hooks/useFormBuilderConfig";
 import { EditLockClient } from "@formBuilder/components/shared/edit-lock/EditLockClient";
@@ -127,24 +125,8 @@ async function FormBuilderProviders({
       ? await shouldEnforceTemplateEditLockWithVerifiedUserCount(formID, session?.user.id)
       : false;
 
-  let apiKeyId: string | undefined = undefined;
-
-  try {
-    // No need to fetch in test, it will always not exist
-    if (formID) {
-      apiKeyId = process.env.APP_ENV === "test" ? undefined : await checkKeyExists(formID);
-    }
-  } catch (e) {
-    // no-op
-  }
-
-  const formBuilderConfig: FormBuilderConfig = {
-    ...formBuilderConfigDefault,
-    ...{ apiKeyId: apiKeyId || false },
-  };
-
   return (
-    <FormBuilderConfigProvider formBuilderConfig={formBuilderConfig}>
+    <FormBuilderConfigProvider formBuilderConfig={formBuilderConfigDefault}>
       <TemplateStoreProvider {...{ ...initialForm, locale }}>
         <SaveTemplateProvider>
           <RefStoreProvider>
