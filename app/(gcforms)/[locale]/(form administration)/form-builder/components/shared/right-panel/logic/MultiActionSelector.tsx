@@ -1,5 +1,5 @@
 "use client";
-import React, { useMemo, useState, useId } from "react";
+import React, { useEffect, useMemo, useRef, useState, useId } from "react";
 import { useTranslation } from "@i18n/client";
 import { cn } from "@lib/utils";
 
@@ -24,6 +24,8 @@ import { Language } from "@lib/types/form-builder-types";
 import { lockedGroups } from "@formBuilder/components/shared/right-panel/headless-treeview/constants";
 import { useTemplateContext } from "@lib/hooks/form-builder/useTemplateContext";
 import { filterNextActionRulesForItem } from "./filterNextActionRulesForItem";
+import { createsNextActionCycle } from "@lib/groups/utils/validateGroups";
+import { InvalidNextActionDialog } from "./InvalidNextActionDialog";
 
 const GroupAndChoiceSelect = ({
   groupId,
@@ -34,6 +36,7 @@ const GroupAndChoiceSelect = ({
   updateGroupId,
   removeSelector,
   nextActions,
+  showDestinationErrors,
 }: {
   groupId: string | null;
   item: FormElement;
@@ -43,6 +46,7 @@ const GroupAndChoiceSelect = ({
   updateGroupId: (index: number, id: string) => void;
   removeSelector: (index: number) => void;
   nextActions: NextActionRule[];
+  showDestinationErrors: boolean;
 }) => {
   const { t } = useTranslation(["form-builder", "common"]);
   const { language } = useTemplateStore((s) => ({
@@ -127,7 +131,14 @@ const GroupAndChoiceSelect = ({
             />
           </div>
           <div className="mb-4">
-            <GroupSelect selected={groupId} groups={groupItems} onChange={handleGroupChange} />
+            <GroupSelect
+              selected={groupId}
+              groups={groupItems}
+              onChange={handleGroupChange}
+              error={
+                showDestinationErrors && !groupId ? t("logic.groupSelect.required") : undefined
+              }
+            />
           </div>
           <Button className="mb-8 inline-block text-sm" theme="link" onClick={handleRemove}>
             {t("addConditionalRules.removeRule")}
@@ -154,7 +165,18 @@ const MultiActionSelectorInner = ({
   const [nextActions, setNextActions] = useState(() =>
     filterNextActionRulesForItem(item.id, initialNextActionRules)
   );
+  const [invalidRule, setInvalidRule] = useState<{ source: string; target: string } | null>(null);
+  const [destinationValidationAttempts, setDestinationValidationAttempts] = useState(0);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    if (destinationValidationAttempts > 0) {
+      formRef.current?.querySelector<HTMLSelectElement>('select[aria-invalid="true"]')?.focus();
+    }
+  }, [destinationValidationAttempts]);
+
   const findParentGroup = useGroupStore((state) => state.findParentGroup);
+  const getGroups = useGroupStore((state) => state.getGroups);
   const setGroupNextAction = useGroupStore((state) => state.setGroupNextAction);
   const setChangeKey = useTemplateStore((s) => s.setChangeKey);
 
@@ -173,6 +195,11 @@ const MultiActionSelectorInner = ({
   };
 
   const updateChoiceId = (index: number, id: string) => {
+    if (!id) {
+      toast.error(t("logic.choiceSelect.selectOption"));
+      return;
+    }
+
     const rules = [...nextActions];
     rules[index] = { groupId: rules[index]["groupId"], choiceId: ensureChoiceId(id) };
     setNextActions(rules);
@@ -206,6 +233,7 @@ const MultiActionSelectorInner = ({
         updateChoiceId={updateChoiceId}
         removeSelector={removeSelector}
         nextActions={nextActions}
+        showDestinationErrors={destinationValidationAttempts > 0}
       />
     );
 
@@ -213,6 +241,52 @@ const MultiActionSelectorInner = ({
   });
 
   const disableAdd = nextActions.some((action) => action.choiceId.includes("catch-all"));
+
+  const handleSaveRules = () => {
+    if (nextActions.some((action) => !action.groupId)) {
+      setDestinationValidationAttempts((attempts) => attempts + 1);
+      return;
+    }
+
+    // Resolve the page that owns this question and keep only its branch rules.
+    const group = findParentGroup(String(item.id));
+    const parent = group?.index ? String(group.index) : undefined;
+    const filteredNextActions = filterNextActionRulesForItem(item.id, nextActions);
+    const groups = getGroups() as GroupsType;
+
+    // Test the proposed rule set before updating the shared form state.
+    const createsCycle =
+      !!parent && !!groups[parent] && createsNextActionCycle(groups, parent, filteredNextActions);
+
+    // Find the first rule whose removal makes the complete rule set cycle-free.
+    const invalidAction = createsCycle
+      ? filteredNextActions.find(
+          (action) =>
+            !createsNextActionCycle(
+              groups,
+              parent,
+              filteredNextActions.filter((candidate) => candidate !== action)
+            )
+        ) || filteredNextActions[0]
+      : undefined;
+
+    if (invalidAction) {
+      // Restore the last saved rules and explain which destination caused the rejection.
+      setNextActions(filterNextActionRulesForItem(item.id, initialNextActionRules));
+      setInvalidRule({
+        source: sectionName || parent || "",
+        target: groups[invalidAction.groupId]?.name || invalidAction.groupId,
+      });
+      return;
+    }
+
+    // Persist the valid rules, redraw the flow, and save the draft.
+    parent && setGroupNextAction(parent, filteredNextActions);
+    setChangeKey(String(new Date().getTime()));
+    flow.current?.redraw();
+    saveDraftIfNeeded();
+    toast.success(t("logic.actionsSaved"));
+  };
 
   return (
     <>
@@ -240,6 +314,7 @@ const MultiActionSelectorInner = ({
       </div>
 
       <form
+        ref={formRef}
         onSubmit={(e: React.FormEvent<HTMLFormElement>) => e.preventDefault()}
         id={formId}
         {...(descriptionId && { "aria-describedby": descriptionId })}
@@ -252,21 +327,15 @@ const MultiActionSelectorInner = ({
           <Button
             className={cn("px-4 py-1", nextActions.length === 0 && "disabled")}
             disabled={nextActions.length === 0}
-            onClick={() => {
-              const group = findParentGroup(String(item.id));
-              const parent = group?.index;
-              const filteredNextActions = filterNextActionRulesForItem(item.id, nextActions);
-              parent && setGroupNextAction(parent as string, filteredNextActions);
-              setChangeKey(String(new Date().getTime()));
-              flow.current?.redraw();
-              saveDraftIfNeeded();
-              toast.success(t("logic.actionsSaved"));
-            }}
+            onClick={handleSaveRules}
           >
             {t("logic.saveRule")}
           </Button>
         </div>
       </form>
+      {invalidRule && (
+        <InvalidNextActionDialog {...invalidRule} handleClose={() => setInvalidRule(null)} />
+      )}
     </>
   );
 };

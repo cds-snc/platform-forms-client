@@ -5,6 +5,697 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.35.1](https://github.com/cds-snc/platform-forms-client/compare/v4.35.0...v4.35.1) (2026-12-11)
+
+
+### Miscellaneous Chores
+
+* updates 2026 ([#8319](https://github.com/cds-snc/platform-forms-client/issues/8319)) ([8dfc459](https://github.com/cds-snc/platform-forms-client/commit/8dfc45922bafd7fadf70b74b145fc32e5fbaec48))
+
+## [4.35.0](https://github.com/cds-snc/platform-forms-client/compare/v4.34.2...v4.35.0) (2026-12-10)
+
+
+### Features
+
+* add snapshot button for failed saves ([#8314](https://github.com/cds-snc/platform-forms-client/issues/8314)) ([fe4edf2](https://github.com/cds-snc/platform-forms-client/commit/fe4edf25e361d072bada307fb3d983d40d02336d))
+
+
+### Bug Fixes
+
+* start each admin account note empty ([#8313](https://github.com/cds-snc/platform-forms-client/issues/8313)) ([1949469](https://github.com/cds-snc/platform-forms-client/commit/19494699351603389bccb63305bd81fe3b3ad0c9)), closes [#6617](https://github.com/cds-snc/platform-forms-client/issues/6617)
+
+
+### Miscellaneous Chores
+
+* fix browser test ([#8316](https://github.com/cds-snc/platform-forms-client/issues/8316)) ([2f4304c](https://github.com/cds-snc/platform-forms-client/commit/2f4304ce439d8d6bd97050467ae9df8eeae44612))
+
+## [4.34.2](https://github.com/cds-snc/platform-forms-client/compare/v4.34.1...v4.34.2) (2026-12-09)
+
+
+### Miscellaneous Chores
+
+* add Digital Transformation Canada ([#8308](https://github.com/cds-snc/platform-forms-client/issues/8308)) ([01cdade](https://github.com/cds-snc/platform-forms-client/commit/01cdadef2c834e992dd3d78291223df47aa22653))
+
+## [4.34.1](https://github.com/cds-snc/platform-forms-client/compare/v4.34.0...v4.34.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* form-builder empty rule and branching selection ([#8301](https://github.com/cds-snc/platform-forms-client/issues/8301)) ([ca29b57](https://github.com/cds-snc/platform-forms-client/commit/ca29b57028fac3a665a4784a8b2e461abd49daa0))
+* remove tsx due to node 26 ([#8304](https://github.com/cds-snc/platform-forms-client/issues/8304)) ([27da291](https://github.com/cds-snc/platform-forms-client/commit/27da29103f2de3730817630237f4c7721a77b74d))
+
+
+### Miscellaneous Chores
+
+* add cookie check for profile ([#8302](https://github.com/cds-snc/platform-forms-client/issues/8302)) ([df8b093](https://github.com/cds-snc/platform-forms-client/commit/df8b09300493859c730785235325f82be657c554))
+* add provenance for db package ([#8305](https://github.com/cds-snc/platform-forms-client/issues/8305)) ([49aeccc](https://github.com/cds-snc/platform-forms-client/commit/49aecccde9aa52b9bb6709420ec98478ed3aff54))
+* remove deprecated husky post install ([#8303](https://github.com/cds-snc/platform-forms-client/issues/8303)) ([c6c3af0](https://github.com/cds-snc/platform-forms-client/commit/c6c3af0c116400b37eb7756c28ef0269c6379d3e))
+* replace yarn with pnpm ([#8297](https://github.com/cds-snc/platform-forms-client/issues/8297)) ([c494b2b](https://github.com/cds-snc/platform-forms-client/commit/c494b2bb62fd69e78aa5ed53cbe19560a25d9181))
+
+## [4.34.0](https://github.com/cds-snc/platform-forms-client/compare/v4.33.0...v4.34.0) (2026-12-08)
+
+
+### Features
+
+* Add resizable panel for tree view ([#8292](https://github.com/cds-snc/platform-forms-client/issues/8292)) ([301b0a2](https://github.com/cds-snc/platform-forms-client/commit/301b0a29370d034fb303a160712f0075230cb9c3))
+
+
+### Miscellaneous Chores
+
+* Minor SSO-related content updates ([#8287](https://github.com/cds-snc/platform-forms-client/issues/8287)) ([54f6b7f](https://github.com/cds-snc/platform-forms-client/commit/54f6b7fbbd5ed813ebbeb2f9f8abcbfbd8cd0a41))
+* use info for migrate warnings ([#8296](https://github.com/cds-snc/platform-forms-client/issues/8296)) ([1b357a6](https://github.com/cds-snc/platform-forms-client/commit/1b357a6592b5e04ae9382712906c711f38681066))
+
+## [4.33.0](https://github.com/cds-snc/platform-forms-client/compare/v4.32.0...v4.33.0) (2026-12-07)
+
+
+### Features
+
+* Migrate templates to strict v2 element schemas ([#8061](https://github.com/cds-snc/platform-forms-client/issues/8061)) ([81e71ce](https://github.com/cds-snc/platform-forms-client/commit/81e71ce57c159b4a8d61100586ee174a7648d6a4))
+* Surface form schema problems in the builder ([#8117](https://github.com/cds-snc/platform-forms-client/issues/8117)) ([b6ae9fe](https://github.com/cds-snc/platform-forms-client/commit/b6ae9fe337c4a42c9bae34010cc45ce8486b52b2))
+* Word Count for Text Areas ([#8215](https://github.com/cds-snc/platform-forms-client/issues/8215)) ([b3eef8a](https://github.com/cds-snc/platform-forms-client/commit/b3eef8a1dbf4775232cb1aeef73cf90a143bb928))
+
+
+### Bug Fixes
+
+* add logic to find option to scroll to option ([#8264](https://github.com/cds-snc/platform-forms-client/issues/8264)) ([783d812](https://github.com/cds-snc/platform-forms-client/commit/783d8123ffa06e33b76d645d54d63228d93e1ff8))
+* add missing title to splash page ([#8271](https://github.com/cds-snc/platform-forms-client/issues/8271)) ([b1d1c75](https://github.com/cds-snc/platform-forms-client/commit/b1d1c75d4392433e53e2e09ebdba16e6670836bb))
+* unsupported ARIA attributes on the builder language switcher ([#8273](https://github.com/cds-snc/platform-forms-client/issues/8273)) ([3de1bfe](https://github.com/cds-snc/platform-forms-client/commit/3de1bfe1d3de5c11e78a1b84261a918badb38d8d))
+* validate duplicate choice labels in either language ([#8265](https://github.com/cds-snc/platform-forms-client/issues/8265)) ([7343e26](https://github.com/cds-snc/platform-forms-client/commit/7343e26e0a71d7d2ee252a2768a1dffb0c414e97))
+
+
+### Miscellaneous Chores
+
+* add id to migrate template log ([#8267](https://github.com/cds-snc/platform-forms-client/issues/8267)) ([65c304c](https://github.com/cds-snc/platform-forms-client/commit/65c304c5d96a67a4379c9113f4d0b4971ddce8da))
+* add max count to problem note ([#8270](https://github.com/cds-snc/platform-forms-client/issues/8270)) ([049c325](https://github.com/cds-snc/platform-forms-client/commit/049c325a3c64bc25325b7205ec5f83058ceb30ed))
+* add new util script to generate overdue responses report ([#8274](https://github.com/cds-snc/platform-forms-client/issues/8274)) ([2c99fd3](https://github.com/cds-snc/platform-forms-client/commit/2c99fd3ad04d1368caa84941eace50dc23944132))
+* **deps:** update github/codeql-action action to v3.39.5 ([#8290](https://github.com/cds-snc/platform-forms-client/issues/8290)) ([b416440](https://github.com/cds-snc/platform-forms-client/commit/b416440909fc382eb121636a779a2ffbc0dd7fb3))
+* ensure clear session storage for new form ([#8277](https://github.com/cds-snc/platform-forms-client/issues/8277)) ([ad3e813](https://github.com/cds-snc/platform-forms-client/commit/ad3e8139960db906ac978113302e3528aee70dec))
+* expand tree view by default ([#8276](https://github.com/cds-snc/platform-forms-client/issues/8276)) ([4796b03](https://github.com/cds-snc/platform-forms-client/commit/4796b0339b9cd425b556bfe08cdf65eea800ddfb))
+* fix alignment for migrate problem link ([#8269](https://github.com/cds-snc/platform-forms-client/issues/8269)) ([18da1ca](https://github.com/cds-snc/platform-forms-client/commit/18da1ca6ef55e190ecf13d80ab033c996dd309aa))
+* localization review of attachments feature ([#8283](https://github.com/cds-snc/platform-forms-client/issues/8283)) ([d0c3b50](https://github.com/cds-snc/platform-forms-client/commit/d0c3b506874644d20c5a2b6b53c47ef520049900))
+* Next.js 16.5.0 ([#8272](https://github.com/cds-snc/platform-forms-client/issues/8272)) ([4599490](https://github.com/cds-snc/platform-forms-client/commit/4599490cc736f1b4e8b7d04eafe10f3aee93dbf4))
+* refactor form validation to use error codes ([#8256](https://github.com/cds-snc/platform-forms-client/issues/8256)) ([76a34b4](https://github.com/cds-snc/platform-forms-client/commit/76a34b4eb44663433b985887f7e9641e71f3d679))
+* rework submission lambda response handling ([#8252](https://github.com/cds-snc/platform-forms-client/issues/8252)) ([6dbeea5](https://github.com/cds-snc/platform-forms-client/commit/6dbeea52c69a4536ce4d005c3ed2bdd0e8b20e49))
+* small tweaks ([#8268](https://github.com/cds-snc/platform-forms-client/issues/8268)) ([f9e2844](https://github.com/cds-snc/platform-forms-client/commit/f9e2844459e0f5ea6723f54598c0bcad67d91c7a))
+* Update node v26 ([#8285](https://github.com/cds-snc/platform-forms-client/issues/8285)) ([d5cba34](https://github.com/cds-snc/platform-forms-client/commit/d5cba345aede86ae1af1fcaf79461dd17588cabc))
+* update panel layout spacing + extend translation text areas ([#8279](https://github.com/cds-snc/platform-forms-client/issues/8279)) ([bc0a68b](https://github.com/cds-snc/platform-forms-client/commit/bc0a68ba832f96c8093274f34d87baef154b9a59))
+* update prettier ([#8263](https://github.com/cds-snc/platform-forms-client/issues/8263)) ([c9b0bfd](https://github.com/cds-snc/platform-forms-client/commit/c9b0bfdd428a0c78094432f87af17fa14cca6d41))
+
+## [4.32.0](https://github.com/cds-snc/platform-forms-client/compare/v4.31.9...v4.32.0) (2026-12-01)
+
+
+### Features
+
+* add question search ([#8224](https://github.com/cds-snc/platform-forms-client/issues/8224)) ([9c45419](https://github.com/cds-snc/platform-forms-client/commit/9c45419b094fef7d656d130739a8585587e32043))
+
+
+### Miscellaneous Chores
+
+* move common template functions into core ([#8248](https://github.com/cds-snc/platform-forms-client/issues/8248)) ([43585de](https://github.com/cds-snc/platform-forms-client/commit/43585de6682993068917f3fb1800d823595406b5))
+* move orderAnswersByTemplate to core package ([#8251](https://github.com/cds-snc/platform-forms-client/issues/8251)) ([ef4ce90](https://github.com/cds-snc/platform-forms-client/commit/ef4ce906d4c341f0b50f4d704a8b0f6587fa9dfa))
+* move response mapper to core package ([#8250](https://github.com/cds-snc/platform-forms-client/issues/8250)) ([e1f3a6b](https://github.com/cds-snc/platform-forms-client/commit/e1f3a6b55ace30c750ac90a6f30a71e1b8b984dd))
+* update playwright ([#8253](https://github.com/cds-snc/platform-forms-client/issues/8253)) ([b3920ee](https://github.com/cds-snc/platform-forms-client/commit/b3920eea7613c3d917be39c2762dccb7fea07f96))
+* update react flow to latest major -&gt; 13.0.3 ([#8245](https://github.com/cds-snc/platform-forms-client/issues/8245)) ([5dbe69f](https://github.com/cds-snc/platform-forms-client/commit/5dbe69f55d40674a43ac652fbad3cff4476cec24))
+
+## [4.31.9](https://github.com/cds-snc/platform-forms-client/compare/v4.31.8...v4.31.9) (2026-11-24)
+
+
+### Bug Fixes
+
+* ensure layout sorting for response pilot html ([#8246](https://github.com/cds-snc/platform-forms-client/issues/8246)) ([250c02b](https://github.com/cds-snc/platform-forms-client/commit/250c02b9342b681c278f4a8e79bfc18082be36a9))
+
+## [4.31.8](https://github.com/cds-snc/platform-forms-client/compare/v4.31.7...v4.31.8) (2026-11-23)
+
+
+### Bug Fixes
+
+* add cookie check for sign-in ([#8243](https://github.com/cds-snc/platform-forms-client/issues/8243)) ([ab64125](https://github.com/cds-snc/platform-forms-client/commit/ab64125c3cb6f3f388cca6d0239112f7a14fb020))
+
+## [4.31.7](https://github.com/cds-snc/platform-forms-client/compare/v4.31.6...v4.31.7) (2026-11-20)
+
+
+### Miscellaneous Chores
+
+* Serialize raw error entry ([#8237](https://github.com/cds-snc/platform-forms-client/issues/8237)) ([44323a8](https://github.com/cds-snc/platform-forms-client/commit/44323a83fde6e7eb136c169a23de8943f095ab1a))
+
+## [4.31.6](https://github.com/cds-snc/platform-forms-client/compare/v4.31.5...v4.31.6) (2026-11-20)
+
+
+### Miscellaneous Chores
+
+* Serialize nextAuth log details ([#8235](https://github.com/cds-snc/platform-forms-client/issues/8235)) ([216ff1e](https://github.com/cds-snc/platform-forms-client/commit/216ff1ea01a971441045e6395e65b82e5ee664e6))
+
+## [4.31.5](https://github.com/cds-snc/platform-forms-client/compare/v4.31.4...v4.31.5) (2026-11-20)
+
+
+### Miscellaneous Chores
+
+* update next auth log ([#8232](https://github.com/cds-snc/platform-forms-client/issues/8232)) ([3c1397f](https://github.com/cds-snc/platform-forms-client/commit/3c1397f74e5b78504ec67e6189b1319f88d72cda))
+* Upgrade log level so they appear in CloudWatch ([#8234](https://github.com/cds-snc/platform-forms-client/issues/8234)) ([713734d](https://github.com/cds-snc/platform-forms-client/commit/713734d7fd87f77c58ac7c81f265b77ccb567bf3))
+
+## [4.31.4](https://github.com/cds-snc/platform-forms-client/compare/v4.31.3...v4.31.4) (2026-11-19)
+
+
+### Miscellaneous Chores
+
+* revert auth debug logging ([78dc40b](https://github.com/cds-snc/platform-forms-client/commit/78dc40bd6d2df2343e25a3b4a760d6c6ea379f50))
+
+## [4.31.3](https://github.com/cds-snc/platform-forms-client/compare/v4.31.2...v4.31.3) (2026-11-19)
+
+
+### Miscellaneous Chores
+
+* add logging ([#8228](https://github.com/cds-snc/platform-forms-client/issues/8228)) ([4aaa25c](https://github.com/cds-snc/platform-forms-client/commit/4aaa25cb27ffa94e7b51800eff96ef3894ef409c))
+
+## [4.31.2](https://github.com/cds-snc/platform-forms-client/compare/v4.31.1...v4.31.2) (2026-11-19)
+
+
+### Miscellaneous Chores
+
+* update zitadel / next auth ([#8226](https://github.com/cds-snc/platform-forms-client/issues/8226)) ([52572d8](https://github.com/cds-snc/platform-forms-client/commit/52572d86e769c922338ce8eaed47538930f27863))
+
+## [4.31.1](https://github.com/cds-snc/platform-forms-client/compare/v4.31.0...v4.31.1) (2026-11-18)
+
+
+### Bug Fixes
+
+* form field and summary error content ([#8205](https://github.com/cds-snc/platform-forms-client/issues/8205)) ([e7e9865](https://github.com/cds-snc/platform-forms-client/commit/e7e98655c91e9fc7c8b73ae21fe0cf58ef915f72))
+* set question ID to empty string when an element gets duplicated to avoid question ID uniqueness issues ([#8222](https://github.com/cds-snc/platform-forms-client/issues/8222)) ([e0ef7ab](https://github.com/cds-snc/platform-forms-client/commit/e0ef7abb4629b07dbea0c0175c10cf6e8f750294))
+
+
+### Miscellaneous Chores
+
+* Equalize text editor heights ([#8219](https://github.com/cds-snc/platform-forms-client/issues/8219)) ([2cb3fe0](https://github.com/cds-snc/platform-forms-client/commit/2cb3fe02e84ddf3d954e9acb5740c54c07d99ecb))
+* Improvements to  show-hide UI ([#8221](https://github.com/cds-snc/platform-forms-client/issues/8221)) ([e45e9b4](https://github.com/cds-snc/platform-forms-client/commit/e45e9b49cea9759e114066997e3d5917022911c0))
+* update markdown-to-jsx (9.10.6) ([#8216](https://github.com/cds-snc/platform-forms-client/issues/8216)) ([1642ca6](https://github.com/cds-snc/platform-forms-client/commit/1642ca69d401045fd924f2b93c2effd558e242ea))
+
+## [4.31.0](https://github.com/cds-snc/platform-forms-client/compare/v4.30.0...v4.31.0) (2026-11-16)
+
+
+### Features
+
+* Adds info on hard character limits to form validation & max chars ([#8206](https://github.com/cds-snc/platform-forms-client/issues/8206)) ([fd841d6](https://github.com/cds-snc/platform-forms-client/commit/fd841d65f58f83f21cea7ccd23b4cbd168138b5e))
+
+
+### Bug Fixes
+
+* hide last modified on hCaptcha fail page ([#8194](https://github.com/cds-snc/platform-forms-client/issues/8194)) ([3690823](https://github.com/cds-snc/platform-forms-client/commit/3690823c4507cd43d8a51615c7dab43cd7f5604d))
+* toast icon size ([#8202](https://github.com/cds-snc/platform-forms-client/issues/8202)) ([c0684d6](https://github.com/cds-snc/platform-forms-client/commit/c0684d63b10aeec9ecb59f2df97d8053939f361b))
+
+
+### Miscellaneous Chores
+
+* embed branding for save and resume ([#8196](https://github.com/cds-snc/platform-forms-client/issues/8196)) ([0c4e02c](https://github.com/cds-snc/platform-forms-client/commit/0c4e02ca96c9457d7d96f0cc2e20efbeb2c05f80))
+* ensure invite redirect ([#8210](https://github.com/cds-snc/platform-forms-client/issues/8210)) ([e326c7a](https://github.com/cds-snc/platform-forms-client/commit/e326c7af894f1d8a975c99cf8d3c0f2184ed16ff))
+* More concise FR text in action taskbar ([#8209](https://github.com/cds-snc/platform-forms-client/issues/8209)) ([184ff5a](https://github.com/cds-snc/platform-forms-client/commit/184ff5a866d0a54838a90f49b2a153a75ce12804))
+* Provide the "submission ID" and option to download to all end users on the confirmation page   ([#8204](https://github.com/cds-snc/platform-forms-client/issues/8204)) ([37b89a1](https://github.com/cds-snc/platform-forms-client/commit/37b89a19dc9bd40568101f11469a4ba5d53dc041))
+* remove sso deadline content ([#8214](https://github.com/cds-snc/platform-forms-client/issues/8214)) ([433f764](https://github.com/cds-snc/platform-forms-client/commit/433f76415481861b1d2ae486f271bdc02a7fa924))
+* update save and resume file names ([#8200](https://github.com/cds-snc/platform-forms-client/issues/8200)) ([538b586](https://github.com/cds-snc/platform-forms-client/commit/538b5864118d59ce3bbd4f92a241e97560b46c16))
+* use getOrigin() for redirect ([#8211](https://github.com/cds-snc/platform-forms-client/issues/8211)) ([f19670f](https://github.com/cds-snc/platform-forms-client/commit/f19670fbf0501fc6fb174a219d06f3b8de550d25))
+
+## [4.30.0](https://github.com/cds-snc/platform-forms-client/compare/v4.29.0...v4.30.0) (2026-11-09)
+
+
+### Features
+
+* 🧢 Capped attachments ([#8185](https://github.com/cds-snc/platform-forms-client/issues/8185)) ([298b7f7](https://github.com/cds-snc/platform-forms-client/commit/298b7f7ec23270b5ec42a8df3a84c92201aa8dc5))
+
+
+### Bug Fixes
+
+* update account menu content to fit better ([#8182](https://github.com/cds-snc/platform-forms-client/issues/8182)) ([0d58f1c](https://github.com/cds-snc/platform-forms-client/commit/0d58f1c8a5675ce9d415696fbb34637eab6fee0d))
+
+
+### Miscellaneous Chores
+
+* add proper type for scan status ([#8179](https://github.com/cds-snc/platform-forms-client/issues/8179)) ([f4dcc4e](https://github.com/cds-snc/platform-forms-client/commit/f4dcc4eb90b0b6847a4f3f3917a6bf2101965beb))
+* bump @casl/ability ([#8193](https://github.com/cds-snc/platform-forms-client/issues/8193)) ([d6c80eb](https://github.com/cds-snc/platform-forms-client/commit/d6c80ebee5e24642d8e5197e1d3400924719c616))
+* **deps:** update all non-major github action dependencies ([#8191](https://github.com/cds-snc/platform-forms-client/issues/8191)) ([808f319](https://github.com/cds-snc/platform-forms-client/commit/808f3198595f88c89de2ac50f08713c305c202b7))
+* package bump testing libraries ([#8192](https://github.com/cds-snc/platform-forms-client/issues/8192)) ([7a98cff](https://github.com/cds-snc/platform-forms-client/commit/7a98cffed8d043c9a0f8877a68f0a987973d5405))
+* Review French content for file attachment ([#8177](https://github.com/cds-snc/platform-forms-client/issues/8177)) ([859b93c](https://github.com/cds-snc/platform-forms-client/commit/859b93c90ab50e6b78a57cc6c1a1ef9551601bfc))
+
+## [4.29.0](https://github.com/cds-snc/platform-forms-client/compare/v4.28.4...v4.29.0) (2026-11-05)
+
+
+### Features
+
+* Add more granular logging to responses-pilot ([#8176](https://github.com/cds-snc/platform-forms-client/issues/8176)) ([1f8b076](https://github.com/cds-snc/platform-forms-client/commit/1f8b07635c087c916984d44b8a9c23468d9fb694))
+
+
+### Miscellaneous Chores
+
+* update support and contact forms to use &lt;gcds-notice /&gt; ([#8169](https://github.com/cds-snc/platform-forms-client/issues/8169)) ([961fe96](https://github.com/cds-snc/platform-forms-client/commit/961fe965ba8d3de30380fd0466976f89681eb396))
+* upgrade to latest sanitize-pii release ([#8171](https://github.com/cds-snc/platform-forms-client/issues/8171)) ([60a85e9](https://github.com/cds-snc/platform-forms-client/commit/60a85e9e797d53565ba1d31ed94320f29ef8837b))
+
+## [4.28.4](https://github.com/cds-snc/platform-forms-client/compare/v4.28.3...v4.28.4) (2026-11-04)
+
+
+### Bug Fixes
+
+* Fix error after deleting a draft version ([#8166](https://github.com/cds-snc/platform-forms-client/issues/8166)) ([d9b7b66](https://github.com/cds-snc/platform-forms-client/commit/d9b7b66b68d6019139f77ec751e14461b19b7ae9))
+* Prevent H1 tag from pasted content ([#8155](https://github.com/cds-snc/platform-forms-client/issues/8155)) ([2ce358e](https://github.com/cds-snc/platform-forms-client/commit/2ce358e4eeacfcb98b98b99bbc733b1aec8cba4f))
+* update address complete search filtering ([#8160](https://github.com/cds-snc/platform-forms-client/issues/8160)) ([6f316f1](https://github.com/cds-snc/platform-forms-client/commit/6f316f13bbd157922fabac23ed4e5940719b21c5))
+* Update Published Form dialog to prevent showing after navigation ([#8167](https://github.com/cds-snc/platform-forms-client/issues/8167)) ([33bbd38](https://github.com/cds-snc/platform-forms-client/commit/33bbd3800101da2a00675eaadb0fea1dfb3f644b))
+
+## [4.28.3](https://github.com/cds-snc/platform-forms-client/compare/v4.28.2...v4.28.3) (2026-11-03)
+
+
+### Bug Fixes
+
+* a11y download dialog status messages ([#8128](https://github.com/cds-snc/platform-forms-client/issues/8128)) ([264448b](https://github.com/cds-snc/platform-forms-client/commit/264448b8a126c5409b9287aab4c446e1bc174301))
+* clear download message ([#8145](https://github.com/cds-snc/platform-forms-client/issues/8145)) ([c15c299](https://github.com/cds-snc/platform-forms-client/commit/c15c2992312813ebd861ca2768d55420c06ebb27))
+* Country Field now respects Language in AddressComplete ([#8143](https://github.com/cds-snc/platform-forms-client/issues/8143)) ([c630872](https://github.com/cds-snc/platform-forms-client/commit/c63087232458801a2b3f435e1bc9a70da280a731))
+* form builder file upload header ([#8149](https://github.com/cds-snc/platform-forms-client/issues/8149)) ([beee192](https://github.com/cds-snc/platform-forms-client/commit/beee19241a94a71570c8f0eeb6a4e4783e9789ba))
+* Published Forms Open their Preview in New Tab ([#8124](https://github.com/cds-snc/platform-forms-client/issues/8124)) ([0c182f0](https://github.com/cds-snc/platform-forms-client/commit/0c182f0216ed2faef6e185788027b57ee88f2289))
+* re-adds download blocking and nagware results ([#8125](https://github.com/cds-snc/platform-forms-client/issues/8125)) ([6151d5a](https://github.com/cds-snc/platform-forms-client/commit/6151d5a63cb3e373f96d490e4c8af6b34f7743e8))
+* update file download string to plural and singular ([#8158](https://github.com/cds-snc/platform-forms-client/issues/8158)) ([6b0c275](https://github.com/cds-snc/platform-forms-client/commit/6b0c275f97c3b3b9fd1bc453d013be54d698f012))
+* update file upload label association ([#8153](https://github.com/cds-snc/platform-forms-client/issues/8153)) ([7aa7ee1](https://github.com/cds-snc/platform-forms-client/commit/7aa7ee1f782992e7c46bbffeae0225deb9985916))
+* update trivy to use cache passthrough ([#8114](https://github.com/cds-snc/platform-forms-client/issues/8114)) ([dbdc01d](https://github.com/cds-snc/platform-forms-client/commit/dbdc01d87e07d9de298dcb1b4b3877080d9bc049))
+
+
+### Miscellaneous Chores
+
+* bump aws-sdk + otel packages ([#8135](https://github.com/cds-snc/platform-forms-client/issues/8135)) ([99c9515](https://github.com/cds-snc/platform-forms-client/commit/99c9515374875abfbc5b4ad7852136abd5fb1607))
+* bump redis + axios ([#8136](https://github.com/cds-snc/platform-forms-client/issues/8136)) ([3c1a98e](https://github.com/cds-snc/platform-forms-client/commit/3c1a98ebe6e9c99944d00edd94bbdd0bbac55c0d))
+* bump yarn to 4.18.1 ([#8134](https://github.com/cds-snc/platform-forms-client/issues/8134)) ([44d1dc9](https://github.com/cds-snc/platform-forms-client/commit/44d1dc93f52ab39f5668d16e38de51e0b53e300c))
+* fix "Get a copy of your answers Download" margin ([#8146](https://github.com/cds-snc/platform-forms-client/issues/8146)) ([7db8629](https://github.com/cds-snc/platform-forms-client/commit/7db8629fec6b242c6e6ba56621da968e3c13e2e2))
+* misc package bumps ([#8141](https://github.com/cds-snc/platform-forms-client/issues/8141)) ([9ddc940](https://github.com/cds-snc/platform-forms-client/commit/9ddc94096fc183bd4d0f81f5267a083059845c67))
+* Next.js 16.4.4 ([#8151](https://github.com/cds-snc/platform-forms-client/issues/8151)) ([5d6ad8e](https://github.com/cds-snc/platform-forms-client/commit/5d6ad8e44847cc87532be93ccf6377dcd677881e))
+* update Next.js to 16.4.5 ([#8161](https://github.com/cds-snc/platform-forms-client/issues/8161)) ([21ca7ea](https://github.com/cds-snc/platform-forms-client/commit/21ca7eaca848ffcf334e982b5b833e63e0de5028))
+* use new 'platform-forms-client-post-merge-actions' for Github actions running once a commit has been pushed to the main branch ([#8118](https://github.com/cds-snc/platform-forms-client/issues/8118)) ([c1f390a](https://github.com/cds-snc/platform-forms-client/commit/c1f390a72ed68f5f1df3a5399d21c394e065d656))
+
+## [4.28.2](https://github.com/cds-snc/platform-forms-client/compare/v4.28.1...v4.28.2) (2026-10-28)
+
+
+### Bug Fixes
+
+* add return + swap order for toast message ([#8101](https://github.com/cds-snc/platform-forms-client/issues/8101)) ([299f3de](https://github.com/cds-snc/platform-forms-client/commit/299f3de8f6d91933822d0bad3912ebceb7732c22))
+* Consistently apply last-matching-rule wins logic ([#8094](https://github.com/cds-snc/platform-forms-client/issues/8094)) ([507bd5a](https://github.com/cds-snc/platform-forms-client/commit/507bd5afd9703dd50547850f8e5ec320594094a0))
+* Ensure blockLoader templates are valid elements ([#8105](https://github.com/cds-snc/platform-forms-client/issues/8105)) ([e156203](https://github.com/cds-snc/platform-forms-client/commit/e1562033a9b867f1048340a0f00f7241026aa5b6))
+
+
+### Miscellaneous Chores
+
+* add invite link ([#8009](https://github.com/cds-snc/platform-forms-client/issues/8009)) ([58a745d](https://github.com/cds-snc/platform-forms-client/commit/58a745d44f174f3967214d2e6a1848d325fe64ba))
+* always show versions column ([#8099](https://github.com/cds-snc/platform-forms-client/issues/8099)) ([8c91dfb](https://github.com/cds-snc/platform-forms-client/commit/8c91dfbeaf6b4aeb555d7ff8a8002376593001f3))
+* bump next to 16.4.3 ([#8100](https://github.com/cds-snc/platform-forms-client/issues/8100)) ([cd3c006](https://github.com/cds-snc/platform-forms-client/commit/cd3c006599d95e68b746c8c4242bc4e9173d2744))
+* fix build error ([#8102](https://github.com/cds-snc/platform-forms-client/issues/8102)) ([b15f67b](https://github.com/cds-snc/platform-forms-client/commit/b15f67b171f9c612dcf085e39ab4cfa6b5ef6380))
+* fix margin for sign off button ([#8098](https://github.com/cds-snc/platform-forms-client/issues/8098)) ([6107774](https://github.com/cds-snc/platform-forms-client/commit/6107774832fbae277d5211941e74332731ef587c))
+* fix size limit alert ([#8106](https://github.com/cds-snc/platform-forms-client/issues/8106)) ([9ab6a70](https://github.com/cds-snc/platform-forms-client/commit/9ab6a70faa2cad6ac85d4000881860450eeef557))
+* move responses download file limit to an app setting ([#8092](https://github.com/cds-snc/platform-forms-client/issues/8092)) ([702fb36](https://github.com/cds-snc/platform-forms-client/commit/702fb3614c3804d826304ab9ee4f85c214786bf9))
+* update content for attachments UI  with placeholder for MB ([#8103](https://github.com/cds-snc/platform-forms-client/issues/8103)) ([8c47b44](https://github.com/cds-snc/platform-forms-client/commit/8c47b445c89c4c8fd9d8a0e3023138e4e77dd27d))
+* update logging for attachments limit ([#8096](https://github.com/cds-snc/platform-forms-client/issues/8096)) ([b89f1ab](https://github.com/cds-snc/platform-forms-client/commit/b89f1ab571516d25bf13b4aefc6cbb951f315062))
+* update setup for playwright / vitest ([#8097](https://github.com/cds-snc/platform-forms-client/issues/8097)) ([13806e5](https://github.com/cds-snc/platform-forms-client/commit/13806e5b317ebfa17a0928ea3a46a920c6d766e9))
+
+## [4.28.1](https://github.com/cds-snc/platform-forms-client/compare/v4.28.0...v4.28.1) (2026-10-26)
+
+
+### Bug Fixes
+
+* handle catch all when decrementing rules ([#8086](https://github.com/cds-snc/platform-forms-client/issues/8086)) ([e8031cc](https://github.com/cds-snc/platform-forms-client/commit/e8031ccebfbf4e1f0408c6bc8e6a0f19fcb61426))
+* preserve AddressComplete address when returning from review ([#8066](https://github.com/cds-snc/platform-forms-client/issues/8066)) ([f27e057](https://github.com/cds-snc/platform-forms-client/commit/f27e05798301d21598966817d14455ba9f7d7ef7))
+* Wrap suspense boundary around LocalDialog ([#8079](https://github.com/cds-snc/platform-forms-client/issues/8079)) ([2334cf9](https://github.com/cds-snc/platform-forms-client/commit/2334cf9394ee29bb625d75b7f23395b5a3bafa81))
+
+
+### Miscellaneous Chores
+
+* add playwright test for exit pages ([#8080](https://github.com/cds-snc/platform-forms-client/issues/8080)) ([209488b](https://github.com/cds-snc/platform-forms-client/commit/209488b4cc0eecc6c18427266ef8e91a649394d0))
+* **deps:** update dependency axios to v1.20.0 [security] ([#8085](https://github.com/cds-snc/platform-forms-client/issues/8085)) ([b90fb99](https://github.com/cds-snc/platform-forms-client/commit/b90fb99a52ed0481505ac91597f4e913e1acb50f))
+
+## [4.28.0](https://github.com/cds-snc/platform-forms-client/compare/v4.27.0...v4.28.0) (2026-10-22)
+
+
+### Features
+
+* Improved system settings management ([#8048](https://github.com/cds-snc/platform-forms-client/issues/8048)) ([c102f7f](https://github.com/cds-snc/platform-forms-client/commit/c102f7f5e5b6772053452dc80b8f94fcfa0110b8))
+* Separate versioned schemas for better legibility ([#8044](https://github.com/cds-snc/platform-forms-client/issues/8044)) ([7322ba0](https://github.com/cds-snc/platform-forms-client/commit/7322ba0a740ee0f1862711a587cde8f84459a4b4))
+
+
+### Bug Fixes
+
+* add focus indicator to upload answer button ([#8054](https://github.com/cds-snc/platform-forms-client/issues/8054)) ([7f5102b](https://github.com/cds-snc/platform-forms-client/commit/7f5102bd35d3720ab8ec72471217bdfb83bec472))
+* Remove strict enforcement and exitUrl transform that removed empty exitUrls ([#8078](https://github.com/cds-snc/platform-forms-client/issues/8078)) ([a284de5](https://github.com/cds-snc/platform-forms-client/commit/a284de53d90b0a940db2b109853deb850fe30eb9))
+* Retain last successful template migration on failure ([#8060](https://github.com/cds-snc/platform-forms-client/issues/8060)) ([777a630](https://github.com/cds-snc/platform-forms-client/commit/777a6301bf2fcad92d08e39f7d03cdf0175dbba9))
+
+
+### Miscellaneous Chores
+
+* Add branding for Canadian Human Rights Commission ([#8058](https://github.com/cds-snc/platform-forms-client/issues/8058)) ([abe8706](https://github.com/cds-snc/platform-forms-client/commit/abe8706d54f6885342ddb223b23b2c64b4ff881c))
+* add prop for alert ([#8073](https://github.com/cds-snc/platform-forms-client/issues/8073)) ([0559b95](https://github.com/cds-snc/platform-forms-client/commit/0559b9529dd0dd34b330146f1050895f10572d7b))
+* attachments via UI add log + fix bug ([#8071](https://github.com/cds-snc/platform-forms-client/issues/8071)) ([e4b24a4](https://github.com/cds-snc/platform-forms-client/commit/e4b24a4e62c340b7485c0f5a380a5783bbc29ce4))
+* bump Next.js to 16.4.2 ([#8077](https://github.com/cds-snc/platform-forms-client/issues/8077)) ([ff2acde](https://github.com/cds-snc/platform-forms-client/commit/ff2acdef8f06e2ac0a7d76b8ad8db70a039d4513))
+* ensure unique filenames for attachment ui ([#8074](https://github.com/cds-snc/platform-forms-client/issues/8074)) ([720f547](https://github.com/cds-snc/platform-forms-client/commit/720f547bcad183944df256b27ab50a26f975e27e))
+* ensure users can always download at least one response with attachments ([#8067](https://github.com/cds-snc/platform-forms-client/issues/8067)) ([0f0bd2b](https://github.com/cds-snc/platform-forms-client/commit/0f0bd2b0941d59052f29d06a5e4aac84303f7188))
+* prep app for cache components ([#8036](https://github.com/cds-snc/platform-forms-client/issues/8036)) ([bbb031d](https://github.com/cds-snc/platform-forms-client/commit/bbb031d51ffad97032a592e60bb919965cab1fff))
+* synced file(s) with cds-snc/site-reliability-engineering ([#7903](https://github.com/cds-snc/platform-forms-client/issues/7903)) ([a5ee342](https://github.com/cds-snc/platform-forms-client/commit/a5ee342cb6497918fb99a7bd9a4b93b20e34fb26))
+* Update FR content for versioning ([#8065](https://github.com/cds-snc/platform-forms-client/issues/8065)) ([9eba2c1](https://github.com/cds-snc/platform-forms-client/commit/9eba2c19e959523a8242e47166191f80f714d058))
+
+
+### Code Refactoring
+
+* update download zip process (attachments - feature flagged) ([#8040](https://github.com/cds-snc/platform-forms-client/issues/8040)) ([88a51f6](https://github.com/cds-snc/platform-forms-client/commit/88a51f637b933c19cbd63fd8a8729caaa4ca3eec))
+
+## [4.27.0](https://github.com/cds-snc/platform-forms-client/compare/v4.26.0...v4.27.0) (2026-10-15)
+
+
+### Features
+
+* Edit published with upload template ([#7999](https://github.com/cds-snc/platform-forms-client/issues/7999)) ([dae370d](https://github.com/cds-snc/platform-forms-client/commit/dae370d29538d10ff12f9e93b9f953c0a332737f))
+
+
+### Bug Fixes
+
+* local communication between GCForms and IDP ([#8041](https://github.com/cds-snc/platform-forms-client/issues/8041)) ([023831b](https://github.com/cds-snc/platform-forms-client/commit/023831b7f55339d7ed7627db5b1096b4e84849e0))
+
+## [4.26.0](https://github.com/cds-snc/platform-forms-client/compare/v4.25.0...v4.26.0) (2026-10-15)
+
+
+### Features
+
+* add ability to download attachments via the UI (feature flagged) ([#8034](https://github.com/cds-snc/platform-forms-client/issues/8034)) ([0ac53b8](https://github.com/cds-snc/platform-forms-client/commit/0ac53b8e8e0c281c188ebc25e30a6f40024db113))
+* Add client error logging at error boundaries ([#8033](https://github.com/cds-snc/platform-forms-client/issues/8033)) ([55dc777](https://github.com/cds-snc/platform-forms-client/commit/55dc777700c3955fef24ab5497d13c7c7e1459ea))
+
+
+### Miscellaneous Chores
+
+* Next.js 16.4 ([#8031](https://github.com/cds-snc/platform-forms-client/issues/8031)) ([b33bdd2](https://github.com/cds-snc/platform-forms-client/commit/b33bdd2aca06472a89376b155034ae1988616e5a))
+* Prevent downgrade the version number when running migrations ([#8002](https://github.com/cds-snc/platform-forms-client/issues/8002)) ([573cb84](https://github.com/cds-snc/platform-forms-client/commit/573cb84fdcaef8f16df5c57fce2b4cc77f04299b))
+
+## [4.25.0](https://github.com/cds-snc/platform-forms-client/compare/v4.24.0...v4.25.0) (2026-10-13)
+
+
+### Features
+
+* Add version-gated strict element schemas ([#7998](https://github.com/cds-snc/platform-forms-client/issues/7998)) ([c6cae04](https://github.com/cds-snc/platform-forms-client/commit/c6cae04a34913aca1da9f3f86abcdc545013310e))
+* detect cycles in branching ([#7979](https://github.com/cds-snc/platform-forms-client/issues/7979)) ([e02c865](https://github.com/cds-snc/platform-forms-client/commit/e02c865b7775b5601da2982a9200d2b3d0ba865e))
+* Strict element properties on element creation ([#8004](https://github.com/cds-snc/platform-forms-client/issues/8004)) ([d536742](https://github.com/cds-snc/platform-forms-client/commit/d53674271f0a4808423c113a29c226b918721a32))
+
+
+### Bug Fixes
+
+* keep page delete confirmation visible after scrolling ([#8028](https://github.com/cds-snc/platform-forms-client/issues/8028)) ([45c698f](https://github.com/cds-snc/platform-forms-client/commit/45c698f5ac192b4528507a7d9aeb3ef6cdcfa803))
+* occasionally failing hCaptcha test ([#8025](https://github.com/cds-snc/platform-forms-client/issues/8025)) ([f0857e2](https://github.com/cds-snc/platform-forms-client/commit/f0857e279c3189788ae2e646470ec1947c361a09))
+* Prevent unhandled exceptions in complex components with safeJSONparse ([#8027](https://github.com/cds-snc/platform-forms-client/issues/8027)) ([af684ea](https://github.com/cds-snc/platform-forms-client/commit/af684eaf5c071b4e9dd9786c1d546bd059efc712))
+* RichText title rendering ([#8013](https://github.com/cds-snc/platform-forms-client/issues/8013)) ([62e77d9](https://github.com/cds-snc/platform-forms-client/commit/62e77d9d70afaa199ddb55c003a6b14c82a60562))
+* update aria semantics - mainly missing or broken label references ([#8006](https://github.com/cds-snc/platform-forms-client/issues/8006)) ([8945b52](https://github.com/cds-snc/platform-forms-client/commit/8945b520ba7226ac61afd6183afad6fb648ece12))
+
+
+### Miscellaneous Chores
+
+* add mpo branding ([#8024](https://github.com/cds-snc/platform-forms-client/issues/8024)) ([fec31cd](https://github.com/cds-snc/platform-forms-client/commit/fec31cd2c4a53f0af10d85ce72febc963b05a2e4))
+* AppUpdate is already included as part of the context ([#8029](https://github.com/cds-snc/platform-forms-client/issues/8029)) ([8a32754](https://github.com/cds-snc/platform-forms-client/commit/8a32754d627b1505fdc143d936a9c62143d0fc98))
+* update GC SSO button  ([#8015](https://github.com/cds-snc/platform-forms-client/issues/8015)) ([abe7bb0](https://github.com/cds-snc/platform-forms-client/commit/abe7bb00a437e6b94d18311b81a986f7bc4b183f))
+
+## [4.24.0](https://github.com/cds-snc/platform-forms-client/compare/v4.23.0...v4.24.0) (2026-10-07)
+
+
+### Features
+
+* allow delete versioned draft ([#7935](https://github.com/cds-snc/platform-forms-client/issues/7935)) ([d61a4dd](https://github.com/cds-snc/platform-forms-client/commit/d61a4ddf9060032a6d46092537f009fbd38bf7de))
+
+
+### Bug Fixes
+
+* Ensure element transformations run against subElements ([#7994](https://github.com/cds-snc/platform-forms-client/issues/7994)) ([0d702b4](https://github.com/cds-snc/platform-forms-client/commit/0d702b4effd501ed8e6871d4a1194c859eee2092))
+* improve form semantics for assistive technologies ([#7944](https://github.com/cds-snc/platform-forms-client/issues/7944)) ([5bdabe8](https://github.com/cds-snc/platform-forms-client/commit/5bdabe8b397ed538820f8daee7e0257f0026679e))
+* Remove whitespace trimming from AddressComplete fields onChange ([#8008](https://github.com/cds-snc/platform-forms-client/issues/8008)) ([85013de](https://github.com/cds-snc/platform-forms-client/commit/85013de9c14c16c23d7a8baa4febac5af9386303))
+* skip-link app wide ([#7934](https://github.com/cds-snc/platform-forms-client/issues/7934)) ([2430a8f](https://github.com/cds-snc/platform-forms-client/commit/2430a8ff84806d01e255d68404718701a543cca6))
+* update hint text to be more readable with magnifiers ([#7937](https://github.com/cds-snc/platform-forms-client/issues/7937)) ([6a299d1](https://github.com/cds-snc/platform-forms-client/commit/6a299d17bb84ffe95009fbb75f10bacd8bb804eb))
+
+
+### Miscellaneous Chores
+
+* clean next url ([#8001](https://github.com/cds-snc/platform-forms-client/issues/8001)) ([2ff4b8a](https://github.com/cds-snc/platform-forms-client/commit/2ff4b8afb103f7e208d3b8259d30f721601a41ff))
+* feature flagged update checks for allow file upload ([#7982](https://github.com/cds-snc/platform-forms-client/issues/7982)) ([547a705](https://github.com/cds-snc/platform-forms-client/commit/547a70554d9387fbe01957d1edfebffc9f65ebe6))
+* hCaptcha timeouts update ([#7995](https://github.com/cds-snc/platform-forms-client/issues/7995)) ([6e2f189](https://github.com/cds-snc/platform-forms-client/commit/6e2f189a13622462e4bb1f3570a3b27a0cf22e07))
+* improve form hCaptcha readability ([#7927](https://github.com/cds-snc/platform-forms-client/issues/7927)) ([f87aa72](https://github.com/cds-snc/platform-forms-client/commit/f87aa727e69af56c769fe6959a796586a6be2514))
+* move env variable to disable Prisma telemetry inside Dockerfiles ([#7991](https://github.com/cds-snc/platform-forms-client/issues/7991)) ([e70be3e](https://github.com/cds-snc/platform-forms-client/commit/e70be3ef747a074b6e841364376da6a13de47249))
+
+## [4.23.0](https://github.com/cds-snc/platform-forms-client/compare/v4.22.7...v4.23.0) (2026-09-29)
+
+
+### Features
+
+* Template schema versioning ([#7939](https://github.com/cds-snc/platform-forms-client/issues/7939)) ([355892f](https://github.com/cds-snc/platform-forms-client/commit/355892f779a1edf4cbe66fd49eacbb5a946eb46d))
+
+
+### Bug Fixes
+
+* add focus indicator to toast close button ([#7919](https://github.com/cds-snc/platform-forms-client/issues/7919)) ([5397e31](https://github.com/cds-snc/platform-forms-client/commit/5397e3115ba6c3f195cdb3ca97eb64cec274c42c))
+* improve form submission timeout handling ([#7970](https://github.com/cds-snc/platform-forms-client/issues/7970)) ([4910ec4](https://github.com/cds-snc/platform-forms-client/commit/4910ec4774c8804e9081793f321b5cac35959786))
+* remove widths and heights from problematic brand logos ([#7907](https://github.com/cds-snc/platform-forms-client/issues/7907)) ([0c60f02](https://github.com/cds-snc/platform-forms-client/commit/0c60f02241aff7fe6a6c20ee195748af057d1393))
+* Tighten form-types ([#7971](https://github.com/cds-snc/platform-forms-client/issues/7971)) ([129c45e](https://github.com/cds-snc/platform-forms-client/commit/129c45e16c4c3905f1d52581bcad48376ad51cc9))
+* Tighten Locale related types ([#7966](https://github.com/cds-snc/platform-forms-client/issues/7966)) ([5b8cf85](https://github.com/cds-snc/platform-forms-client/commit/5b8cf85babff8cea4ee55d299b559d87216eafec))
+
+
+### Miscellaneous Chores
+
+* add admin branding preview page ([#7905](https://github.com/cds-snc/platform-forms-client/issues/7905)) ([b0855b3](https://github.com/cds-snc/platform-forms-client/commit/b0855b308fa6beda65294a971211aebf82538466))
+* add file upload feature flag ([#7978](https://github.com/cds-snc/platform-forms-client/issues/7978)) ([71fa828](https://github.com/cds-snc/platform-forms-client/commit/71fa8288307b2288efe5c6be98010e24fda1687a))
+* add hCaptcha app setting ([#7914](https://github.com/cds-snc/platform-forms-client/issues/7914)) ([23d4303](https://github.com/cds-snc/platform-forms-client/commit/23d4303e54574759550e16fbb5e5f2e9b1a75411))
+* add initial doc around templates / validation ([#7920](https://github.com/cds-snc/platform-forms-client/issues/7920)) ([48f817e](https://github.com/cds-snc/platform-forms-client/commit/48f817e747fd2ab85a78e19f2ef93f02555662c6))
+* add lint ignores ([#7963](https://github.com/cds-snc/platform-forms-client/issues/7963)) ([4694e9e](https://github.com/cds-snc/platform-forms-client/commit/4694e9ebbc5b690c1acda5b7a0b25a65b57b2edc))
+* bump aws packages ([#7930](https://github.com/cds-snc/platform-forms-client/issues/7930)) ([0ee1d23](https://github.com/cds-snc/platform-forms-client/commit/0ee1d23c474290f3a8b436b466b6e497386d7400))
+* bump Next.js ([#7923](https://github.com/cds-snc/platform-forms-client/issues/7923)) ([6b077c3](https://github.com/cds-snc/platform-forms-client/commit/6b077c38fc27c19da51ef5b953762bc8c15595b1))
+* Create local shims for element type-specific types ([#7958](https://github.com/cds-snc/platform-forms-client/issues/7958)) ([e62c475](https://github.com/cds-snc/platform-forms-client/commit/e62c475c3344c38c7bb0a919a9e9d5e69b538383))
+* fix links to sso  ([#7908](https://github.com/cds-snc/platform-forms-client/issues/7908)) ([eb4603a](https://github.com/cds-snc/platform-forms-client/commit/eb4603af6fe1c20ae9eb96e06564a3405ef21094))
+* fix lint for edit lock ([#7952](https://github.com/cds-snc/platform-forms-client/issues/7952)) ([5b3ee27](https://github.com/cds-snc/platform-forms-client/commit/5b3ee276ad1136ef98316cc7240eb129bef985a2))
+* fix lint for list box ([#7961](https://github.com/cds-snc/platform-forms-client/issues/7961)) ([6bb45c7](https://github.com/cds-snc/platform-forms-client/commit/6bb45c7da3ba167efc412dd43f38903e63e9168d))
+* fix lint for menu ([#7965](https://github.com/cds-snc/platform-forms-client/issues/7965)) ([5c6b474](https://github.com/cds-snc/platform-forms-client/commit/5c6b474d1a6a11aff5badb1f7c4d96c10eb707ae))
+* fix lint for resume ([#7959](https://github.com/cds-snc/platform-forms-client/issues/7959)) ([1968510](https://github.com/cds-snc/platform-forms-client/commit/19685109cb771db4d1701d3d1f0e40c03347a24c))
+* fix lint for security questions ([#7955](https://github.com/cds-snc/platform-forms-client/issues/7955)) ([a93ffdc](https://github.com/cds-snc/platform-forms-client/commit/a93ffdcceca6badb15d7fd2c7fa28a0c92789bf9))
+* fix lint for throttle ([#7962](https://github.com/cds-snc/platform-forms-client/issues/7962)) ([22f8e0f](https://github.com/cds-snc/platform-forms-client/commit/22f8e0fcacbadf7728e17486eb3f4834e7aa952f))
+* fix lint issues for dialog ([#7956](https://github.com/cds-snc/platform-forms-client/issues/7956)) ([d15af24](https://github.com/cds-snc/platform-forms-client/commit/d15af24b2e00157cbdd2d05265769b3385cf19e9))
+* fix local dialog lint errors ([#7951](https://github.com/cds-snc/platform-forms-client/issues/7951)) ([63a0c6c](https://github.com/cds-snc/platform-forms-client/commit/63a0c6c36f789e2545f55d5fc4b7ab5d2f66d181))
+* Fix reassign component prop warning from react compiler ([#7957](https://github.com/cds-snc/platform-forms-client/issues/7957)) ([d955fac](https://github.com/cds-snc/platform-forms-client/commit/d955fac85c36fe66b1c27208d5fd2e3508edf272))
+* fix test names ([#7926](https://github.com/cds-snc/platform-forms-client/issues/7926)) ([b15a0b4](https://github.com/cds-snc/platform-forms-client/commit/b15a0b4c38c163bf80c75fcddbba44f656646359))
+* fix try catch pattern for template store ([#7960](https://github.com/cds-snc/platform-forms-client/issues/7960)) ([ea89299](https://github.com/cds-snc/platform-forms-client/commit/ea89299843ae614fa952752215af7754ef9f1476))
+* hCaptcha update ([#7877](https://github.com/cds-snc/platform-forms-client/issues/7877)) ([9f86d93](https://github.com/cds-snc/platform-forms-client/commit/9f86d9363c95c2f17f2b8336517fb3844ab0d3f0))
+* Number input max digits cap ([#7921](https://github.com/cds-snc/platform-forms-client/issues/7921)) ([5443d5a](https://github.com/cds-snc/platform-forms-client/commit/5443d5ad7c7c2a56766f23d5e72dc52ce66660a7))
+* Remove unused component ([#7954](https://github.com/cds-snc/platform-forms-client/issues/7954)) ([7704618](https://github.com/cds-snc/platform-forms-client/commit/770461854848b3ba9d0acb2ac592cc7b5e7800d6))
+* Revise captcha error messages and suggestions  ([#7973](https://github.com/cds-snc/platform-forms-client/issues/7973)) ([798c1d0](https://github.com/cds-snc/platform-forms-client/commit/798c1d02347d7adf3a1f7579f1d7c39e01fc1380))
+* Update alt text from 'Address' to 'Address Complete' ([#7915](https://github.com/cds-snc/platform-forms-client/issues/7915)) ([3ced356](https://github.com/cds-snc/platform-forms-client/commit/3ced356b5573f0d5cf63e80ce4a60a65721932e0))
+* update form-builder address complete content ([#7916](https://github.com/cds-snc/platform-forms-client/issues/7916)) ([c2b96b3](https://github.com/cds-snc/platform-forms-client/commit/c2b96b37927edfe42ef13c4d84361c7b6712bd50))
+* update schema for groups ([#7928](https://github.com/cds-snc/platform-forms-client/issues/7928)) ([0a7fad3](https://github.com/cds-snc/platform-forms-client/commit/0a7fad333b42bef14b97827d4682b8db34a30423))
+* upgrade vitest ([#7911](https://github.com/cds-snc/platform-forms-client/issues/7911)) ([f97b747](https://github.com/cds-snc/platform-forms-client/commit/f97b7475df680d0c77f536ae0620afb836e41d5b))
+
+## [4.22.7](https://github.com/cds-snc/platform-forms-client/compare/v4.22.6...v4.22.7) (2026-09-09)
+
+
+### Bug Fixes
+
+* restore clearing validation errors on group navigation ([#7880](https://github.com/cds-snc/platform-forms-client/issues/7880)) ([f04587e](https://github.com/cds-snc/platform-forms-client/commit/f04587ecae7827d52d51cbbaae511cf4be9c5f49))
+* Review end next action bug ([#7885](https://github.com/cds-snc/platform-forms-client/issues/7885)) ([cc8f7c9](https://github.com/cds-snc/platform-forms-client/commit/cc8f7c951e86a55671ce7e0661729825333a6261))
+* update filter for empty group ([#7883](https://github.com/cds-snc/platform-forms-client/issues/7883)) ([fb3688a](https://github.com/cds-snc/platform-forms-client/commit/fb3688a2ac3816f641a7ff1f37d9de232e65faad))
+* Validation error message persists when navigating back ([#7872](https://github.com/cds-snc/platform-forms-client/issues/7872)) ([9d92fd4](https://github.com/cds-snc/platform-forms-client/commit/9d92fd4e350964412d526e53e1c665260cf81176))
+
+
+### Miscellaneous Chores
+
+* add e2e test for form without groups ([#7881](https://github.com/cds-snc/platform-forms-client/issues/7881)) ([f7c4b5d](https://github.com/cds-snc/platform-forms-client/commit/f7c4b5dc7e0a4415335171c3b3da2d3ab8f2c83b))
+* characterize public form submission behavior ([#7874](https://github.com/cds-snc/platform-forms-client/issues/7874)) ([fcd14fa](https://github.com/cds-snc/platform-forms-client/commit/fcd14fa249d150715174eeaf88931963702faf31))
+* Refactor validation props ([#7852](https://github.com/cds-snc/platform-forms-client/issues/7852)) ([8cff726](https://github.com/cds-snc/platform-forms-client/commit/8cff726da8a92ef8ff74347f94f5d6beaa8f3a05))
+* update Forms to use hCaptcha module ([#7846](https://github.com/cds-snc/platform-forms-client/issues/7846)) ([7ae6ce9](https://github.com/cds-snc/platform-forms-client/commit/7ae6ce99a424c8fe820cfe15faa68d84a170a0df))
+
+
+### Code Refactoring
+
+* add logger to captcha ([#7879](https://github.com/cds-snc/platform-forms-client/issues/7879)) ([065a1c6](https://github.com/cds-snc/platform-forms-client/commit/065a1c6c8681a40213db1fb77b68930a61639c9f))
+* extract public form lifecycle helpers ([#7878](https://github.com/cds-snc/platform-forms-client/issues/7878)) ([b5e1fd0](https://github.com/cds-snc/platform-forms-client/commit/b5e1fd06e0c3b17b12021e4973cafc4d19ad88ef))
+* simplify public form submit flow ([#7875](https://github.com/cds-snc/platform-forms-client/issues/7875)) ([a31e683](https://github.com/cds-snc/platform-forms-client/commit/a31e68312bcd426ffae67ce32f283f39f9a2bb7e))
+
+## [4.22.6](https://github.com/cds-snc/platform-forms-client/compare/v4.22.5...v4.22.6) (2026-09-03)
+
+
+### Bug Fixes
+
+* Add Trigger to OnChange for Question Title Change. ([#7865](https://github.com/cds-snc/platform-forms-client/issues/7865)) ([cef8158](https://github.com/cds-snc/platform-forms-client/commit/cef81587ebe7127f1f0b153afa1360c3e8ebd401))
+* nested styles for details component maintain tag levels ([#7869](https://github.com/cds-snc/platform-forms-client/issues/7869)) ([ac3a60f](https://github.com/cds-snc/platform-forms-client/commit/ac3a60fb2132bfa4e7ebdcdac403211b1a17a8a3))
+
+
+### Miscellaneous Chores
+
+* add e2e test for edit published ([#7871](https://github.com/cds-snc/platform-forms-client/issues/7871)) ([62c9a31](https://github.com/cds-snc/platform-forms-client/commit/62c9a31e198a78bea2c4073034abbfc0c57183c0))
+* fix closed menu options + closed archive status ([#7858](https://github.com/cds-snc/platform-forms-client/issues/7858)) ([93d3d81](https://github.com/cds-snc/platform-forms-client/commit/93d3d814d4fd6e1895901de244ed281b65dfabf4))
+* Remove unused matchedIds props ([#7853](https://github.com/cds-snc/platform-forms-client/issues/7853)) ([4b3dcc5](https://github.com/cds-snc/platform-forms-client/commit/4b3dcc5526d4780919774344efc92360c681b393))
+
+## [4.22.5](https://github.com/cds-snc/platform-forms-client/compare/v4.22.4...v4.22.5) (2026-09-02)
+
+
+### Bug Fixes
+
+* getTemplateVersionState bug fix ([#7866](https://github.com/cds-snc/platform-forms-client/issues/7866)) ([0c269a2](https://github.com/cds-snc/platform-forms-client/commit/0c269a20852ced66bacb702e709da79268c8d2c4))
+
+## [4.22.4](https://github.com/cds-snc/platform-forms-client/compare/v4.22.3...v4.22.4) (2026-09-02)
+
+
+### Bug Fixes
+
+* Remove addressComplete from Beta components ([#7863](https://github.com/cds-snc/platform-forms-client/issues/7863)) ([cac5ec2](https://github.com/cds-snc/platform-forms-client/commit/cac5ec23e45d98cd1a1f7124bd1dcf7bb7eea30d))
+
+## [4.22.3](https://github.com/cds-snc/platform-forms-client/compare/v4.22.2...v4.22.3) (2026-09-02)
+
+
+### Bug Fixes
+
+* Clear relevant rules when removing an Element ([#7843](https://github.com/cds-snc/platform-forms-client/issues/7843)) ([57b2507](https://github.com/cds-snc/platform-forms-client/commit/57b25072757aa5b7c855b50432e6144ad1004035))
+* Re-uploading a form file with attachments results in missing upload ([0cd1490](https://github.com/cds-snc/platform-forms-client/commit/0cd1490be949df1b41b1e0ec83a9384622ad47b9))
+* Refresh treeview when deleting a page ([#7860](https://github.com/cds-snc/platform-forms-client/issues/7860)) ([2235b01](https://github.com/cds-snc/platform-forms-client/commit/2235b01de4a223a94791c9406135f2b68c6542d5))
+* Update missing i18n text for versioning. ([#7859](https://github.com/cds-snc/platform-forms-client/issues/7859)) ([4b55781](https://github.com/cds-snc/platform-forms-client/commit/4b557810f07480912c12b2df327e4dea1e7bb6b0))
+
+
+### Miscellaneous Chores
+
+* Address Complete Feature Flag Removal ([#7842](https://github.com/cds-snc/platform-forms-client/issues/7842)) ([1b2f810](https://github.com/cds-snc/platform-forms-client/commit/1b2f81017003facc49954312d93af8d686b5e806))
+* Cleanup remaining allowGroups related code ([#7805](https://github.com/cds-snc/platform-forms-client/issues/7805)) ([899e6fe](https://github.com/cds-snc/platform-forms-client/commit/899e6fe1e0751dd342fd269a090eaf1160a50889))
+* Cleanup template versioning feature flag and code forks ([#7828](https://github.com/cds-snc/platform-forms-client/issues/7828)) ([d4e475f](https://github.com/cds-snc/platform-forms-client/commit/d4e475fb517af85cb4421ad42aeb1bba0342c859))
+* hCaptcha module patch test ([#7844](https://github.com/cds-snc/platform-forms-client/issues/7844)) ([91deef3](https://github.com/cds-snc/platform-forms-client/commit/91deef36cf27a7b8685af2665261912835aba88a))
+* move hCaptcha related code to a module ([#7837](https://github.com/cds-snc/platform-forms-client/issues/7837)) ([415f88e](https://github.com/cds-snc/platform-forms-client/commit/415f88e0ce12ff7c817e906469be2db73ea94234))
+* move sso migration panel ([#7856](https://github.com/cds-snc/platform-forms-client/issues/7856)) ([b52c452](https://github.com/cds-snc/platform-forms-client/commit/b52c452b88c3f1f38d1875ed9a67f13c2e9ae113))
+* Refactor responseDownload server action to use mapAnswers ([#7804](https://github.com/cds-snc/platform-forms-client/issues/7804)) ([b9dbb7d](https://github.com/cds-snc/platform-forms-client/commit/b9dbb7da1e8a231a7e8d031a55ccc2d2e084fbea))
+* remove hCaptcha feature flag  ([#7834](https://github.com/cds-snc/platform-forms-client/issues/7834)) ([770ab93](https://github.com/cds-snc/platform-forms-client/commit/770ab9389b8d666505ad74c3fcd362c679cbe81a))
+* Remove notification flag ([#7857](https://github.com/cds-snc/platform-forms-client/issues/7857)) ([0a61638](https://github.com/cds-snc/platform-forms-client/commit/0a6163818c32c98e7d01b027c8fbf701923b1da3))
+* remove the Form Timer  ([#7835](https://github.com/cds-snc/platform-forms-client/issues/7835)) ([54a4017](https://github.com/cds-snc/platform-forms-client/commit/54a40174de9a8ae0ca71f58f47ca2b68c929f1ee))
+* Sort typescript aliases to prioritize more specific paths ([#7836](https://github.com/cds-snc/platform-forms-client/issues/7836)) ([44df8c8](https://github.com/cds-snc/platform-forms-client/commit/44df8c872a527f8bb84ff296d1e9114fd90e9549))
+* Transform/fix orphaned form elements ([#7256](https://github.com/cds-snc/platform-forms-client/issues/7256)) ([784ecb9](https://github.com/cds-snc/platform-forms-client/commit/784ecb97841e038d50fd13e9555a4d6e0e665298))
+* update Next.js latest 16.3.4 ([#7839](https://github.com/cds-snc/platform-forms-client/issues/7839)) ([180ad1e](https://github.com/cds-snc/platform-forms-client/commit/180ad1edf1d2acd0989a0614bdb1872996fa431e))
+
+## [4.22.2](https://github.com/cds-snc/platform-forms-client/compare/v4.22.1...v4.22.2) (2026-08-31)
+
+
+### Bug Fixes
+
+* Conditional indicator option text not displaying for some elements ([#7829](https://github.com/cds-snc/platform-forms-client/issues/7829)) ([21ab970](https://github.com/cds-snc/platform-forms-client/commit/21ab970f54380133fec8c9eead20a7b3684e7249))
+* Ensure language is passed into save progress cache ([#7819](https://github.com/cds-snc/platform-forms-client/issues/7819)) ([8934ab1](https://github.com/cds-snc/platform-forms-client/commit/8934ab1c98a3bec2965dc24c8b3a690e0a7303eb))
+* Initiate register through auth flow ([#7826](https://github.com/cds-snc/platform-forms-client/issues/7826)) ([c5e8364](https://github.com/cds-snc/platform-forms-client/commit/c5e8364da986abc37f4d6ac90024d13077c83645))
+
+
+### Miscellaneous Chores
+
+* Cleanup and remove old groupHistory code ([#7802](https://github.com/cds-snc/platform-forms-client/issues/7802)) ([6126226](https://github.com/cds-snc/platform-forms-client/commit/6126226a49047f528fa0c89de45d23952e4e443b))
+* cleanup sharing a published form shows English and French with different styling   ([#7832](https://github.com/cds-snc/platform-forms-client/issues/7832)) ([34cc4a5](https://github.com/cds-snc/platform-forms-client/commit/34cc4a5d2d4d56e91d37dbeb5f522e76e22ec1d2))
+* Refactor element/group visibility sync (re-apply [#7781](https://github.com/cds-snc/platform-forms-client/issues/7781)) ([#7814](https://github.com/cds-snc/platform-forms-client/issues/7814)) ([547b09c](https://github.com/cds-snc/platform-forms-client/commit/547b09cceaa2636343f1e86314a696213f07e995))
+* Remove inaccurate content re: publishing ([#7831](https://github.com/cds-snc/platform-forms-client/issues/7831)) ([0c63627](https://github.com/cds-snc/platform-forms-client/commit/0c63627a81cde129013fc99ecbbac3b7a78885eb))
+
+## [4.22.1](https://github.com/cds-snc/platform-forms-client/compare/v4.22.0...v4.22.1) (2026-08-26)
+
+
+### Bug Fixes
+
+* AggregatedTable and RowTable data rendering ([#7817](https://github.com/cds-snc/platform-forms-client/issues/7817)) ([c9ce2c6](https://github.com/cds-snc/platform-forms-client/commit/c9ce2c63f6eabb4111959231da9cb271c4585a8f))
+
+## [4.22.0](https://github.com/cds-snc/platform-forms-client/compare/v4.21.6...v4.22.0) (2026-08-25)
+
+
+### Features
+
+* enable details component ([#7763](https://github.com/cds-snc/platform-forms-client/issues/7763)) ([7aeadc6](https://github.com/cds-snc/platform-forms-client/commit/7aeadc65317544cab8cfe6cc872aa7f2e3e3a655))
+* star rating form element ([#7108](https://github.com/cds-snc/platform-forms-client/issues/7108)) ([350a34f](https://github.com/cds-snc/platform-forms-client/commit/350a34f1fba7a331ec3f82f8d88a72fc5b2f81e6))
+
+
+### Bug Fixes
+
+* Address won't return empty address. ([#7800](https://github.com/cds-snc/platform-forms-client/issues/7800)) ([20b1464](https://github.com/cds-snc/platform-forms-client/commit/20b14649eb14af1eac1c5f0b4bb582085a7b26cb))
+* focus error summary for errors ([#7756](https://github.com/cds-snc/platform-forms-client/issues/7756)) ([fa1175f](https://github.com/cds-snc/platform-forms-client/commit/fa1175f4e457cf085ae44bd2c9815602bbdf4734))
+* star rating contrast ([#7752](https://github.com/cds-snc/platform-forms-client/issues/7752)) ([7fe595f](https://github.com/cds-snc/platform-forms-client/commit/7fe595f774e75667220a56443dde7e33139b5b9c))
+
+
+### Miscellaneous Chores
+
+* add branding for CHRS ([#7777](https://github.com/cds-snc/platform-forms-client/issues/7777)) ([e1dbce2](https://github.com/cds-snc/platform-forms-client/commit/e1dbce274fb0ec11ad585579cceee2f30d669e76))
+* add show hide e2e test ([#7789](https://github.com/cds-snc/platform-forms-client/issues/7789)) ([9fffbed](https://github.com/cds-snc/platform-forms-client/commit/9fffbed27a9ef66ca5a26d84d125071b12735a46))
+* Add useEffectDebugger ([#7779](https://github.com/cds-snc/platform-forms-client/issues/7779)) ([e7b18ad](https://github.com/cds-snc/platform-forms-client/commit/e7b18ad83bbaa85fb76455ac010d6d1069f3d180))
+* address complete rate limiter update ([#7768](https://github.com/cds-snc/platform-forms-client/issues/7768)) ([0f09b2b](https://github.com/cds-snc/platform-forms-client/commit/0f09b2bc8b304ccd77e8514e5cba6fbd79e34bd4))
+* correction to content on reattaching documents ([#7759](https://github.com/cds-snc/platform-forms-client/issues/7759)) ([ec771b7](https://github.com/cds-snc/platform-forms-client/commit/ec771b7b0c2363a9cc622d3a56b7c044e7204537))
+* disable Prisma usage data collection ([#7765](https://github.com/cds-snc/platform-forms-client/issues/7765)) ([5788c49](https://github.com/cds-snc/platform-forms-client/commit/5788c491a341340648f9246cf20532501b5fd8b7))
+* exclude gov domains we cannot serve from validation ([#7773](https://github.com/cds-snc/platform-forms-client/issues/7773)) ([c87ed7e](https://github.com/cds-snc/platform-forms-client/commit/c87ed7e16835f5942b97ae628a7e237cfa6a165a))
+* fix casing for icon ([#7783](https://github.com/cds-snc/platform-forms-client/issues/7783)) ([a1b7788](https://github.com/cds-snc/platform-forms-client/commit/a1b778896ca94558b7cda532a0a36fa8ffb4ea84))
+* missing french strings ([#7784](https://github.com/cds-snc/platform-forms-client/issues/7784)) ([75a8315](https://github.com/cds-snc/platform-forms-client/commit/75a831532108e8d01acf65e998294a4214500d10))
+* Remove ConditionalWrapper in testing context ([#7795](https://github.com/cds-snc/platform-forms-client/issues/7795)) ([ddd7f69](https://github.com/cds-snc/platform-forms-client/commit/ddd7f690ed3ee61a02cb59187c0cb06c7bc76637))
+* remove outdated cache handler ([#7775](https://github.com/cds-snc/platform-forms-client/issues/7775)) ([eeb295c](https://github.com/cds-snc/platform-forms-client/commit/eeb295c9595ad51fd262e7f14b2578b48115e0e8))
+* remove word "feature" to put focus on "New ([#7801](https://github.com/cds-snc/platform-forms-client/issues/7801)) ([b5c7b7e](https://github.com/cds-snc/platform-forms-client/commit/b5c7b7e3b74a13be460cd9872b9174bc49060219))
+* Render starRating answers in CSV,JSON,HTML ([#7792](https://github.com/cds-snc/platform-forms-client/issues/7792)) ([a680733](https://github.com/cds-snc/platform-forms-client/commit/a68073397b1ba080681fb3abcbd1e7bbe86c1a7d))
+* Restrict cross-origin access to server actions ([#7760](https://github.com/cds-snc/platform-forms-client/issues/7760)) ([9861801](https://github.com/cds-snc/platform-forms-client/commit/986180101133e4abb8c98585f290cbefb100589d))
+* Revise content for resume form prompts ([#7751](https://github.com/cds-snc/platform-forms-client/issues/7751)) ([ba0e364](https://github.com/cds-snc/platform-forms-client/commit/ba0e3642d118f3790add748f567c006163081dec))
+* tear down Rainbow deployments ([#7556](https://github.com/cds-snc/platform-forms-client/issues/7556)) ([34c2d46](https://github.com/cds-snc/platform-forms-client/commit/34c2d46a236424544b26b26b2b84ef4009ec00bd))
+* Update collapsible styles ([#7761](https://github.com/cds-snc/platform-forms-client/issues/7761)) ([8c2a72c](https://github.com/cds-snc/platform-forms-client/commit/8c2a72c666e6c61c1dc39ad393e1f8a5983d16d1))
+
+## [4.21.6](https://github.com/cds-snc/platform-forms-client/compare/v4.21.5...v4.21.6) (2026-08-18)
+
+
+### Bug Fixes
+
+* avoid prefetching active user list ([#7733](https://github.com/cds-snc/platform-forms-client/issues/7733)) ([f30f79e](https://github.com/cds-snc/platform-forms-client/commit/f30f79e1ed508bfd7c2eac6894448370d5d97383))
+* update to ensure brand sizing when zoomed ([#7746](https://github.com/cds-snc/platform-forms-client/issues/7746)) ([58cb287](https://github.com/cds-snc/platform-forms-client/commit/58cb287ba9490e91af60384708026c3e6b94d333))
+
+
+### Miscellaneous Chores
+
+* add details component styles ([#7738](https://github.com/cds-snc/platform-forms-client/issues/7738)) ([fd6568e](https://github.com/cds-snc/platform-forms-client/commit/fd6568e9c80aef648740973199dad6eedc7e9840))
+* add lexical collapsible to admin playground editor ([#7741](https://github.com/cds-snc/platform-forms-client/issues/7741)) ([02ad2c3](https://github.com/cds-snc/platform-forms-client/commit/02ad2c3b83bf613be2b2df56eec3c38a02d3ca29))
+* bump lexical to 0.49 ([#7739](https://github.com/cds-snc/platform-forms-client/issues/7739)) ([ab562ae](https://github.com/cds-snc/platform-forms-client/commit/ab562ae0fe428341e536b437ce67f945ce280425))
+* Remove title attribute from Back buttons ([#7747](https://github.com/cds-snc/platform-forms-client/issues/7747)) ([f191b41](https://github.com/cds-snc/platform-forms-client/commit/f191b41cdbcdcac3e58370de3a182f0912ed4a83))
+* Specify what the split/combined setting applies to  ([#7744](https://github.com/cds-snc/platform-forms-client/issues/7744)) ([3e3be48](https://github.com/cds-snc/platform-forms-client/commit/3e3be48a81f268c22acc1cc02c333cdf05e75ca6))
+* Update Next 16.3.1 ([#7737](https://github.com/cds-snc/platform-forms-client/issues/7737)) ([7fbff6e](https://github.com/cds-snc/platform-forms-client/commit/7fbff6e3119e7e1946822841be545459bd80483b))
+* use close button inside drawer menu ([#7745](https://github.com/cds-snc/platform-forms-client/issues/7745)) ([1ebe663](https://github.com/cds-snc/platform-forms-client/commit/1ebe6634483da390cf32e33931c25322bf135cc5))
+
+## [4.21.5](https://github.com/cds-snc/platform-forms-client/compare/v4.21.4...v4.21.5) (2026-08-14)
+
+
+### Miscellaneous Chores
+
+* Remove groups check in form initialization ([#7730](https://github.com/cds-snc/platform-forms-client/issues/7730)) ([c34761a](https://github.com/cds-snc/platform-forms-client/commit/c34761a491adfd520192981b9b89c3c092d6effc))
+* Remove more instances of AllowGroups checks and ensure defaults true ([#7732](https://github.com/cds-snc/platform-forms-client/issues/7732)) ([85339e0](https://github.com/cds-snc/platform-forms-client/commit/85339e068e63dd371c19977d915cfb1d0d70cc2a))
+
+## [4.21.4](https://github.com/cds-snc/platform-forms-client/compare/v4.21.3...v4.21.4) (2026-08-13)
+
+
+### Bug Fixes
+
+* add auto-flow before save ([#7722](https://github.com/cds-snc/platform-forms-client/issues/7722)) ([6c49118](https://github.com/cds-snc/platform-forms-client/commit/6c49118e7502190511a9185cfd8ad9e7ec720c4b))
+* **deps:** update dependency next-auth to v5.0.0-beta.32 [security] ([#7679](https://github.com/cds-snc/platform-forms-client/issues/7679)) ([bb9505f](https://github.com/cds-snc/platform-forms-client/commit/bb9505ff2dc9bb70329e33b844e9bb5c1a8cfaa5))
+
+
+### Miscellaneous Chores
+
+* add check for preview url ([#7694](https://github.com/cds-snc/platform-forms-client/issues/7694)) ([4a6b720](https://github.com/cds-snc/platform-forms-client/commit/4a6b720ae91281ef668cc16d2b02b99746c58a95))
+* Add onboarding checklist item for GitHub team access ([b649ca5](https://github.com/cds-snc/platform-forms-client/commit/b649ca5345b47ecdb3d4e154d121252c5fe6b659))
+* add owner checks ([#7702](https://github.com/cds-snc/platform-forms-client/issues/7702)) ([b2d48ec](https://github.com/cds-snc/platform-forms-client/commit/b2d48ec09711db5dffae4144dafbfb031f898562))
+* add required text above input ([#7710](https://github.com/cds-snc/platform-forms-client/issues/7710)) ([00027ec](https://github.com/cds-snc/platform-forms-client/commit/00027ecd843278432cf736b746e4ada2484ed396))
+* address complete rate limiter followup ([#7717](https://github.com/cds-snc/platform-forms-client/issues/7717)) ([317eed3](https://github.com/cds-snc/platform-forms-client/commit/317eed3148c9b47bd439989cc3f2c94d57cc3d9d))
+* address complete rate limiting  ([#7689](https://github.com/cds-snc/platform-forms-client/issues/7689)) ([8ce58fb](https://github.com/cds-snc/platform-forms-client/commit/8ce58fb94648538a0893311a68f4ce129d7d215e))
+* fix preview description for address complete ([#7701](https://github.com/cds-snc/platform-forms-client/issues/7701)) ([4de2fd5](https://github.com/cds-snc/platform-forms-client/commit/4de2fd55acc4eb017c8be5f632bbb784af732e0f))
+* french typo ([#7711](https://github.com/cds-snc/platform-forms-client/issues/7711)) ([53f299f](https://github.com/cds-snc/platform-forms-client/commit/53f299f9bbaa14a07b2de4483113ddff7ed38b65))
+* Keep countries list alphabetical whether rendering in English or French ([#7712](https://github.com/cds-snc/platform-forms-client/issues/7712)) ([74fbbcb](https://github.com/cds-snc/platform-forms-client/commit/74fbbcb01e753a26d569c28680a557e30e8794a5))
+* Redirect unauthed users accessing a form-builder path for a specific form ([#7704](https://github.com/cds-snc/platform-forms-client/issues/7704)) ([409c506](https://github.com/cds-snc/platform-forms-client/commit/409c506108bf10f1074b04ffc5739011c1a46bff))
+* Remove customize button ([#7703](https://github.com/cds-snc/platform-forms-client/issues/7703)) ([55be83f](https://github.com/cds-snc/platform-forms-client/commit/55be83f554f001cc6b35207cdb54e0f6188a9a09))
+* Remove start typing text ([#7716](https://github.com/cds-snc/platform-forms-client/issues/7716)) ([b08f4a6](https://github.com/cds-snc/platform-forms-client/commit/b08f4a61dacc9ab2626e88636a694bcb3ccbe35f))
+* tighten check for unauth'd user ([#7696](https://github.com/cds-snc/platform-forms-client/issues/7696)) ([5b37489](https://github.com/cds-snc/platform-forms-client/commit/5b37489e613c5881fbb91cb2e15a3783166f13c9))
+* update address complete min search length ([#7726](https://github.com/cds-snc/platform-forms-client/issues/7726)) ([2b374df](https://github.com/cds-snc/platform-forms-client/commit/2b374dffd77477274128e3914393a0421a5bf39d))
+* update immer ([#7541](https://github.com/cds-snc/platform-forms-client/issues/7541)) ([6a2c509](https://github.com/cds-snc/platform-forms-client/commit/6a2c5097d8f26eabc4617790bb3670cf852a1e00))
+
+## [4.21.3](https://github.com/cds-snc/platform-forms-client/compare/v4.21.2...v4.21.3) (2026-08-11)
+
+
+### Bug Fixes
+
+* add auth check for toggle notification  ([#7692](https://github.com/cds-snc/platform-forms-client/issues/7692)) ([7c86828](https://github.com/cds-snc/platform-forms-client/commit/7c86828c6802291be4d9e94eebe428c095a4e2c2))
+* add fallback solution for when an email fails to be sent through the Notification pipeline ([#7661](https://github.com/cds-snc/platform-forms-client/issues/7661)) ([d9ef731](https://github.com/cds-snc/platform-forms-client/commit/d9ef7314b7ebbf155279fa2d0f677cd5e474d0fb))
+
+
+### Miscellaneous Chores
+
+* Add component property defaults for FormattedDate ([#7662](https://github.com/cds-snc/platform-forms-client/issues/7662)) ([ba6ceb3](https://github.com/cds-snc/platform-forms-client/commit/ba6ceb39d7c8faf38f3da0b9291fd85a663c7e11))
+* add debounce for address complete ([#7657](https://github.com/cds-snc/platform-forms-client/issues/7657)) ([4c151c2](https://github.com/cds-snc/platform-forms-client/commit/4c151c2014151ca4133031ccfcfa18d1c3c153de))
+* Address complete content updates ([#7681](https://github.com/cds-snc/platform-forms-client/issues/7681)) ([51d782d](https://github.com/cds-snc/platform-forms-client/commit/51d782d0dfeae8c5fa58c82229d6c0ac3886695f))
+* Address complete enabled only for Canadian addresses ([#7647](https://github.com/cds-snc/platform-forms-client/issues/7647)) ([0960b85](https://github.com/cds-snc/platform-forms-client/commit/0960b8506b3b29f9052d7d6d7f542945f8a3e097))
+* address complete field sanitization ([#7688](https://github.com/cds-snc/platform-forms-client/issues/7688)) ([92dd5f2](https://github.com/cds-snc/platform-forms-client/commit/92dd5f2804b8dfdc9da0b73429f380b338132a4e))
+* remove client side errors for address complete ([#7684](https://github.com/cds-snc/platform-forms-client/issues/7684)) ([5cc496f](https://github.com/cds-snc/platform-forms-client/commit/5cc496f15f69a30bf29bdd1c06b0e577660f3033))
+* Revert change to api/version url ([#7682](https://github.com/cds-snc/platform-forms-client/issues/7682)) ([a22c7cb](https://github.com/cds-snc/platform-forms-client/commit/a22c7cb65c052ec7c54ed4cd70382191cbb6afa5))
+* Update EN SLA for Address Complete ([#7685](https://github.com/cds-snc/platform-forms-client/issues/7685)) ([e8d0921](https://github.com/cds-snc/platform-forms-client/commit/e8d09214151da6fdf7def4fec648c2fbc82150bf))
+* Update FR SLA for Address Complete ([#7686](https://github.com/cds-snc/platform-forms-client/issues/7686)) ([a8eb7a1](https://github.com/cds-snc/platform-forms-client/commit/a8eb7a13e9f9e6309bb953cae1297e6efeb62ee2))
+* use version endpoint only as needed ([#7680](https://github.com/cds-snc/platform-forms-client/issues/7680)) ([72e3829](https://github.com/cds-snc/platform-forms-client/commit/72e3829212b62215d3d13cd0aa4438bb41f845ef))
+
 ## [4.21.2](https://github.com/cds-snc/platform-forms-client/compare/v4.21.1...v4.21.2) (2026-08-06)
 
 

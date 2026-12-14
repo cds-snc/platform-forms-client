@@ -5,6 +5,8 @@ import { useField } from "formik";
 import { ErrorMessage } from "@clientComponents/forms";
 import { useCombobox } from "downshift";
 import { cn } from "@lib/utils";
+import { getDescribedByIds, getErrorMessageId } from "@lib/a11yHelpers";
+import deburr from "lodash/deburr";
 
 export interface ManagedComboboxProps extends InputFieldProps {
   choices?: string[];
@@ -14,6 +16,7 @@ export interface ManagedComboboxProps extends InputFieldProps {
   useFilter?: boolean;
   placeholderText?: string;
   overrideError?: string | null;
+  maxLength?: number;
 }
 
 export const ManagedCombobox = React.forwardRef(
@@ -29,12 +32,19 @@ export const ManagedCombobox = React.forwardRef(
       useFilter = true,
       placeholderText = "",
       overrideError,
+      maxLength,
     } = props;
     const classes = cn("gc-combobox gcds-input-wrapper relative", className);
 
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const [field, meta, helpers] = useField(props);
     const { setValue } = helpers;
+    const hasError = Boolean(overrideError || meta.error);
+    const errorMessageId = getErrorMessageId(id);
+    const describedByIds = getDescribedByIds(
+      hasError ? errorMessageId : undefined,
+      ariaDescribedBy
+    );
 
     const [isOpen, setIsOpen] = useState(false);
     const [items, setItems] = useState(choices);
@@ -44,19 +54,24 @@ export const ManagedCombobox = React.forwardRef(
       setItems(choices);
     }, [choices]);
 
+    // Allow normalized search text for filtering choices e.g. États-Unis becomes etats-unis
+    const normalizeSearchText = (value: string): string => deburr(value).toLowerCase();
+
     const { getMenuProps, getInputProps, highlightedIndex, getItemProps, selectedItem } =
       useCombobox({
         inputValue,
-        onInputValueChange: ({ inputValue }) => {
-          setInputValue(inputValue || "");
-          if (props.onChange) {
-            props.onChange({
+        onInputValueChange: ({ inputValue, type }) => {
+          const normalizedFilterText = normalizeSearchText(inputValue ?? "");
+
+          if (type === useCombobox.stateChangeTypes.InputChange) {
+            setInputValue(inputValue || "");
+            props.onChange?.({
               target: { value: inputValue },
             } as React.ChangeEvent<HTMLInputElement>);
           }
           setItems(
             choices.filter((choice) =>
-              useFilter ? choice.toLowerCase().includes(inputValue?.toLowerCase() || "") : true
+              useFilter ? normalizeSearchText(choice).includes(normalizedFilterText) : true
             )
           );
           if (!useFilter) {
@@ -65,10 +80,10 @@ export const ManagedCombobox = React.forwardRef(
         },
         items,
         onSelectedItemChange: ({ selectedItem }) => {
-          setValue(selectedItem || "");
-          if (props.onSetValue) {
-            props.onSetValue(selectedItem || "");
-          }
+          const value = selectedItem ?? "";
+          setInputValue(value);
+          setValue(value);
+          props.onSetValue?.(value);
           setIsOpen(false);
         },
         onIsOpenChange: ({ isOpen }) => {
@@ -93,8 +108,10 @@ export const ManagedCombobox = React.forwardRef(
     const inputProps = getInputProps({
       id,
       name,
-      required,
-      ...(ariaDescribedBy && { "aria-describedby": `desc-${ariaDescribedBy}` }),
+      maxLength,
+      "aria-required": required ? "true" : undefined,
+      "aria-invalid": hasError ? "true" : undefined,
+      "aria-describedby": describedByIds,
       onFocus: () => setIsOpen(true),
       onBlur: () => setIsOpen(false),
       onChange: (e) => {
@@ -110,9 +127,7 @@ export const ManagedCombobox = React.forwardRef(
 
     return (
       <div className={classes} data-testid="combobox">
-        {(overrideError || meta.error) && (
-          <ErrorMessage id={"errorMessage" + id}>{overrideError ?? meta.error}</ErrorMessage>
-        )}
+        {hasError && <ErrorMessage id={errorMessageId}>{overrideError ?? meta.error}</ErrorMessage>}
 
         <input {...inputProps} data-testid="combobox-input" placeholder={placeholderText} />
 
@@ -120,6 +135,7 @@ export const ManagedCombobox = React.forwardRef(
           className={cn({ hidden: !isOpen || items.length === 0 })}
           {...getMenuProps()}
           data-testid="combobox-listbox"
+          aria-labelledby={id ? `label-${id}` : undefined}
         >
           {isOpen &&
             items.map((item, index) => (

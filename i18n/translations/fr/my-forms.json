@@ -52,8 +52,8 @@
       "email": "Réponses envoyées à :",
       "vault": "Page Réponses"
     },
-    "draftVersion": "Ébauche - version {{draftVersionNumber}}",
-    "versionNumber": "- version {{publishedVersionNumber}}",
+    "draftVersion": "Version {{draftVersionNumber}} - Ébauche",
+    "versionNumber": "Version {{publishedVersionNumber}} - ",
     "menu": {
       "more": "Plus",
       "save": "Télécharger une copie",
@@ -69,7 +69,8 @@
       "cloneSuccess": "Le formulaire a été dupliqué.",
       "cloneFailed": "Le formulaire n'a pas pu être dupliqué.",
       "ariaLabel": "Menu pour le formulaire {{name}}",
-      "createDraftVersion": "Modifier le formulaire publié"
+      "createDraftVersion": "Modifier le formulaire publié",
+      "deleteDraftVersion": "Supprimer la version ébauche"
     },
     "actionRequired": "Réponses en retard",
     "editLock": {
@@ -133,21 +134,11 @@
   "continueReadOnly": "Continuer vers le formulaire",
   "archivedNotice": "Vous pouvez accéder à vos formulaires archivés pendant 30 jours.",
   "archivedNotice2": "Passé ce délai, les formulaires seront définitivement supprimés.",
-  "coEditingHelp": {
-    "title": "Collaborer à modifier des formulaires",
-    "step1": "Sélectionner le formulaire",
-    "step2": "Gérer l'accès",
-    "step3": "Ajoutez des collègues",
-    "descriptionStart": "Les formulaires en cours de rédaction seront accessibles à",
-    "descriptionBold": "une seule personne à la fois pour modification",
-    "descriptionEnd": "."
-  },
   "updatePublishedHelp": {
-    "title": "Nouvelle fonctionnalité :",
-    "descriptionBold": "Mettre à jour un formulaire après la publication",
-    "step1": "À côté du nom du formulaire publié, sélectionnez les trois points verticaux.",
-    "step2": "Choisissez « Modifier un formulaire publié » et suivez les invites.",
-    "step3": "Testez le formulaire modifié avant de le publier.",
-    "description": "La version actuelle du formulaire continue de recueillir des réponses jusqu’à ce que vous publiez la mise à jour."
-}
+    "title": "Nouveauté :",
+    "descriptionBold": "Recevez des pièces jointes avec les formulaires soumis",
+    "step1": "Ajouter un élément de téléversement de fichiers à votre formulaire.",
+    "step2": "Utiliser un ensemble récurrent pour collecter plusieurs fichiers associés.",
+    "step3": "Télécharger les réponses contenant des fichiers par lots d'une taille maximale de 500 Mo à la fois."
+  }
 }

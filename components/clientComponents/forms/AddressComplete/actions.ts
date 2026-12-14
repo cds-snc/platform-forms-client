@@ -5,6 +5,15 @@ import { AddressCompleteChoice, AddressCompleteResult, AddressElements } from ".
 import { Answer } from "@lib/responseDownloadFormats/types";
 import { logMessage } from "@lib/logger";
 import { type Language } from "@lib/types/form-builder-types";
+import { getClientIp } from "@root/lib/ip";
+import { isValidCanadaPostId, isValidCountryCode, isValidLanguage } from "./validation";
+import { isRateLimited, recordAndCheckRateLimit } from "./rateLimiter";
+import {
+  MIN_ADDRESS_SEARCH_LENGTH,
+  normalizeAddressField,
+  normalizeCountryCode,
+  normalizeQuery,
+} from "./utils";
 
 const autoCompleteUrl =
   "https://ws1.postescanada-canadapost.ca/AddressComplete/Interactive/Find/v2.10/json3.ws";
@@ -63,25 +72,43 @@ const hasItems0Error = (responseData: unknown): boolean => {
 };
 
 // Function returns address complete list of choices.
+// Note: find requests are not rate limited because they do not incur a cost to the API
 export const getAddressCompleteChoices = async (
   query: string,
   countryCode: string,
   language: string
 ): Promise<{ items: AddressCompleteChoice[]; error?: string | null }> => {
-  let params = "?";
-  params += "Key=" + encodeURIComponent(addressCompleteKey);
-  params += "&SearchTerm=" + encodeURIComponent(query);
-  params += "&Country=" + encodeURIComponent(countryCode);
-  params += "&LanguagePreference=" + encodeURIComponent(language);
-
   if (!addressCompleteKey) {
     return { items: [], error: "API_KEY_MISSING" };
   }
 
   // Do not call the API if the query is empty or only whitespace, as it will return a 1001 error (SearchTerm not supplied).
-  if (!query || query.trim() === "") {
-    return { items: [], error: null };
+  // Also avoid upstream calls for short queries that are unlikely to produce useful results.
+  const normalizedQuery = normalizeQuery(query);
+  if (normalizedQuery.length < MIN_ADDRESS_SEARCH_LENGTH) {
+    return { items: [], error: "INVALID_INPUT" };
   }
+
+  const normalizedCountryCode = normalizeCountryCode(countryCode);
+  if (!isValidCountryCode(normalizedCountryCode)) {
+    return { items: [], error: "INVALID_INPUT" };
+  }
+
+  // No need to normalize language since the client should send exactly "en" or "fr"
+  if (!isValidLanguage(language)) {
+    return { items: [], error: "INVALID_INPUT" };
+  }
+
+  // Avoid showing find results if rate limited for UX reasons
+  if (await isRateLimited(await getClientIp())) {
+    return { items: [], error: "RATE_LIMITED" };
+  }
+
+  let params = "?";
+  params += "Key=" + encodeURIComponent(addressCompleteKey);
+  params += "&SearchTerm=" + encodeURIComponent(normalizedQuery);
+  params += "&Country=" + encodeURIComponent(normalizedCountryCode);
+  params += "&LanguagePreference=" + encodeURIComponent(language);
 
   try {
     const response = await fetch(autoCompleteUrl + params, {
@@ -90,7 +117,7 @@ export const getAddressCompleteChoices = async (
     });
 
     if (!response.ok) {
-      return { items: [], error: "SERVICE_UNAVAILABLE" };
+      throw new Error(`Received non-OK response: ${response.status}`);
     }
 
     const responseData = await response.json();
@@ -101,6 +128,9 @@ export const getAddressCompleteChoices = async (
 
     return { items: (responseData?.Items as AddressCompleteChoice[]) || [], error: null };
   } catch (err: unknown) {
+    logMessage.warn(
+      `AddressComplete API request failed. Reason: ${err instanceof Error ? err.message : String(err)}`
+    );
     return { items: [], error: "NETWORK_ERROR" };
   }
 };
@@ -111,15 +141,34 @@ export const getSelectedAddress = async (
   countryCode: string,
   language: Language
 ): Promise<{ address: AddressElements | null; error?: string | null }> => {
-  const selectedResult = value;
-  let params = "?";
-  params += "Key=" + encodeURIComponent(addressCompleteKey);
-  params += "&Id=" + encodeURIComponent(selectedResult);
-  params += "&Country=" + encodeURIComponent(countryCode);
-  params += "&LanguagePreference=" + encodeURIComponent(language);
   if (!addressCompleteKey) {
     return { address: null, error: "API_KEY_MISSING" };
   }
+
+  const normalizedCanadaPostId = normalizeAddressField(value);
+  if (!isValidCanadaPostId(normalizedCanadaPostId)) {
+    return { address: null, error: "INVALID_INPUT" };
+  }
+
+  const normalizedCountryCode = normalizeCountryCode(countryCode);
+  if (!isValidCountryCode(normalizedCountryCode)) {
+    return { address: null, error: "INVALID_INPUT" };
+  }
+
+  if (!isValidLanguage(language)) {
+    return { address: null, error: "INVALID_INPUT" };
+  }
+
+  // Increment the rate limit for paid Retrieve requests
+  if (await recordAndCheckRateLimit(await getClientIp())) {
+    return { address: null, error: "RATE_LIMITED" };
+  }
+
+  let params = "?";
+  params += "Key=" + encodeURIComponent(addressCompleteKey);
+  params += "&Id=" + encodeURIComponent(normalizedCanadaPostId);
+  params += "&Country=" + encodeURIComponent(normalizedCountryCode);
+  params += "&LanguagePreference=" + encodeURIComponent(language);
 
   try {
     const response = await fetch(retriveAddressUrl + params, {
@@ -128,7 +177,7 @@ export const getSelectedAddress = async (
     });
 
     if (!response.ok) {
-      return { address: null, error: "SERVICE_UNAVAILABLE" };
+      throw new Error(`Received non-OK response: ${response.status}`);
     }
 
     const responseData = await response.json();
@@ -143,6 +192,9 @@ export const getSelectedAddress = async (
 
     return { address: addressComponents, error: null };
   } catch (err: unknown) {
+    logMessage.warn(
+      `AddressComplete API request failed. Reason: ${err instanceof Error ? err.message : String(err)}`
+    );
     return { address: null, error: "NETWORK_ERROR" };
   }
 };
@@ -153,15 +205,34 @@ export const getAddressCompleteRetrieve = async (
   countryCode: string,
   language: string
 ): Promise<{ items: AddressCompleteChoice[]; error?: string | null }> => {
-  let params = "?";
-  params += "Key=" + encodeURIComponent(addressCompleteKey);
-  params += "&LastId=" + encodeURIComponent(query);
-  params += "&Country=" + encodeURIComponent(countryCode);
-  params += "&LanguagePreference=" + encodeURIComponent(language);
-
   if (!addressCompleteKey) {
     return { items: [], error: "API_KEY_MISSING" };
   }
+
+  const normalizedQuery = normalizeQuery(query);
+  if (!isValidCanadaPostId(normalizedQuery)) {
+    return { items: [], error: "INVALID_INPUT" };
+  }
+
+  const normalizedCountryCode = normalizeCountryCode(countryCode);
+  if (!isValidCountryCode(normalizedCountryCode)) {
+    return { items: [], error: "INVALID_INPUT" };
+  }
+
+  if (!isValidLanguage(language)) {
+    return { items: [], error: "INVALID_INPUT" };
+  }
+
+  // Avoid showing find results if rate limited for UX reasons
+  if (await isRateLimited(await getClientIp())) {
+    return { items: [], error: "RATE_LIMITED" };
+  }
+
+  let params = "?";
+  params += "Key=" + encodeURIComponent(addressCompleteKey);
+  params += "&LastId=" + encodeURIComponent(normalizedQuery);
+  params += "&Country=" + encodeURIComponent(normalizedCountryCode);
+  params += "&LanguagePreference=" + encodeURIComponent(language);
 
   try {
     const response = await fetch(autoCompleteUrl + params, {
@@ -170,7 +241,7 @@ export const getAddressCompleteRetrieve = async (
     });
 
     if (!response.ok) {
-      return { items: [], error: "SERVICE_UNAVAILABLE" };
+      throw new Error(`Received non-OK response: ${response.status}`);
     }
 
     const responseData = await response.json(); //Todo #4341  - Error Handling
@@ -181,6 +252,9 @@ export const getAddressCompleteRetrieve = async (
 
     return { items: (responseData?.Items as AddressCompleteChoice[]) || [], error: null };
   } catch (err: unknown) {
+    logMessage.warn(
+      `AddressComplete API request failed. Reason: ${err instanceof Error ? err.message : String(err)}`
+    );
     return { items: [], error: "NETWORK_ERROR" };
   }
 };

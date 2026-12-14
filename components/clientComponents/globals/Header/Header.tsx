@@ -9,11 +9,13 @@ import { SiteLogo } from "@serverComponents/icons";
 import { FileNameInput } from "./FileName";
 import { ShareButton } from "./ShareMenu/ShareButton";
 import LanguageToggle from "./LanguageToggle";
-import Markdown from "markdown-to-jsx";
+import Markdown from "markdown-to-jsx/react";
 import { useFeatureFlags } from "@lib/hooks/useFeatureFlags";
 import { FeatureFlags } from "@lib/cache/types";
 import { SkipLink } from "../SkipLink";
 import { PublishButton } from "./PublishMenu/PublishButton";
+import { useIsAdminUser } from "@lib/hooks/form-builder/useIsAdminUser";
+import { useTemplateStore } from "@lib/store/useTemplateStore";
 
 type HeaderParams = {
   context?: "admin" | "formBuilder" | "default";
@@ -22,6 +24,18 @@ type HeaderParams = {
   alwaysShowLoginLink?: boolean;
   showAccountMenu?: boolean;
   accountMenuPublishingEnabled?: boolean;
+  skipLink?: boolean;
+};
+
+const TemplateSchemaVersionBadge = () => {
+  const schemaVersion = useTemplateStore((state) => state.form.schemaVersion);
+  const { t } = useTranslation("form-builder");
+
+  return (
+    <span className="translate-y-2 rounded-full bg-blue-100 px-2 py-1 text-xs font-medium text-blue-900">
+      {t("schemaVersionBadge", { version: schemaVersion ?? 0 })}
+    </span>
+  );
 };
 
 export const Header = ({
@@ -31,9 +45,11 @@ export const Header = ({
   alwaysShowLoginLink = false,
   showAccountMenu = false,
   accountMenuPublishingEnabled = false,
+  skipLink = true,
 }: HeaderParams) => {
   const isFormBuilder = context === "formBuilder";
   const { status } = useSession();
+  const isAdminUser = useIsAdminUser();
   const {
     t,
     i18n: { language },
@@ -45,13 +61,12 @@ export const Header = ({
 
   const { getFlag } = useFeatureFlags();
   const isEnabled = getFlag(FeatureFlags.topBanner);
-  const templateVersioningEnabled = getFlag(FeatureFlags.templateVersioning);
 
   useEffect(() => {
     async function fetchBannerData() {
       setBannerData(isEnabled);
-      setBannerMessage(t("campaignBanner.message5"));
-      setBannerType(t("campaignBanner.type5"));
+      setBannerMessage(t("campaignBanner.message6"));
+      setBannerType(t("campaignBanner.type6"));
     }
     fetchBannerData();
   }, [t, isEnabled]);
@@ -62,7 +77,7 @@ export const Header = ({
   return (
     <>
       <header className={cn("bg-gray-soft relative px-2", className, paddingTop)}>
-        <SkipLink />
+        {skipLink && <SkipLink />}
         {isBannerEnabled && (
           <div className="bg-slate-800 p-4 text-white">
             <div className="mr-4 inline-block border-2 px-2 py-1">{bannerType}</div>
@@ -89,8 +104,9 @@ export const Header = ({
                 {t("title", { ns: "common" })}
               </div>
             )}
-            {isFormBuilder && (
-              <FileNameInput templateVersioningEnabled={templateVersioningEnabled} />
+            {isFormBuilder && <FileNameInput />}
+            {isFormBuilder && status === "authenticated" && isAdminUser && (
+              <TemplateSchemaVersionBadge />
             )}
           </div>
           <div className="ml-auto rounded-xl bg-white px-4 py-2">

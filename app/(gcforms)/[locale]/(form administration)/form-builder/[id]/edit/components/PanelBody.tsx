@@ -11,12 +11,9 @@ import { SelectedElement, ElementRequired } from ".";
 import { Question } from "./elements";
 import { QuestionDescription } from "./elements/question/QuestionDescription";
 import { useTemplateStore } from "@lib/store/useTemplateStore";
-
-import { Button } from "@clientComponents/globals";
 import { cn } from "@lib/utils";
-import { EventKeys, useCustomEvent } from "@lib/hooks/useCustomEvent";
-import { useFormBuilderConfig } from "@lib/hooks/useFormBuilderConfig";
 import { ManagedDataDetails } from "./ManagedDataDetails";
+import { ConditionalIndicator } from "@formBuilder/components/shared/conditionals/ConditionalIndicator";
 
 export const PanelBody = ({
   item,
@@ -36,37 +33,46 @@ export const PanelBody = ({
   const isDynamicRow = item.type === "dynamicRow";
 
   const isAddressComplete = item.type === "addressComplete";
-  const isFormattedDate = item.type === "formattedDate";
-  const isFileUpload = item.type === "fileInput";
   const hasCustomRegex =
     item.properties.validation?.type === "custom" && item.properties.validation.regex;
 
-  const { hasApiKeyId } = useFormBuilderConfig();
-
   const properties = item.properties;
   const maxLength = properties?.validation?.maxLength;
+  const maxWords = properties?.validation?.maxWords;
 
   const { localizeField, translationLanguagePriority } = useTemplateStore((s) => ({
     localizeField: s.localizeField,
     translationLanguagePriority: s.translationLanguagePriority,
   }));
 
-  const { Event } = useCustomEvent();
-
   const description =
     properties[localizeField(LocalizedElementProperties.DESCRIPTION, translationLanguagePriority)];
 
   const describedById = description ? `item${item.id}-describedby` : undefined;
   const isCanadianOnly = item.properties.addressComponents?.canadianOnly ?? true;
-
-  const isInvalid = isFileUpload && !hasApiKeyId;
+  const autocompleteDetails = item.properties.autoComplete && (
+    <div data-testid={`autocomplete-${item.id}`} className="mt-5 text-sm">
+      <strong>{t("autocompleteIsSetTo")}</strong>{" "}
+      {t(`autocompleteOptions.${item.properties.autoComplete}`)}
+    </div>
+  );
+  const managedDataDetails = item.properties.managedChoices && <ManagedDataDetails item={item} />;
+  const requiredControl = (
+    <ElementRequired
+      inline
+      onRequiredChange={onRequiredChange}
+      item={item}
+      key={"element-required-" + item.id}
+    />
+  );
 
   return (
     <>
       {isRichText || isDynamicRow ? (
         <div className="my-4">
           <div className={cn(isDynamicRow && "mt-8 mb-2 px-4")}>
-            <Question item={item} onQuestionChange={onQuestionChange} isInvalid={isInvalid} />
+            <Question item={item} onQuestionChange={onQuestionChange} />
+            {isDynamicRow && <ConditionalIndicator item={item} />}
           </div>
 
           <div className={cn(isDynamicRow && "mb-2")}>
@@ -77,6 +83,7 @@ export const PanelBody = ({
               formId={formId}
             />
           </div>
+          {isRichText && <ConditionalIndicator item={item} />}
         </div>
       ) : (
         <div data-id={item.id}>
@@ -86,36 +93,33 @@ export const PanelBody = ({
                 item={item}
                 onQuestionChange={onQuestionChange}
                 describedById={describedById}
-                isInvalid={isInvalid}
               />
+              <ConditionalIndicator item={item} />
             </div>
           </div>
 
-          <div className="mb-4 flex gap-8 text-sm">
-            <div className="grow">
+          <div className="mb-4 text-sm">
+            <div>
               <QuestionDescription item={item} describedById={describedById} />
-              <>
-                <div>
-                  <SelectedElement item={item} elIndex={elIndex} formId={formId} />
-                </div>
-                {isFormattedDate && (
-                  <div className="my-4 self-end">
-                    <Button
-                      theme="secondary"
-                      onClick={() => {
-                        Event.fire(EventKeys.openMoreDialog, { itemId: item.id });
-                      }}
-                    >
-                      <>{t("addElementDialog.formattedDate.customizeDate")}</>
-                    </Button>
-                  </div>
-                )}
-              </>
+              <SelectedElement
+                item={item}
+                elIndex={elIndex}
+                formId={formId}
+                requiredControl={requiredControl}
+              />
+              {autocompleteDetails}
+              {managedDataDetails}
 
               {maxLength && (
                 <div className="disabled pointer-events-none">
                   {t("maxCharacterLength")}
                   {maxLength}
+                </div>
+              )}
+              {maxWords && (
+                <div className="disabled pointer-events-none">
+                  {t("maxWordLength")}
+                  {maxWords}
                 </div>
               )}
               {hasCustomRegex && (
@@ -148,44 +152,10 @@ export const PanelBody = ({
                         t("addElementDialog.addressComplete.components.postalCodeOrZip")}
                     </div>
                   </div>
-                  <div className="my-4 self-end">
-                    <Button
-                      theme="secondary"
-                      onClick={() => {
-                        Event.fire(EventKeys.openMoreDialog, { itemId: item.id });
-                      }}
-                    >
-                      {t("addElementDialog.addressComplete.customize")}
-                    </Button>
-                  </div>
                 </div>
               )}
-            </div>
-            <div className="w-64">
-              {item.properties.autoComplete && (
-                <div data-testid={`autocomplete-${item.id}`} className="mt-5 text-sm">
-                  <strong>{t("autocompleteIsSetTo")}</strong>{" "}
-                  {t(`autocompleteOptions.${item.properties.autoComplete}`)}
-                </div>
-              )}
-              {item.properties.managedChoices && <ManagedDataDetails item={item} />}
-              <ElementRequired
-                onRequiredChange={onRequiredChange}
-                item={item}
-                key={"element-required-" + item.id}
-              />
             </div>
           </div>
-
-          {isFileUpload && (
-            <div className="mt-4 border-t border-dotted border-slate-800 pt-4">
-              {!hasApiKeyId && (
-                <strong className="ml-2 inline-block text-sm font-bold text-red-700">
-                  {t("fileUploadApiWarning.text")}
-                </strong>
-              )}
-            </div>
-          )}
         </div>
       )}
     </>

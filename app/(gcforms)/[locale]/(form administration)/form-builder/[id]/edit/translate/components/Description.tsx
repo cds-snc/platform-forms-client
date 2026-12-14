@@ -6,6 +6,7 @@ import { useTranslation } from "@i18n/client";
 import { FormElement } from "@lib/types";
 import { LanguageLabel } from "@formBuilder/components/shared/LanguageLabel";
 import { FieldsetLegend } from "./FieldsetLegend";
+import { TranslationTextArea } from "./TranslationTextArea";
 
 export const Description = ({
   element,
@@ -29,7 +30,7 @@ export const Description = ({
         <FieldsetLegend>
           {t(`addElementDialog.${element.type}.title`)}: {t("inputDescription")}
         </FieldsetLegend>
-        <div className="mb-10 flex gap-px divide-x-2 border-y border-r border-gray-300">
+        <div className="mb-10 flex gap-px divide-x-2 border border-gray-300">
           <label
             className="sr-only"
             htmlFor={`element-${element.id}-description-${primaryLanguage}`}
@@ -43,15 +44,14 @@ export const Description = ({
             >
               <>{primaryLanguage}</>
             </LanguageLabel>
-            <textarea
-              className="size-full p-4 focus:outline-blue-focus"
+            <TranslationTextArea
               id={`element-${element.id}-description-${primaryLanguage}`}
               aria-describedby={`element-${element.id}-description-${primaryLanguage}-language`}
               value={element.properties[localizeField(field, primaryLanguage)]}
               onChange={(e) => {
                 updateField(propertyPath(element.id, field, primaryLanguage), e.target.value);
               }}
-            ></textarea>
+            />
           </div>
           <label
             className="sr-only"
@@ -66,15 +66,14 @@ export const Description = ({
             >
               <>{secondaryLanguage}</>
             </LanguageLabel>
-            <textarea
-              className="size-full p-4 focus:outline-blue-focus"
+            <TranslationTextArea
               id={`element-${element.id}-description-${secondaryLanguage}`}
               aria-describedby={`element-${element.id}-description-${secondaryLanguage}-language`}
               value={element.properties[localizeField(field, secondaryLanguage)]}
               onChange={(e) => {
                 updateField(propertyPath(element.id, field, secondaryLanguage), e.target.value);
               }}
-            ></textarea>
+            />
           </div>
         </div>
       </fieldset>

@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
 import { cn } from "@lib/utils";
-import Markdown, { RuleType } from "markdown-to-jsx";
+import Markdown, { MarkdownToJSX, RuleType } from "markdown-to-jsx/react";
 import { stripEntities } from "@lib/utils/strings";
 
 interface RichTextProps {
@@ -10,6 +10,48 @@ interface RichTextProps {
   className?: string;
   lang?: string;
 }
+
+type MarkdownBlock =
+  { type: "markdown"; content: string } | { type: "collapsible"; summary: string; content: string };
+
+const splitCollapsibleBlocks = (markdown: string): MarkdownBlock[] => {
+  const lines = markdown.split(/\r?\n/);
+  const blocks: MarkdownBlock[] = [];
+  let markdownLines: string[] = [];
+
+  const flushMarkdown = () => {
+    if (markdownLines.length > 0) {
+      blocks.push({ type: "markdown", content: markdownLines.join("\n") });
+      markdownLines = [];
+    }
+  };
+
+  for (let index = 0; index < lines.length; index++) {
+    const match = lines[index].match(/^:::collapsible(?:\s+(.*))?\s*$/);
+    if (!match) {
+      markdownLines.push(lines[index]);
+      continue;
+    }
+
+    const endIndex = lines.slice(index + 1).findIndex((line) => /^:::\s*$/.test(line));
+    if (endIndex === -1) {
+      markdownLines.push(lines[index]);
+      continue;
+    }
+
+    flushMarkdown();
+    const closingIndex = index + endIndex + 1;
+    blocks.push({
+      type: "collapsible",
+      summary: match[1]?.trim() || "Details",
+      content: lines.slice(index + 1, closingIndex).join("\n"),
+    });
+    index = closingIndex;
+  }
+
+  flushMarkdown();
+  return blocks;
+};
 
 // override the default h1 element such that to place a tabindex value of -1 to make it
 // able to be programmatically focusable
@@ -34,7 +76,7 @@ const A = ({ children, ...props }: { children: React.ReactElement }) => {
 
 const Table = ({ children, ...props }: { children: React.ReactElement }) => {
   return (
-    <table {...props} className="border-1 border-black-default">
+    <table {...props} className="border-black-default border-1">
       {children}
     </table>
   );
@@ -42,7 +84,7 @@ const Table = ({ children, ...props }: { children: React.ReactElement }) => {
 
 const TableTH = ({ children, ...props }: { children: React.ReactElement }) => {
   return (
-    <th {...props} className="border-1 border-black-default p-2">
+    <th {...props} className="border-black-default border-1 p-2">
       {children}
     </th>
   );
@@ -50,9 +92,70 @@ const TableTH = ({ children, ...props }: { children: React.ReactElement }) => {
 
 const TableTD = ({ children, ...props }: { children: React.ReactElement }) => {
   return (
-    <td {...props} className="border-1 border-black-default p-2">
+    <td {...props} className="border-black-default border-1 p-2">
       {children}
     </td>
+  );
+};
+
+const markdownOptions = {
+  forceBlock: true,
+  disableParsingRawHTML: true,
+  renderRule(next: () => React.ReactNode, node: MarkdownToJSX.ASTNode) {
+    if (node.type === RuleType.text) {
+      return stripEntities(node.text);
+    }
+    return next();
+  },
+  overrides: {
+    h1: { component: H1 },
+    a: { component: A },
+    table: { component: Table },
+    th: { component: TableTH },
+    td: { component: TableTD },
+  },
+};
+
+// Markdown adds a wrapper by default. Nested content already has a block container,
+// so use a fragment to keep its semantic block elements direct children.
+const nestedMarkdownOptions = {
+  ...markdownOptions,
+  wrapper: React.Fragment,
+};
+
+const MarkdownContent = ({
+  content,
+  isNestedContent = false,
+}: {
+  content: string;
+  isNestedContent?: boolean;
+}): React.ReactElement | null => {
+  const blocks = splitCollapsibleBlocks(content);
+
+  return (
+    <>
+      {blocks.map((block, index) => {
+        if (block.type === "collapsible") {
+          return (
+            <details key={`collapsible-${index}`} open>
+              <summary>{stripEntities(block.summary)}</summary>
+              <div className="gc-details-content">
+                <MarkdownContent content={block.content} isNestedContent />
+              </div>
+            </details>
+          );
+        }
+
+        return block.content ? (
+          <Markdown
+            key={`markdown-${index}`}
+            options={isNestedContent ? nestedMarkdownOptions : markdownOptions}
+          >
+            {block.content}
+          </Markdown>
+        ) : null;
+      })}
+    </>
   );
 };
 
@@ -67,27 +170,7 @@ export const RichText = (props: RichTextProps): React.ReactElement | null => {
 
   return (
     <div data-testid="richText" className={classes} id={id} {...(lang && { lang: lang })}>
-      <Markdown
-        options={{
-          forceBlock: true,
-          disableParsingRawHTML: true,
-          renderRule(next, node) {
-            if (node.type === RuleType.text) {
-              return stripEntities(node.text);
-            }
-            return next();
-          },
-          overrides: {
-            h1: { component: H1 },
-            a: { component: A },
-            table: { component: Table },
-            th: { component: TableTH },
-            td: { component: TableTD },
-          },
-        }}
-      >
-        {children}
-      </Markdown>
+      <MarkdownContent content={children} />
     </div>
   );
 };

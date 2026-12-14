@@ -21,6 +21,7 @@ export const AuditLogEvent = {
   ReadForm: "ReadForm",
   UpdateForm: "UpdateForm",
   DeleteForm: "DeleteForm",
+  DeleteDraftVersion: "DeleteDraftVersion",
   UnarchiveForm: "UnarchiveForm",
   PublishForm: "PublishForm",
   RepublishForm: "RepublishForm",
@@ -83,6 +84,7 @@ const FormBuildingEvents = [
   AuditLogEvent.CreateDraftFromPublishedForm,
   AuditLogEvent.UpdateForm,
   AuditLogEvent.DeleteForm,
+  AuditLogEvent.DeleteDraftVersion,
   AuditLogEvent.UnarchiveForm,
   AuditLogEvent.PublishForm,
   AuditLogEvent.RepublishForm,
@@ -300,6 +302,7 @@ export const AuditLogAccessDeniedDetails = {
   AccessDenied_AttemptToGetFormJson: "Attempted to get form jsonConfig",
   AccessDenied_AttemptToUpdateSecurityAttribute: "Attempted to update security attribute",
   AccessDenied_AttemptToUpdateClosingDate: "Attempted to update closing date for Form",
+  AccessDenied_AttemptToUpdateEmailNotifications: "Attempted to update email notifications",
   AccessDenied_AttemptToCloneFormNoEdit: "Attempted to clone Form - missing edit permission",
   AccessDenied_AttemptToCloneFormNoCreate: "Attempted to clone Form - missing create permission",
   AccessDenied_AttemptToSetDeliveryToVault: "Attempted to set Delivery Option to the Vault",
@@ -569,8 +572,7 @@ export const retrieveAuditLogs = async (keys: Array<Record<string, string>>) => 
       );
 
       const unprocessedKeys = data.UnprocessedKeys?.AuditLogs?.Keys as
-        | Array<{ UserID: string; "Event#SubjectID#TimeStamp": string }>
-        | undefined;
+        Array<{ UserID: string; "Event#SubjectID#TimeStamp": string }> | undefined;
 
       if (!unprocessedKeys || unprocessedKeys.length === 0) {
         break;

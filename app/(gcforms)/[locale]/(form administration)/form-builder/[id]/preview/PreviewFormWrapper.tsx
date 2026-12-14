@@ -4,7 +4,7 @@ import { Form } from "@clientComponents/forms/Form/Form";
 import { NextButton } from "@clientComponents/forms/NextButton/NextButton";
 import { BackButton } from "./BackButton";
 import { Button } from "@clientComponents/globals";
-import Markdown from "markdown-to-jsx";
+import Markdown from "markdown-to-jsx/react";
 import { showReviewPage } from "@lib/utils/form-builder/showReviewPage";
 import { useTranslation } from "@i18n/client";
 import { useTemplateStore } from "@lib/store/useTemplateStore";
@@ -17,12 +17,10 @@ export const PreviewFormWrapper = ({
   children,
   formRecord,
   disableSubmit,
-  allowGrouping,
   setSent,
 }: {
   children: React.JSX.Element[];
   formRecord: TypeOmit<FormRecord, "name" | "deliveryOption">;
-  allowGrouping: boolean;
   disableSubmit: boolean;
   setSent: React.Dispatch<React.SetStateAction<string | null | undefined>>;
 }) => {
@@ -58,9 +56,7 @@ export const PreviewFormWrapper = ({
                 fallBack={() => {
                   return (
                     <>
-                      {allowGrouping && isShowReviewPage && (
-                        <BackButton language={translationLanguagePriority} />
-                      )}
+                      {isShowReviewPage && <BackButton language={translationLanguagePriority} />}
                       <Button
                         type="submit"
                         id="SubmitButton"
@@ -87,7 +83,6 @@ export const PreviewFormWrapper = ({
           </div>
         );
       }}
-      allowGrouping={allowGrouping}
       currentGroup={currentGroup}
     >
       {children}

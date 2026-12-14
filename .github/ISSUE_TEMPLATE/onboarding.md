@@ -41,12 +41,13 @@ assignees: ''
 
 ## Tooling access
 - [ ] Set-up access to Github, Google Drive, Figma, and other required accounts
+- [ ] Add to our [Github team](https://github.com/orgs/cds-snc/teams/forms-platform)
 
 ## GC Forms itself
 _Feel free to create accounts, explore docs and play around in the app_
 - [ ] [Staging](https://forms-staging.cdssandbox.xyz/ )
 - [ ] [Production](https://forms-formulaires.alpha.canada.ca/en/auth/login)
-- [ ] [SSO portal](https://auth.cdssandbox.xyz/ui/v2) 
+- [ ] [SSO portal](https://auth.cdssandbox.xyz) 
 - [ ] [Marketing site](https://articles.alpha.canada.ca/forms-formulaires/)
 - [ ] [API documentation](https://cds-snc.github.io/forms-api/)
 

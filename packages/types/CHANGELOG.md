@@ -5,6 +5,46 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.47] - 2026-12-08
+
+- Switch package management to pnpm.
+
+## [1.0.45] - 2026-12-03
+
+- Add "date" to `ValidationInputType`.
+
+## [1.0.46] - 2026-12-04
+
+- Update Node.js type definitions to v26.
+
+## [1.0.44] - 2026-09-16
+
+- Add wordCount to ValidationProperties.
+
+## [1.0.43] - 2026-09-24
+
+- Tighten FormRecord type
+
+## [1.0.42] - 2026-09-23
+
+- Fix ts config
+
+## [1.0.41] - 2026-09-23
+
+- Add a schemaVersion to template properties
+
+## [1.0.40] - 2026-09-22
+
+- Fix exports for value types for FormattedDate and AddressComplete
+
+## [1.0.39] - 2026-09-02
+
+- Remove addressComplete from Beta components
+
+## [1.0.38] - 2026-06-23
+
+- Add Star Rating element and object type
+
 ## [1.0.37] - 2026-07-22
 
 - Republish package following failed NPM publication
@@ -52,7 +92,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.0.25] - 2025-10-17
 
 - Remove File Upload as a beta option
-
 
 ## [1.0.23] - 2025-10-01
 

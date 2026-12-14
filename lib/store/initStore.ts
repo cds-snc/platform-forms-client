@@ -2,14 +2,12 @@ import { TemplateStoreProps, InitialTemplateStoreProps } from "./types";
 import { Language } from "../types/form-builder-types";
 import { defaultForm } from "./defaults";
 import { initializeGroups } from "@root/lib/groups/utils/initializeGroups";
-import { orderGroups } from "@lib/utils/form-builder/orderUsingGroupsLayout";
+import { orderGroups } from "@gcforms/core";
 import { NotificationsIntervalDefault } from "@gcforms/types";
+import { migrateTemplate } from "@lib/templates/schemaVersioning/migrateTemplate";
 
 export const initStore = (initProps?: Partial<InitialTemplateStoreProps>) => {
-  const initializedDefaultForm = initializeGroups(
-    { ...defaultForm },
-    initProps?.allowGroupsFlag || false
-  );
+  const initializedDefaultForm = initializeGroups({ ...defaultForm });
 
   if (!initializedDefaultForm.groupsLayout) {
     initializedDefaultForm.groupsLayout = [];
@@ -35,7 +33,6 @@ export const initStore = (initProps?: Partial<InitialTemplateStoreProps>) => {
     publishDesc: "",
     closingDate: initProps?.closingDate,
     changeKey: String(new Date().getTime()),
-    allowGroupsFlag: initProps?.allowGroupsFlag || false,
     saveAndResume: true,
     notificationsInterval: NotificationsIntervalDefault,
     editLock: null,
@@ -44,12 +41,13 @@ export const initStore = (initProps?: Partial<InitialTemplateStoreProps>) => {
 
   // Ensure any required properties by Form Builder are defaulted by defaultForm
   if (initProps?.form) {
+    // Migrate before merging with defaultForm, so a missing schemaVersion is read as version 0.
     initProps.form = {
       ...defaultForm,
-      ...initProps?.form,
+      ...migrateTemplate(initProps.form, { templateId: initProps.id }),
     };
 
-    initProps.form = initializeGroups(initProps.form, initProps?.allowGroupsFlag || false);
+    initProps.form = initializeGroups(initProps.form);
 
     // Ensure order by groups layout
     if (!initProps.form.groupsLayout) {

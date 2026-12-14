@@ -15,14 +15,13 @@ import {
   UploadIcon,
   GavelIcon,
   DepartmentsIcon,
+  StarIcon,
 } from "@serverComponents/icons";
 import dynamic from "next/dynamic";
 
 import { useIsAdminUser } from "./useIsAdminUser";
 
 import { ElementOptionsFilter, ElementOption } from "../../types/form-builder-types";
-import { useFeatureFlags } from "../useFeatureFlags";
-import { FeatureFlags } from "@lib/cache/types";
 
 // Loading component for lazy-loaded descriptions
 const DescriptionLoading = () => (
@@ -60,6 +59,13 @@ const Radio = dynamic(
     ),
   { ssr: false, loading: () => <DescriptionLoading /> }
 );
+const StarRating = dynamic(
+  () =>
+    import("@formBuilder/[id]/edit/components/elements/element-dialog/descriptions/StarRating").then(
+      (mod) => ({ default: mod.StarRating })
+    ),
+  { ssr: false, loading: () => <DescriptionLoading /> }
+);
 const CheckBox = dynamic(
   () =>
     import("@formBuilder/[id]/edit/components/elements/element-dialog/descriptions/CheckBox").then(
@@ -83,30 +89,23 @@ const Number = dynamic(
 );
 const QuestionSet = dynamic(
   () =>
-    import(
-      "@formBuilder/[id]/edit/components/elements/element-dialog/descriptions/QuestionSet"
-    ).then((mod) => ({ default: mod.QuestionSet })),
+    import("@formBuilder/[id]/edit/components/elements/element-dialog/descriptions/QuestionSet").then(
+      (mod) => ({ default: mod.QuestionSet })
+    ),
   { ssr: false, loading: () => <DescriptionLoading /> }
 );
 const Attestation = dynamic(
   () =>
-    import(
-      "@formBuilder/[id]/edit/components/elements/element-dialog/descriptions/Attestation"
-    ).then((mod) => ({ default: mod.Attestation })),
-  { ssr: false, loading: () => <DescriptionLoading /> }
-);
-const Address = dynamic(
-  () =>
-    import("@formBuilder/[id]/edit/components/elements/element-dialog/descriptions/Address").then(
-      (mod) => ({ default: mod.Address })
+    import("@formBuilder/[id]/edit/components/elements/element-dialog/descriptions/Attestation").then(
+      (mod) => ({ default: mod.Attestation })
     ),
   { ssr: false, loading: () => <DescriptionLoading /> }
 );
 const AddressComplete = dynamic(
   () =>
-    import(
-      "@formBuilder/[id]/edit/components/elements/element-dialog/descriptions/AddressComplete"
-    ).then((mod) => ({ default: mod.AddressComplete })),
+    import("@formBuilder/[id]/edit/components/elements/element-dialog/descriptions/AddressComplete").then(
+      (mod) => ({ default: mod.AddressComplete })
+    ),
   { ssr: false, loading: () => <DescriptionLoading /> }
 );
 const Name = dynamic(
@@ -125,9 +124,9 @@ const Contact = dynamic(
 );
 const FirstMiddleLastName = dynamic(
   () =>
-    import(
-      "@formBuilder/[id]/edit/components/elements/element-dialog/descriptions/FirstMiddleLastName"
-    ).then((mod) => ({ default: mod.FirstMiddleLastName })),
+    import("@formBuilder/[id]/edit/components/elements/element-dialog/descriptions/FirstMiddleLastName").then(
+      (mod) => ({ default: mod.FirstMiddleLastName })
+    ),
   { ssr: false, loading: () => <DescriptionLoading /> }
 );
 const FileInput = dynamic(
@@ -139,9 +138,9 @@ const FileInput = dynamic(
 );
 const Departments = dynamic(
   () =>
-    import(
-      "@formBuilder/[id]/edit/components/elements/element-dialog/descriptions/Departments"
-    ).then((mod) => ({ default: mod.Departments })),
+    import("@formBuilder/[id]/edit/components/elements/element-dialog/descriptions/Departments").then(
+      (mod) => ({ default: mod.Departments })
+    ),
   { ssr: false, loading: () => <DescriptionLoading /> }
 );
 const Combobox = dynamic(
@@ -153,16 +152,16 @@ const Combobox = dynamic(
 );
 const FormattedDate = dynamic(
   () =>
-    import(
-      "@formBuilder/[id]/edit/components/elements/element-dialog/descriptions/FormattedDate"
-    ).then((mod) => ({ default: mod.FormattedDate })),
+    import("@formBuilder/[id]/edit/components/elements/element-dialog/descriptions/FormattedDate").then(
+      (mod) => ({ default: mod.FormattedDate })
+    ),
   { ssr: false, loading: () => <DescriptionLoading /> }
 );
 const CustomJson = dynamic(
   () =>
-    import(
-      "@formBuilder/[id]/edit/components/elements/element-dialog/descriptions/CustomJson"
-    ).then((mod) => ({ default: mod.CustomJson })),
+    import("@formBuilder/[id]/edit/components/elements/element-dialog/descriptions/CustomJson").then(
+      (mod) => ({ default: mod.CustomJson })
+    ),
   { ssr: false, loading: () => <DescriptionLoading /> }
 );
 
@@ -188,8 +187,6 @@ export const useElementOptions = (filterElements?: ElementOptionsFilter | undefi
     });
   };
 
-  const { getFlag } = useFeatureFlags();
-
   const isAdminUser = useIsAdminUser();
 
   // Custom json is only available to admin users
@@ -204,23 +201,11 @@ export const useElementOptions = (filterElements?: ElementOptionsFilter | undefi
     group: groups.other,
   };
 
-  // Check feature flag for Address Complete
-  const allowAddressComplete = getFlag(FeatureFlags.addressComplete);
-
   const addressCompleteOptions: ElementOption = {
     id: "addressComplete",
     value: t("addElementDialog.addressComplete.label"),
     icon: AddressIcon,
     description: AddressComplete,
-    className: "",
-    group: groups.preset,
-  };
-
-  const addressOptions: ElementOption = {
-    id: "address",
-    value: t("addElementDialog.address.label"),
-    icon: AddressIcon,
-    description: Address,
     className: "",
     group: groups.preset,
   };
@@ -291,6 +276,14 @@ export const useElementOptions = (filterElements?: ElementOptionsFilter | undefi
       group: groups.other,
     },
     {
+      id: "starRating",
+      value: t("starRating"),
+      icon: StarIcon,
+      description: StarRating,
+      className: "",
+      group: groups.other,
+    },
+    {
       id: "attestation",
       value: t("attestation"),
       icon: GavelIcon,
@@ -327,9 +320,7 @@ export const useElementOptions = (filterElements?: ElementOptionsFilter | undefi
       description: Contact,
       group: groups.preset,
     },
-    ...(allowAddressComplete
-      ? [{ ...(addressCompleteOptions as ElementOption) }]
-      : [{ ...(addressOptions as ElementOption) }]),
+    ...[{ ...(addressCompleteOptions as ElementOption) }],
     {
       id: "departments",
       value: t("addElementDialog.departments.title"),

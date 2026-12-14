@@ -9,6 +9,8 @@ export {
 
 export { isValidEmail } from "./validation/isValidEmail";
 
+export { MAX_NUMBER_INPUT_DIGITS } from "./validation/validation";
+
 export {
   type SubElementTypeMismatch,
   type ElementTypeMismatch,
@@ -51,12 +53,44 @@ export {
   findGroupByElementId,
   ensureChoiceId,
   getElementsUsingChoiceId,
+  normalizeString,
+  truncateField,
 } from "./helpers";
 
 export { isSafeRegex } from "./validation/regex";
 export { isValidRegex } from "./validation/regex";
 export { isNumberInput } from "./utils/isNumberInput";
-export type { AddressValidationError } from "./validation/isValidAddress";
+export {
+  formHasGroups,
+  getLayoutFromGroups,
+  orderGroups,
+  sortByGroups,
+  sortByLayout,
+  sortGroup,
+} from "./template";
+export {
+  createAnswerObject,
+  createFallbackMappedAnswer,
+  getAnswerAsString,
+  getElementMap,
+  mapAnswers,
+  orderAnswersByTemplate,
+} from "./responses";
+export type {
+  AnswerFormatter,
+  MapAnswersParams,
+  MappedAnswer,
+  RawAnswers,
+  ResponseFilenameMapping,
+} from "./responses";
+export type {
+  ValidationError,
+  AddressValidationError,
+  AddressDisplayError,
+  FieldValidationError,
+  FieldValidationResult,
+  ValidationErrors,
+} from "./validation/validationErrorTypes";
 export {
   isValidAddressSubFieldInvalid,
   getAddressSubFieldError,

@@ -54,7 +54,7 @@ jobs:
         run: echo "PR_NUMBER=$(jq --raw-output .pull_request.number "$GITHUB_EVENT_PATH")" >> $GITHUB_ENV
 
       - name: Checkout
-        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Configure AWS credentials using OIDC
         uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
@@ -77,7 +77,8 @@ jobs:
             --build-arg ZITADEL_URL=$ZITADEL_URL \
             --build-arg ZITADEL_PROJECT_ID=$ZITADEL_PROJECT_ID \
             --build-arg API_URL=$API_URL \
-            --build-arg NEXT_DEPLOYMENT_ID=$GITHUB_SHA .
+            --build-arg NEXT_DEPLOYMENT_ID=$GITHUB_SHA \
+            --build-arg ECR_ACCOUNT_ID=$AWS_ACCOUNT_ID .
 
       - name: Push Docker image to ECR
         run: |
@@ -144,7 +145,7 @@ jobs:
 
             aws lambda update-function-configuration \
               --function-name $FUNCTION_NAME-$PR_NUMBER \
-              --environment "Variables={NEXTAUTH_URL=$URL}" > /dev/null 2>&1
+              --environment "Variables={NEXTAUTH_URL=$URL,HOST_URL=$URL}" > /dev/null 2>&1
 
             aws logs create-log-group --log-group-name /aws/lambda/$FUNCTION_NAME-$PR_NUMBER > /dev/null 2>&1
             aws logs put-retention-policy --log-group-name /aws/lambda/$FUNCTION_NAME-$PR_NUMBER --retention-in-days 14 > /dev/null 2>&1

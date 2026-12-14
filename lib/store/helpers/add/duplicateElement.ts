@@ -22,6 +22,10 @@ export const duplicateElement: TemplateStore<"duplicateElement"> =
         element.properties["titleFr"] = `${element.properties["titleFr"]} ${copyFr}`;
       }
 
+      if (element.properties["questionId"]) {
+        element.properties["questionId"] = "";
+      }
+
       // Renumber sub elements so they match the new parentId
       if (element.type === "dynamicRow") {
         const subElementId = Number(element.id.toString() + "01");
@@ -34,9 +38,8 @@ export const duplicateElement: TemplateStore<"duplicateElement"> =
       state.form.layout.splice(elIndex + 1, 0, id);
 
       // Handle groups
-      const allowGroups = state.allowGroupsFlag;
-      groupId = allowGroups && groupId ? groupId : "";
-      if (allowGroups && groupId) {
+      groupId = groupId ? groupId : "";
+      if (groupId) {
         if (!state.form.groups) state.form.groups = {};
         if (!state.form.groups[groupId])
           state.form.groups[groupId] = {

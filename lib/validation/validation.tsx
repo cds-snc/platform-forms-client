@@ -1,13 +1,13 @@
 import React, { type JSX } from "react";
-import { FormElement, Responses, PublicFormRecord } from "@gcforms/types";
+import type { Language } from "lib/types/form-builder-types";
+import { FormElement, Responses, PublicFormRecord, GroupsType } from "@gcforms/types";
+import { inGroup } from "@gcforms/core";
 import { FormikProps } from "formik";
 import { ErrorListItem } from "@clientComponents/forms";
 import {
   addressErrorSummaryFields,
-  getAddressFieldLabel,
   isAddressValidationError,
 } from "@clientComponents/forms/AddressComplete/utils";
-import { ErrorListMessage } from "@clientComponents/forms/ErrorListItem/ErrorListMessage";
 import { isServer } from "../tsUtils";
 import uuidArraySchema from "@lib/middleware/schemas/uuid-array.schema.json";
 import formNameArraySchema from "@lib/middleware/schemas/submission-name-array.schema.json";
@@ -26,15 +26,30 @@ export const getFieldType = (formElement: FormElement) => {
  */
 
 export const getErrorList = (
-  props: { formRecord: PublicFormRecord; language: string } & FormikProps<Responses>
+  props: {
+    formRecord: PublicFormRecord;
+    language: Language;
+    currentGroup?: string | null;
+  } & FormikProps<Responses>
 ): JSX.Element | null => {
   if (!props.formRecord?.form || !props.errors) {
     return null;
   }
   let errorList;
 
+  const currentGroup = props.currentGroup ?? (props.values?.currentGroup as string | undefined);
+  const groups = props.formRecord.form.groups as GroupsType | undefined;
+
   const sortedFormElementErrors = props.formRecord.form.layout
     .filter((element) => {
+      if (
+        groups &&
+        currentGroup &&
+        groups[currentGroup] &&
+        !inGroup(currentGroup, element, groups)
+      ) {
+        return false;
+      }
       return element in props.errors;
     })
     .map((element) => {
@@ -49,32 +64,13 @@ export const getErrorList = (
             ? Object.entries(dynamicRowErrors).map(
                 ([dynamicRowElementKey, dyanamicRowElementErrorValue]) => {
                   const id = `${formElementKey}.${dynamicRowIndex}.${dynamicRowElementKey}`;
-                  const parentElement = props.formRecord.form.elements.find(
-                    (el) => el.id === formElementKey
-                  );
-
-                  let subElement;
-
-                  if (dyanamicRowElementErrorValue) {
-                    const subElements = parentElement?.properties.subElements;
-                    subElement = subElements && subElements[Number(dynamicRowElementKey)];
-                  }
-
                   return (
                     dyanamicRowElementErrorValue && (
                       <ErrorListItem
-                        key={`error-${formElementKey}.${dynamicRowIndex}.${dynamicRowElementKey}`}
-                        errorKey={`${formElementKey}.${dynamicRowIndex}.${dynamicRowElementKey}`}
-                        value={`${dyanamicRowElementErrorValue as string}`}
-                      >
-                        <ErrorListMessage
-                          language={props.language || "en"}
-                          id={id}
-                          elements={[]}
-                          defaultValue={""}
-                          subElement={subElement}
-                        />
-                      </ErrorListItem>
+                        key={`error-${id}`}
+                        errorKey={id}
+                        value={String(dyanamicRowElementErrorValue)}
+                      />
                     )
                   );
                 }
@@ -93,8 +89,7 @@ export const getErrorList = (
           .filter(([fieldKey]) => Boolean(formElementErrorValue.fields[fieldKey]))
           .map(([fieldKey, config]) => {
             const fieldError = formElementErrorValue.fields[fieldKey];
-            const fieldLabel = getAddressFieldLabel(fieldKey, props.language || "en");
-            const value = `${String(fieldError)}: ${fieldLabel}`;
+            const value = String(fieldError);
 
             return (
               <ErrorListItem
@@ -112,14 +107,7 @@ export const getErrorList = (
             key={`error-${formElementKey}`}
             errorKey={String(formElementKey)}
             value={String(formElementErrorValue)}
-          >
-            <ErrorListMessage
-              language={props.language || "en"}
-              id={formElementKey}
-              elements={props.formRecord.form.elements}
-              defaultValue={String(formElementErrorValue)}
-            />
-          </ErrorListItem>
+          />
         );
       }
     });
@@ -164,6 +152,19 @@ export const isValidGovEmail = (email: string): boolean => {
     ".parl.ca", // Excludes *.parl.ca (e.g., lop.parl.ca)
     ".ourcommons.ca", // Excludes *.ourcommons.ca
     ".sencanada.ca", // Excludes *.sencanada.ca
+    ".citt-tcce.gc.ca", //Excludes *.citt-tcce.gc.ca
+    ".sst-tss.gc.ca", // Excludes *.sst-tss.gc.ca
+    ".eiboa-caae.gc.ca", // Excludes *.eiboa-caae.gc.ca
+    ".cart-crac.gc.ca", // Excludes *.cart-crac.gc.ca
+    ".cirb-ccri.gc.ca", // Excludes *.cirb-ccri.gc.ca
+    ".ccperb-cceebc.gc.ca", // Excludes *.ccperb-cceebc.gc.ca
+    ".chrt-tcdp.gc.ca", // Excludes *.chrt-tcdp.gc.ca
+    ".ct-tc.gc.ca", // Excludes *.ct-tc.gc.ca
+    ".psdpt-tpfd.gc.ca", // Excludes *.psdpt-tpfd.gc.ca
+    ".fpslreb-crtespf.gc.ca", // Excludes *.fpslreb-crtespf.gc.ca
+    ".sct-trp.gc.ca", // Excludes *.sct-trp.gc.ca
+    ".eptc-tpec.gc.ca", // Excludes *.eptc-tpec.gc.ca
+    ".njc-cnm.gc.ca", // Excludes *.njc-cnm.gc.ca
   ];
 
   // Extract domain from email (part after @)

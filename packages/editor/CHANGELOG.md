@@ -5,6 +5,51 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.5] - 2026-12-08
+
+- Switch package management to pnpm.
+
+## [2.0.4] - 2026-12-01
+
+- Update content editable styles
+
+## [2.0.3] - 2026-11-17
+
+- Fix translated editor height alignment
+
+## [2.0.2] - 2026-11-03
+
+- Convert pasted H1 content to H2 headings
+- Update Lexical to version 0.53.0
+
+## [2.0.1] - 2026-10-07
+
+- Fix a minor ARIA issue
+
+## [2.0.0] - 2026-09-03
+
+- Fix collapsible nested content transformer
+
+## [1.0.22] - 2026-08-21
+
+- Fix collapsible icon warnings
+
+## [1.0.21] - 2026-08-19
+
+- Enable collapsible / details extension
+
+## [1.0.20] - 2026-08-19
+
+- Update collapsible / details extension styles
+
+## [1.0.19] - 2026-08-17
+
+- Add collapsible extension
+
+## [1.0.18] - 2026-08-17
+
+- Update Lexical to version 0.49.0
+
 ## [1.0.17] - 2026-06-15
 
 - Update Lexical to version 0.45.0

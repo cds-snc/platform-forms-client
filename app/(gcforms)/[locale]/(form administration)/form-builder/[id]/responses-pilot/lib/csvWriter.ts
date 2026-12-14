@@ -4,11 +4,16 @@ import { type Response, type FormProperties } from "@gcforms/types";
 import { FormElementTypes, type FormElement } from "@lib/types";
 
 import { createArrayCsvStringifier as createCsvStringifier } from "@lib/responses/csv-writer";
-import { sortByLayout } from "@lib/utils/form-builder";
+import {
+  mapAnswers,
+  sortByLayout,
+  type MappedAnswer,
+  type ResponseFilenameMapping,
+} from "@gcforms/core";
 import { customTranslate } from "@lib/i18nHelpers";
-import { MappedAnswer } from "@lib/responses/mapper/types";
-import { mapAnswers } from "@lib/responses/mapper/mapAnswers";
-import { ResponseFilenameMapping } from "./processResponse";
+import { starRatingDefaultElementProperties } from "@clientComponents/forms/StarRating/defaults";
+import { getScoreFromStarRatingObject } from "@clientComponents/forms/StarRating/utils";
+import type { ResponseDownloadLogger } from "./logger";
 
 const specialChars = ["=", "+", "-", "@"];
 
@@ -89,6 +94,7 @@ export const writeRow = async ({
   csvFileHandle,
   rawAnswers,
   attachments,
+  logger,
 }: {
   submissionId: string;
   createdAt: string;
@@ -96,6 +102,7 @@ export const writeRow = async ({
   csvFileHandle: FileSystemFileHandle;
   rawAnswers: Record<string, Response>;
   attachments: ResponseFilenameMapping;
+  logger?: ResponseDownloadLogger;
 }) => {
   const sortedElements = orderElements({ formTemplate });
 
@@ -124,21 +131,34 @@ export const writeRow = async ({
   // Write to file with error handling
   if (csvFileHandle) {
     let writable;
+    let operation = "create CSV writable";
     try {
       writable = await csvFileHandle.createWritable({ keepExistingData: true });
 
       // Seek to end of file
+      operation = "get CSV snapshot";
       const file = await csvFileHandle.getFile();
+      operation = "seek to end of CSV";
       await writable.seek(file.size);
+      operation = "write CSV row";
       await writable.write(rowString);
+      operation = "close CSV writable";
       await writable.close();
     } catch (error) {
+      logger?.error("CSV file operation failed", error, {
+        submissionId,
+        path: csvFileHandle.name,
+        operation,
+      });
       // Clean up writable if it was created
       if (writable) {
         try {
           await writable.abort();
-        } catch {
-          // Ignore abort errors
+        } catch (abortError) {
+          logger?.error("Failed to abort CSV writable after write failure", abortError, {
+            submissionId,
+            path: csvFileHandle.name,
+          });
         }
       }
 
@@ -191,14 +211,31 @@ export const getHeaders = ({ sortedElements }: { sortedElements: FormElement[] }
 
   // Build headers in the same style as server-side transform (titles with EN/FR and date format)
   const headerTitles = sortedElements.map((element: FormElement) => {
-    return `${element.properties.titleEn}\n${element.properties.titleFr}${
-      element.type === FormElementTypes.formattedDate && element.properties.dateFormat
-        ? "\n" +
-          t(`formattedDate.${element.properties.dateFormat}`, { lng: "en" }) +
-          "/" +
-          t(`formattedDate.${element.properties.dateFormat}`, { lng: "fr" })
-        : ""
-    }`;
+    let columnTitle = `${element.properties.titleEn}\n${element.properties.titleFr}`;
+    if (element.type === FormElementTypes.formattedDate && element.properties.dateFormat) {
+      columnTitle +=
+        "\n" +
+        t(`formattedDate.${element.properties.dateFormat}`, { lng: "en" }) +
+        "\n" +
+        t(`formattedDate.${element.properties.dateFormat}`, { lng: "fr" });
+    }
+    if (element.type === FormElementTypes.starRating) {
+      const numberOfStars =
+        element.properties.numberOfStars ?? starRatingDefaultElementProperties.numberOfStars;
+      const enRatingRange = t("starRating.outOf", {
+        lng: "en",
+        value: "",
+        numberOfStars,
+      }).trim();
+      const frRatingRange = t("starRating.outOf", {
+        lng: "fr",
+        value: "",
+        numberOfStars,
+      }).trim();
+
+      columnTitle = `${element.properties.titleEn} (${enRatingRange})\n${element.properties.titleFr} (${frRatingRange})`;
+    }
+    return columnTitle;
   });
 
   // prepend submission id and date headers and append receipt text similar to transform
@@ -250,6 +287,11 @@ export const getRow = ({
         .join("\n");
     }
     let answerText = mappedAnswer.answer;
+
+    if (element.type === FormElementTypes.starRating) {
+      return getScoreFromStarRatingObject(answerText);
+    }
+
     if (
       typeof answerText === "string" &&
       specialChars.some((char) => answerText.startsWith(char))

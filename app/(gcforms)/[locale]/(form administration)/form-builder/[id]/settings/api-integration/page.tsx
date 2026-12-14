@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { Metadata } from "next";
-import Markdown from "markdown-to-jsx";
+import Markdown from "markdown-to-jsx/react";
 
 import { serverTranslation } from "@i18n";
 import { authCheckAndThrow } from "@lib/actions";
@@ -16,6 +16,11 @@ import { unConfirmedResponsesExist } from "../actions";
 import { UnconfirmedApiKeyDialog } from "../../components/dialogs/ApiKeyDialog/hasUnconfirmedApiKeyDialog";
 
 import { ManageApiThrottle } from "./components/throttlingRate/ManageApiThrottle";
+
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
 
 export async function generateMetadata(props: {
   params: Promise<{ locale: string }>;

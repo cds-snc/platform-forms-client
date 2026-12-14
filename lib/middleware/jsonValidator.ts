@@ -1,4 +1,5 @@
-import { Schema, Validator, ValidatorResult, PreValidatePropertyFunction } from "jsonschema";
+import { Schema, ValidatorResult, PreValidatePropertyFunction } from "jsonschema";
+import { createTemplateValidator } from "@lib/templates/schemas/templates";
 import { type NextRequest, NextResponse } from "next/server";
 import { MiddlewareRequest, MiddlewareReturn } from "@lib/types";
 import { padAngleBrackets } from "@lib/utils/form-builder";
@@ -8,6 +9,29 @@ export type ValidateOptions = {
   jsonKey?: string;
   noHTML?: boolean;
   noValidateMethods?: string[];
+};
+
+type JsonValidationDetail = {
+  path: string;
+  keyword: string;
+  message: string;
+};
+
+const getValidationPath = (error: ValidatorResult["errors"][number]): string => {
+  const path = error.property.replace(/^instance\.?/, "");
+  const requiredProperty =
+    error.name === "required"
+      ? error.argument
+      : error.name === "not" &&
+          typeof error.argument === "object" &&
+          error.argument !== null &&
+          "required" in error.argument &&
+          Array.isArray(error.argument.required) &&
+          error.argument.required.length === 1
+        ? error.argument.required[0]
+        : undefined;
+
+  return typeof requiredProperty === "string" ? `${path}.${requiredProperty}` : path;
 };
 
 /**
@@ -76,7 +100,7 @@ export const jsonValidator = (schema: Schema, options?: ValidateOptions): Middle
         };
       }
 
-      const validator = new Validator();
+      const validator = createTemplateValidator();
       const validateObject = options?.jsonKey ? requestBody[options.jsonKey] : requestBody;
 
       const validatorResult: ValidatorResult = validator.validate(
@@ -87,7 +111,25 @@ export const jsonValidator = (schema: Schema, options?: ValidateOptions): Middle
       if (validatorResult.valid) {
         return { next: true };
       } else {
-        throw new Error(validatorResult.errors.toString());
+        const validationErrors = validatorResult.errors.filter(
+          ({ name }) => !["allOf", "anyOf", "oneOf"].includes(name)
+        );
+        const validationDetails: JsonValidationDetail[] = validationErrors.map((error) => ({
+          path: getValidationPath(error),
+          keyword: error.name,
+          message: error.message,
+        }));
+
+        return {
+          next: false,
+          response: NextResponse.json(
+            {
+              error: `JSON Validation Error: ${validationErrors.toString()}`,
+              details: validationDetails,
+            },
+            { status: 400 }
+          ),
+        };
       }
     } catch (e) {
       const validationError = e as Error;

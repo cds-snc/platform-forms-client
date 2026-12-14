@@ -12,7 +12,7 @@ export type VaultSubmission = {
   formID: string;
   submissionID: string;
   formSubmission: Responses;
-  fileAttachments?: { fileName: string }[];
+  fileAttachments?: VaultFileAttachment[];
   securityAttribute: string;
   createdAt: number;
   status: VaultStatus;
@@ -23,6 +23,20 @@ export type VaultSubmission = {
   confirmedAt?: number;
   downloadedAt?: number;
   removedAt?: number;
+};
+
+export const ScanStatus = {
+  NO_THREATS_FOUND: "NO_THREATS_FOUND",
+  THREATS_FOUND: "THREATS_FOUND",
+} as const;
+export type ScanStatus = (typeof ScanStatus)[keyof typeof ScanStatus];
+
+export type VaultFileAttachment = {
+  id: string;
+  name: string;
+  path: string;
+  scanStatus: ScanStatus;
+  isPotentiallyMalicious: boolean;
 };
 
 export type VaultSubmissionOverview = {

@@ -1,4 +1,5 @@
 {
+  "schemaVersionBadge": "Schéma v{{version}}",
   "element": {
     "copy": {
       "text": "Copier l'élément",
@@ -38,12 +39,13 @@
       "textField": "Ajouter une réponse courte",
       "textArea": "Ajouter une réponse longue",
       "radio": "Ajouter des boutons radio",
+      "starRating": "Ajouter un classement par étoiles",
       "checkbox": "Ajouter des cases à cocher",
       "dropdown": "Ajouter une liste déroulante",
       "fileInput": "Ajouter un téléverseur de fichier",
       "attestation": "Ajouter une attestation",
       "date": "Ajouter une date",
-      "number": "Ajouter un chiffre",
+      "number": "Ajouter un nombre",
       "name": "Ajouter un nom complet",
       "firstMiddleLastName": "Ajouter des noms individuels",
       "address": "Ajouter une adresse",
@@ -65,37 +67,30 @@
       "postal": "Code postal",
       "province": "Province ou territoire",
       "street": {
-        "description": "Indiquez le nom de rue et le numéro d'unité.",
+        "description": "Indiquez d’abord le numéro d’unité, le cas échéant, suivi du numéro municipal et du nom de la rue.",
         "label": "Adresse municipale"
       },
       "title": "Adresse"
     },
     "addressComplete": {
-      "whatIsYourAddress": "Adresse postale",
+      "whatIsYourAddress": "Adresse",
       "city": "Ville ou communauté",
       "country": "Pays",
-      "description": "Le champ d'adresse utilise l'API AdresseComplète de Postes Canada pour vérifier les adresses au fur et à mesure qu'elles sont saisies. Utilisez-le pour recueillir des adresses plus précises.",
+      "description1": "Un modèle pour la collecte d’adresses. Postes Canada peut trouver et vérifier les adresses postales au Canada à l’aide d’<image />.",
+      "description2": "Les gens peuvent également saisir ou modifier l’adresse eux-mêmes, notamment si AdresseComplète ne fonctionne pas.",
       "label": "Adresse",
+      "logoAltText": "Adresse Complète",
       "postal": "Code postal ou zip",
       "province": "Province, territoire ou état",
       "street": {
-        "description": "Indiquez le nom et le numéro de rue.",
+        "description": "Indiquez d’abord le numéro d’unité, le cas échéant, suivi du numéro municipal et du nom de la rue.",
         "label": "Adresse municipale"
       },
       "title": "Adresse",
       "select": "Sélectionner les éléments de l'adresse à inclure.",
-      "options": "Options de format d’adresse",
-      "fields": "Format des données",
-      "fieldsDesc": "Ceci détermine la manière dont l’adresse apparaît dans les données de réponses.",
-      "fullAddress": "Adresse entière combinée",
-      "fullAddressDesc": "Données affichées en tant qu'une seule ligne.",
-      "splitAddress": "Adresse fractionnée en parties",
-      "splitAddressDesc": "Données divisées en plusieurs lignes.",
-      "customize": "Adapter le format",
+      "fields": "Format",
+      "fieldsDesc": "Définissez la façon dont les adresses s’affichent dans les réponses.",
       "multipleAddresses": "Adresses",
-      "startTyping": "Commencez à taper l'adresse à rechercher",
-      "canadianOnly": "Adresses canadiennes seulement",
-      "allowInternational": "Permettre les adresses internationales",
       "components": {
         "unitNumber": "Numéro de l’unité",
         "civicNumber": "Numéro civique",
@@ -105,11 +100,7 @@
         "postalCode": "Code postal",
         "postalCodeOrZip": "Code postal ou zip",
         "country": "Pays"
-      },
-      "apiKeyMissing": "La recherche d'adresses est indisponible car la clé API n'est pas configurée.",
-      "apiKeyInvalid": "La recherche d'adresses a échoué en raison d'une clé API invalide. Veuillez vérifier la configuration.",
-      "serviceUnavailable": "La recherche d'adresses est temporairement indisponible. Veuillez réessayer plus tard.",
-      "networkError": "Une erreur réseau est survenue lors de la recherche d'adresses. Vérifiez votre connexion et réessayez."
+      }
     },
     "allRequired": "toutes obligatoires",
     "answer": "Réponse...",
@@ -210,13 +201,7 @@
       "title": "Téléverseur de fichier"
     },
     "fileInputDefault": {
-      "text1": "Un moyen d'ajouter de la documentation à l'appui. Chaque fichier peut avoir une taille maximale de 10 Mo. Les fichiers peuvent être au format PDF, Word, Excel, CSV, PNG, JPG ou TXT.",
-      "text1x": "⚠️ Vous devez",
-      "text2": "avoir une clé API configurée pour la récupération des données",
-      "text3": "afin d'utiliser cet élément."
-    },
-    "fileInputWithApi": {
-      "description": "Un moyen d'ajouter de la documentation à l'appui. Chaque fichier peut avoir une taille maximale de 10 Mo. Les fichiers peuvent être au format PDF, Word, Excel, CSV, PNG, JPG ou TXT."
+      "text1": "Un moyen d'ajouter de la documentation à l'appui. Chaque fichier peut avoir une taille maximale de 10 Mo. Les fichiers peuvent être au format PDF, Word, Excel, CSV, PNG, JPG ou TXT."
     },
     "firstMiddleLastName": {
       "whatIsYourName": "Quel est votre nom?",
@@ -252,10 +237,10 @@
       "title": "Nom complet"
     },
     "number": {
-      "description": "Un champ qui n’accepte qu’une valeur numérique.",
-      "title": "Chiffre",
+      "description": "Un champ qui accepte des valeurs numériques de 15 chiffres ou moins.<br />Les formats acceptés sont les devises, les décimales, les nombres négatifs, les plages de valeurs et les nombres séparés en milliers.<br />Les valeurs inscrites dans ce champ ne peuvent commencer par un zéro.",
+      "title": "Nombre",
       "amount": "Montant",
-      "enterOnlyNumbers": "Saisissez un chiffre.",
+      "enterOnlyNumbers": "Saisissez un nombre.",
       "setNumberFormat": "Définir le format des chiffres",
       "allowNegative": "Permettre les valeurs numériques négatives",
       "decimalPlaces": "Nombre de décimales pouvant être saisies",
@@ -269,6 +254,7 @@
       "limitNumberOfDigits": "Limiter le nombre de chiffres",
       "invalidValueRange": "La valeur minimale doit être inférieure à la valeur maximale.",
       "invalidDigitRange": "Le nombre minimum de chiffres doit être inférieur au nombre maximum de chiffres.",
+      "digitLimitExceedsMax": "Ne peut pas dépasser {{max}} chiffres.",
       "minDigits": "Nombre minimum de chiffres",
       "maxDigits": "Nombre maximum de chiffres",
       "currency": "Devise ($)",
@@ -285,6 +271,13 @@
       "title": "Boutons radio",
       "chooseAnOption": "Question",
       "selectOnlyOne": "Sélectionnez une option."
+    },
+    "starRating": {
+      "title": "Classement par étoiles",
+      "description": "Une échelle d'évaluation permettant de donner son avis en attribuant une note comprise entre 1 et un certain nombre étoiles.",
+      "exampleQuestion": "Comment évalueriez-vous ce service?",
+      "exampleDescription": "Plus il y a d'étoiles, meilleure est l'expérience.",
+      "numberOfStars": "Nombre d'étoiles"
     },
     "richText": {
       "description": "Élément de texte enrichi pour insérer des en-têtes, des paragraphes, des listes ou des liens.",
@@ -387,12 +380,20 @@
     "text1": "Par défaut, la signature du gouvernement du Canada apparaît sur les formulaires publiés."
   },
   "cancel": "Annuler  ",
-  "characterLimitDescription": "N'utilisez une limite de caractères que lorsqu'il existe une bonne raison de limiter le nombre de caractères que les utilisateur·rice·s peuvent entrer.",
+  "characterLimitDescription": "GC Forms limite les champs à 10 000 caractères. N'utilisez une limite de caractères plus basse que lorsqu'il existe une bonne raison de limiter le nombre de caractères que les utilisateur·rice·s peuvent entrer.",
   "characterLimitWhenToUse": {
     "text1": "Des preuves que les utilisateur·rice·s sont susceptibles de saisir plus d'informations qu'ils n'en ont besoin.",
     "text2": "Une raison légale ou technique qui fait qu'une entrée ne doit pas dépasser un certain nombre de caractères.",
     "text3": "Si vos utilisateur·rice·s atteignent constamment à la limite de caractères imposée par le backend de votre service, essayez d'augmenter la limite plutôt que d'utiliser un nombre de caractères.",
+    "text4": "Vous ne pouvez utiliser qu’une limite de caractères ou une limite de mots, pas les deux.",
     "title": "Raisons pour la limite de caractères"
+  },
+  "wordLimitWhenToUse": {
+    "text1": "Des preuves que les utilisateur·rice·s sont susceptibles de saisir plus d'informations qu'ils n'en ont besoin.",
+    "text2": "Une raison légale ou technique qui fait qu'une entrée ne doit pas dépasser un certain nombre de mots.",
+    "text3": "Si vos utilisateur·rice·s atteignent constamment la limite de mots imposée par le backend de votre service, essayez d'augmenter la limite plutôt que d'utiliser un nombre de mots.",
+    "text4": "Vous ne pouvez utiliser qu’une limite de caractères ou une limite de mots, pas les deux.",
+    "title": "Raisons pour la limite de mots"
   },
   "checkboxes": "Cases à cocher",
   "close": "Fermer",
@@ -408,6 +409,24 @@
     "createDraft": {
       "title": "Mettre à jour le formulaire publié",
       "liveForm": "La version actuelle continuera de recueillir des réponses jusqu’à ce que vous publiez la mise à jour du formulaire.",
+      "selected": "Sélectionné",
+      "browse": "Parcourir les fichiers",
+      "fileSelected": "Fichier sélectionné",
+      "options": {
+        "current": {
+          "title": "Utiliser la version publiée"
+        },
+        "upload": {
+          "title": "Télécharger un fichier",
+          "description": "Choisissez un fichier JSON créé à l’aide de Formulaires GC."
+        },
+        "legend": "Choisissez la source du formulaire brouillon"
+      },
+      "errors": {
+        "title": "Le fichier du formulaire n’est pas valide",
+        "create": "Impossible de créer une version brouillon.",
+        "invalidFile": "Sélectionnez un fichier de formulaire valide."
+      },
       "list": {
         "title": "⚠️  Avant de publier les mises à jour, discutez avec vos développeurs et testez votre formulaire. Vous pourriez devoir : ",
         "listitem1": "Ajuster les questions du formulaire et vos flux de travail.",
@@ -549,11 +568,17 @@
   "formDelete": {
     "error": "Erreur",
     "somethingWentWrong": "Il y a eu un problème",
-    "downloadButtonText": "Télécharger une copie",
+    "downloadButtonText": "Télécharger l’ébauche",
     "draft": {
       "message1": "L'archivage déplacera ce formulaire vers la section « Archivés » de vos formulaires.",
       "message2": "Ce formulaire pourra être désarchivé à partir des formulaires « Archivés » pendant 30 jours avant d'être définitivement supprimé.",
       "message3": " Téléchargez une copie du fichier du formulaire pour vos registres. Vous pourrez ensuite le téléverser à nouveau dans Formulaires GC pour recréer le formulaire plus tard."
+    },
+    "draftVersion": {
+      "message1": "Supprimer une ébauche n’a aucune incidence sur le formulaire publié.",
+      "message2": "Lorsqu’une ébauche est supprimée, il n’est pas possible de la récupérer. Téléchargez une copie de l’ébauche si vous pensez en avoir besoin plus tard.",
+      "okay": "Supprimer l'ébauche",
+      "title": "Supprimer l’ébauche de la version {{version}} ?"
     },
     "okay": "Archiver le formulaire",
     "published": {
@@ -647,6 +672,7 @@
       "GeneratedAPIKey": "Clé API générée par {{userEmail}}: ID = {{APIkeyID}",
       "RefreshedAPIKey": "Clé API re-générée par {{userEmail}}: ID = {{APIkeyID}}",
       "DeletedAPIKey": "Clé API supprimée par {{userEmail}}: ID = {{serviceAccountID}}",
+      "IncreasedThrottling": "Taux d'API défini à {{throttlingRate}} pour {{weeks}} semaines",
       "ChangeSecurityAttribute": "Classification modifiée à : {{securityAttribute}}",
       "SetFormPurpose": "Usage prévu défini comme :{{formPurpose}}",
       "SetSaveAndResume": "Sauvegarde des réponses modifiée à :{{saveAndResume}}",
@@ -706,6 +732,8 @@
     "syncingLatest": "Synchronisation de la plus récente version enregistrée du formulaire...",
     "syncedLatest": "Vous modifiez maintenant la version enregistrée du formulaire la plus récente.",
     "takeoverError": "Impossible de prendre le contrôle. Veuillez réessayer.",
+    "takeoverAvailableMessage": "Le formulaire est maintenant disponible pour modification.",
+    "takeoverAvailableTitle": "Formulaire disponible pour modification",
     "sessionExpiredTitle": "Votre session a expiré",
     "sessionExpiredMessage": "Vos modifications ont été enregistrées. Vous pouvez reprendre le formulaire pour y apporter des changements en actualisant la page.",
     "returnToForms": "Retourner aux formulaires",
@@ -718,8 +746,6 @@
   "gcFormsStart": "Créer",
   "gcFormsTest": "Tester",
   "gcFormsTranslate": "Traductions",
-  "hasFileInputAndApiDelivery": "Récupération des réponses à partir du point de terminaison API",
-  "hasFileInputAndApiDeliveryNote": "Clé API obligatoire lors de l'utilisation du téléverseur de fichiers",
   "ifYouAreExperiencingProblems": "Si vous rencontrez des problèmes avec votre formulaire publié, <a href=\"/fr/support\" target=\"_blank\">veuillez contacter l’équipe de soutien.</a>.",
   "incomplete": "Incomplet",
   "inputDescription": "Texte explicatif",
@@ -739,7 +765,10 @@
     "includeProvincialTerritorial": "Inclure les provinces et les territoires"
   },
   "maxCharacterLength": "Longueur maximale des caractères :",
+  "maxWordLength": "Longueur maximale des mots :",
   "maximumCharacterLength": "Longueur maximale des caractères",
+  "maximumWordCount": "Nombre maximum de mots",
+  "maximumWordCountDescription": "Définissez le nombre maximum de mots que vos utilisateur·rice·s peuvent saisir pour cette question.",
   "maxNumberOfRows": {
     "description": "Définissez la limite supérieure du nombre d'entrées que vos utilisateur·rice·s peuvent fournir pour cette question.",
     "label": "Nombre maximum de réponses"
@@ -758,6 +787,17 @@
       "infoBox": "Quel format de date utiliser?",
       "infoLine1": "Le format standard de la date au Canada est AAAA-MM-JJ et devrait être votre premier choix, à moins qu'il n'y ait une raison de choisir un format différent.",
       "infoLine2": "Par exemple, lorsque vous demandez la date exacte d'un passeport, d'une carte ou d'un autre document, faites en sorte que les champs correspondent au format de l'original. Il est ainsi plus facile pour les utilisateurs de recopier la date avec précision."
+    },
+    "addressComplete": {
+      "addressOptions": "Options d'adresse",
+      "typeOfAddress": "Quel type d'adresses sont collectées?",
+      "allowInternational": "Autoriser les adresses internationales",
+      "canadianOnly": "Adresses canadiennes seulement",
+      "format": "Sélectionnez un format pour l'adresse",
+      "fullAddress": "Adresse entière combinée",
+      "fullAddressDesc": "S’affiche sur une seule ligne dans les données de réponses.",
+      "splitAddress": "Adresse fractionnée en parties",
+      "splitAddressDesc": "Séparée sur plusieurs lignes dans les données de réponses."
     },
     "apiOptionsSection": {
       "title": "Personnaliser les attributs des données de l'API",
@@ -786,17 +826,24 @@
     }
   },
   "moreOptions": "Plus d'options  ",
-  "moveDown": "Déplacer vers le bas ",
-  "moveUp": "Déplacer vers le haut ",
+  "moveDown": "Descendre ",
+  "moveUp": "Monter ",
   "navLabelEditor": "Navigation de l’onglet modifier",
   "navLabelFormBuilder": "Navigation de Formulaires GC",
-  "numericField": "Chiffre",
+  "numericField": "Nombre",
   "openModal": "Ouvrir fenêtre modale",
   "option": "Option",
   "optionText": "Option",
   "pagePreview": "Prévisualiser",
   "pageSettings": "Paramètres",
   "pageText": "Texte de page",
+  "questionSearch": {
+    "change": "Changer",
+    "changeQuestion": "Changer de question",
+    "label": "Trouver une question",
+    "placeholder": "Rechercher des questions",
+    "noResults": "Aucune question trouvée"
+  },
   "paragraph": "Réponse longue",
   "phoneNumber": "Numéro de téléphone",
   "placeHolderFormTitle": "Titre du formulaire",
@@ -818,14 +865,37 @@
   "publishedTitle": "Votre formulaire est publié",
   "publishedViewLinks": "Visualisez et partagez votre formulaire publié à partir de ces liens : ",
   "whatYouNeedToKnow": "Ce qu’il faut savoir",
-  "publishingDisablesEditing": "La publication désactive toute modification.",
-  "publishingDisablesEditingDescription": "Une fois publié, vous ne pouvez plus apporter des modifications à ce formulaire. Si des modifications sont nécessaires après la publication, utilisez le fichier du formulaire pour créer et publier un nouveau formulaire.",
-  "publishingDisablesEditingDescription": "Une fois publié, vous ne pouvez plus apporter des modifications à ce formulaire. Si des modifications sont nécessaires après la publication, utilisez le fichier du formulaire pour créer et publier un nouveau formulaire.",
   "publishingLocksSettings": "La publication verrouille certains paramètres.",
   "publishingLocksSettingsDescription": "Plusieurs paramètres du formulaire ne seront plus modifiables, tels que la classification et l'usage prévu du formulaire.",
   "publishingRemovesTestResponses": "La publication supprime les réponses test.",
   "publishingRemovesTestResponsesDescription": "Toutes les réponses antérieures seront supprimées du système.",
   "publishYourForm": "Publier votre formulaire",
+  "validationProblems": {
+    "title": "Modifier avant d'enregistrer ou de publier",
+    "notice": "Ajustez ces éléments du formulaire :",
+    "show": "Afficher",
+    "hide": "Masquer",
+    "saveBlocked": "Échec de l'enregistrement",
+    "downloadDiagnosticsDescription": "Besoin d’aide? [Communiquez avec l’équipe de soutien](/fr/support).",
+    "downloadDiagnostics": "Télécharger un instantané pour l’équipe de soutien"
+  },
+  "migrationProblems": {
+    "title": "Nous mettons continuellement à jour Formulaires GC",
+    "notice": "Votre formulaire peut se mettre à jour automatiquement vers la dernière version si vous modifiez les éléments suivants :",
+    "show": "Afficher",
+    "hide": "Masquer",
+    "untitled": "Saisir une question",
+    "duplicateChoices": "Supprimer ou modifier les options en double.",
+    "duplicateRules": "Supprimer ou modifier les règles en double.",
+    "conflictingSettings": "Certains paramètres de cette question sont en conflit. Vérifiez les options de validation et les attributs de la question.",
+    "emptyList": "Ajouter au moins une entrée.",
+    "tooMany": "Supprimer certaines options.",
+    "tooManyWithLimit": "Supprimer certaines options. Le nombre maximal d’options est {{maximum}}.",
+    "invalidFormat": "Examiner ou mettre à jour l'élément de formulaire.",
+    "required": "Saisir toutes les parties de cette question",
+    "invalid": "Ajuster la question : {{detail}}.",
+    "cannotUpgrade": "Problème inconnu : supprimer et saisir la question à nouveau."
+  },
   "publishYourFormInstructions": {
     "settings": "Paramètres",
     "classification": "Classification des données ",
@@ -892,6 +962,10 @@
     }
   },
   "question": "Question",
+  "questionRequired": "Saisissez une question.",
+  "formTitleRequired": "Saisissez un titre de formulaire.",
+  "choiceRequired": "Saisissez un choix.",
+  "duplicateChoice": "Doublon d'une autre option. Supprimez ou modifiez.",
   "questions": "Questions",
   "questionSet": {
     "addAnother": {
@@ -995,7 +1069,6 @@
         "cautionTitle": "Attention :",
         "cautionText": "La suppression de cette clé API ne peut être annulée. Supprimer la clé interrompt définitivement la livraison de réponses à tous les systèmes intégrés. Vous devrez créer une nouvelle clé et l'ajouter à votre intégration pour relancer la livraison à partir de l'API.",
         "stopText": "<strong>Pour arrêter les soumissions</strong> à ce formulaire de façon temporaire, veuillez considérer",
-        "fileUploadText": "⚠️ En supprimant la clé API, vous changerez votre méthode de livraison et pourriez entraîner la perte des fichiers joints aux soumissions de formulaires.Pour récupérer tous les fichiers qui font partie des soumissions, créez une nouvelle clé API et configurez votre intégration.",
         "stopText1": "la fermeture du formulaire",
         "stopText2": " à la place.",
         "cancelButton": "Annuler",
@@ -1232,10 +1305,13 @@
   "shortAnswerText": "Réponse courte",
   "signInToTest": "<a href=\"/fr/auth/login\">Connectez-vous</a> pour tester comment vous pouvez soumettre et visualiser les réponses.",
   "singleChoice": "Boutons radio",
+  "starRating": "Évaluation par étoiles",
   "start": "Commencer",
+  "startErrorTitle": "Impossible d’importer le fichier",
   "startErrorTemplateSize": "La taille du fichier de formulaire est trop importante",
   "startErrorDuplicateQuestionId": "Les identifiants de questions doivent être uniques",
   "startErrorInvalidCustomRegex": "Modèle regex personnalisé invalide ou non sécurisé",
+  "startErrorNavigationCycle": "Le formulaire contient au moins une branche comportant une boucle infinie.",
   "startErrorParse": "L’ouverture du fichier de formulaire a échoué",
   "startFormIntro": "Ajoutez une description à votre formulaire pour aider à définir les attentes",
   "startH2": "Créer un formulaire",
@@ -1303,32 +1379,32 @@
   "formName": "Nom du formulaire",
   "responsesNavLabel": "Réponses",
   "nagware": {
-    "restrictedDownloadAfter35Days": "Le téléchargement sera limité si les réponses non traitées ont plus de 35 jours de retard.",
+    "restrictedDownloadAfter35Days": "Le téléchargement sera limité si les réponses non traitées ont plus de {{days}} jours de retard.",
     "unsavedSubmissionsOver21DaysOld": {
       "title": "Veuillez extraire les réponses",
       "body1": "Il y a",
       "body2": {
-        "moreThan20Responses": "nouvelles réponses ayant plus de 21 jours de retard. Téléchargez et approuvez la suppression de 20 nouvelles réponses en retard à la fois.",
-        "lessThan20Responses": "nouvelles réponses ayant plus de 21 jours de retard. Téléchargez et approuvez la suppression de toute nouvelle réponse."
+        "moreThan20Responses": "nouvelles réponses ayant plus de {{days}} jours de retard. Téléchargez et approuvez la suppression de 20 nouvelles réponses en retard à la fois.",
+        "lessThan20Responses": "nouvelles réponses ayant plus de {{days}} jours de retard. Téléchargez et approuvez la suppression de toute nouvelle réponse."
       }
     },
     "unconfirmedSubmissionsOver21DaysOld": {
       "title": "Approuvez la suppression de réponses de Formulaires GC",
       "body1": "Il y a",
-      "body2": "réponses téléchargées ayant plus de 21 jours de retard. Confirmez la réception de toute réponse en retard en approuvant leur suppression de Formulaires GC."
+      "body2": "réponses téléchargées ayant plus de {{days}} jours de retard. Confirmez la réception de toute réponse en retard en approuvant leur suppression de Formulaires GC."
     },
     "unsavedSubmissionsOver35DaysOld": {
       "title": "Le téléchargement est limité jusqu'à ce que les réponses soient extraites",
       "body1": "Il y a",
       "body2": {
-        "moreThan20Responses": "nouvelles réponses ayant plus de 35 jours de retard. Téléchargez et approuvez la suppression de 20 réponses en retard à la fois avant de continuer.",
-        "lessThan20Responses": "nouvelles réponses ayant plus de 35 jours de retard. Téléchargez et approuvez la suppression de toute réponse en retard avant de continuer."
+        "moreThan20Responses": "nouvelles réponses ayant plus de {{days}} jours de retard. Téléchargez et approuvez la suppression de 20 réponses en retard à la fois avant de continuer.",
+        "lessThan20Responses": "nouvelles réponses ayant plus de {{days}} jours de retard. Téléchargez et approuvez la suppression de toute réponse en retard avant de continuer."
       }
     },
     "unconfirmedSubmissionsOver35DaysOld": {
       "title": "Le téléchargement est limité aux réponses en retard jusqu'à ce qu'elles soient téléchargées et approuvées pour suppression",
       "body1": "Il y a",
-      "body2": "réponses téléchargées avec 35 jours de retard ou plus. Approuvez la suppression de toute réponse téléchargée en retard avant d'en enregistrer de nouvelles."
+      "body2": "réponses téléchargées avec {{days}} jours de retard ou plus. Approuvez la suppression de toute réponse téléchargée en retard avant d'en enregistrer de nouvelles."
     }
   },
   "loading": "Chargement...",
@@ -1429,6 +1505,7 @@
     "title": "Panneau de configuration du formulaire",
     "openPanel": "Configuration du formulaire",
     "closePanel": "Fermer le panneau",
+    "resizePanel": "Redimensionner l’éditeur de formulaire et le panneau de configuration",
     "pages": "Pages",
     "logic": "Embranchements",
     "translation": "Traductions",
@@ -1447,6 +1524,11 @@
     "translateTitle": "Titre de la page",
     "addRule": "Ajouter un embranchement",
     "saveRule": "Enregistrer",
+    "invalidNextAction": {
+      "title": "La page {{source}} ne peut renvoyer à la page {{target}}",
+      "message": "Cette branche causerait une boucle infinie.",
+      "okay": "OK"
+    },
     "saveNote": "Les embranchements désactivent l'enchaînement linéaire automatique entre les pages du formulaire.",
     "resetRules": "Réinitialiser l'enchaînement linéaire",
     "resetRulesHelp": "Aide pour la réinitialisation",
@@ -1469,6 +1551,7 @@
     },
     "groupSelect": {
       "default": "Sélectionner une page",
+      "required": "Sélectionnez une page de destination.",
       "catchAllGroup": "Pour toute autre valeur"
     },
     "actionsSaved": "Actions enregistrées",
@@ -1677,7 +1760,7 @@
     "toggleOff": "Désactivé",
     "toggleDescription": {
       "text1": "Reprendre le remplissage d'un formulaire en cours",
-      "text2": "Cela permet aux utilisateur·rice·s de prendre une pause et de compléter le formulaire plus tard. Les personnes qui remplissent le formulaire peuvent également obtenir une copie de leurs réponses une fois le formulaire soumis."
+      "text2": "Cela permet aux utilisateur·rice·s de prendre une pause et de compléter le formulaire plus tard."
     },
     "a11yDescription": "Sauvegarder les réponses en cours et reprendre le formulaire plus tard",
     "saveButton": "Enregistrer"
@@ -1706,9 +1789,6 @@
   "pilot": {
     "tag": "Pilote :",
     "text": "Fonctionnalité à l'essai"
-  },
-  "fileUploadApiWarning": {
-    "text": "La méthode de livraison n'est pas configurée sur API. Générez une clé API pour permettre le téléchargement de fichiers et la récupération des données de réponse via l'API."
   },
   "publishViewEdit": {
     "title": "Mettre à jour un formulaire publié",

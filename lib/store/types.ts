@@ -35,7 +35,21 @@ export type EditLockState = {
   lockedByOther?: boolean;
 };
 
+export type InputFeedbackEntry = {
+  state: "error";
+  message: string;
+};
+
 export interface TemplateStoreState extends TemplateStoreProps {
+  inputFeedback: Record<string, InputFeedbackEntry>;
+  setInputFeedback: (
+    inputId: string,
+    feedback: InputFeedbackEntry | null,
+    language?: Language
+  ) => void;
+  clearInputFeedback: () => void;
+  templateProblemFeedback: Record<string, InputFeedbackEntry>;
+  setTemplateProblemFeedback: (feedback: Record<string, InputFeedbackEntry>) => void;
   focusInput: boolean;
   editLock: EditLockState | null;
   isLockedByOther: boolean;
@@ -86,7 +100,7 @@ export interface TemplateStoreState extends TemplateStoreProps {
   getChoice: (elIndex: number, choiceIndex: number) => { en: string; fr: string } | undefined;
   updateField: (
     path: string,
-    value: string | boolean | ElementProperties | BrandProperties
+    value: string | boolean | number | ElementProperties | BrandProperties
   ) => void;
   updateSecurityAttribute: (value: SecurityAttribute) => void;
   propertyPath: (id: number, field: string, lang?: Language) => string;
@@ -116,7 +130,6 @@ export interface TemplateStoreState extends TemplateStoreProps {
   removeChoiceFromRules: (elId: string, choiceIndex: number) => void;
   removeChoiceFromNextActions: (elId: string, choiceIndex: number) => void;
   setChangeKey: (key: string) => void;
-  getGroupsEnabled: () => boolean;
   setGroupsLayout: (layout: string[]) => void;
   getHighestElementId: () => number;
   generateElementId: () => number;
@@ -148,7 +161,6 @@ export interface TemplateStoreProps {
   publishDesc: string;
   closingDate?: string | null;
   changeKey: string;
-  allowGroupsFlag: boolean;
   saveAndResume: boolean;
   notificationsInterval?: NotificationsInterval;
   editLock?: EditLockState | null;

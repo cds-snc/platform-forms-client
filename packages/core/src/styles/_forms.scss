@@ -21,6 +21,7 @@
 @include meta.load-css("_alert");
 @include meta.load-css("_combobox");
 @include meta.load-css("./_fieldset");
+@include meta.load-css("./_details");
 
 .gc-fieldset ul {
   @apply mb-14;
@@ -51,7 +52,8 @@
 }
 
 .gc-description {
-  @apply text-gray-text mb-3 w-3/4 text-sm md:text-xs xl:w-full;
+  @apply mb-3 w-full text-base leading-7;
+  color: var(--gcds-hint-text);
 }
 
 .gc-formview .gc-richText p:has(+ ul, + ol) {
@@ -194,7 +196,7 @@
 }
 
 .gc-file-input {
-  @apply mt-2 mb-14 w-full py-3 pr-2 text-base text-gray-700 md:text-sm;
+  @apply mt-2 mb-0 w-full py-3 pr-2 text-base text-gray-700 md:text-sm;
 
   &:focus {
     @apply border-blue-focus shadow-input outline-none;

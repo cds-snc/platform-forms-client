@@ -1,6 +1,6 @@
-import { describe, it, expect, vi, beforeEach, Mock } from "vitest";
-import { NotificationsInterval } from "@gcforms/types";
-import { submitForm } from "./actions";
+import { describe, it, expect, vi, beforeEach, afterEach, Mock } from "vitest";
+import { FormStatus, NotificationsInterval } from "@gcforms/types";
+import { isFormClosed, submitForm } from "./actions";
 import { PublicFormRecord, Responses, FormElementTypes } from "@lib/types";
 
 // Mock all the dependencies
@@ -8,12 +8,16 @@ vi.mock("@lib/templates/queries/getPublicTemplateByID", () => ({
   getPublicTemplateByID: vi.fn(),
 }));
 
-vi.mock("@lib/validation/hCaptcha", () => ({
+vi.mock("@lib/templates/queries/getTemplateClosureState", () => ({
+  getTemplateClosureState: vi.fn(),
+}));
+
+vi.mock("@gcforms/hcaptcha/server", () => ({
   verifyHCaptchaToken: vi.fn(),
 }));
 
-vi.mock("@lib/cache/flags", () => ({
-  checkOne: vi.fn(),
+vi.mock("@lib/appSettings", () => ({
+  getAppSettingAsBoolean: vi.fn(),
 }));
 
 vi.mock("@lib/utils", () => ({
@@ -28,10 +32,6 @@ vi.mock("@gcforms/core", async () => {
     valuesMatchErrorContainsElementType: vi.fn(),
   };
 });
-
-vi.mock("@root/i18n", () => ({
-  serverTranslation: vi.fn(),
-}));
 
 vi.mock("@lib/formEmailOrchestration", () => ({
   getFormNotificationInterval: vi.fn(),
@@ -52,11 +52,11 @@ vi.mock("./lib/server/processFormData", () => ({
 }));
 
 import { getPublicTemplateByID } from "@lib/templates/queries/getPublicTemplateByID";
-import { verifyHCaptchaToken } from "@lib/validation/hCaptcha";
-import { checkOne } from "@lib/cache/flags";
+import { getTemplateClosureState } from "@lib/templates/queries/getTemplateClosureState";
+import { verifyHCaptchaToken } from "@gcforms/hcaptcha/server";
+import { getAppSettingAsBoolean } from "@lib/appSettings";
 import { dateHasPast } from "@lib/utils";
 import { validateVisibleElements, valuesMatchErrorContainsElementType } from "@gcforms/core";
-import { serverTranslation } from "@root/i18n";
 import {
   getFormNotificationInterval,
   prepareFormSubmissionEmail,
@@ -93,10 +93,9 @@ describe("submitForm", () => {
 
     // Default successful mocks
     (getPublicTemplateByID as Mock).mockResolvedValue(mockTemplate);
-    (checkOne as Mock).mockResolvedValue(false);
-    (verifyHCaptchaToken as Mock).mockResolvedValue(true);
+    (verifyHCaptchaToken as Mock).mockResolvedValue({ verified: true, score: 0.2 });
+    (getAppSettingAsBoolean as Mock).mockResolvedValue(true);
     (dateHasPast as Mock).mockReturnValue(false);
-    (serverTranslation as Mock).mockResolvedValue({ t: vi.fn() });
     (validateVisibleElements as Mock).mockReturnValue({ errors: {} });
     (valuesMatchErrorContainsElementType as Mock).mockReturnValue(false);
     (normalizeFormResponses as Mock).mockReturnValue(mockValues);
@@ -108,6 +107,27 @@ describe("submitForm", () => {
     (updateNotificationMarker as Mock).mockResolvedValue(null);
     (prepareFormSubmissionEmail as Mock).mockResolvedValue(null);
     (sendDefaultEmail as Mock).mockResolvedValue(undefined);
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("should reject CAPTCHA verification when the site verify key is missing", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("NEXT_PUBLIC_APP_ENV", "production");
+    vi.stubEnv("HCAPTCHA_SITE_VERIFY_KEY", "");
+
+    const result = await submitForm(mockValues, mockLanguage, mockFormId, false);
+
+    expect(result).toEqual({
+      id: mockFormId,
+      error: {
+        name: FormStatus.CAPTCHA_VERIFICATION_ERROR,
+        message: "Captcha verification failure",
+      },
+    });
+    expect(verifyHCaptchaToken).not.toHaveBeenCalled();
   });
 
   it("should return MissingFormDataError when file input validation fails", async () => {
@@ -150,7 +170,6 @@ describe("submitForm", () => {
     expect(getPublicTemplateByID).toHaveBeenCalledWith(mockFormId, "published");
     expect(validateVisibleElements).toHaveBeenCalledWith(mockValues, {
       formRecord: mockTemplate,
-      t: expect.any(Function),
     });
     expect(normalizeFormResponses).toHaveBeenCalledWith(mockTemplate, mockValues);
     expect(processFormData).toHaveBeenCalledWith({
@@ -167,13 +186,26 @@ describe("submitForm", () => {
     expect(sendDefaultEmail).not.toHaveBeenCalled();
   });
 
+  it("keeps non-file structured validation errors in passive mode", async () => {
+    (validateVisibleElements as Mock).mockReturnValue({
+      errors: { 1: { code: "required" } },
+      valueMatchErrors: {},
+    });
+
+    await expect(submitForm(mockValues, mockLanguage, mockFormId, false)).resolves.toEqual({
+      id: mockFormId,
+      submissionId: "test-submission-id",
+      fileURLMap: {},
+    });
+    expect(processFormData).toHaveBeenCalled();
+  });
+
   it("should send a first submission notification when form is eligible and no prior marker exists", async () => {
     const mockEmailData = {
       emails: ["user@example.com"],
       subject: "You have a new submission",
       formResponse: "Email body",
     };
-    (checkOne as Mock).mockResolvedValue(true);
     (getFormNotificationInterval as Mock).mockResolvedValue(NotificationsInterval.DAY);
     (updateNotificationMarker as Mock).mockResolvedValue("FIRST_EMAIL");
     (prepareFormSubmissionEmail as Mock).mockResolvedValue(mockEmailData);
@@ -213,7 +245,6 @@ describe("submitForm", () => {
       subject: "You have multiple new submissions",
       formResponse: "Email body",
     };
-    (checkOne as Mock).mockResolvedValue(true);
     (getFormNotificationInterval as Mock).mockResolvedValue(NotificationsInterval.DAY);
     (updateNotificationMarker as Mock).mockResolvedValue("SECOND_EMAIL");
     (prepareFormSubmissionEmail as Mock).mockResolvedValue(mockEmailData);
@@ -248,7 +279,6 @@ describe("submitForm", () => {
   });
 
   it("should not send a notification when form is eligible but marker limit is reached", async () => {
-    (checkOne as Mock).mockResolvedValue(true);
     (getFormNotificationInterval as Mock).mockResolvedValue(NotificationsInterval.DAY);
     (updateNotificationMarker as Mock).mockResolvedValue(null);
 
@@ -309,11 +339,6 @@ describe("submitForm", () => {
       actualCore.valuesMatchErrorContainsElementType
     );
 
-    // Mock the translation function with a real implementation
-    (serverTranslation as Mock).mockResolvedValue({
-      t: (key: string) => key, // Simple passthrough translation
-    });
-
     const result = await submitForm(valuesWithExeFile, mockLanguage, mockFormId, false);
 
     // The real validation should detect the .exe file as invalid and trigger the error
@@ -331,7 +356,6 @@ describe("submitForm", () => {
     // Verify that real validation was called with our form data
     expect(validateVisibleElements).toHaveBeenCalledWith(valuesWithExeFile, {
       formRecord: templateWithFileInput,
-      t: expect.any(Function),
     });
   });
 
@@ -344,37 +368,24 @@ describe("submitForm", () => {
     expect(getPublicTemplateByID).toHaveBeenCalledWith(mockFormId, "draft");
     expect(result).toEqual({ id: mockFormId, submissionId: "test-submission-id", fileURLMap: {} });
   });
+});
 
-  it("should fall back to GC Notify (sendEmail without deferred mode) and return undefined notificationId when the notification flag is off", async () => {
-    const mockEmailData = {
-      emails: ["user@example.com"],
-      subject: "You have a new submission",
-      formResponse: "Email body",
-    };
-    // Flag OFF
-    (checkOne as Mock).mockResolvedValue(false);
-    (getFormNotificationInterval as Mock).mockResolvedValue(NotificationsInterval.DAY);
-    (updateNotificationMarker as Mock).mockResolvedValue("FIRST_EMAIL");
-    (prepareFormSubmissionEmail as Mock).mockResolvedValue(mockEmailData);
+describe("isFormClosed", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
 
-    const result = await submitForm(mockValues, mockLanguage, mockFormId, false);
+  afterEach(() => {
+    vi.useRealTimers();
+  });
 
-    expect(result).toEqual({
-      id: mockFormId,
-      submissionId: "test-submission-id",
-      fileURLMap: {},
-    });
+  it("fails to open when the form closure lookup does not complete", async () => {
+    (getTemplateClosureState as Mock).mockReturnValue(new Promise(() => undefined));
 
-    // sendEmail is called without deferred mode — falls back to GC Notify
-    expect(sendDefaultEmail).toHaveBeenCalledWith({
-      to: mockEmailData.emails,
-      subject: mockEmailData.subject,
-      body: mockEmailData.formResponse,
-    });
+    const resultPromise = isFormClosed("test-form-id");
 
-    // No notificationId is generated or forwarded to processFormData when the flag is off
-    expect(processFormData).toHaveBeenCalledWith(
-      expect.objectContaining({ notificationId: undefined })
-    );
+    await vi.advanceTimersByTimeAsync(5000);
+
+    await expect(resultPromise).resolves.toBe(false);
   });
 });

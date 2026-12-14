@@ -301,29 +301,29 @@ describe("<ElementDialog />", () => {
     expect(handleCloseSpy).toHaveBeenCalledOnce();
   });
 
-  it("adds an address element", async () => {
+  it("adds an address complete element", async () => {
     const handleCloseSpy = vi.fn();
     const handleAddTypeSpy = vi.fn();
 
     await render(<ElementDialog handleClose={handleCloseSpy} handleAddType={handleAddTypeSpy} />);
 
     // Click on the address element
-    const addressElement = page.getByTestId("address");
+    const addressElement = page.getByTestId("addressComplete");
     await addressElement.click();
 
     // Verify the description content is visible on the right side
-    const descriptionTitle = page.getByTestId("element-description-title");
+    const descriptionTitle = page.getByRole("heading", { name: "Address", level: 3 });
     await expect.element(descriptionTitle).toBeVisible();
     await expect.element(descriptionTitle).toHaveTextContent("Address");
 
-    const descriptionText = page.getByTestId("element-description-text");
+    const descriptionText = page.getByTestId("element-description-content");
     await expect.element(descriptionText).toBeVisible();
 
     // Press Enter to confirm
     await userEvent.keyboard("{Enter}");
 
     // Verify the handlers were called correctly
-    expect(handleAddTypeSpy).toHaveBeenCalledWith("address");
+    expect(handleAddTypeSpy).toHaveBeenCalledWith("addressComplete");
     expect(handleCloseSpy).toHaveBeenCalledOnce();
   });
 
@@ -480,7 +480,7 @@ describe("<ElementDialog />", () => {
     await expect.element(contact).toHaveAttribute("aria-selected", "true");
 
     await userEvent.keyboard("{ArrowDown}");
-    const address = listbox.getByTestId("address");
+    const address = listbox.getByTestId("addressComplete");
     await expect.element(address).toHaveAttribute("aria-selected", "true");
 
     await userEvent.keyboard("{ArrowDown}");
@@ -498,6 +498,10 @@ describe("<ElementDialog />", () => {
     await userEvent.keyboard("{ArrowDown}");
     const fileInput = listbox.getByTestId("fileInput");
     await expect.element(fileInput).toHaveAttribute("aria-selected", "true");
+
+    await userEvent.keyboard("{ArrowDown}");
+    const starRating = listbox.getByTestId("starRating");
+    await expect.element(starRating).toHaveAttribute("aria-selected", "true");
 
     await userEvent.keyboard("{ArrowDown}");
     const dynamicRow = listbox.getByTestId("dynamicRow");
@@ -548,11 +552,11 @@ describe("<ElementDialog />", () => {
 
     await render(<ElementDialog handleClose={handleCloseSpy} handleAddType={handleAddTypeSpy} />);
 
-    // All filter should show 17 elements
+    // All filter should show 18 elements
     const allFilter = page.getByTestId("all-filter");
     await allFilter.click();
     let options = await page.getByRole("option").all();
-    expect(options.length).toBe(17);
+    expect(options.length).toBe(18);
 
     // Basic filter should show 7 elements
     const basicFilter = page.getByTestId("basic-filter");
@@ -566,15 +570,15 @@ describe("<ElementDialog />", () => {
     options = await page.getByRole("option").all();
     expect(options.length).toBe(7);
 
-    // Other filter should show 3 elements
+    // Other filter should show 4 elements
     const otherFilter = page.getByTestId("other-filter");
     await otherFilter.click();
     options = await page.getByRole("option").all();
-    expect(options.length).toBe(3);
+    expect(options.length).toBe(4);
 
     // Go back to all filter
     await allFilter.click();
     options = await page.getByRole("option").all();
-    expect(options.length).toBe(17);
+    expect(options.length).toBe(18);
   });
 });

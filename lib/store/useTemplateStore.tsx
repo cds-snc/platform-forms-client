@@ -11,6 +11,7 @@ import { shallow } from "zustand/shallow";
 import { persist, subscribeWithSelector } from "zustand/middleware";
 import update from "lodash.set";
 import unset from "lodash.unset";
+import isEqual from "lodash.isequal";
 
 /**
  * Internal dependencies
@@ -23,6 +24,7 @@ import { Language } from "../types/form-builder-types";
 import { storageOptions } from "./storage";
 import { clearTemplateStorage } from "./utils";
 import { initStore } from "./initStore";
+import { getInputFeedbackKey } from "./helpers/getInputFeedbackKey";
 
 import {
   add,
@@ -80,6 +82,25 @@ const createTemplateStore = (
         persist(
           (set, get) => ({
             ...props,
+            inputFeedback: {},
+            // setInputFeedback("item-1", { state: "error", message: "Enter a question title." });
+            // Pass null to clear one field, or use clearInputFeedback() to clear all local feedback.
+            setInputFeedback: (inputId, feedback, language = get().translationLanguagePriority) =>
+              set((state) => {
+                const key = getInputFeedbackKey(inputId, language);
+                if (feedback) {
+                  state.inputFeedback[key] = feedback;
+                } else {
+                  delete state.inputFeedback[key];
+                }
+              }),
+            clearInputFeedback: () => set({ inputFeedback: {} }),
+            templateProblemFeedback: {},
+            setTemplateProblemFeedback: (feedback) => {
+              if (!isEqual(get().templateProblemFeedback, feedback)) {
+                set({ templateProblemFeedback: feedback });
+              }
+            },
             editLock: null,
             isLockedByOther: false,
             setEditLock: (lock) => set({ editLock: lock }),
@@ -204,7 +225,7 @@ const createTemplateStore = (
                   }
                 });
               }
-              return JSON.stringify(getSchemaFromState(get(), get().allowGroupsFlag), null, 2);
+              return JSON.stringify(getSchemaFromState(get()), null, 2);
             },
             getId: () => get().id,
             getIsPublished: () => get().isPublished,
@@ -214,7 +235,6 @@ const createTemplateStore = (
             getName: getName(set, get),
             getDeliveryOption: () => get().deliveryOption,
             getSecurityAttribute: () => get().securityAttribute,
-            getGroupsEnabled: () => get().allowGroupsFlag,
             setChangeKey: (key: string) => set({ changeKey: key }),
             setHasHydrated: () => set({ hasHydrated: true }),
             setId: (id) => set({ id }),
@@ -256,8 +276,43 @@ export const TemplateStoreProvider = ({
   children,
   ...props
 }: React.PropsWithChildren<Partial<TemplateStoreProps>>) => {
-  const { getFlag } = useFeatureFlags();
   const { t } = useTranslation("form-builder");
+
+  return (
+    <TemplateStoreErrorBoundary betaErrorMessage={t("beta.loadingError")}>
+      <TemplateStoreProviderContent {...props}>{children}</TemplateStoreProviderContent>
+    </TemplateStoreErrorBoundary>
+  );
+};
+
+class TemplateStoreErrorBoundary extends React.Component<
+  React.PropsWithChildren<{ betaErrorMessage: string }>,
+  { error: Error | null }
+> {
+  state: { error: Error | null } = { error: null };
+
+  static getDerivedStateFromError(error: Error) {
+    return { error };
+  }
+
+  render() {
+    if (this.state.error instanceof BetaComponentsError) {
+      return <ErrorPanel>{this.props.betaErrorMessage}</ErrorPanel>;
+    }
+
+    if (this.state.error) {
+      throw this.state.error;
+    }
+
+    return this.props.children;
+  }
+}
+
+const TemplateStoreProviderContent = ({
+  children,
+  ...props
+}: React.PropsWithChildren<Partial<TemplateStoreProps>>) => {
+  const { getFlag } = useFeatureFlags();
 
   // Initialize store once on first mount only (empty dependency array)
   const store = useMemo(() => {
@@ -326,23 +381,15 @@ export const TemplateStoreProvider = ({
     }
   }, [store]);
 
-  try {
-    return (
-      <TemplateStoreContext.Provider value={store}>
-        <FlowRefProvider>
-          <TreeRefProvider>
-            <OnlyRenderOnceHydrated>{children}</OnlyRenderOnceHydrated>
-          </TreeRefProvider>
-        </FlowRefProvider>
-      </TemplateStoreContext.Provider>
-    );
-  } catch (e) {
-    if (e instanceof BetaComponentsError) {
-      return <ErrorPanel>{t("beta.loadingError")}</ErrorPanel>;
-    } else {
-      throw e;
-    }
-  }
+  return (
+    <TemplateStoreContext.Provider value={store}>
+      <FlowRefProvider>
+        <TreeRefProvider>
+          <OnlyRenderOnceHydrated>{children}</OnlyRenderOnceHydrated>
+        </TreeRefProvider>
+      </FlowRefProvider>
+    </TemplateStoreContext.Provider>
+  );
 };
 
 export const useTemplateStore = <T,>(

@@ -9,11 +9,11 @@
   "keywords": [],
   "author": "Clément Janin",
   "dependencies": {
-    "@aws-sdk/client-cognito-identity-provider": "^3.873.0",
+    "@aws-sdk/client-cognito-identity-provider": "^3.1161.0",
     "@types/node": "^18.19.3",
     "dotenv": "^16.3.1",
     "tsx": "^4.7.0",
     "typescript": "^6.0.2"
   },
-  "packageManager": "yarn@4.10.3"
+  "packageManager": "pnpm@11.26.0"
 }

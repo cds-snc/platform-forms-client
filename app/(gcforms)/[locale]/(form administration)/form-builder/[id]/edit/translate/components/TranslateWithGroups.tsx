@@ -20,11 +20,12 @@ import { SaveButton } from "@formBuilder/components/shared/SaveButton";
 
 import { FormElement, FormElementTypes } from "@lib/types";
 import { SkipLinkReusable } from "@clientComponents/globals/SkipLinkReusable";
-import { sortGroup } from "@lib/utils/form-builder/groupedFormHelpers";
+import { sortGroup } from "@gcforms/core";
 import { Group } from "@gcforms/types";
 import { TranslateCustomizeSet } from "./TranslateCustomizeSet";
 
 import { ExitUrl } from "./ExitUrl";
+import { TranslationTextArea } from "./TranslationTextArea";
 
 const GroupSection = ({
   groupId,
@@ -58,8 +59,7 @@ const GroupSection = ({
               >
                 <>{primaryLanguage}</>
               </LanguageLabel>
-              <textarea
-                className="focus:outline-blue-focus size-full p-4"
+              <TranslationTextArea
                 aria-label={group.name + " " + t("logic.translateTitle", { lng: primaryLanguage })}
                 id={`group-${groupId}-title-${primaryLanguage}`}
                 aria-describedby={`group-${groupId}-title-${primaryLanguage}-language`}
@@ -83,8 +83,7 @@ const GroupSection = ({
                 <>{secondaryLanguage}</>
               </LanguageLabel>
 
-              <textarea
-                className="focus:outline-blue-focus size-full p-4"
+              <TranslationTextArea
                 aria-label={
                   group.name + " " + t("logic.translateTitle", { lng: secondaryLanguage })
                 }
@@ -140,6 +139,7 @@ const Element = ({
     FormElementTypes.formattedDate,
     FormElementTypes.addressComplete,
     FormElementTypes.fileInput,
+    FormElementTypes.starRating,
   ];
 
   if (element.type === FormElementTypes.dynamicRow) {
@@ -279,8 +279,7 @@ export const TranslateWithGroups = () => {
                 <LanguageLabel id="form-title-en-language" lang={primaryLanguage}>
                   <>{primaryLanguage}</>
                 </LanguageLabel>
-                <textarea
-                  className="focus:outline-blue-focus size-full p-4"
+                <TranslationTextArea
                   id="form-title-en"
                   aria-describedby="form-title-en-language"
                   value={form[localizeField(LocalizedFormProperties.TITLE, primaryLanguage)]}
@@ -300,8 +299,7 @@ export const TranslateWithGroups = () => {
                 <LanguageLabel id="form-title-fr-language" lang={secondaryLanguage}>
                   <>{secondaryLanguage}</>
                 </LanguageLabel>
-                <textarea
-                  className="focus:outline-blue-focus size-full p-4"
+                <TranslationTextArea
                   id="form-title-fr"
                   aria-describedby="form-title-fr-language"
                   value={form[localizeField(LocalizedFormProperties.TITLE, secondaryLanguage)]}

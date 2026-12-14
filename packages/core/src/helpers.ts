@@ -146,7 +146,7 @@ export const matchRule = (
 };
 
 /**
- * Returns values array but with matched ids for checkboxes and radios.
+ * Returns values with matched choice IDs, preserving all selections in checkbox arrays.
  *
  * @param formElements
  * @param values
@@ -156,7 +156,7 @@ export const getValuesWithMatchedIds = (formElements: FormElement[], values: For
   const newValues = { ...values };
 
   Object.entries(values).forEach(([key, value]) => {
-    if (["currentGroup", "groupHistory", "matchedIds"].includes(key)) return;
+    if (["currentGroup", "matchedIds"].includes(key)) return;
 
     const el = getElementById(formElements, key);
     const choices = el?.properties?.choices;
@@ -167,17 +167,15 @@ export const getValuesWithMatchedIds = (formElements: FormElement[], values: For
 
     if (isChoiceInputType(el.type) && choices && Array.isArray(choices)) {
       if (Array.isArray(value)) {
-        // For checkboxes, map the values to their choiceIds
-        for (const selected of value) {
+        newValues[key] = value.map((selected) => {
           const choiceIndex = choices.findIndex((choice) => {
             return (
               (choice.en !== "" && choice.en === selected) ||
               (choice.fr !== "" && choice.fr === selected)
             );
           });
-          newValues[key] = `${el.id}.${choiceIndex}`;
-          return;
-        }
+          return choiceIndex > -1 ? `${el.id}.${choiceIndex}` : selected;
+        });
       } else {
         const choiceIndex = choices.findIndex(
           (choice) =>
@@ -315,4 +313,13 @@ export const getElementsUsingChoiceIdParent = ({
   });
 
   return elements;
+};
+
+export const normalizeString = (value: string | unknown): string => {
+  return String(value ?? "").trim();
+};
+
+export const truncateField = (value: string | unknown, maxLength: number): string => {
+  const str = normalizeString(value);
+  return str.length > maxLength ? str.slice(0, maxLength) : str;
 };

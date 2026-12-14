@@ -1,3 +1,5 @@
+@layer theme, base, xyflow, components, utilities;
+
 @import "tailwindcss";
 
 /* ===== GCDS Tokens ===== */
@@ -477,6 +479,11 @@
 
   .container-xl {
     max-width: var(--gcds-container-xl);
+    width: 100%;
+  }
+
+  .container-lg {
+    max-width: var(--gcds-container-lg);
     width: 100%;
   }
 }

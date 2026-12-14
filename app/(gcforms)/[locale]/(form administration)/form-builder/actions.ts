@@ -34,7 +34,8 @@ import {
   shouldEnforceTemplateEditLockWithVerifiedUserCount,
   TemplateEditLockedError,
 } from "@lib/editLocks";
-import { validateTemplate } from "@lib/utils/form-builder/validate";
+import { validateTemplate, type TemplateValidationProblem } from "@lib/utils/form-builder/validate";
+import { authorization } from "@lib/privileges";
 
 const assertTemplateEditLockIfEnabled = async ({
   templateId,
@@ -43,6 +44,8 @@ const assertTemplateEditLockIfEnabled = async ({
   templateId: string;
   userId: string;
 }) => {
+  await authorization.canEditForm(templateId);
+
   if (
     process.env.APP_ENV === "test" ||
     !(await shouldEnforceTemplateEditLockWithVerifiedUserCount(templateId, userId))
@@ -99,11 +102,13 @@ export const createOrUpdateTemplate = AuthenticatedAction(
   ): Promise<{
     formRecord: FormRecord | null;
     error?: string;
+    problems?: TemplateValidationProblem[];
   }> => {
     const validationResult = validateTemplate(formConfig);
 
     if (!validationResult.valid) {
-      return { formRecord: null, error: "validationError" };
+      logMessage.info(`Template validation failed: ${JSON.stringify(validationResult.errors)}`);
+      return { formRecord: null, error: "validationError", problems: validationResult.problems };
     }
 
     try {
@@ -228,6 +233,7 @@ export const updateTemplate = AuthenticatedAction(
 
           revalidatePath(`/form-builder/${command.formId}`, "layout");
           revalidatePath(`/form-builder/${command.formId}/published`, "page");
+          revalidatePath("(gcforms)/[locale]/(form administration)/forms", "page");
           break;
         case UpdateTemplateAction.FormPurpose:
           response = await updateDbTemplate({

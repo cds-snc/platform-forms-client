@@ -1,5 +1,85 @@
 # Changelog
 
+## [3.0.14] - 2026-12-08
+
+- Switch package management to pnpm.
+
+## [3.0.13] - 2026-12-01
+
+- Update form validation to use error codes
+
+## [3.0.12] - 2026-11-26
+
+-Add helpers for word counts.
+
+## [3.0.11] - 2026-11-26
+
+- Export response answer ordering utilities from `@gcforms/core`
+
+## [3.0.10] - 2026-11-26
+
+- Move response answer mapping and formatting utilities into `@gcforms/core`
+
+## [3.0.9] - 2026-11-25
+
+- Export common template group and layout utilities from `@gcforms/core`
+
+## [3.0.8] - 2026-11-12
+
+- Updates validation content for some error cases
+
+## [3.0.7] - 2026-11-12
+
+- Add helper for calculaction of maximum character count.
+
+## [3.0.6] - 2026-11-02
+
+- Updates _forms.scss class `gc-file-input` to have no bottom margin 
+
+## [3.0.5] - 2026-10-26
+
+- Fixes discrepancy in rule matching precedence when checkboxes are used for conditional logic
+
+## [3.0.4] - 2026-10-01
+
+- Update _forms.scss hint text to be more screen magnifier friendly
+
+## [3.0.3] - 2026-09-23
+
+- Setting maximum digits for numberInput
+
+## [3.0.2] - 2026-09-16
+
+- Update Vitest to v5 for compatibility with the primary repo
+
+## [3.0.1] - 2026-09-15
+
+- Add a focus indicator to the Toast close button on focus
+
+## [3.0.0] - 2026-09-03
+
+- Remove unused values prop and simplify signature of isFieldResponseValid
+
+## [2.2.28] - 2026-09-03
+
+- Remove unneeded styles for details component based on editor package update
+
+## [2.2.27] - 2026-08-26
+
+- Remove references to groupHistory
+
+## [2.2.26] - 2026-08-17
+
+- Add new Star Rating input validation type
+
+## [2.2.25] - 2026-08-17
+
+- Add styles for details component
+
+## [2.2.24] - 2026-08-10
+
+- Update address complete validation and sanitization
+
 ## [2.2.23] - 2026-08-04
 
 - Update address complete validation

@@ -1,5 +1,5 @@
 import { FormElement, FormElementTypes } from "@lib/types";
-import type { AddressValidationError } from "@gcforms/core";
+import type { AddressDisplayError } from "@gcforms/core";
 import enReview from "@i18n/translations/en/review.json";
 import frReview from "@i18n/translations/fr/review.json";
 import enResponses from "@i18n/translations/en/form-builder-responses.json";
@@ -7,8 +7,9 @@ import frResponses from "@i18n/translations/fr/form-builder-responses.json";
 import { countries } from "@lib/managedData/countries";
 import { Language } from "@lib/types/form-builder-types";
 import { AddressElements } from "./types";
+import { normalizeString, truncateField } from "@gcforms/core";
 
-type AddressFieldKey = keyof AddressValidationError["fields"];
+type AddressFieldKey = keyof AddressDisplayError["fields"];
 
 const getNestedTranslation = (source: unknown, path: string): string | undefined => {
   const value = path.split(".").reduce<unknown>((currentValue, segment) => {
@@ -52,12 +53,12 @@ const addressErrorSummaryLabels = Object.fromEntries(
   ])
 ) as Record<AddressFieldKey, { en: string; fr: string }>;
 
-export const isAddressValidationError = (value: unknown): value is AddressValidationError => {
+export const isAddressValidationError = (value: unknown): value is AddressDisplayError => {
   return Boolean(
     value &&
     typeof value === "object" &&
     "fields" in (value as Record<string, unknown>) &&
-    (value as AddressValidationError).fields
+    (value as AddressDisplayError).fields
   );
 };
 
@@ -71,6 +72,15 @@ export const getAddressFieldLabel = (
 };
 
 export const getAddressAsString = (address: AddressElements, split?: boolean): string => {
+  if (
+    address.streetAddress === "" &&
+    address.city === "" &&
+    address.province === "" &&
+    address.postalCode === ""
+  ) {
+    return ""; // If all address fields are empty, return an empty string
+  }
+
   if (split) {
     let addressString = "";
     for (const key in address) {
@@ -79,6 +89,18 @@ export const getAddressAsString = (address: AddressElements, split?: boolean): s
     return addressString;
   }
   return `${address.streetAddress}, ${address.city}, ${address.province} ${address.postalCode} ${address.country}`;
+};
+
+export const getAddressCompleteResponse = (answer: unknown, split?: boolean): string => {
+  try {
+    const addressObject =
+      typeof answer === "string"
+        ? (JSON.parse(answer) as AddressElements)
+        : (answer as AddressElements);
+    return getAddressAsString(addressObject, split);
+  } catch (e) {
+    return answer as string;
+  }
 };
 
 export const getAddressAsReviewElements = (
@@ -187,3 +209,29 @@ export function getCountryCodeFromName(value?: string): string {
 
   return trimmed;
 }
+
+export const MIN_ADDRESS_SEARCH_LENGTH = 2;
+
+export const MAX_ADDRESS_FIELD_LENGTH = 200;
+export const normalizeAddressField = (value: string): string => {
+  return truncateField(normalizeString(value), MAX_ADDRESS_FIELD_LENGTH);
+};
+
+export const MAX_SEARCH_QUERY_LENGTH = 200;
+export const normalizeQuery = (value: string): string => {
+  return truncateField(normalizeString(value), MAX_SEARCH_QUERY_LENGTH);
+};
+
+const MAX_COUNTRY_CODE_LENGTH = 3;
+export const normalizeCountryCode = (value: string): string => {
+  return truncateField(normalizeString(value), MAX_COUNTRY_CODE_LENGTH);
+};
+
+export const MAX_POSTAL_CODE_LENGTH = 20;
+export const normalizePostalCode = (value: string): string => {
+  return truncateField(normalizeString(value), MAX_POSTAL_CODE_LENGTH);
+};
+
+export const isPositiveSafeInteger = (value: number): boolean => {
+  return Number.isSafeInteger(value) && value > 0;
+};

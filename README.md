@@ -38,17 +38,17 @@ Install dependencies
 
 ```sh
 cd platform-forms-client
-yarn install
+pnpm install
 ```
 
 ### Set your environment variables
 
-Create an `.env.yarn` file at the root of the project and use the `.env.example` as a template. If you want you can find a ready to use version of the `.env` file in 1Password > Local Development .ENV secure note
+Create an `.env` file at the root of the project and use `.env.example` as a template. If you want you can find a ready to use version of the `.env` file in 1Password > Local Development .ENV secure note
 
 ### Run the web application in development mode
 
 ```sh
-yarn dev
+pnpm dev
 ```
 
 Browse web application on `http://localhost:3000`.
@@ -60,7 +60,7 @@ If you are changing styles in `packages/core/src/styles`, use the local `yalc` w
 Build `@gcforms/core`, publish it to your local `yalc` store, and add or update it in this app:
 
 ```sh
-yarn local:publish:core
+pnpm local:publish:core
 ```
 
 If you see the following message after running that command, it is expected and no cause for concern:
@@ -73,21 +73,21 @@ Removing installation of @gcforms/core in /Users/dave.samojlenko/Code/gcdigital/
 Recommended review loop:
 
 1. Edit the SCSS source in `packages/core/src/styles`.
-2. Start the app with `yarn dev` if it is not already running.
-3. Run `yarn local:publish:core` to rebuild and refresh the local published package.
+2. Start the app with `pnpm dev` if it is not already running.
+3. Run `pnpm local:publish:core` to rebuild and refresh the local published package.
 4. Refresh the app and review the change in the browser.
 
 Notes:
 
 - This flow tests the built `@gcforms/core` package, not the workspace source directly.
 - Generated files under `packages/core/styles/` are ignored by git and do not need to be committed.
-- If the app is already running, use `yarn local:publish:core`; you do not need to restart `yarn dev` for every change unless Next fails to pick up the updated package.
+- If the app is already running, use `pnpm local:publish:core`; you do not need to restart `pnpm dev` for every change unless Next fails to pick up the updated package.
 
 ### How to access databases
 
 #### PostgreSQL GUI
 
-A GUI manager is installed with prisma and can be launched with `yarn prisma:studio`
+A GUI manager is installed with prisma and can be launched with `pnpm prisma:studio`
 For more information about developing with prisma migrate please visit: https://www.prisma.io/docs/guides/database/developing-with-prisma-migrate
 
 You can optionally install a GUI manager like pgAdmin4 ([MacOS download link](https://www.postgresql.org/ftp/pgadmin/pgadmin4/v8.4/macos/)) if you would like.
@@ -117,35 +117,62 @@ Port: 6379
 There are several ways to connect to the database, but here's how to do it through Prisma Studio:
 
 - Login using your Staging account
-- Launch prisma studio with `yarn prisma:studio` or if you have prisma installed globally `prisma studio`
+- Launch prisma studio with `pnpm prisma:studio` or if you have prisma installed globally `prisma studio`
 - A browser window will open at `localhost:5555`. Open the model `User`
 - A table will appear. Find your username and add all the privileges under the `privileges` column.
 - Click on "Save Change" button in the top menu bar once completed.
 
 Once the change is made, you will need to 'Log Out' and log back in. Alternatively, if you want to avoid logging out, you can open RedisInsight and delete the key named `auth:privileges:<your_user_id>`. Then you just need to refresh the web application for the new privileges to be applied.
 
+## Troubleshooting response-pilot downloads
+
+The selected download folder contains a `source/logs-journaux/log-journal-*.txt` journal.
+It records the browser user agent, submission progress, attachment counts, and processing durations.
+On failure, look for `Response download operation failed` or `CSV file operation failed`:
+these entries identify the submission, operation, and path relative to the selected folder.
+Nested error causes are preserved, including filesystem exception names such as `InvalidStateError`.
+
+The added diagnostics do not record response answers, private keys, confirmation codes, or attachment
+download URLs. Paths can contain attachment filenames, so review journals before sharing them.
+Successful individual file operations are not logged, to avoid excessive journal writes.
+
 ## Testing
 
 See package.json scripts for vitest and playwright
+
+### Browser tests in CI
+
+The E2E and Vitest browser workflows run in the official Playwright container, which
+includes browsers and their system dependencies. They do not need a browser install
+step or a separate browser cache. Node still follows `.nvmrc`, and Corepack uses the
+repository's pinned pnpm version.
+
+When upgrading Playwright, update the container image version and digest in both
+`.github/workflows/playwright.yml` and `.github/workflows/vitest-browser.yml` to match
+the resolved `playwright` version in `pnpm-lock.yaml`.
+
+The E2E job connects to PostgreSQL and Redis using the service hostnames `postgres`
+and `redis`; `localhost` refers to the test job's own container. The application still
+runs at `http://localhost:3000` inside that container.
 
 ### Local Playwright setup
 
 For local development, the local Playwright scripts install Chromium automatically before running.
 
-Playwight is configured to run "yarn build:test && yarn start:test" for the web server
+Playwight is configured to run "pnpm build:test && pnpm start:test" for the web server
 
 ### Running Playwright without resetting your dev schema
 
-Local Playwright defaults to the isolated database path. The local scripts run `yarn db:test`, but they do it against a separate Playwright schema instead of your normal local development schema. That means your long-lived local users, templates, and feature flags are left alone. Use the local Playwright scripts:
+Local Playwright defaults to the isolated database path. The local scripts run the database workspace's `db:test` script against a separate Playwright schema instead of your normal local development schema. That means your long-lived local users, templates, and feature flags are left alone. Use the local Playwright scripts:
 
 ```sh
-yarn playwright:ui:local
+pnpm playwright:ui:local
 ```
 
 or headless:
 
 ```sh
-yarn playwright:headless:local
+pnpm playwright:headless:local
 ```
 
 Those commands set `PLAYWRIGHT_ISOLATE_DB=true`, which keeps the same PostgreSQL server but rewrites the Prisma connection to use a separate schema named `playwright` by default. Your normal development schema is left alone.
@@ -159,26 +186,26 @@ Prisma multi-schema support: https://www.prisma.io/docs/orm/prisma-schema/data-m
 If you want a different schema name, set `PLAYWRIGHT_DB_SCHEMA`:
 
 ```sh
-PLAYWRIGHT_DB_SCHEMA=your_schema yarn playwright:headless:local
+PLAYWRIGHT_DB_SCHEMA=your_schema pnpm playwright:headless:local
 ```
 
 To run a single Playwright test file:
 
 ```sh
-yarn playwright:headless:local tests/e2e/smoke.spec.ts
+pnpm playwright:headless:local tests/e2e/smoke.spec.ts
 
 ```
 
 or multiple
 
 ```bash
-yarn playwright:headless:local tests/e2e/forms/required-attributes.spec.ts tests/e2e/navigation-focus.spec.ts tests/e2e/forms/attestation.spec.ts
+pnpm playwright:headless:local tests/e2e/forms/required-attributes.spec.ts tests/e2e/navigation-focus.spec.ts tests/e2e/forms/attestation.spec.ts
 ```
 
 To run a single test by name:
 
 ```sh
-yarn playwright:headless:local --grep "should load the homepage and display expected content"
+pnpm playwright:headless:local --grep "should load the homepage and display expected content"
 ```
 
 ### Updating Browserslist data
@@ -189,4 +216,4 @@ If you see a Browserslist warning about stale `caniuse-lite` data, update it wit
 npx update-browserslist-db@latest
 ```
 
-This updates the dependency data in `yarn.lock`, so include the lockfile change in your commit.
+This updates the dependency data in `pnpm-lock.yaml`, so include the lockfile change in your commit.

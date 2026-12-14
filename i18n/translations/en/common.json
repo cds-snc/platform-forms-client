@@ -70,7 +70,7 @@
       }
     },
     "file-type-invalid": "Select a different file type",
-    "too-many-characters": "Shorten the response",
+    "too-many-characters": "Shorten the response.",
     "all-checkboxes-required": "Read and check all boxes to confirm the items in this section",
     "validGovEmail": "Enter a valid government email address",
     "notSameAsUserEmail": "This cannot be your email address. Enter the email of the person in charge of your team. If that's you, add a colleague",
@@ -80,6 +80,7 @@
     "KB": "KB",
     "bytes": "bytes",
     "error-list": {
+      "entry-question": "Entry {{count}} - {{question}}",
       "default": "Enter an answer for: {{question}}",
       "select": "Select an option for: {{question}}",
       "checkbox": "Select one or multiple options for: {{question}}",
@@ -106,14 +107,6 @@
   "title-full": "GC Forms - Formulaires GC",
   "title": "GC Forms",
   "loading": "We are processing your form submission. Please wait.",
-  "spam-error": {
-    "error-part-1": "Button cannot be used in less than",
-    "error-part-2": "seconds.",
-    "prompt-part-1": "Try again in",
-    "prompt-part-2": "seconds.",
-    "success-message": "The button is ready.",
-    "success-prompt": "You can try this button again now."
-  },
   "adminNav": {
     "dashboard": "Home",
     "formbuilder": "Form builder",
@@ -139,6 +132,12 @@
       "remaining_other": "You have {{count}} characters left.",
       "exceeded_one": "You've exceeded the limit by {{count}} character.",
       "exceeded_other": "You've exceeded the limit by {{count}} characters."
+    },
+    "wordCount": {
+      "remaining_one": "You have {{count}} word left.",
+      "remaining_other": "You have {{count}} words left.",
+      "exceeded_one": "You've exceeded the limit by {{count}} word.",
+      "exceeded_other": "You've exceeded the limit by {{count}} words."
     }
   },
   "dynamicRow": {
@@ -206,7 +205,7 @@
     "editing": "Editing -",
     "release": "Release",
     "gcFormsProfile": "GC Forms profile",
-    "account": "Account",
+    "account": "Account settings",
     "fallbackName": "GC Forms user"
   },
   "dateModified": "Date modified",
@@ -255,7 +254,9 @@
     "type4": "Retiring email delivery",
     "message4": "Published forms are unaffected. New forms will not have email data delivery as an option. <a href='https://articles.alpha.canada.ca/forms-formulaires/getting-form-responses/' className='text-white hover:text-white'>Learn more</a>",
     "type5": "Take 1 minute to help",
-    "message5": "Test an upcoming functionality to improve response retrieval: <a href='/en/forms/browser-check' target='_blank' className='text-white hover:text-white'>Check your browser</a>"
+    "message5": "Test an upcoming functionality to improve response retrieval: <a href='/en/forms/browser-check' target='_blank' className='text-white hover:text-white'>Check your browser</a>",
+    "type6": "Improve GC Forms",
+    "message6": "Help shape the sign-in experience in 3 minutes: <a href='https://forms-formulaires.alpha.canada.ca/en/id/cmuyb8xgz00vb01ud8ducczg5' target='_blank' className='text-white hover:text-white'>Participate</a>"
   },
   "closingNotice": {
     "title": "Form closing",
@@ -295,7 +296,7 @@
     "resumePage": {
       "upload": {
         "title": "Load your saved answers",
-        "description": "Also reattach documents, such birth certificates and resumes."
+        "description": "If you attached documents to your form, you need to attach them again."
       },
       "mismatchedForm": {
         "title": "Continue the form with these answers?",
@@ -312,17 +313,17 @@
       "readyToContinue": {
         "title": "Ready to continue?",
         "intro": "For questions you’ve already answered:",
-        "text1": "1. Find the saved file on your device.",
-        "text2": "2. Upload the file to add saved answers to the form.",
-        "text3": "3. Reattach any documents, as these do not upload with your answers.",
-        "text4": "4. Continue filling out the form."
+        "text1": "1. Find the saved copy on your device.",
+        "text2": "2. Upload the copy to load saved answers to the form.",
+        "text3": "3. Reattach any documents, as they do not upload with your answers.",
+        "text4": "4. Continue with the form."
       }
     },
     "prompt": {
       "title": "Save to device",
-      "text1": "Download a copy of your form in progress.",
-      "text2": "Resume later by finding the file on your device. Load your saved answers and reattach documents such as birth certificates or resumes.",
-      "text3": "Keep the file with your form answers in a safe place on a trusted device.",
+      "text1": "Download and save a copy of your form.",
+      "text2": "When you want to continue, open the copy to find the link for this form.",
+      "text3": "Visit the link, select “Load your answers” and follow the prompts.",
       "okay": "Save",
       "cancel": "Cancel"
     },
@@ -345,7 +346,8 @@
       "badge": {
         "text": "In progress",
         "lastSaved": "Saved:  {{month}} {{day}}, {{year}}"
-      }
+      },
+      "fileStatus": "progress"
     }
   },
   "saveResponse": {
@@ -366,6 +368,7 @@
         "lastSaved": "{{month}} {{day}}, {{year}}",
         "submissionId": "Submission ID: {{submissionId}}"
       },
+      "fileStatus": "confirmation",
       "generateHtmlError": {
         "description": "There was a problem saving your form answers. The file could not be downloaded. Try again later."
       }
@@ -382,7 +385,8 @@
   },
   "submitProgress": {
     "text": "Submitting form...",
-    "uploadingFiles": "Uploading {{totalFiles}} files...",
+    "uploadingFiles_one": "Uploading file...",
+    "uploadingFiles_other": "Uploading {{totalFiles}} files...",
     "spinner": "Submitting form"
   },
   "saveFileWarning": {
@@ -390,6 +394,11 @@
   },
   "confirmFileWarning": {
     "text": "This copy of your answers will not include the files you attached to your submission."
+  },
+  "starRating": {
+    "starLabel_one": "{{count}} star",
+    "starLabel_other": "{{count}} stars",
+    "outOf": "{{value}} out of {{numberOfStars}}"
   },
   "loginPilot": {
     "title": "Sign in to GC Forms",

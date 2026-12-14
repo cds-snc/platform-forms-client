@@ -10,6 +10,11 @@ import { OidcRedirect } from "./components/client/OidcRedirect";
 import { authCheckAndThrow } from "@lib/actions";
 import { redirect } from "next/navigation";
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export async function generateMetadata(props: {
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
@@ -39,7 +44,8 @@ export default async function Page(props: {
 
   const hasGcPlatformLoginHint =
     !shouldClearGcPlatformLoginHint &&
-    cookieStore.get(GC_PLATFORM_LOGIN_HINT_COOKIE)?.value === GC_PLATFORM_LOGIN_HINT_VALUE;
+    (searchParams.gcPlatformLogin === "1" ||
+      cookieStore.get(GC_PLATFORM_LOGIN_HINT_COOKIE)?.value === GC_PLATFORM_LOGIN_HINT_VALUE);
 
   const { session } = await authCheckAndThrow().catch(() => ({ session: null }));
   if (session) {

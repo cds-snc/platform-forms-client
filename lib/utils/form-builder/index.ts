@@ -1,8 +1,7 @@
 import { FormElement, FormProperties, FormElementTypes, DeliveryOption } from "@lib/types";
 import { TemplateStoreState } from "../../store/types";
 import { type GroupsType } from "@gcforms/types";
-import { getLayoutFromGroups } from "./groupedFormHelpers";
-import { formHasGroups } from "./formHasGroups";
+import { formHasGroups, getLayoutFromGroups } from "@gcforms/core";
 
 export const completeEmailAddressRegex =
   /^([a-zA-Z0-9!#$%&'*+-/=?^_`{|}~.])+@([a-zA-Z0-9-.]+)\.([a-zA-Z0-9]{2,})+$/;
@@ -104,9 +103,10 @@ export const sortByGroups = ({
   return sortByLayout({ layout, elements });
 };
 
-export const getSchemaFromState = (state: TemplateStoreState, allowGroups = false) => {
+export const getSchemaFromState = (state: Pick<TemplateStoreState, "form">) => {
   const {
     form: {
+      schemaVersion,
       titleEn,
       titleFr,
       introduction,
@@ -114,7 +114,6 @@ export const getSchemaFromState = (state: TemplateStoreState, allowGroups = fals
       confirmation,
       elements,
       brand,
-      securityAttribute,
       layout,
       groups,
       groupsLayout,
@@ -123,6 +122,7 @@ export const getSchemaFromState = (state: TemplateStoreState, allowGroups = fals
   } = state;
 
   const form: FormProperties = {
+    schemaVersion,
     titleEn,
     titleFr,
     introduction,
@@ -130,17 +130,13 @@ export const getSchemaFromState = (state: TemplateStoreState, allowGroups = fals
     confirmation,
     layout,
     elements,
-    securityAttribute,
     brand,
     groups,
     groupsLayout,
     lastGeneratedElementId,
   };
 
-  // Force this is off until a enable in a follow-up PR
-  const sortUsingGroups = allowGroups;
-
-  if (sortUsingGroups && formHasGroups(form)) {
+  if (formHasGroups(form)) {
     const groups = form.groups as GroupsType;
     form.layout = getLayoutFromGroups(form, groups);
   }
