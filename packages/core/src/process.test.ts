@@ -1,7 +1,45 @@
-import { PublicFormRecord } from "@gcforms/types";
+import { FormElement, FormElementTypes, PublicFormRecord } from "@gcforms/types";
 import contactFormRecord from "../__fixtures__/contactformRecord.json";
 
 import { validate, validateVisibleElements } from "./process";
+
+it("preserves rule-less nested mismatch diagnostics and sparse row indexes", () => {
+  const element: FormElement = {
+    id: 2,
+    type: FormElementTypes.dynamicRow,
+    properties: {
+      titleEn: "People",
+      titleFr: "Personnes",
+      subElements: [
+        {
+          id: 9,
+          type: FormElementTypes.textField,
+          properties: { titleEn: "Question", titleFr: "Question FR" },
+        },
+      ],
+    },
+  };
+  const { errors, valueMatchErrors } = validateVisibleElements(
+    { 2: [{ 0: "valid" }, { 0: 42 }] },
+    { formRecord: { form: { elements: [element] } } as PublicFormRecord }
+  );
+  const rows = errors[2];
+  if (!Array.isArray(rows)) throw new Error("Expected repeating row errors");
+  expect(rows).toHaveLength(2);
+  expect(0 in rows).toBe(false);
+  expect(rows[1]).toEqual({ 0: { code: "mismatched-type" } });
+  expect(valueMatchErrors).toEqual({
+    2: [
+      {
+        rowIndex: 1,
+        responseKey: 0,
+        subElementId: 9,
+        type: FormElementTypes.textField,
+        value: 42,
+      },
+    ],
+  });
+});
 
 // https://forms-staging.cdssandbox.xyz/en/id/cmeaj61dl0001xf01aja6mnpf
 
@@ -18,8 +56,8 @@ describe("Form validation - start page", () => {
     });
 
     expect(errors).toStrictEqual({
-      "11": "input-validation.required", // Preferred language
-      "2": "input-validation.required", // Your name
+      "11": { code: "required" }, // Preferred language
+      "2": { code: "required" }, // Your name
     });
   });
 
@@ -34,7 +72,7 @@ describe("Form validation - start page", () => {
     });
 
     expect(errors).toStrictEqual({
-      "2": "input-validation.required", // Your name
+      "2": { code: "required" }, // Your name
     });
   });
 
@@ -46,7 +84,6 @@ describe("Form validation - start page", () => {
 
     const { visibility } = validateVisibleElements(values, {
       formRecord: contactFormRecord as PublicFormRecord,
-      t: (str) => str,
     });
 
     // For start page all fields are visible
@@ -75,7 +112,6 @@ describe("Form validation - details page", () => {
 
     const { visibility } = validateVisibleElements(values, {
       formRecord: contactFormRecord as PublicFormRecord,
-      t: (str) => str,
     });
 
     // For details page 'Other'  is selected so the 'Other' text field is visible
@@ -100,7 +136,6 @@ describe("Form validation - details page", () => {
 
     const { visibility } = validateVisibleElements(values, {
       formRecord: contactFormRecord as PublicFormRecord,
-      t: (str) => str,
     });
 
     // For details page 'Other'  is selected so the 'Other' text field is visible
@@ -121,7 +156,7 @@ describe("Form validation - details page", () => {
     });
 
     expect(errors).toStrictEqual({
-      "12": "input-validation.required", // Reason for reaching out
+      "12": { code: "required" }, // Reason for reaching out
     });
   });
 });

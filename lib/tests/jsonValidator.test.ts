@@ -1,8 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { Validator } from "jsonschema";
 import { NextRequest } from "next/server";
 import { jsonValidator } from "@lib/middleware";
-import { getTemplateSchema } from "../templates/schemas/templates";
+import { createTemplateValidator, getTemplateSchema } from "../templates/schemas/templates";
 import validFormTemplate from "../../__fixtures__/validFormTemplate.json";
 import brokenFormTemplate from "../../__fixtures__/brokenFormTemplate.json";
 import validFormTemplateWithHTMLInDynamicRow from "../../__fixtures__/validFormTemplateWithHTMLInDynamicRow.json";
@@ -12,7 +11,7 @@ import { MiddlewareReturn } from "@lib/types";
 const templatesSchema = getTemplateSchema();
 
 describe("Versioned template schema validation", () => {
-  const validator = new Validator();
+  const validator = createTemplateValidator();
   const template = {
     titleEn: "Title",
     titleFr: "Titre",
@@ -85,7 +84,6 @@ describe("Versioned template schema validation", () => {
       },
     ],
     ["richText", { descriptionEn: "Section heading" }],
-    ["attestation", { validation: { all: false } }],
     ["addressComplete", { validation: { required: false } }],
     ["formattedDate", { validation: { required: false } }],
     ["starRating", { validation: { required: false } }],
@@ -99,6 +97,35 @@ describe("Versioned template schema validation", () => {
       expect(validateElement({ ...element, properties: {} }, 2)).toBe(false);
       expect(validateElement({ ...element, properties: { validation: {} } }, 2)).toBe(false);
     }
+  });
+
+  it.each([1, 2])("accepts attestations as required checkbox elements in v%s", (schemaVersion) => {
+    expect(
+      validateElement(
+        {
+          id: 1,
+          type: "checkbox",
+          properties: {
+            validation: { required: true, all: true },
+            choices: [{ en: "I agree", fr: "Je suis d'accord" }],
+          },
+        },
+        schemaVersion
+      )
+    ).toBe(true);
+  });
+
+  it.each([1, 2])("rejects the attestation element type in v%s", (schemaVersion) => {
+    expect(
+      validateElement(
+        {
+          id: 1,
+          type: "attestation",
+          properties: { validation: { all: true } },
+        },
+        schemaVersion
+      )
+    ).toBe(false);
   });
 
   it.each([
@@ -179,6 +206,74 @@ describe("Versioned template schema validation", () => {
         2
       )
     ).toBe(false);
+  });
+
+  it.each(["dropdown", "radio", "checkbox", "combobox"])(
+    "rejects %s choices duplicated in either language, including nested questions",
+    (type) => {
+      for (const language of ["en", "fr"] as const) {
+        const element = {
+          id: 2,
+          type,
+          properties: {
+            validation: { required: false },
+            choices: [
+              { en: "test", fr: "test" },
+              { en: "test2", fr: "test2", [language]: "test" },
+            ],
+          },
+        };
+        expect(validateElement(element, 2)).toBe(false);
+        expect(
+          validateElement(
+            {
+              id: 1,
+              type: "dynamicRow",
+              properties: {
+                validation: { required: false },
+                dynamicRow: dynamicRowSettings,
+                subElements: [element],
+              },
+            },
+            2
+          )
+        ).toBe(false);
+      }
+    }
+  );
+
+  it.each([
+    [
+      { en: "test", fr: "test" },
+      { en: "test2", fr: "test2" },
+    ],
+    [
+      { en: "test", fr: "" },
+      { en: "test2", fr: "" },
+    ],
+    [
+      { en: "", fr: "test" },
+      { en: "", fr: "test2" },
+    ],
+    [
+      { en: "test", fr: "test2" },
+      { en: "test2", fr: "test" },
+    ],
+    [
+      { en: "test", fr: "test" },
+      { en: "Test", fr: "test " },
+    ],
+  ])("accepts non-duplicate choice labels: %j, %j", (first, second) => {
+    expect(
+      validateElement(
+        {
+          id: 1,
+          type: "checkbox",
+          properties: { validation: { required: false }, choices: [first, second] },
+        },
+        2
+      )
+    ).toBe(true);
   });
 
   it("requires concrete, unique visibility choice IDs", () => {
@@ -489,6 +584,34 @@ describe("Test JSON validation scenarios", () => {
           message: "is of prohibited type [object Object]",
         },
       ],
+    });
+  });
+
+  it("rejects French-only duplicate choice labels through JSON middleware", async () => {
+    const req = new NextRequest(new Request("http://localhost:3000/api/test", { method: "POST" }));
+    const formConfig = {
+      ...navigationFocus,
+      schemaVersion: 2,
+      elements: [
+        {
+          id: 1,
+          type: "checkbox",
+          properties: {
+            validation: { required: false },
+            choices: [
+              { en: "test", fr: "test" },
+              { en: "test2", fr: "test" },
+            ],
+          },
+        },
+      ],
+    };
+    const { next, response } = await jsonValidator(getTemplateSchema(2), {
+      jsonKey: "formConfig",
+    })(req, { formConfig });
+    expect(next).toBe(false);
+    expect(await response?.json()).toMatchObject({
+      error: expect.stringContaining("JSON Validation Error:"),
     });
   });
 

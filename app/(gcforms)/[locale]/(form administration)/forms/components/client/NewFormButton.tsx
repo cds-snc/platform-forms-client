@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useTranslation } from "@i18n/client";
 import { useParams } from "next/navigation";
+import { clearTemplateStore } from "@lib/store/utils";
 
 export const NewFormButton = () => {
   const { t } = useTranslation("my-forms");
@@ -21,6 +22,7 @@ export const NewFormButton = () => {
       prefetch={false}
       className={containerClassName}
       aria-labelledby="create-new-form-text"
+      onClick={clearTemplateStore}
     >
       <div className="m-6 flex flex-col items-center">
         <div className={circleClassName} aria-hidden="true">

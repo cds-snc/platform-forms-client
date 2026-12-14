@@ -74,7 +74,7 @@ const formSchema = object({
 });
 
 export const findSubject = async (_: unknown, formData: FormData) => {
-  authorization.hasAdministrationPrivileges().catch((e) => {
+  await authorization.hasAdministrationPrivileges().catch((e) => {
     if (e instanceof AccessControlError) {
       logEvent(e.user.id, { type: "User" }, "AccessDenied", AuditLogDetails.GetAuditSubject, {
         subject: formData.get("subject") as string,

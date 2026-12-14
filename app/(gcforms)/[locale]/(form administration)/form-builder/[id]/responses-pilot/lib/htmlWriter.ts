@@ -1,10 +1,9 @@
 import { ResponseHtml } from "@root/lib/responseDownloadFormats/html/components/ResponseHtml";
 import type { FileSystemDirectoryHandle } from "native-file-system-adapter";
-import { mapAnswers } from "@root/lib/responses/mapper/mapAnswers";
 import { FormProperties, FormRecord, SecurityAttribute, Response } from "@root/lib/types";
 import { TFunction } from "i18next";
 import { Submission } from "@root/lib/responseDownloadFormats/types";
-import { ResponseFilenameMapping } from "./processResponse";
+import { mapAnswers, orderAnswersByTemplate, type ResponseFilenameMapping } from "@gcforms/core";
 
 const getSecurityAttribute = (formTemplate: FormProperties): SecurityAttribute => {
   const securityAttribute = (formTemplate as { securityAttribute?: unknown }).securityAttribute;
@@ -43,11 +42,14 @@ export const writeHtml = async ({
 }) => {
   const renderToStaticMarkup = (await import("react-dom/server")).renderToStaticMarkup;
 
-  const mappedAnswers = mapAnswers({
-    formTemplate,
-    rawAnswers: submission.rawAnswers,
-    attachments,
-  });
+  const mappedAnswers = orderAnswersByTemplate(
+    mapAnswers({
+      formTemplate,
+      rawAnswers: submission.rawAnswers,
+      attachments,
+    }),
+    formTemplate
+  );
 
   const submissionObj = {
     id: submission.submissionId,

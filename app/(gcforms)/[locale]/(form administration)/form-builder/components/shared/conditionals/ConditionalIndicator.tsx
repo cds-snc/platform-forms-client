@@ -12,7 +12,7 @@ export const ConditionalIndicator = ({ item }: { item: FormElementWithIndex }) =
     const choiceId = rule?.choiceId as string;
 
     return (
-      <div className="mt-2" key={`${choiceId}-${itemId}${index}--conditional-indicator`}>
+      <div className="mt-0" key={`${choiceId}-${itemId}${index}--conditional-indicator`}>
         <RuleIndicator choiceId={choiceId} />
       </div>
     );

@@ -67,12 +67,10 @@ export const GcPlatformMigrationPanel = ({ locale, showPanel }: GcPlatformMigrat
             components={{ strong: <strong /> }}
           />
         </p>
-        <p className="mb-6 text-base">
+        <p className="mb-4 text-base">
           <Trans
             ns="login"
-            i18nKey="migrationPanel.bodyDeadline"
-            defaults="<strong></strong>"
-            components={{ strong: <strong /> }}
+            i18nKey="migrationPanel.bodyContinue"
           />
         </p>
         <div className="mb-4">

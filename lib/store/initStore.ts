@@ -2,7 +2,7 @@ import { TemplateStoreProps, InitialTemplateStoreProps } from "./types";
 import { Language } from "../types/form-builder-types";
 import { defaultForm } from "./defaults";
 import { initializeGroups } from "@root/lib/groups/utils/initializeGroups";
-import { orderGroups } from "@lib/utils/form-builder/orderUsingGroupsLayout";
+import { orderGroups } from "@gcforms/core";
 import { NotificationsIntervalDefault } from "@gcforms/types";
 import { migrateTemplate } from "@lib/templates/schemaVersioning/migrateTemplate";
 
@@ -44,7 +44,7 @@ export const initStore = (initProps?: Partial<InitialTemplateStoreProps>) => {
     // Migrate before merging with defaultForm, so a missing schemaVersion is read as version 0.
     initProps.form = {
       ...defaultForm,
-      ...migrateTemplate(initProps.form),
+      ...migrateTemplate(initProps.form, { templateId: initProps.id }),
     };
 
     initProps.form = initializeGroups(initProps.form);

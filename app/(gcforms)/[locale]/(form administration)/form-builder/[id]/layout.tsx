@@ -9,7 +9,7 @@ import { getTemplateWithAssignedUsers } from "@lib/templates/queries/getTemplate
 import { redirect } from "next/navigation";
 import { SaveTemplateProvider } from "@lib/hooks/form-builder/useTemplateContext";
 import { RefStoreProvider } from "@lib/hooks/form-builder/useRefStore";
-import { RightPanel } from "@formBuilder/components/shared/right-panel/RightPanel";
+import { FormBuilderWorkspace } from "@formBuilder/components/shared/FormBuilderWorkspace";
 import { GroupStoreProvider } from "@lib/groups/useGroupStore";
 import { TemplateStoreProvider } from "@lib/store/useTemplateStore";
 import { Language } from "@lib/types/form-builder-types";
@@ -160,18 +160,11 @@ export default async function Layout(props: {
                             )}
                           </div>
                         </div>
-                        <div className="relative flex w-full gap-7">
-                          <EditLockClient formId={id}>
-                            <main
-                              id="content"
-                              className="form-builder my-7 min-h-[calc(100vh-300px)] w-full"
-                              tabIndex={-1}
-                            >
-                              {children}
-                            </main>
-                            <RightPanel id={id} lang={locale as Language} />
-                          </EditLockClient>
-                        </div>
+                        <EditLockClient formId={id}>
+                          <FormBuilderWorkspace id={id} lang={locale as Language}>
+                            {children}
+                          </FormBuilderWorkspace>
+                        </EditLockClient>
                       </div>
                     </div>
                     <Footer displayFormBuilderFooter className="mt-0 lg:mt-0" />

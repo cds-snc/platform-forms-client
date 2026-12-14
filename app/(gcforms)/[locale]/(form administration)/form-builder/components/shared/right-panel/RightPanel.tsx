@@ -1,29 +1,17 @@
 "use client";
 
-import React, { Fragment, useState, useEffect, useRef } from "react";
+import React, { Fragment, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  Transition,
-  Tab,
-  TabGroup,
-  TabPanels,
-  TabPanel,
-  TabList,
-  TransitionChild,
-} from "@headlessui/react";
+import { Tab, TabGroup, TabList, TabPanel, TabPanels } from "@headlessui/react";
 import { useTranslation } from "@i18n/client";
 import { CircleButton } from "@clientComponents/globals/Buttons/CircleButton";
-
 import { RightPanelOpen, RoundCloseIcon } from "@serverComponents/icons";
 import { cn } from "@lib/utils";
 import { useActivePathname } from "@lib/hooks/form-builder/useActivePathname";
 import { DownloadCSVWithGroups } from "@formBuilder/[id]/edit/translate/components/DownloadCSVWithGroups";
 import { useTreeRef } from "./headless-treeview/provider/TreeRefProvider";
-
 import { HeadlessTreeView } from "./headless-treeview/TreeView";
-
 import { useTemplateStore } from "@lib/store/useTemplateStore";
-
 import { SelectNextAction } from "./logic/SelectNextAction";
 import { useGroupStore } from "@lib/groups/useGroupStore";
 import { SkipLinkReusable } from "@clientComponents/globals/SkipLinkReusable";
@@ -45,6 +33,7 @@ const TabButton = ({
     onClick();
     announce(t("rightPanel.loadTab", { tabPanelLabel: text }));
   };
+
   return (
     <Tab as={Fragment}>
       {({ selected }) => (
@@ -69,39 +58,14 @@ const TabButton = ({
   );
 };
 
-export const RightPanel = ({ id, lang }: { id: string; lang: Language }) => {
-  const router = useRouter();
-  const { t, i18n } = useTranslation(["form-builder", "common"]);
-
-  const { id: storeId, isLockedByOther } = useTemplateStore((s) => ({
-    id: s.id,
-    isLockedByOther: s.isLockedByOther,
-  }));
-  const formId = storeId && storeId !== id ? storeId : id;
-
-  const { activePathname } = useActivePathname();
+export const RightPanelToggle = () => {
+  const { t } = useTranslation(["form-builder", "common"]);
   const { togglePanel, open } = useTreeRef();
-  const getElement = useGroupStore((s) => s.getElement);
-
-  const selectedElementId = useGroupStore((s) => s.selectedElementId);
-  const setId = useGroupStore((state) => state.setId);
-  const item = (selectedElementId && getElement(selectedElementId)) || null;
-
-  // Update once logic tab / screen  is implemented
-  let selectedIndex = 0;
-
-  if (activePathname.endsWith("/translate")) {
-    selectedIndex = 1;
-  }
-
-  if (activePathname.endsWith("/logic")) {
-    selectedIndex = 2;
-  }
-
+  const isLockedByOther = useTemplateStore((s) => s.isLockedByOther);
+  const { activePathname } = useActivePathname();
   const [isIntersecting, setIsIntersecting] = useState(false);
   const isBannerEnabled = t("campaignBanner.enabled");
 
-  //If Intersecting fixed-20 else fixed-0, but if BannerEnabled fixed-40 else fixed-20
   const fixedRange = isBannerEnabled
     ? isIntersecting
       ? "top-30"
@@ -110,32 +74,74 @@ export const RightPanel = ({ id, lang }: { id: string; lang: Language }) => {
       ? "top-20"
       : "top-0";
 
-  // Observe if the header is offscreen
-  // Used to determine the position of the right panel button "toggle" button
   const observer = useRef<IntersectionObserver | null>(null);
   useEffect(() => {
+    const header = document.querySelector("header");
+    if (!header) {
+      return;
+    }
+
     observer.current = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsIntersecting(true);
-        } else {
-          setIsIntersecting(false);
-        }
-      },
+      ([entry]) => setIsIntersecting(entry.isIntersecting),
       { threshold: 0 }
     );
-    observer.current.observe(document.querySelector("header") as Element);
-    return () => {
-      observer.current?.disconnect();
-    };
+    observer.current.observe(header);
+    return () => observer.current?.disconnect();
   }, []);
+
+  if (
+    open ||
+    isLockedByOther ||
+    (!activePathname.endsWith("/edit") &&
+      !activePathname.endsWith("/translate") &&
+      !activePathname.endsWith("/logic"))
+  ) {
+    return null;
+  }
+
+  return (
+    <div className={cn("fixed right-0", fixedRange)}>
+      <div className="mt-4 mr-4">
+        <CircleButton
+          id="rightPanelTitle"
+          title={t("rightPanel.openPanel")}
+          onClick={() => togglePanel?.(true)}
+          dataTestId="rightPanelOpenButton"
+        >
+          <RightPanelOpen className="inline-block" />
+        </CircleButton>
+      </div>
+    </div>
+  );
+};
+
+export const RightPanel = ({ id, lang }: { id: string; lang: Language }) => {
+  const router = useRouter();
+  const { t, i18n } = useTranslation(["form-builder", "common"]);
+  const { id: storeId, isLockedByOther } = useTemplateStore((s) => ({
+    id: s.id,
+    isLockedByOther: s.isLockedByOther,
+  }));
+  const formId = storeId && storeId !== id ? storeId : id;
+  const { activePathname } = useActivePathname();
+  const { togglePanel } = useTreeRef();
+  const getElement = useGroupStore((s) => s.getElement);
+  const selectedElementId = useGroupStore((s) => s.selectedElementId);
+  const setId = useGroupStore((state) => state.setId);
+  const item = (selectedElementId && getElement(selectedElementId)) || null;
+
+  let selectedIndex = 0;
+  if (activePathname.endsWith("/translate")) {
+    selectedIndex = 1;
+  } else if (activePathname.endsWith("/logic")) {
+    selectedIndex = 2;
+  }
 
   if (
     !activePathname.endsWith("/edit") &&
     !activePathname.endsWith("/translate") &&
     !activePathname.endsWith("/logic")
   ) {
-    // Only show the right panel on the form builder edit and translate pages
     return null;
   }
 
@@ -144,132 +150,67 @@ export const RightPanel = ({ id, lang }: { id: string; lang: Language }) => {
   }
 
   return (
-    <section className="z-10" aria-labelledby="rightPanelTitle">
-      <div className={cn("fixed right-0", fixedRange, open && "hidden")}>
-        <div className="mt-4 mr-4">
-          <CircleButton
-            id={!open ? "rightPanelTitle" : ""}
-            title={t("rightPanel.openPanel")}
-            onClick={() => {
-              togglePanel && togglePanel(true);
-            }}
-            dataTestId="rightPanelOpenButton"
-          >
-            <RightPanelOpen className="inline-block" />
-          </CircleButton>
-        </div>
+    <section className="flex h-full min-h-0 flex-col" aria-labelledby="rightPanelTitle">
+      <div className="flex shrink-0 justify-between p-6">
+        <h2 id="rightPanelTitle" className="text-base" tabIndex={-1}>
+          {t("rightPanel.openPanel")}
+        </h2>
+        <button
+          type="button"
+          className="relative rounded-md bg-white text-slate-500 hover:text-slate-600 focus:ring-2 focus:ring-indigo-500"
+          onClick={() => {
+            togglePanel?.(false);
+            document.getElementById("editPagesHeading")?.focus();
+          }}
+        >
+          <span className="sr-only">{t("rightPanel.closePanel")}</span>
+          <RoundCloseIcon />
+        </button>
       </div>
-      <Transition show={open} as={Fragment}>
-        <div className="sticky top-0">
-          <div className="flex">
-            <TransitionChild
-              as={Fragment}
-              enter="transform transition ease-in-out duration-500"
-              enterFrom="translate-x-full"
-              enterTo="translate-x-0"
-              leave="transform transition ease-in-out duration-500"
-              leaveFrom="translate-x-0"
-              leaveTo="translate-x-full"
-            >
-              <div className="pointer-events-auto h-dvh w-screen max-w-md border-t border-l border-slate-200 bg-white">
-                {/* <-- Panel Header */}
-                <div className="flex h-full flex-col border-l border-slate-200 bg-white">
-                  <div className="p-6">
-                    <div className="flex justify-between">
-                      <div>
-                        <h2 id={open ? "rightPanelTitle" : ""} className="text-base" tabIndex={-1}>
-                          {t("rightPanel.openPanel")}
-                        </h2>
-                      </div>
-                      <div>
-                        <button
-                          type="button"
-                          className="relative rounded-md bg-white text-slate-500 hover:text-slate-600 focus:ring-2 focus:ring-indigo-500"
-                          onClick={() => {
-                            togglePanel && togglePanel(false);
-                            // Focus management: move focus to the Pages heading when closing the panel
-                            document.getElementById("editPagesHeading")?.focus();
-                          }}
-                        >
-                          <span className="sr-only">{t("rightPanel.closePanel")}</span>
-                          <RoundCloseIcon />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                  {/* Panel Header --> */}
-                  {/* <-- Tabs */}
-                  <TabGroup selectedIndex={selectedIndex}>
-                    <TabList className={"flex justify-between border-b border-gray-200"}>
-                      <TabButton
-                        text={t("rightPanel.pages")}
-                        onClick={() => {
-                          router.push(`/${i18n.language}/form-builder/${formId}/edit`);
-                        }}
-                      />
-                      <TabButton
-                        text={t("rightPanel.translation")}
-                        onClick={() => {
-                          router.push(`/${i18n.language}/form-builder/${formId}/edit/translate`);
-                        }}
-                      />
-                      <TabButton
-                        text={t("rightPanel.logic")}
-                        onClick={() => {
-                          // Set the active group to the start group before navigating to the logic tab
-                          setId("start");
-                          router.push(`/${i18n.language}/form-builder/${formId}/edit/logic`);
-                        }}
-                      />
-                    </TabList>
-                    <TabPanels>
-                      <TabPanel>
-                        {/* Tree */}
-                        <div
-                          className="m-0 h-[calc(100vh-150px)] w-full overflow-scroll bg-slate-50"
-                          aria-live="polite"
-                        >
-                          <HeadlessTreeView />
-                          <SkipLinkReusable anchor="#editPagesHeading">
-                            {t("skipLink.pages")}
-                          </SkipLinkReusable>
-                        </div>
-                        {/* end tree */}
-                        <SkipLinkReusable anchor="#editPagesHeading">
-                          {t("skipLink.pages")}
-                        </SkipLinkReusable>
-                      </TabPanel>
-                      <TabPanel>
-                        {/* Translate */}
-                        <SkipLinkReusable anchor="#editTranslationsHeading">
-                          {t("skipLink.translate")}
-                        </SkipLinkReusable>
-                        <div className="m-0 mt-1 w-full p-4" aria-live="polite">
-                          <DownloadCSVWithGroups />
-                        </div>
-                        {/* End translate */}
-                      </TabPanel>
-                      <TabPanel>
-                        {/* Logic */}
-                        <SkipLinkReusable anchor="#logicTitle">
-                          {t("skipLink.logic")}
-                        </SkipLinkReusable>
-                        <div className="m-0 w-full" aria-live="polite">
-                          {activePathname.endsWith("/logic") && (
-                            <SelectNextAction id={formId} lang={lang} item={item} />
-                          )}
-                        </div>
-                        {/* end logic */}
-                      </TabPanel>
-                    </TabPanels>
-                  </TabGroup>
-                  {/* --> */}
-                </div>
-              </div>
-            </TransitionChild>
-          </div>
-        </div>
-      </Transition>
+      <TabGroup selectedIndex={selectedIndex} className="flex min-h-0 flex-1 flex-col">
+        <TabList className="flex shrink-0 justify-between border-b border-gray-200">
+          <TabButton
+            text={t("rightPanel.pages")}
+            onClick={() => router.push(`/${i18n.language}/form-builder/${formId}/edit`)}
+          />
+          <TabButton
+            text={t("rightPanel.translation")}
+            onClick={() => router.push(`/${i18n.language}/form-builder/${formId}/edit/translate`)}
+          />
+          <TabButton
+            text={t("rightPanel.logic")}
+            onClick={() => {
+              setId("start");
+              router.push(`/${i18n.language}/form-builder/${formId}/edit/logic`);
+            }}
+          />
+        </TabList>
+        <TabPanels className="min-h-0 flex-1">
+          <TabPanel className="h-full overflow-y-auto">
+            <div className="m-0 min-h-full w-full bg-slate-50" aria-live="polite">
+              <HeadlessTreeView />
+              <SkipLinkReusable anchor="#editPagesHeading">{t("skipLink.pages")}</SkipLinkReusable>
+            </div>
+            <SkipLinkReusable anchor="#editPagesHeading">{t("skipLink.pages")}</SkipLinkReusable>
+          </TabPanel>
+          <TabPanel className="h-full overflow-y-auto">
+            <SkipLinkReusable anchor="#editTranslationsHeading">
+              {t("skipLink.translate")}
+            </SkipLinkReusable>
+            <div className="m-0 mt-1 w-full p-4" aria-live="polite">
+              <DownloadCSVWithGroups />
+            </div>
+          </TabPanel>
+          <TabPanel className="h-full overflow-y-auto">
+            <SkipLinkReusable anchor="#logicTitle">{t("skipLink.logic")}</SkipLinkReusable>
+            <div className="m-0 w-full" aria-live="polite">
+              {activePathname.endsWith("/logic") && (
+                <SelectNextAction id={formId} lang={lang} item={item} />
+              )}
+            </div>
+          </TabPanel>
+        </TabPanels>
+      </TabGroup>
     </section>
   );
 };

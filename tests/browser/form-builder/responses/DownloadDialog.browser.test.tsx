@@ -76,7 +76,7 @@ describe("<DownloadDialog />", () => {
     ["en", "Maximum 125 MB at one time. Select smaller batches if the download fails."],
     [
       "fr",
-      "Jusqu'à un maximum de 125 Mo à la fois. Sélectionnez de plus petits lots si le téléchargement échoue.",
+      "Jusqu'à un maximum de 125 Mo à la fois. Si le téléchargement échoue, sélectionnez de plus petits lots.",
     ],
   ])("shows the configured download size limit in %s", async (language, message) => {
     mockLanguage.mockReturnValue(language);

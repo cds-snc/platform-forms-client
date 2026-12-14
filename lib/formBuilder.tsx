@@ -181,6 +181,7 @@ function _buildForm(element: FormElement, lang: Language): ReactElement {
           {labelComponent}
           {description && <Description id={`${id}`}>{description}</Description>}
           <TextInput
+            questionLabel={labelText}
             type={textType}
             spellCheck={spellCheck}
             id={`${id}`}
@@ -200,12 +201,14 @@ function _buildForm(element: FormElement, lang: Language): ReactElement {
           {labelComponent}
           {description && <Description id={`${id}`}>{description}</Description>}
           <TextArea
+            questionLabel={labelText}
             id={`${id}`}
             name={`${id}`}
             required={isRequired}
             ariaDescribedBy={description ? `desc-${id}` : undefined}
             placeholder={placeHolder.toString()}
             maxLength={element.properties.validation?.maxLength}
+            maxWords={element.properties.validation?.maxWords}
             lang={lang}
           />
         </div>

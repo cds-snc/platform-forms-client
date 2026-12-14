@@ -1,8 +1,7 @@
 import { FormElement, FormProperties, FormElementTypes, DeliveryOption } from "@lib/types";
 import { TemplateStoreState } from "../../store/types";
 import { type GroupsType } from "@gcforms/types";
-import { getLayoutFromGroups } from "./groupedFormHelpers";
-import { formHasGroups } from "./formHasGroups";
+import { formHasGroups, getLayoutFromGroups } from "@gcforms/core";
 
 export const completeEmailAddressRegex =
   /^([a-zA-Z0-9!#$%&'*+-/=?^_`{|}~.])+@([a-zA-Z0-9-.]+)\.([a-zA-Z0-9]{2,})+$/;
@@ -104,7 +103,7 @@ export const sortByGroups = ({
   return sortByLayout({ layout, elements });
 };
 
-export const getSchemaFromState = (state: TemplateStoreState) => {
+export const getSchemaFromState = (state: Pick<TemplateStoreState, "form">) => {
   const {
     form: {
       schemaVersion,

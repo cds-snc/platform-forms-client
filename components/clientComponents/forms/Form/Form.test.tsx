@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  */
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { Field } from "formik";
+import { ErrorMessage, Field } from "formik";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FormStatus } from "@gcforms/types";
 
@@ -128,17 +128,21 @@ vi.mock("@root/app/(gcforms)/[locale]/(form filler)/id/[...props]/lib/client/fil
 
 vi.mock("@lib/client/clientHelpers", () => ({
   ga: vi.fn(),
+  truncateString: (value: string) => value,
 }));
 
 const createFormProps = (props: Partial<FormProps> = {}): FormProps => ({
   formRecord: {
     id: "form-id",
     isPublished: true,
+    securityAttribute: "Unclassified",
     form: {
       titleEn: "Test form",
       titleFr: "Formulaire test",
       introduction: {},
       privacyPolicy: {},
+      elements: [],
+      layout: [],
     },
     closedDetails: {},
   } as FormProps["formRecord"],
@@ -245,7 +249,7 @@ describe("Form", () => {
       "@lib/validation/validation"
     );
     mocks.getErrorList.mockImplementation(validation.getErrorList);
-    mocks.validateOnSubmit.mockReturnValue({ field: "Required" });
+    mocks.validateOnSubmit.mockReturnValue({ 1: { code: "required" } });
 
     const formProps = createFormProps({
       formRecord: {
@@ -256,7 +260,14 @@ describe("Form", () => {
           titleFr: "Formulaire test",
           introduction: {},
           privacyPolicy: {},
-          layout: ["field"],
+          layout: [1],
+          elements: [
+            {
+              id: 1,
+              type: "textField",
+              properties: { titleEn: "Question", titleFr: "Question FR" },
+            },
+          ],
         },
         closedDetails: {},
       } as unknown as FormProps["formRecord"],
@@ -271,6 +282,37 @@ describe("Form", () => {
     rerender(<Form {...formProps} />);
 
     await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
+  });
+
+  it("formats core error objects into strings before Formik exposes them", async () => {
+    mocks.validateOnSubmit.mockReturnValue({ 1: { code: "max-length", count: 2 } });
+    const props = createFormProps();
+    renderForm({
+      formRecord: {
+        ...props.formRecord,
+        form: {
+          ...props.formRecord.form,
+          elements: [
+            {
+              id: 1,
+              type: "textField",
+              properties: { titleEn: "Question", titleFr: "Question FR" },
+            },
+          ],
+        },
+      },
+      t: ((key: string, options?: { count?: number }) =>
+        key === "formElements.characterCount.exceeded"
+          ? `Exceeded by ${options?.count} characters.`
+          : key) as FormProps["t"],
+      initialValues: { 1: "" },
+      children: [<ErrorMessage key="error" name="1" component="p" />],
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Submit" }));
+
+    expect(await screen.findByText("Exceeded by 2 characters: Question")).toBeInTheDocument();
+    expect(mocks.submitForm).not.toHaveBeenCalled();
   });
 
   it("submits without hCaptcha when captcha checks are disabled", async () => {
@@ -356,7 +398,7 @@ describe("Form", () => {
   });
 
   it("does not execute hCaptcha or submit when client validation fails", async () => {
-    mocks.validateOnSubmit.mockReturnValue({ field: "Required" });
+    mocks.validateOnSubmit.mockReturnValue({ 1: { code: "required" } });
     mocks.getErrorList.mockReturnValue(<div>Required</div>);
 
     renderForm();
@@ -370,7 +412,7 @@ describe("Form", () => {
   });
 
   it("does not refocus the validation summary on a later render", async () => {
-    mocks.validateOnSubmit.mockReturnValue({ field: "Required" });
+    mocks.validateOnSubmit.mockReturnValue({ 1: { code: "required" } });
     mocks.getErrorList.mockReturnValue(<div>Required</div>);
 
     const formProps = createFormProps();
