@@ -20,7 +20,13 @@
       }
     ],
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["./*"],
+      "@i18n": ["./i18n"],
+      "@i18n/*": ["./i18n/*"],
+      "@lib/*": ["./lib/*"],
+      "@serverComponents/globals/*": ["./components/globals/*"],
+      "@clientComponents/forms/*": ["./components/forms/*"],
+      "@content/*": ["./public/static/content/*"]
     }
   },
   "include": [

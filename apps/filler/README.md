@@ -1,36 +1,27 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Filler app
 
-## Getting Started
+Run the app on port 3001 from the repository root:
 
-First, run the development server:
-
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```sh
+pnpm dev:filler
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Like the builder, the filler uses next-i18next v16 with English and French resources in
+`i18n/translations`. Routes use an internal `[locale]` segment while public URLs remain unprefixed.
+The `i18next` cookie stores the language preference; legacy `/en` and `/fr` URLs set the cookie
+and redirect to the clean URL.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Use `serverTranslation` from `@i18n` in server components and `useTranslation` from `@i18n/client`
+in client components. Register new namespaces in `i18n/config.ts` and add a resource for each
+supported language. Client translations use React Suspense; place translation-dependent client
+components under a Suspense boundary when their resources may not already be loaded.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The shared header and footer and the `/terms-of-use` and `/sla` pages currently copy the builder's
+branding and bilingual content. The pages are also available through legacy locale-prefixed URLs.
+Other linked builder routes, including support and terms and conditions, have not been added to the
+filler app yet.
 
-## Learn More
+The public form route `/id/<form-id>` currently displays a bilingual placeholder; it does not load
+or validate forms yet. Locale-prefixed links such as `/en/id/<form-id>` redirect to the clean URL.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Run the locale and static-page tests with `pnpm --filter @gcforms/filler test:e2e`.

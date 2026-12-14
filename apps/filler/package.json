@@ -11,22 +11,35 @@
     "dev:test": "pnpm --filter @gcforms/database db:test && APP_ENV=test NEXT_PUBLIC_APP_ENV=test next dev --turbo",
     "start": "NODE_OPTIONS=\"--max-old-space-size=3584\" next start -p ${PORT:-3001}",
     "start:test": "APP_ENV=test NEXT_PUBLIC_APP_ENV=test next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@gcds-core/tokens": "1.5.0",
+    "@gcforms/core": "workspace:*",
+    "@gcforms/types": "workspace:*",
+    "clsx": "^2.1.1",
+    "i18next": "^26.3.1",
+    "markdown-to-jsx": "9.10.6",
     "next": "16.5.1",
+    "next-i18next": "^16.5.2",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "react-i18next": "^17.0.8",
+    "tailwind-merge": "^3.6.0"
   },
   "devDependencies": {
     "@gcforms/typescript-config": "workspace:*",
     "@gcforms/eslint-config": "workspace:*",
+    "@playwright/test": "^1.65.1",
+    "@tailwindcss/postcss": "^4.3.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
+    "raw-loader": "^4.0.2",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   },

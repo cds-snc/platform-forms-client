@@ -1,0 +1,27 @@
+{
+  "footer": {
+    "about": {
+      "link": "https://articles.alpha.canada.ca/forms-formulaires/fr/?utm_source=FR_FormsFooter&utm_medium=Product&utm_campaign=forms_product",
+      "desc": "À propos de Formulaires GC"
+    },
+    "terms-and-conditions": { "link": "/fr/terms-and-conditions", "desc": "Conditions générales" },
+    "terms-of-use": { "link": "/fr/terms-of-use", "desc": "Conditions d'utilisation" },
+    "sla": { "link": "/fr/sla", "desc": "Accord sur les niveaux de service" },
+    "support": { "link": "/fr/support", "desc": "Soutien" },
+    "ariaLabel": "Bas de page"
+  },
+  "skip-link": "Passer au contenu principal",
+  "fip": {
+    "link": "http://canada.ca/fr.html",
+    "text": "Symbole du gouvernement du Canada"
+  },
+  "lang-toggle": "Sélection de la langue",
+  "version": "Version ",
+  "formPlaceholder": "Le formulaire apparaît ici",
+  "errorPanel": {
+    "cta": {
+      "home": "Retourner à l’accueil",
+      "support": "Obtenir du soutien"
+    }
+  }
+}

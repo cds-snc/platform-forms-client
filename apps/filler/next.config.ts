@@ -49,6 +49,7 @@ const nextConfig: NextConfig = {
   ],
   experimental: {
     agentUpgrade: "latest",
+    globalNotFound: true,
     serverActions: {
       bodySizeLimit: "10mb",
     },

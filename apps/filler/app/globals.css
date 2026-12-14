@@ -1,26 +1,211 @@
+@layer theme, base, components, utilities;
+
 @import "tailwindcss";
+@import "@gcds-core/tokens/build/web/css/tokens.css";
+@import "@gcds-core/tokens/build/web/css/global.css";
+@import "@gcforms/core/styles/typography.css";
+@import "@gcforms/core/styles/gc-header.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@custom-variant lg (@media (max-width: 768px));
+
+@theme {
+  --breakpoint-tablet: 768px;
+  --breakpoint-laptop: 1366px;
+  --font-sans: var(--font-noto-sans), "Noto Sans", sans-serif;
+  --text-sm: 16px;
+  --text-sm--line-height: 22px;
+  --text-base: 18px;
+  --text-base--line-height: 28px;
+  --color-gray-front: #333333;
+  --color-gray-100: #f1f2f3;
+  --color-black-default: #000000;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  html, body {
+    height: 100%;
+    color: var(--gcds-text-primary);
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  #page-container {
+    width: 100%;
+    max-width: var(--gcds-container-xl);
+    margin: 0 auto;
+    padding: 0 var(--gcds-spacing-225);
+  }
+
+  @media (min-width: 768px) {
+    #page-container {
+      padding: 0 var(--gcds-spacing-600);
+    }
+
+    .gc-richText {
+      width: 75%;
+    }
+  }
+
+  @media (min-width: 1366px) {
+    #page-container {
+      padding: 0;
+    }
+  }
+
+  ol {
+    list-style-type: decimal;
+    padding-left: 2.5rem;
+  }
+
+  ul {
+    list-style-type: disc;
+    padding-left: 2.5rem;
+  }
+
+  li ul {
+    list-style-type: circle;
+  }
+
+  a {
+    color: #284162;
+    text-decoration: underline;
+  }
+
+  a:hover {
+    color: #0535d2;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+#skip-link-container {
+  width: 100%;
+  position: absolute;
+  z-index: 5;
+  text-align: center;
+  top: 10px;
+  overflow: hidden;
+}
+
+#skip-link-container #skip-link {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+#skip-link-container #skip-link:focus {
+  position: static;
+  padding: 5px;
+  width: auto;
+  height: auto;
+  overflow: auto;
+  text-align: center;
+}
+
+.gcds-page .gc-richText p {
+  width: 100%;
+  margin-bottom: 2.5rem;
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+}
+
+.gcds-page .gc-richText p:has(+ ul, + ol) {
+  margin-bottom: 0;
+}
+
+.gc-richText ul,
+.gc-richText ol {
+  margin-bottom: 2.5rem;
+}
+
+.gc-richText ul p,
+.gc-richText ol p {
+  margin-bottom: 0.25rem;
+}
+
+.gc-richText ul ul,
+.gc-richText ul ol,
+.gc-richText ol ul,
+.gc-richText ol ol {
+  margin-bottom: 0;
+}
+
+.gc-richText ol {
+  list-style-position: inside;
+}
+
+@media (max-width: 550px) {
+  .gcds-page .gc-richText p {
+    font-size: 16px;
+    line-height: 22px;
+  }
+}
+
+.not-found-panel-container {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  margin-inline: 1rem;
+}
+
+.not-found-page #page-container {
+  flex: 1 0 auto;
+}
+
+.not-found-panel {
+  border: 2px solid #26374a;
+  border-radius: 1rem;
+  background: #f9fafb;
+  padding: 2.5rem 3rem;
+}
+
+.not-found-panel h1 {
+  margin-bottom: 1rem;
+  border: 0;
+}
+
+.not-found-panel h1::after {
+  display: none;
+}
+
+.not-found-button {
+  display: inline-flex;
+  align-items: center;
+  border: 2px solid var(--gcds-color-blue-800);
+  border-radius: 0.375rem;
+  padding: 0.75rem;
+  font-weight: 500;
+  line-height: 24px;
+  text-decoration: none;
+}
+
+.not-found-button:focus-visible {
+  outline: 3px solid var(--gcds-color-blue-vivid);
+  outline-offset: 2px;
+}
+
+.not-found-button-primary,
+.not-found-button-primary:visited {
+  background: var(--gcds-color-blue-muted);
+  color: #fff;
+}
+
+.not-found-button-primary:hover {
+  background: var(--gcds-color-blue-800);
+  color: #fff;
+}
+
+.not-found-button-secondary,
+.not-found-button-secondary:visited {
+  background: #fff;
+  color: var(--gcds-color-blue-800);
+}
+
+.not-found-button-secondary:hover {
+  background: var(--gcds-color-blue-100);
+}
+
+@media (min-width: 1366px) {
+  .not-found-panel {
+    max-width: 42rem;
+  }
 }
