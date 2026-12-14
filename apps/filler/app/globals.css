@@ -1,28 +1,12 @@
-@layer theme, base, components, utilities;
+@import "../../builder/styles/app.css";
 
-@import "tailwindcss";
-@import "@gcds-core/tokens/build/web/css/tokens.css";
-@import "@gcds-core/tokens/build/web/css/global.css";
-@import "@gcforms/core/styles/typography.css";
-@import "@gcforms/core/styles/gc-header.css";
-
-@custom-variant lg (@media (max-width: 768px));
-
-@theme {
-  --breakpoint-tablet: 768px;
-  --breakpoint-laptop: 1366px;
-  --font-sans: var(--font-noto-sans), "Noto Sans", sans-serif;
-  --text-sm: 16px;
-  --text-sm--line-height: 22px;
-  --text-base: 18px;
-  --text-base--line-height: 28px;
-  --color-gray-front: #333333;
-  --color-gray-100: #f1f2f3;
-  --color-black-default: #000000;
-}
+@source "./**/*.{js,ts,jsx,tsx,mdx}";
+@source "../components/**/*.{js,ts,jsx,tsx,mdx}";
+@source "../lib/**/*.{js,ts,jsx,tsx,mdx}";
 
 @layer base {
-  html, body {
+  html,
+  body {
     height: 100%;
     color: var(--gcds-text-primary);
   }

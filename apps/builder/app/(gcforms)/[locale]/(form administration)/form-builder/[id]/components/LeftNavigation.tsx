@@ -62,7 +62,7 @@ export const LeftNavigation = ({
         <li>
           <LeftNav
             testid="preview"
-            {...linkHelper({ route: "preview", id: formId, segment, language })}
+            href={`http://localhost:3001/${language}/id/${formId}`}
             title={t("test")}
           >
             <NavPreviewIcon />

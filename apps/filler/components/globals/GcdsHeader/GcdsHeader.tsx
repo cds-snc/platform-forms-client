@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { LanguageToggle } from "./LanguageToggle";
 import { BrandContainer } from "./BrandContainer";
 import { Fip } from "./Fip";
-import { type Language } from "@i18n/settings";
+import { type Language } from "@fillerI18n/settings";
 import { SkipLink } from "../SkipLink";
 
 export const GcdsHeader = ({

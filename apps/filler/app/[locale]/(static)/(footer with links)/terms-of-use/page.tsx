@@ -1,10 +1,10 @@
 import React from "react";
-import { RichText } from "@clientComponents/forms/RichText/RichText";
-import { serverTranslation } from "@i18n";
+import { RichText } from "@fillerClientComponents/RichText/RichText";
+import { serverTranslation } from "@fillerI18n";
 import { Metadata } from "next";
 import { cacheLife } from "next/cache";
-import frContent from "@content/fr/terms-of-use.md";
-import enContent from "@content/en/terms-of-use.md";
+import frContent from "@fillerContent/fr/terms-of-use.md";
+import enContent from "@fillerContent/en/terms-of-use.md";
 
 interface TermsOfUseProps {
   params: Promise<{

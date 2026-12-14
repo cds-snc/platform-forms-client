@@ -1,0 +1,24 @@
+{
+  "addElementDialog": {
+    "addressComplete": {
+      "city": "City, town, or community",
+      "components": {
+        "postalCode": "Postal code",
+        "postalCodeOrZip": "Postal or zip code",
+        "province": "Province or territory",
+        "provinceOrState": "Province, territory, or state"
+      },
+      "country": "Country",
+      "multipleAddresses": "Addresses",
+      "street": {
+        "description": "Start with unit number if you have one, then street number and street name.",
+        "label": "Street address"
+      }
+    }
+  },
+  "confirmationPage": "Confirmation page",
+  "exit": "Exit",
+  "formActions": "Form actions",
+  "goBack": "Go back",
+  "next": "Continue"
+}

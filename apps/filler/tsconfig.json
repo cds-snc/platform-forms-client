@@ -21,12 +21,37 @@
     ],
     "paths": {
       "@/*": ["./*"],
-      "@i18n": ["./i18n"],
-      "@i18n/*": ["./i18n/*"],
-      "@lib/*": ["./lib/*"],
-      "@serverComponents/globals/*": ["./components/globals/*"],
-      "@clientComponents/forms/*": ["./components/forms/*"],
-      "@content/*": ["./public/static/content/*"]
+      "@i18n": ["../builder/i18n"],
+      "@i18n/*": ["../builder/i18n/*"],
+      "@lib/logger": ["./lib/logger"],
+      "@lib/*": ["../builder/lib/*"],
+      "@api/*": ["../builder/app/api/*"],
+      "@formBuilder/*": [
+        "../builder/app/(gcforms)/[locale]/(form administration)/form-builder/*"
+      ],
+      "@responses-pilot/*": [
+        "../builder/app/(gcforms)/[locale]/(form administration)/form-builder/[id]/responses-pilot/*"
+      ],
+      "@serverComponents/*": ["../builder/components/serverComponents/*"],
+      "@clientComponents/*": ["../builder/components/clientComponents/*"],
+      "@testFixtures/*": ["../builder/__fixtures__/*"],
+      "@testUtils": ["../builder/__utils__"],
+      "@content/*": ["../builder/public/static/content/*"],
+      "@public/*": ["../builder/public/*"],
+      "@toast/*": ["../builder/node_modules/react-toastify/dist/*"],
+      "app/*": ["../builder/app/*"],
+      "components/*": ["../builder/components/*"],
+      "lib/*": ["../builder/lib/*"],
+      "__fixtures__/*": ["../builder/__fixtures__/*"],
+      "__utils__/*": ["../builder/__utils__/*"],
+      "@root/*": ["../builder/*"],
+      "@fillerApp/*": ["./app/*"],
+      "@fillerI18n": ["./i18n"],
+      "@fillerI18n/*": ["./i18n/*"],
+      "@fillerLib/*": ["./lib/*"],
+      "@fillerServerComponents/*": ["./components/globals/*"],
+      "@fillerClientComponents/*": ["./components/forms/*"],
+      "@fillerContent/*": ["./public/static/content/*"]
     }
   },
   "include": [
@@ -37,5 +62,11 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-  "exclude": ["node_modules"]
+  "exclude": [
+    "node_modules",
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "**/*.test.js",
+    "**/*.test.jsx"
+  ]
 }

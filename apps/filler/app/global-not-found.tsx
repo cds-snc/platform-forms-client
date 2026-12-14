@@ -1,7 +1,7 @@
 import { dir } from "i18next";
 import type { Metadata } from "next";
-import { serverTranslation } from "@i18n";
-import { fallbackLng, languages } from "@i18n/settings";
+import { serverTranslation } from "@fillerI18n";
+import { fallbackLng, languages } from "@fillerI18n/settings";
 import { Footer } from "@/components/globals/Footer";
 import { GcdsHeader } from "@/components/globals/GcdsHeader/GcdsHeader";
 import { NotFoundContent } from "@/components/globals/NotFoundContent";

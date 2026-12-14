@@ -1,5 +1,5 @@
-import { serverTranslation } from "@i18n";
-import { fallbackLng, languages } from "@i18n/settings";
+import { serverTranslation } from "@fillerI18n";
+import { fallbackLng, languages } from "@fillerI18n/settings";
 import { NotFoundPanel } from "./NotFoundPanel";
 
 export async function NotFoundContent({ language: requestedLanguage }: { language?: string } = {}) {

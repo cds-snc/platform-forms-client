@@ -46,11 +46,8 @@ const dynamicRowFiller = (values: Responses[], element: FormElement): Responses[
         return;
       }
 
-      if (!(index in value)) {
-        value[index] = "";
-      }
-
-      value[index] = fillData(value[index], subElement);
+      const subValue = value[index];
+      value[index] = fillData(typeof subValue === "undefined" ? "" : subValue, subElement);
     });
   });
 
@@ -149,14 +146,18 @@ export const normalizeFormResponses = (
 
   // Ensure all submitted formData has the correct data shape
   Object.keys(formData).forEach((key) => {
-    const element = elementMap.get(key);
-
-    if (!element) {
-      formData[key] = originalValues[key];
+    const response = originalValues[key];
+    if (typeof response === "undefined") {
       return;
     }
 
-    formData[key] = fillData(originalValues[key], element);
+    const element = elementMap.get(key);
+
+    if (!element) {
+      return;
+    }
+
+    formData[key] = fillData(response, element);
   });
 
   return formData;

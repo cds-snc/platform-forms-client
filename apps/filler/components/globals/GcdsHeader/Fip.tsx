@@ -1,5 +1,5 @@
-import { type Language } from "@i18n/settings";
-import { serverTranslation } from "@i18n";
+import { type Language } from "@fillerI18n/settings";
+import { serverTranslation } from "@fillerI18n";
 
 import { SignatureEn } from "./assets/SignatureEn";
 import { SignatureFr } from "./assets/SignatureFr";

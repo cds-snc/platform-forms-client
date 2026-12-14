@@ -18,6 +18,7 @@
       "@content/*": ["./public/static/content/*"],
       "@public/*": ["./public/*"],
       "@toast/*": ["./node_modules/react-toastify/dist/*"],
+      "@fillerApp/*": ["../filler/app/*"],
       "app/*": ["./app/*"],
       "components/*": ["./components/*"],
       "lib/*": ["./lib/*"],

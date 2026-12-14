@@ -1,7 +1,7 @@
 "use client";
 
-import { type Language } from "@i18n/settings";
-import { useTranslation } from "@i18n/client";
+import { type Language } from "@fillerI18n/settings";
+import { useTranslation } from "@fillerI18n/client";
 import { usePathname, useSearchParams } from "next/navigation";
 import { LanguageToggleScript } from "./LanguageToggleScript";
 

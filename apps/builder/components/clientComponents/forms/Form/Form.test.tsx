@@ -76,7 +76,7 @@ vi.mock("@gcforms/core", () => ({
   validateOnSubmit: mocks.validateOnSubmit,
 }));
 
-vi.mock("app/(gcforms)/[locale]/(form filler)/id/[...props]/actions", () => ({
+vi.mock("@fillerApp/[locale]/id/[...props]/actions", () => ({
   submitForm: mocks.submitForm,
   isFormClosed: mocks.isFormClosed,
 }));
@@ -122,7 +122,7 @@ vi.mock("@lib/utils/fileChecksum", () => ({
   generateFileChecksums: mocks.generateFileChecksums,
 }));
 
-vi.mock("@root/app/(gcforms)/[locale]/(form filler)/id/[...props]/lib/client/fileUploader", () => ({
+vi.mock("@fillerApp/[locale]/id/[...props]/lib/client/fileUploader", () => ({
   uploadFile: vi.fn(),
 }));
 

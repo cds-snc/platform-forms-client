@@ -1,5 +1,5 @@
 import packageJson from "../../package.json";
-import { cn } from "@lib/utils";
+import { cn } from "@fillerLib/utils";
 
 export const Version = ({ label, isFormBuilder }: { label: string; isFormBuilder: boolean }) => {
   const { version } = packageJson;

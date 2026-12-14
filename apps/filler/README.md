@@ -21,7 +21,12 @@ branding and bilingual content. The pages are also available through legacy loca
 Other linked builder routes, including support and terms and conditions, have not been added to the
 filler app yet.
 
-The public form route `/id/<form-id>` currently displays a bilingual placeholder; it does not load
-or validate forms yet. Locale-prefixed links such as `/en/id/<form-id>` redirect to the clean URL.
+The public form route `/id/<form-id>` loads published forms and handles submissions, including
+file uploads and save/resume. Locale-prefixed links such as `/en/id/<form-id>` redirect to the
+clean URL. The route and its submission helpers live in this app; it temporarily reuses form UI,
+data-access, and utility modules from `apps/builder` to keep the move small.
+
+The filler `dev:filler` and `build` scripts build the database and connector workspace packages
+required by the form route before starting Next.js.
 
 Run the locale and static-page tests with `pnpm --filter @gcforms/filler test:e2e`.

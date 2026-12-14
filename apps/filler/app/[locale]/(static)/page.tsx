@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { serverTranslation } from "@i18n";
+import { serverTranslation } from "@fillerI18n";
 import { NotFoundContent } from "@/components/globals/NotFoundContent";
 
 export async function generateMetadata({

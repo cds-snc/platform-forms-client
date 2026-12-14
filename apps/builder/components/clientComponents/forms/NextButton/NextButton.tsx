@@ -13,7 +13,7 @@ import { getLocalizedProperty } from "@lib/utils";
 import { showReviewPage } from "@lib/utils/form-builder/showReviewPage";
 import { ga, focusHeadingBySelector } from "@lib/client/clientHelpers";
 import { ForwardArrowIcon24x24 } from "@serverComponents/icons";
-import { isFormClosed } from "app/(gcforms)/[locale]/(form filler)/id/[...props]/actions";
+import { isFormClosed } from "@fillerApp/[locale]/id/[...props]/actions";
 import { useRouter } from "next/navigation";
 import { formHasGroups } from "@gcforms/core";
 import { showReviewPage as hasReviewPage } from "@lib/utils/form-builder/showReviewPage";

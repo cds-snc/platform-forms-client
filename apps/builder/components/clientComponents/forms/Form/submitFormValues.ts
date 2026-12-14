@@ -5,7 +5,7 @@ import { type Responses as FormikResponses } from "@lib/types";
 import {
   submitForm,
   isFormClosed,
-} from "app/(gcforms)/[locale]/(form filler)/id/[...props]/actions";
+} from "@fillerApp/[locale]/id/[...props]/actions";
 import { EventKeys } from "@lib/hooks/useCustomEvent";
 import { logMessage } from "@lib/logger";
 import { filterValuesByVisibleElements } from "@lib/formContext";
@@ -16,7 +16,7 @@ import { handleUploadError } from "@lib/fileInput/handleUploadError";
 import { hasFiles } from "@lib/fileExtractor";
 import { generateFileChecksums } from "@lib/utils/fileChecksum";
 import { copyObjectExcludingFileContent } from "@lib/fileExtractor";
-import { uploadFile } from "@root/app/(gcforms)/[locale]/(form filler)/id/[...props]/lib/client/fileUploader";
+import { uploadFile } from "@fillerApp/[locale]/id/[...props]/lib/client/fileUploader";
 import { LOCKED_GROUPS } from "@formBuilder/components/shared/right-panel/headless-treeview/constants";
 
 import { type FormProps } from "./types";

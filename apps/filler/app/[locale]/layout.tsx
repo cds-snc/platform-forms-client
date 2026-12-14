@@ -1,10 +1,12 @@
 import { dir } from "i18next";
-import { I18nProvider } from "next-i18next/client";
-import { GcdsHeader } from "@/components/globals/GcdsHeader/GcdsHeader";
-import { Footer } from "@/components/globals/Footer";
-import { fallbackLng, languages, defaultNS } from "@i18n/settings";
-import { translationNamespaces } from "@i18n/config";
-import { generateI18nStaticParams, getResources, getT } from "@i18n/server";
+import { I18nProvider } from "@i18n/client";
+import { fallbackLng, languages, defaultNS } from "@fillerI18n/settings";
+import { translationNamespaces } from "@fillerI18n/config";
+import {
+  generateI18nStaticParams,
+  getResources,
+  getT,
+} from "@fillerI18n/server";
 import { fontVariables } from "../fonts";
 import "../globals.css";
 
@@ -17,9 +19,13 @@ export default async function RootLayout({
   params,
 }: LayoutProps<"/[locale]">) {
   const { locale: requestedLocale } = await params;
-  const locale = languages.find((language) => language === requestedLocale) ?? fallbackLng;
+  const locale =
+    languages.find((language) => language === requestedLocale) ?? fallbackLng;
   const { i18n } = await getT(translationNamespaces, { lng: locale });
-  const resources = getResources(i18n, translationNamespaces, [locale, fallbackLng]);
+  const resources = getResources(i18n, translationNamespaces, [
+    locale,
+    fallbackLng,
+  ]);
 
   return (
     <html
@@ -36,13 +42,7 @@ export default async function RootLayout({
           fallbackLng={fallbackLng}
           i18nextOptions={{ react: { useSuspense: true } }}
         >
-          <div className="gcds-page flex min-h-screen flex-col bg-white">
-            <GcdsHeader language={locale} />
-            <div id="page-container" className="flex-1">
-              <main id="content" tabIndex={-1}>{children}</main>
-            </div>
-            <Footer language={locale} displayFormBuilderFooter />
-          </div>
+          {children}
         </I18nProvider>
       </body>
     </html>

@@ -1,8 +1,8 @@
 import React from "react";
-import { serverTranslation } from "@i18n";
-import { cn } from "@lib/utils";
+import { serverTranslation } from "@fillerI18n";
+import { cn } from "@fillerLib/utils";
 
-import { Version } from "@serverComponents/globals/Version";
+import { Version } from "@fillerServerComponents/Version";
 
 interface FooterProps {
   isSplashPage?: boolean;

@@ -1,5 +1,5 @@
 import { TFunction } from "i18next";
-import { FileUploadError } from "@root/app/(gcforms)/[locale]/(form filler)/id/[...props]/lib/client/exceptions";
+import { FileUploadError } from "@fillerApp/[locale]/id/[...props]/lib/client/exceptions";
 import { isIndividualFileSizeValid } from "@lib/validation/isIndividualFileSizeValid";
 import { MAX_FILE_SIZE } from "@root/constants";
 import { bytesToMb } from "@lib/utils/fileSize";

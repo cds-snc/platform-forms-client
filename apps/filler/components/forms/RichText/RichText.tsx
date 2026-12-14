@@ -1,8 +1,8 @@
 "use client";
 import React from "react";
-import { cn } from "@lib/utils";
+import { cn } from "@fillerLib/utils";
 import Markdown, { MarkdownToJSX, RuleType } from "markdown-to-jsx/react";
-import { stripEntities } from "@lib/utils/strings";
+import { stripEntities } from "@fillerLib/utils/strings";
 
 interface RichTextProps {
   children?: string | undefined;

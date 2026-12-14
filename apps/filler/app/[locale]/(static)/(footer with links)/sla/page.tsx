@@ -1,10 +1,10 @@
 import React from "react";
-import { RichText } from "@clientComponents/forms/RichText/RichText";
-import { serverTranslation } from "@i18n";
+import { RichText } from "@fillerClientComponents/RichText/RichText";
+import { serverTranslation } from "@fillerI18n";
 import { Metadata } from "next";
 import { cacheLife } from "next/cache";
-import frContent from "@content/fr/sla.md";
-import enContent from "@content/en/sla.md";
+import frContent from "@fillerContent/fr/sla.md";
+import enContent from "@fillerContent/en/sla.md";
 
 export async function generateMetadata(props: {
   params: Promise<{ locale: string }>;

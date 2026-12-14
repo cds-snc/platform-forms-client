@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import type { Language } from "@i18n/settings";
+import type { Language } from "@fillerI18n/settings";
 
 export function NotFoundPanel({
   title,
