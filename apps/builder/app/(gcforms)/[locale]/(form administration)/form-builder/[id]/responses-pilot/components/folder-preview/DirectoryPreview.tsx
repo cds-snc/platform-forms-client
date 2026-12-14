@@ -11,7 +11,7 @@ import {
   MALICIOUS_ATTACHMENTS_FOLDER,
 } from "../../lib/constants";
 import { useResponsesApp } from "../../context";
-import { FormElement, FormElementTypes } from "@root/packages/types/src/form-types";
+import { FormElement, FormElementTypes } from "@gcforms/types";
 
 export const hasFileInputElement = ({ elements }: { elements?: FormElement[] }) => {
   // Helper function to recursively check for file input elements
