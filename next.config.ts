@@ -63,6 +63,7 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["@aws-sdk/lib-dynamodb", "pino", "@opentelemetry/sdk-node", "recheck"],
   experimental: {
     agentUpgrade: "latest",
+    requestInsights: true,
     globalNotFound: true,
     sri: { algorithm: "sha256" },
     serverActions: {
