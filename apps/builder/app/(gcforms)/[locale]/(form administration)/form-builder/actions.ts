@@ -153,7 +153,8 @@ export const createOrUpdateTemplate = AuthenticatedAction(
       revalidatePath("/[locale]/forms", "page");
 
       return { formRecord };
-    } catch (_) {
+    } catch (error) {
+      logMessage.error(`Unable to create form template: ${String(error)}`);
       return { formRecord: null, error: "error" };
     }
   }

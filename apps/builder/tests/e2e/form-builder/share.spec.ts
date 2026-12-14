@@ -1,10 +1,10 @@
 import { test, expect } from "@playwright/test";
+import { startNewForm } from "../../helpers";
 
 test.describe("Form builder share", () => {
   test.describe("Authenticated", () => {
     test.beforeEach(async ({ page }) => {
-      await page.goto("/en/form-builder/0000/edit");
-      await page.waitForLoadState("networkidle");
+      await startNewForm(page);
     });
 
     test("Renders share flyout with name check", async ({ page }) => {
@@ -39,33 +39,17 @@ test.describe("Form builder share", () => {
   test.describe("UnAuthenticated", () => {
     test.use({ storageState: { cookies: [], origins: [] } });
 
-    test.beforeEach(async ({ page }) => {
-      await page.goto("/en/form-builder/0000/edit");
-      await page.waitForLoadState("networkidle");
-    });
+    test("Redirects unauthenticated users away from builder and preview routes", async ({
+      page,
+    }) => {
+      await page.goto("/form-builder");
+      await expect(page).toHaveURL(/\/auth\/login$/);
 
-    test("Renders share flyout for unAuthenticated", async ({ page }) => {
-      await expect(page.locator("#fileName")).toHaveAttribute("placeholder", "Unnamed form file");
-      await page.locator("#fileName").fill("Cypress Share Test Form");
+      await page.goto("/form-builder/example-form/edit");
+      await expect(page).toHaveURL(/\/auth\/login$/);
 
-      await page.getByRole("button", { name: "Share" }).click();
-
-      // Using toBeAttached instead of "exist" check
-      await expect(page.locator("dialog").filter({ hasText: "Step 1" })).toBeAttached();
-      await expect(page.getByRole("button", { name: "Download form file" })).toBeAttached();
-      await expect(page.getByRole("button", { name: "Copy instructions" })).toBeAttached();
-
-      const previewSummary = page
-        .locator("summary")
-        .filter({ hasText: "See a preview of the email message" });
-      await expect(previewSummary).toBeAttached();
-      await previewSummary.click();
-
-      await expect(page.getByRole("heading", { level: 4 }).first()).toContainText(
-        "A GC Forms user has shared a form with you on GC Forms"
-      );
-
-      await page.getByTestId("close-dialog").click();
+      await page.goto("/form-builder/example-form/preview");
+      await expect(page).toHaveURL(/\/auth\/login$/);
     });
   });
 });

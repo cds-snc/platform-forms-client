@@ -28,7 +28,7 @@ export const GcPlatformMigrationPanel = ({ locale, showPanel }: GcPlatformMigrat
     i18n: { language },
   } = useTranslation("login");
 
-  const isLoginPage = pathname === `/${locale}/auth/login`;
+  const isLoginPage = pathname === "/auth/login" || pathname === `/${locale}/auth/login`;
   const isZitadelLoginEnabled = getFlag(FeatureFlags.zitadelLogin);
 
   useEffect(() => {
@@ -68,10 +68,7 @@ export const GcPlatformMigrationPanel = ({ locale, showPanel }: GcPlatformMigrat
           />
         </p>
         <p className="mb-4 text-base">
-          <Trans
-            ns="login"
-            i18nKey="migrationPanel.bodyContinue"
-          />
+          <Trans ns="login" i18nKey="migrationPanel.bodyContinue" />
         </p>
         <div className="mb-4">
           <GcPlatformRegisterButton locale={language} label={t("migrationPanel.createAccount")} />

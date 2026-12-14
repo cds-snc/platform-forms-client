@@ -33,6 +33,23 @@ vi.mock("next-auth/react", () => ({
   getSession: vi.fn(),
 }));
 
+vi.mock("@i18n/client", async () => {
+  const { createInstance } = await import("i18next");
+  const { default: common } = await import("@root/i18n/translations/en/common.json");
+  const { default: formBuilder } = await import("@root/i18n/translations/en/form-builder.json");
+  const i18n = createInstance();
+  await i18n.init({
+    lng: "en",
+    resources: { en: { common, "form-builder": formBuilder } },
+  });
+  return {
+    useTranslation: (namespace?: string | string[]) => ({
+      t: i18n.getFixedT("en", namespace),
+      i18n: { language: "en" },
+    }),
+  };
+});
+
 vi.mock("next/navigation", () => ({
   usePathname: () => pathname,
   useRouter: () => ({ replace }),
@@ -199,8 +216,8 @@ describe("<SaveButton />", () => {
     }
   );
 
-  it("replaces 0000 in the URL after a successful save when a real form id is returned", async () => {
-    pathname = "/en/form-builder/0000/translate";
+  it("does not replace the route after saving an already-persisted form", async () => {
+    pathname = "/en/form-builder/real-form-id/translate";
     saveDraft.mockResolvedValueOnce({ status: "saved" as const, formId: "real-form-id" });
 
     await render(<SaveButtonHarness />);
@@ -208,6 +225,6 @@ describe("<SaveButton />", () => {
 
     await page.getByRole("button", { name: "Save draft" }).click();
 
-    expect(replace).toHaveBeenCalledWith("/en/form-builder/real-form-id/translate");
+    expect(replace).not.toHaveBeenCalled();
   });
 });

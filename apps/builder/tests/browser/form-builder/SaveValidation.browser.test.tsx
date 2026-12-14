@@ -17,8 +17,25 @@ vi.mock("next-auth/react", () => ({
   useSession: () => ({ status: "authenticated", data: { user: { id: "user-1" } } }),
 }));
 
+vi.mock("@i18n/client", async () => {
+  const { createInstance } = await import("i18next");
+  const { default: common } = await import("@root/i18n/translations/en/common.json");
+  const { default: formBuilder } = await import("@root/i18n/translations/en/form-builder.json");
+  const i18n = createInstance();
+  await i18n.init({
+    lng: "en",
+    resources: { en: { common, "form-builder": formBuilder } },
+  });
+  return {
+    useTranslation: (namespace?: string | string[]) => ({
+      t: i18n.getFixedT("en", namespace),
+      i18n: { language: "en" },
+    }),
+  };
+});
+
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/en/form-builder/0000/edit",
+  usePathname: () => "/en/form-builder/test-form-id/edit",
   useRouter: () => ({ replace: vi.fn() }),
   useParams: () => ({ locale: "en" }),
 }));
@@ -135,7 +152,9 @@ it("deduplicates and focuses returned save errors, then clears them when the leg
   await expect
     .element(page.getByText("Adjust these form elements:", { exact: true }))
     .toBeVisible();
-  await expect.element(page.getByRole("link", { name: "Saving failed" })).toBeVisible();
+  await expect
+    .element(page.getByRole("link", { name: "Saving failed" }))
+    .not.toBeInTheDocument();
   await page.getByText("Show", { exact: true }).click();
   expect(summary.element().querySelectorAll("li")).toHaveLength(1);
   await expect.element(page.getByRole("button", { name: "Nested question" })).toBeVisible();

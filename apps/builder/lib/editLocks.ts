@@ -484,12 +484,7 @@ export const shouldEnableTemplateEditLock = ({
   isPublished: boolean;
   assignedUserCount: number;
 }): boolean =>
-  Boolean(
-    templateId &&
-    templateId !== "0000" &&
-    !isPublished &&
-    assignedUserCount >= MIN_ASSIGNED_USERS_FOR_EDIT_LOCK
-  );
+  Boolean(templateId && !isPublished && assignedUserCount >= MIN_ASSIGNED_USERS_FOR_EDIT_LOCK);
 
 export const invalidateTemplateEditLockUserCountCache = async (
   templateId: string

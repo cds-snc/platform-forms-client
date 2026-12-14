@@ -3,9 +3,7 @@
 import { createContext, useContext, ReactNode } from "react";
 import { showOpenFilePicker } from "native-file-system-adapter";
 import { getAccessTokenFromApiKey } from "../lib/utils";
-import i18next from "i18next";
-// Import to trigger i18next initialization
-import "@root/i18n/client";
+import { useTranslation } from "@root/i18n/client";
 
 interface ResponsesAppContextType {
   // Navigation
@@ -20,11 +18,8 @@ interface ResponsesAppContextType {
   searchParams: URLSearchParams;
 
   // i18n
-  t: (key: string, options?: Record<string, unknown>) => string;
-  i18n: {
-    language: string;
-    changeLanguage: (lang: string) => Promise<void>;
-  };
+  t: ReturnType<typeof useTranslation>["t"];
+  i18n: ReturnType<typeof useTranslation>["i18n"];
 
   // File system
   showOpenFilePicker: typeof showOpenFilePicker;
@@ -53,10 +48,7 @@ export const BrowserResponsesAppProvider = ({
   children,
   overrides = {},
 }: BrowserResponsesAppProviderProps) => {
-  // Create a translation function that uses response-api namespace
-  const t = (key: string, options?: Record<string, unknown>) => {
-    return i18next.t(key, { ...options, ns: "response-api" });
-  };
+  const { t, i18n } = useTranslation("response-api");
 
   // Default mock implementations for browser testing
   const defaultRouter = {
@@ -70,19 +62,11 @@ export const BrowserResponsesAppProvider = ({
 
   const defaultSearchParams = new URLSearchParams();
 
-  // Create i18n object
-  const wrappedI18n = {
-    language: i18next.language || "en",
-    changeLanguage: async (lang: string) => {
-      await i18next.changeLanguage(lang);
-    },
-  };
-
   const value: ResponsesAppContextType = {
     router: defaultRouter,
     searchParams: defaultSearchParams,
     t,
-    i18n: wrappedI18n,
+    i18n,
     showOpenFilePicker,
     getAccessTokenFromApiKey,
     apiUrl: "http://localhost:3000/api",

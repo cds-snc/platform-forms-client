@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { startNewForm } from "../../helpers";
 
 test.describe("Exit pages", () => {
   test.use({ storageState: "tests/.auth/user.json" });
@@ -22,7 +23,6 @@ test.describe("Exit pages", () => {
     };
 
     const saveDraft = async () => {
-      const isNewForm = page.url().includes("/form-builder/0000/");
       // SaveButton ignores clicks during the first two seconds after mounting.
       await page.waitForTimeout(2100);
       const saveButton = page
@@ -40,12 +40,6 @@ test.describe("Exit pages", () => {
       const response = await saveResponse;
       expect(response.ok()).toBe(true);
       // expect(await response.finished()).toBeNull();
-      if (isNewForm) {
-        await expect(page).toHaveURL(/\/form-builder\/(?!0000)[^/]+\/edit$/, {
-          timeout: 15_000,
-        });
-        return;
-      }
     };
 
     const addPage = async (name: string) => {
@@ -61,7 +55,7 @@ test.describe("Exit pages", () => {
     };
 
     await test.step("Create a saved form with a Yes/No radio and two destination pages", async () => {
-      await page.goto("/en/form-builder/0000/edit");
+      await startNewForm(page);
       await page.locator("#formTitle").scrollIntoViewIfNeeded();
       await page.locator("#formTitle").fill("Exit page regression test");
       await page.locator("#fileName").scrollIntoViewIfNeeded();
@@ -85,7 +79,7 @@ test.describe("Exit pages", () => {
 
     const formId = page.url().match(/\/form-builder\/([^/]+)\//)?.[1];
     expect(formId).toBeTruthy();
-    const builderPath = `/en/form-builder/${formId}`;
+    const builderPath = `/form-builder/${formId}`;
 
     const saveBranching = async () => {
       const saveResponse = page.waitForResponse(

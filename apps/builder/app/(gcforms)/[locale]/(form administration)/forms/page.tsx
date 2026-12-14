@@ -1,8 +1,10 @@
 import { serverTranslation } from "@i18n";
 import { Metadata } from "next";
+import { io } from "next/cache";
 import { authCheckAndRedirect } from "@lib/actions";
 import { AccessControlError } from "@lib/auth/errors";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 import { Navigation } from "./components/server/Navigation";
 import { Cards } from "./components/client/Cards";
 import { AccountDetails } from "./components/server/AccountDetails";
@@ -19,6 +21,7 @@ import { UpdatePublishedHelp } from "./components/server/UpdatePublishedHelp";
 import type { FormsTemplate, FormsTemplateWithLockInfo, FormTabStatus } from "./components/types";
 import { TAB_STATUS } from "./components/types";
 import { CreateDraftConfirmDialog } from "../form-builder/[id]/components/dialogs/CreateDraftConfirmDialog/CreateDraftConfirmDialog";
+import { FormsCardsSkeleton } from "./components/server/FormsCardsSkeleton";
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
 // Remove this opt-out after verifying the segment passes validation without it.
@@ -94,19 +97,15 @@ async function combineTemplatesWithLockInfo(
   });
 }
 
-const FALLBACK_DATE = Date.now().toString();
-
-export default async function Page(props: {
+type FormsPageProps = {
   params: Promise<{ locale: string }>;
   searchParams: Promise<{ status: FormTabStatus }>;
-}) {
-  const [params, searchParams] = await Promise.all([props.params, props.searchParams]);
+};
+type FormsPageSession = Awaited<ReturnType<typeof authCheckAndRedirect>>["session"];
 
-  const { status = TAB_STATUS.RECENTLY_EDITED } = searchParams;
-
-  const { locale } = params;
-
-  let session;
+export default async function Page(props: FormsPageProps) {
+  const { locale } = await props.params;
+  let session: FormsPageSession;
   try {
     const result = await authCheckAndRedirect();
     session = result.session;
@@ -117,7 +116,71 @@ export default async function Page(props: {
     throw e;
   }
 
-  const { t } = await serverTranslation("my-forms", { lang: locale });
+  const [searchParams, { t }] = await Promise.all([
+    props.searchParams,
+    serverTranslation("my-forms", { lang: locale }),
+  ]);
+  const { status = TAB_STATUS.RECENTLY_EDITED } = searchParams;
+
+  return (
+    <div className="m-4 grid min-h-screen grid-cols-[20em_1fr] gap-8">
+      <h1
+        id="forms-page-title"
+        className="sr-only"
+      >{`${getStatusTitle(status, t)} - ${t("title")}`}</h1>
+      <div>
+        <div className="self-start rounded border border-slate-200 bg-white p-2">
+          <AccountDetails
+            name={session.user.name}
+            email={session.user.email}
+            accountUrl={session.user.accountUrl}
+            isZitadelLoginEnabled={session.user.accountUrl ? true : false}
+            profileUrl={`/${locale}/profile`}
+            locale={locale}
+          />
+          <Navigation filter={status} />
+        </div>
+        <div className="mt-6 ml-2">
+          {(status === TAB_STATUS.DRAFT || status === TAB_STATUS.RECENTLY_EDITED) && (
+            <Suspense
+              fallback={
+                <div
+                  aria-hidden="true"
+                  className="mb-4 h-6 w-[200px] animate-pulse rounded bg-slate-200"
+                />
+              }
+            >
+              <ResumeEditingForm />
+            </Suspense>
+          )}
+          <UpdatePublishedHelp />
+        </div>
+      </div>
+      <Suspense fallback={<FormsCardsSkeleton loadingText={t("loading")} />}>
+        <FormsDashboardContent
+          locale={locale}
+          status={status}
+          session={session}
+          archivedNotice={t("archivedNotice")}
+          archivedNotice2={t("archivedNotice2")}
+        />
+      </Suspense>
+      <CreateDraftConfirmDialog />
+    </div>
+  );
+}
+
+async function FormsDashboardContent(props: {
+  locale: string;
+  status: FormTabStatus;
+  session: FormsPageSession;
+  archivedNotice: string;
+  archivedNotice2: string;
+}) {
+  const { locale, status, session, archivedNotice, archivedNotice2 } = props;
+  await io();
+  // eslint-disable-next-line react-hooks/purity
+  const fallbackDate = Date.now().toString();
 
   // Moved from Cards to Page to avoid component being cached when navigating back to this page
   // Brace yourself, Prisma is a bit... hopefully the comments below help.
@@ -187,7 +250,7 @@ export default async function Page(props: {
       deliveryOption: deliveryOption as DeliveryOption,
       name,
       isPublished,
-      date: updatedAt ?? FALLBACK_DATE,
+      date: updatedAt ?? fallbackDate,
       overdue: false,
       ttl: ttl ? new Date(ttl) : null,
       hasEditLock: templateIdsWithEditLocks.has(id),
@@ -240,53 +303,26 @@ export default async function Page(props: {
   );
 
   return (
-    <div className="m-4 grid min-h-screen grid-cols-[20em_1fr] gap-8">
-      <h1
-        id="forms-page-title"
-        className="sr-only"
-      >{`${getStatusTitle(status, t)} - ${t("title")}`}</h1>
+    <div className="flex h-full min-h-0 flex-col">
       <div>
-        <div className="self-start rounded border border-slate-200 bg-white p-2">
-          <AccountDetails
-            name={session.user.name}
-            email={session.user.email}
-            accountUrl={session.user.accountUrl}
-            isZitadelLoginEnabled={session.user.accountUrl ? true : false}
-            profileUrl={`/${locale}/profile`}
-            locale={locale}
-          />
-          <Navigation filter={status} />
-        </div>
-        <div className="mt-6 ml-2">
-          {(status === TAB_STATUS.DRAFT || status === TAB_STATUS.RECENTLY_EDITED) && (
-            <ResumeEditingForm />
-          )}
-          <UpdatePublishedHelp />
-        </div>
-      </div>
-      <div className="flex h-full min-h-0 flex-col">
-        <div>
-          <Invitations invitations={invitations} />
-          {status === TAB_STATUS.ARCHIVED && (
-            <div className="mb-4">
-              <div>
-                {t("archivedNotice")}&nbsp;
-                <strong>{t("archivedNotice2")}</strong>
-              </div>
+        <Invitations invitations={invitations} />
+        {status === TAB_STATUS.ARCHIVED && (
+          <div className="mb-4">
+            <div>
+              {archivedNotice}&nbsp;
+              <strong>{archivedNotice2}</strong>
             </div>
-          )}
-        </div>
-        <Cards
-          // tell react the state resets when tabs change
-          key={status || "default"}
-          tabStatus={status}
-          initialTemplates={filteredTemplates}
-          overdueTemplateIds={overdueTemplateIds}
-          pollIntervalMs={EDIT_LOCK_POLL_INTERVAL_MS}
-        />
+          </div>
+        )}
       </div>
-
-      <CreateDraftConfirmDialog />
+      <Cards
+        // tell react the state resets when tabs change
+        key={status || "default"}
+        tabStatus={status}
+        initialTemplates={filteredTemplates}
+        overdueTemplateIds={overdueTemplateIds}
+        pollIntervalMs={EDIT_LOCK_POLL_INTERVAL_MS}
+      />
     </div>
   );
 }

@@ -1,9 +1,10 @@
 import { test, expect } from "@playwright/test";
+import { startNewForm } from "../../helpers";
 
 test.describe("Form builder modal description", () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 }); // macbook-15 equivalent
-    await page.goto("/en/form-builder/0000/edit");
+    await startNewForm(page);
     await page.waitForLoadState("networkidle");
   });
 

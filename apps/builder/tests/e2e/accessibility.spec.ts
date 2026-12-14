@@ -45,10 +45,10 @@ test.describe("Accessibility (A11Y) Check", () => {
     const pages = [
       { title: "Language selection", path: "/" },
       { title: "Form builder landing", path: "/en/form-builder" },
-      { title: "Form builder edit", path: "/en/form-builder/0000/edit" },
+      { title: "Form builder edit", path: "/en/form-builder/example-form/edit" },
       // @todo re-visit this test to see what's failing
-      // { title: "Form builder translation", path: "/en/form-builder/0000/edit/translate" },
-      { title: "Form builder settings", path: "/en/form-builder/0000/settings" },
+      // { title: "Form builder translation", path: "/en/form-builder/example-form/edit/translate" },
+      { title: "Form builder settings", path: "/en/form-builder/example-form/settings" },
       { title: "Terms and conditions", path: "/en/terms-and-conditions" },
       { title: "Service-level agreement", path: "/en/sla" },
       { title: "Create an account", path: "/en/auth/register" },

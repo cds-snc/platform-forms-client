@@ -16,6 +16,8 @@ import { unConfirmedResponsesExist } from "../actions";
 import { UnconfirmedApiKeyDialog } from "../../components/dialogs/ApiKeyDialog/hasUnconfirmedApiKeyDialog";
 
 import { ManageApiThrottle } from "./components/throttlingRate/ManageApiThrottle";
+import { checkKeyExists } from "@lib/serviceAccount";
+import { FormBuilderConfigProvider } from "@lib/hooks/useFormBuilderConfig";
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
 // Remove this opt-out after verifying the segment passes validation without it.
@@ -87,51 +89,55 @@ export default AuthenticatedPage(
       );
     }
 
+    const apiKeyId = process.env.APP_ENV === "test" ? undefined : await checkKeyExists(id);
+
     return (
-      <div className="w-7/12">
-        <h2>{t("settings.apiIntegration.page.apiKey.title")}</h2>
-        <p className="mb-6">{t("settings.apiIntegration.page.apiKey.description")}</p>
+      <FormBuilderConfigProvider formBuilderConfig={{ apiKeyId: apiKeyId || false }}>
+        <div className="w-7/12">
+          <h2>{t("settings.apiIntegration.page.apiKey.title")}</h2>
+          <p className="mb-6">{t("settings.apiIntegration.page.apiKey.description")}</p>
 
-        <ApiKeyButton
-          hasUnconfirmedResponses={hasUnconfirmedResponses}
-          isPublished={template?.isPublished ?? false}
-        />
-        <h2>{t("settings.apiIntegration.page.title")}</h2>
-        <p className="mb-4">{t("settings.apiIntegration.page.text1")}</p>
+          <ApiKeyButton
+            hasUnconfirmedResponses={hasUnconfirmedResponses}
+            isPublished={template?.isPublished ?? false}
+          />
+          <h2>{t("settings.apiIntegration.page.title")}</h2>
+          <p className="mb-4">{t("settings.apiIntegration.page.text1")}</p>
 
-        <LinkButton.Secondary
-          target="_blank"
-          className="mb-6"
-          href={t("settings.apiIntegration.page.docsButton.link")}
-        >
-          {t("settings.apiIntegration.page.docsButton.text")}
-        </LinkButton.Secondary>
+          <LinkButton.Secondary
+            target="_blank"
+            className="mb-6"
+            href={t("settings.apiIntegration.page.docsButton.link")}
+          >
+            {t("settings.apiIntegration.page.docsButton.text")}
+          </LinkButton.Secondary>
 
-        {rate === null ? (
-          <div className="mb-10">
-            <h2>{t("settings.apiIntegration.page.apiKey.rateLimit.title")}</h2>
-            <p>
-              <strong>{t("settings.apiIntegration.page.apiKey.rateLimit.currentLimit")}</strong>
-            </p>
-            <p className="mb-2">
-              {t("settings.apiIntegration.page.apiKey.rateLimit.currentLimitDescription")}
-            </p>
-            <Markdown options={{ forceBlock: true }} className="mb-4">
-              {t("settings.apiIntegration.page.apiKey.rateLimit.increaseRequest")}
-            </Markdown>
-          </div>
-        ) : (
-          <p className="mb-4" data-id="already-set"></p>
-        )}
+          {rate === null ? (
+            <div className="mb-10">
+              <h2>{t("settings.apiIntegration.page.apiKey.rateLimit.title")}</h2>
+              <p>
+                <strong>{t("settings.apiIntegration.page.apiKey.rateLimit.currentLimit")}</strong>
+              </p>
+              <p className="mb-2">
+                {t("settings.apiIntegration.page.apiKey.rateLimit.currentLimitDescription")}
+              </p>
+              <Markdown options={{ forceBlock: true }} className="mb-4">
+                {t("settings.apiIntegration.page.apiKey.rateLimit.increaseRequest")}
+              </Markdown>
+            </div>
+          ) : (
+            <p className="mb-4" data-id="already-set"></p>
+          )}
 
-        <UnconfirmedApiKeyDialog />
-        <ApiKeyDialog />
-        <DeleteApiKeyDialog />
-        {/*--------------------------------------------*
-         * Admin components - manage all forms
-         *--------------------------------------------*/}
-        <ManageApiThrottle formId={id} />
-      </div>
+          <UnconfirmedApiKeyDialog />
+          <ApiKeyDialog />
+          <DeleteApiKeyDialog />
+          {/*--------------------------------------------*
+           * Admin components - manage all forms
+           *--------------------------------------------*/}
+          <ManageApiThrottle formId={id} />
+        </div>
+      </FormBuilderConfigProvider>
     );
   }
 );

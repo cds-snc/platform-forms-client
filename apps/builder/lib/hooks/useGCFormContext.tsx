@@ -237,7 +237,7 @@ export const useGCFormsContext = () => {
       isOffBoardSection: () => false,
       handleNextAction: () => void 0,
       formRecord: {} as PublicFormRecord,
-      formId: "0000",
+      formId: "",
       groupsCheck: () => false,
       getGroupTitle: () => "",
       visibleElementIds: new Set<string>(),

@@ -1,13 +1,12 @@
 import { test, expect, type Page } from "@playwright/test";
+import { startNewForm } from "../../helpers";
 
 test.describe.serial("Test FormBuilder Add Elements", () => {
   const addElementButtonText = "Add form element";
 
-  test.use({ storageState: { cookies: [], origins: [] } });
-
   const openPreview = async (page: Page) => {
     await page.getByTestId("preview").click();
-    await page.waitForURL(/\/en\/form-builder\/0000\/preview/);
+    await page.waitForURL(/\/form-builder\/[^/]+\/preview$/);
     await expect(page.getByTestId("preview-container")).toBeVisible();
     await expect(page.locator(".react-loading-skeleton")).toHaveCount(0);
   };
@@ -15,11 +14,7 @@ test.describe.serial("Test FormBuilder Add Elements", () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 }); // macbook-15 equivalent
 
-    // Only navigate if we're not already on the form builder edit page
-    if (!page.url().includes("/form-builder/0000/edit")) {
-      await page.goto("/en/form-builder/0000/edit");
-      await page.waitForLoadState("networkidle");
-    }
+    await startNewForm(page);
   });
 
   test("Adds a Page Text element", async ({ page }) => {

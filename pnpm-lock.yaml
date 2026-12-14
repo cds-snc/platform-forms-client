@@ -287,6 +287,9 @@ importers:
       next-auth:
         specifier: 5.0.0-beta.32
         version: 5.0.0-beta.32(next@16.5.0(@babel/core@7.29.17(supports-color@8.1.1))(@opentelemetry/api@1.10.0)(@playwright/test@1.65.2)(@types/node@26.6.11)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.108.2))(react@19.3.1)
+      next-i18next:
+        specifier: ^16.5.2
+        version: 16.5.2(@types/react@19.3.3)(i18next@26.7.2(typescript@6.0.3))(next@16.5.0(@babel/core@7.29.17(supports-color@8.1.1))(@opentelemetry/api@1.10.0)(@playwright/test@1.65.2)(@types/node@26.6.11)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.108.2))(react-i18next@17.1.13(i18next@26.7.2(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(react@19.3.1)
       node-fetch:
         specifier: ^3.3.2
         version: 3.3.2
@@ -639,6 +642,9 @@ importers:
 
   packages/core:
     dependencies:
+      '@gcds-core/tokens':
+        specifier: 1.5.0
+        version: 1.5.0
       '@gcforms/types':
         specifier: '*'
         version: 1.0.46
@@ -648,6 +654,9 @@ importers:
       recheck:
         specifier: ^4.5.0
         version: 4.5.0
+      tailwindcss:
+        specifier: ^4.3.1
+        version: 4.3.3
       tsdown:
         specifier: ^0.15.0
         version: 0.15.12(@emnapi/core@1.11.3)(@emnapi/runtime@1.11.3)(supports-color@8.1.1)(typescript@5.9.3)
@@ -655,6 +664,9 @@ importers:
       '@gcforms/typescript-config':
         specifier: workspace:*
         version: link:../typescript-config
+      sass:
+        specifier: ^1.101.0
+        version: 1.108.2
       vitest:
         specifier: ^5.0.0
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
@@ -6231,6 +6243,25 @@ packages:
       '@simplewebauthn/server':
         optional: true
       nodemailer:
+        optional: true
+
+  next-i18next@16.5.2:
+    resolution: {integrity: sha512-EP1XHfcuP7UUZvPmhVgQmeLzZlOk5F/j989YYHPlhHZNCCTrsvwWTNV2BstHGhUAz3LJ9KKtQblF8pZGQweGLg==}
+    engines: {node: '>=20'}
+    peerDependencies:
+      '@types/react': 19.3.3
+      i18next: '>= 23.7.13'
+      i18next-icu: '>= 2.0.0'
+      i18next-mf2: '>= 1.0.0'
+      next: '>= 14.1.0'
+      react: '>= 18.0.0'
+      react-i18next: '>= 14.0.0'
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+      i18next-icu:
+        optional: true
+      i18next-mf2:
         optional: true
 
   next@16.5.0:
@@ -13887,6 +13918,18 @@ snapshots:
       '@auth/core': 0.41.3
       next: 16.5.0(@babel/core@7.29.17(supports-color@8.1.1))(@opentelemetry/api@1.10.0)(@playwright/test@1.65.2)(@types/node@26.6.11)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.108.2)
       react: 19.3.1
+
+  next-i18next@16.5.2(@types/react@19.3.3)(i18next@26.7.2(typescript@6.0.3))(next@16.5.0(@babel/core@7.29.17(supports-color@8.1.1))(@opentelemetry/api@1.10.0)(@playwright/test@1.65.2)(@types/node@26.6.11)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.108.2))(react-i18next@17.1.13(i18next@26.7.2(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(react@19.3.1):
+    dependencies:
+      '@types/hoist-non-react-statics': 3.3.7(@types/react@19.3.3)
+      hoist-non-react-statics: 3.3.2
+      i18next: 26.7.2(typescript@6.0.3)
+      i18next-resources-to-backend: 1.3.0
+      next: 16.5.0(@babel/core@7.29.17(supports-color@8.1.1))(@opentelemetry/api@1.10.0)(@playwright/test@1.65.2)(@types/node@26.6.11)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.108.2)
+      react: 19.3.1
+      react-i18next: 17.1.13(i18next@26.7.2(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+    optionalDependencies:
+      '@types/react': 19.3.3
 
   next@16.5.0(@babel/core@7.29.17(supports-color@8.1.1))(@opentelemetry/api@1.10.0)(@playwright/test@1.65.2)(@types/node@26.6.11)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.108.2):
     dependencies:

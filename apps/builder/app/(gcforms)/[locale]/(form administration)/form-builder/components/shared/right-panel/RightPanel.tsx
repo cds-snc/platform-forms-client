@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Fragment, useEffect, useRef, useState } from "react";
+import React, { Fragment, lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Tab, TabGroup, TabList, TabPanel, TabPanels } from "@headlessui/react";
 import { useTranslation } from "@i18n/client";
@@ -10,13 +10,24 @@ import { cn } from "@lib/utils";
 import { useActivePathname } from "@lib/hooks/form-builder/useActivePathname";
 import { DownloadCSVWithGroups } from "@formBuilder/[id]/edit/translate/components/DownloadCSVWithGroups";
 import { useTreeRef } from "./headless-treeview/provider/TreeRefProvider";
-import { HeadlessTreeView } from "./headless-treeview/TreeView";
 import { useTemplateStore } from "@lib/store/useTemplateStore";
 import { SelectNextAction } from "./logic/SelectNextAction";
 import { useGroupStore } from "@lib/groups/useGroupStore";
 import { SkipLinkReusable } from "@clientComponents/globals/SkipLinkReusable";
 import { Language } from "@lib/types/form-builder-types";
 import { announce } from "@gcforms/announce";
+
+const HeadlessTreeView = lazy(() =>
+  import("./headless-treeview/TreeView").then((m) => ({ default: m.HeadlessTreeView }))
+);
+
+const TreeViewSkeleton = () => (
+  <div aria-hidden="true" className="flex flex-col gap-3 p-4">
+    {Array.from({ length: 6 }, (_, index) => (
+      <div key={index} className="h-10 w-full animate-pulse rounded bg-slate-200" />
+    ))}
+  </div>
+);
 
 const TabButton = ({
   text,
@@ -188,7 +199,9 @@ export const RightPanel = ({ id, lang }: { id: string; lang: Language }) => {
         <TabPanels className="min-h-0 flex-1">
           <TabPanel className="h-full overflow-y-auto">
             <div className="m-0 min-h-full w-full bg-slate-50" aria-live="polite">
-              <HeadlessTreeView />
+              <Suspense fallback={<TreeViewSkeleton />}>
+                <HeadlessTreeView />
+              </Suspense>
               <SkipLinkReusable anchor="#editPagesHeading">{t("skipLink.pages")}</SkipLinkReusable>
             </div>
             <SkipLinkReusable anchor="#editPagesHeading">{t("skipLink.pages")}</SkipLinkReusable>

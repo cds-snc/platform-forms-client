@@ -131,7 +131,10 @@ export async function createTemplate(command: CreateTemplateCommand): Promise<Fo
         include: templateRecordInclude,
       });
     })
-    .catch((e) => prismaErrors(e, null));
+    .catch((e) => {
+      logMessage.error(`Unable to persist new form template: ${String(e)}`);
+      return prismaErrors(e, null);
+    });
 
   if (createdTemplate === null) return null;
 

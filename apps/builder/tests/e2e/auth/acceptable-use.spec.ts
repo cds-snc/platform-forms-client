@@ -21,7 +21,7 @@ test.describe("Test acceptable use Page", () => {
   test("Fr page renders properly", async ({ page }) => {
     // Switch language by clicking the French link
     await page.getByRole("link", { name: "Français" }).click();
-    await expect(page).toHaveURL(/\/fr\//);
+    await expect(page.locator("html")).toHaveAttribute("lang", "fr");
 
     await expect(
       page.getByRole("heading", { level: 1, name: "Connaissez vos responsabilités" })
@@ -36,7 +36,7 @@ test.describe("Test acceptable use Page", () => {
 
     await page.locator("#acceptableUse").click();
 
-    await expect(page).toHaveURL(/\/en\/forms$/);
+    await expect(page).toHaveURL(/\/forms$/);
   });
 
   test("Redirects back to terms of use if not accepted", async ({ page }) => {
@@ -44,7 +44,7 @@ test.describe("Test acceptable use Page", () => {
     await page.waitForLoadState("networkidle");
 
     await expect(page.locator("main")).toBeVisible();
-    await expect(page).toHaveURL(/\/en\/auth\/policy/);
+    await expect(page).toHaveURL(/\/auth\/policy/);
     await expect(
       page.getByRole("heading", { level: 1, name: "Know your responsibilities" })
     ).toBeVisible();
@@ -55,10 +55,10 @@ test.describe("Test acceptable use Page", () => {
     await page.waitForLoadState("networkidle");
 
     await expect(page.locator("main")).toBeVisible();
-    await expect(page).toHaveURL(/\/en\/auth\/policy/);
+    await expect(page).toHaveURL(/\/auth\/policy/);
 
     await page.locator("#acceptableUse").click();
 
-    await expect(page).toHaveURL(/\/en\/forms$/);
+    await expect(page).toHaveURL(/\/forms$/);
   });
 });

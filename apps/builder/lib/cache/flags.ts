@@ -13,6 +13,11 @@ const getTestFlagValue = (key: string): boolean => {
   return true;
 };
 
+const getFallbackFlagValue = (key: string): boolean =>
+  process.env.APP_ENV === "test"
+    ? getTestFlagValue(key)
+    : (flagInitialSettings as Record<string, boolean>)[key];
+
 /**
  * Enables an Application Setting Flag
  * @param key Applicaiton setting flag key
@@ -69,13 +74,8 @@ const getKeys = async (): Promise<FeatureFlagKeys[]> => {
  * @returns Boolean value of Flag key
  */
 export const checkOne = async (key: string): Promise<boolean> => {
-  // Keep the legacy test shortcut, but force Zitadel off for browser auth flows.
-  if (process.env.APP_ENV === "test") {
-    return getTestFlagValue(key);
-  }
-  // If REDIS is not configured return the default values for the flags
-  if (!process.env.REDIS_URL) {
-    return (flagInitialSettings as Record<string, boolean>)[key];
+  if (process.env.APP_ENV === "test" || !process.env.REDIS_URL) {
+    return getFallbackFlagValue(key);
   }
   const redis = await getRedisInstance();
   const value = await redis.get(`flag:${key}`);
@@ -88,22 +88,25 @@ export const checkOne = async (key: string): Promise<boolean> => {
  * @returns An object of {flag: value ...}
  */
 export const checkAll = async (): Promise<Flags> => {
-  const keys = await getKeys();
+  const keys =
+    process.env.APP_ENV === "test" || !process.env.REDIS_URL
+      ? (Object.keys(FeatureFlags) as FeatureFlagKeys[])
+      : await getKeys();
   return checkMulti(keys);
 };
 
 const checkMulti = async <T extends FeatureFlagKeys[]>(keys: T): Promise<PickFlags<T>> => {
-  const redis = await getRedisInstance();
   if (keys.length === 0) return {} as PickFlags<T>;
+  if (process.env.APP_ENV === "test" || !process.env.REDIS_URL) {
+    return Object.fromEntries(keys.map((key) => [key, getFallbackFlagValue(key)])) as PickFlags<T>;
+  }
+
+  const redis = await getRedisInstance();
 
   const values = await redis.mget(keys.map((key) => `flag:${key}`));
 
   const mapped = keys.reduce((acc, key, index) => {
-    if (process.env.APP_ENV === "test") {
-      acc.set(key, getTestFlagValue(key));
-    } else {
-      acc.set(key, values[index] === "1");
-    }
+    acc.set(key, values[index] === "1");
     return acc;
   }, new Map<string, boolean>());
 

@@ -2,11 +2,15 @@ import { describe, it, expect, beforeAll } from "vitest";
 import { page } from "vitest/browser";
 import { TextInput } from "@clientComponents/forms/TextInput/TextInput";
 import { Formik } from "formik";
+import { ReactNode } from "react";
 import { render } from "vitest-browser-react";
+import { I18nTestProvider } from "../I18nTestProvider";
 import { setupFonts } from "../helpers/setupFonts";
 
 import "@root/styles/app.css";
-import "@root/i18n/client";
+
+const renderWithI18n = (children: ReactNode) =>
+  render(<I18nTestProvider>{children}</I18nTestProvider>);
 
 describe("<TextInput />", () => {
   beforeAll(() => {
@@ -14,7 +18,7 @@ describe("<TextInput />", () => {
   });
 
   it("mounts", async () => {
-    await render(
+    await renderWithI18n(
       <Formik
         initialValues={{ textInput: "" }}
         onSubmit={() => {
@@ -31,7 +35,7 @@ describe("<TextInput />", () => {
 
   describe("Character Limits", () => {
     it("does not display any message when not enough characters have been typed in", async () => {
-      await render(
+      await renderWithI18n(
         <Formik
           initialValues={{ textInput: "" }}
           onSubmit={() => {
@@ -50,7 +54,7 @@ describe("<TextInput />", () => {
     });
 
     it("displays a message with the number of characters remaining", async () => {
-      await render(
+      await renderWithI18n(
         <Formik
           initialValues={{ textInput: "" }}
           onSubmit={() => {
@@ -70,7 +74,7 @@ describe("<TextInput />", () => {
     });
 
     it("displays an error message indicating too many characters", async () => {
-      await render(
+      await renderWithI18n(
         <Formik
           initialValues={{ textInput: "" }}
           onSubmit={() => {

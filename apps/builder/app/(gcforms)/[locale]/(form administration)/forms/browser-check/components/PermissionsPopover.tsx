@@ -18,7 +18,7 @@ export const PermissionsHelpButton = () => {
 };
 
 export const PermissionsPopover = ({ locale }: { locale: string }) => {
-  const { t } = useTranslation("browser-check", { lang: locale });
+  const { t } = useTranslation("browser-check", { lng: locale });
 
   const imageSizes = {
     "file-api-read-en": { width: 554, height: 166 },
@@ -79,7 +79,7 @@ export const PermissionsPopover = ({ locale }: { locale: string }) => {
 
       <button
         type="button"
-        className="group absolute right-0 top-0 mr-4 mt-4 rounded p-2 hover:bg-gcds-blue-vivid focus:to-gcds-blue-vivid"
+        className="group hover:bg-gcds-blue-vivid focus:to-gcds-blue-vivid absolute top-0 right-0 mt-4 mr-4 rounded p-2"
         aria-label={t("permissionsHelp.close")}
         onClick={handleClose}
       >

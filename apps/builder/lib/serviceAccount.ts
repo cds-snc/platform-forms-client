@@ -62,10 +62,6 @@ export const checkMachineUserExists = async (templateId: string) => {
 const _getApiUserPublicKeyId = async (templateId: string) => {
   const result = { userId: null, publicKeyId: null };
 
-  if (templateId === "0000") {
-    return result;
-  }
-
   await authorization.canEditForm(templateId);
 
   const { id: userId, publicKeyId } =

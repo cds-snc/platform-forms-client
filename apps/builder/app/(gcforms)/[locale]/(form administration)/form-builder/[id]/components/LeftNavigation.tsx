@@ -8,7 +8,6 @@ import {
   NavSettingsIcon,
   NavResponsesIcon,
 } from "@serverComponents/icons";
-import { useTemplateStore } from "@lib/store/useTemplateStore";
 import { LeftNav } from "@clientComponents/globals/Buttons/LeftNav";
 import { useSelectedLayoutSegment } from "next/navigation";
 
@@ -29,28 +28,27 @@ const linkHelper = ({
   };
 };
 
-export const LeftNavigation = ({ id }: { id: string }) => {
+export const LeftNavigation = ({
+  id,
+  isPublished,
+  hasDraft,
+}: {
+  id: string;
+  isPublished: boolean;
+  hasDraft: boolean;
+}) => {
   const {
     t,
     i18n: { language },
   } = useTranslation("form-builder");
-  const {
-    isPublished,
-    id: storeId,
-    currentDraftVersionId,
-  } = useTemplateStore((s) => ({
-    isPublished: s.isPublished,
-    id: s.id,
-    currentDraftVersionId: s.currentDraftVersionId,
-  }));
-  const formId = storeId && storeId !== id ? storeId : id;
+  const formId = id;
 
   const segment = useSelectedLayoutSegment();
 
   return (
     <nav aria-label={t("navLabelFormBuilder")}>
       <ul className="m-0 list-none p-0">
-        {(!isPublished || currentDraftVersionId) && (
+        {(!isPublished || hasDraft) && (
           <li>
             <LeftNav
               testid="edit"
@@ -84,7 +82,7 @@ export const LeftNavigation = ({ id }: { id: string }) => {
             <NavSettingsIcon />
           </LeftNav>
         </li>
-        {(!isPublished || currentDraftVersionId) && (
+        {(!isPublished || hasDraft) && (
           <li>
             <LeftNav
               testid="publish"

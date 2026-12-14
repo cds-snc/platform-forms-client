@@ -1,25 +1,40 @@
+"use client";
+
 import { type Language } from "@lib/types/form-builder-types";
-import { customTranslate } from "@lib/i18nHelpers";
-import { LanguageToggleScript } from "./LanguageToggleScript"; // Import the client component
+import { useTranslation } from "@i18n/client";
+import { usePathname } from "next/navigation";
+import { LanguageToggleScript } from "./LanguageToggleScript";
 
 const toggledLang = (language: Language) => {
   return language === "en" ? "fr" : "en";
 };
 
 export const LanguageToggle = ({
-  pathname = "",
+  pathname: providedPathname,
   language,
 }: {
-  pathname: string;
-  language: Language;
+  pathname?: string;
+  language?: Language;
 }) => {
+  const { t, i18n } = useTranslation("common");
+  const pathname = usePathname() ?? providedPathname ?? "";
+  const currentLanguage = language ?? (i18n.language as Language);
+  const pathWithoutLocale = pathname.replace(/^\/(en|fr)(?=\/|$)/, "") || "/";
+
   const lang = {
-    en: { text: "English", abbr: "en", link: pathname.replace(`/${language}`, `/en`) },
-    fr: { text: "Français", abbr: "fr", link: pathname.replace(`/${language}`, `/fr`) },
+    en: {
+      text: "English",
+      abbr: "en",
+      link: `/en${pathWithoutLocale === "/" ? "" : pathWithoutLocale}`,
+    },
+    fr: {
+      text: "Français",
+      abbr: "fr",
+      link: `/fr${pathWithoutLocale === "/" ? "" : pathWithoutLocale}`,
+    },
   };
 
-  const displayLang = lang[toggledLang(language)];
-  const { t } = customTranslate("common");
+  const displayLang = lang[toggledLang(currentLanguage)];
 
   return (
     <div className="brand__toggle">

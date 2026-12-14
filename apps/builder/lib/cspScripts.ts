@@ -24,13 +24,31 @@ if (window.location.host === "forms-formulaires.alpha.canada.ca") {
 }
 `;
 
-export const generateCSP = (): { csp: string; nonce: string } => {
+// Prerendered pages cannot carry a per-request nonce, so they rely on SRI integrity hashes (experimental.sri) for external scripts; inline scripts and styles need 'unsafe-inline'
+export const STATIC_CSP_ROUTES = [
+  "/terms-of-use",
+  "/sla",
+  "/terms-and-conditions",
+  "/support",
+  "/contact",
+];
+
+export const isStaticCspRoute = (path: string) => {
+  const clean = path.replace(/^\/(en|fr)(?=\/|$)/, "");
+  return STATIC_CSP_ROUTES.some((r) => clean === r || clean === `${r}/`);
+};
+
+export const generateCSP = (useSri = false): { csp: string; nonce: string } => {
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
+  const styleSrc = useSri ? "'self' 'unsafe-inline'" : `'self' 'nonce-${nonce}'`;
+  const scriptSrc = useSri
+    ? "'self' 'unsafe-inline' 'wasm-unsafe-eval'"
+    : `'self' 'nonce-${nonce}' 'wasm-unsafe-eval' 'strict-dynamic'`;
 
   const cspHeader = `
     default-src 'self';
-    script-src 'self' 'nonce-${nonce}' 'wasm-unsafe-eval' 'strict-dynamic';
-    style-src 'self' 'nonce-${nonce}';
+    script-src ${scriptSrc};
+    style-src ${styleSrc};
     img-src 'self' blob: data:;
     font-src 'self' https://cdn.design-system.canada.ca;
     object-src 'none';

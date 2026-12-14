@@ -32,21 +32,15 @@ export default async function Page(props: { params: Promise<{ id: string; locale
   const params = await props.params;
 
   const { id, locale } = params;
-  const isAnonymousPreview = id === "0000";
-
-  const { session } = isAnonymousPreview
-    ? { session: null }
-    : await authCheckAndThrow().catch(() => ({
-        session: null,
-        ability: null,
-      }));
-  const disableSubmit = id === "0000" || !session?.user;
-
-  const formID = id;
-
-  if (!session?.user && formID !== "0000") {
+  if (id === "0000") {
     return notFound();
   }
+
+  const { session } = await authCheckAndThrow().catch(() => ({
+    session: null,
+    ability: null,
+  }));
+  if (!session?.user) return notFound();
 
   const templateVersionState = await getTemplateVersionState(id);
 
@@ -55,11 +49,11 @@ export default async function Page(props: { params: Promise<{ id: string; locale
   }
 
   // A non authenticated user can't set a closing date on a form.
-  const closedDetails = session ? await getTemplateClosureState(id) : null;
+  const closedDetails = await getTemplateClosureState(id);
 
   if (closedDetails && closedDetails.isPastClosingDate) {
     return <PreviewClosed closedDetails={closedDetails.closedDetails as ClosedDetails} />;
   }
 
-  return <Preview disableSubmit={disableSubmit} />;
+  return <Preview disableSubmit={false} />;
 }

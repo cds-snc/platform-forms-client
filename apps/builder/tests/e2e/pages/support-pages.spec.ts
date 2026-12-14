@@ -12,7 +12,7 @@ test.describe("Support Pages", () => {
 
     test("French page loads", async ({ page }) => {
       await page.locator("a[lang='fr']").click();
-      await expect(page).toHaveURL(/\/fr/);
+      await expect(page.locator("html")).toHaveAttribute("lang", "fr");
       await expect(
         page.getByRole("heading", { name: "Obtenir du soutien", level: 1 })
       ).toBeVisible();
@@ -58,7 +58,7 @@ test.describe("Support Pages", () => {
 
     test("French page loads", async ({ page }) => {
       await page.locator("a[lang='fr']").click();
-      await expect(page).toHaveURL(/\/fr/);
+      await expect(page.locator("html")).toHaveAttribute("lang", "fr");
       await expect(page.getByRole("heading", { name: "Nous contacter", level: 1 })).toBeVisible();
     });
 

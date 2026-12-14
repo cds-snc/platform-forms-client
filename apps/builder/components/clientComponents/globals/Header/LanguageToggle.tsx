@@ -10,9 +10,8 @@ const LanguageToggle = () => {
     i18n: { language: currentLang },
   } = useTranslation("common");
   const pathname = usePathname();
-  const href =
-    pathname?.replace(`/${currentLang}`, `/${currentLang === "en" ? "fr" : "en"}`) ??
-    `/${currentLang}`;
+  const pathWithoutLocale = (pathname ?? "").replace(/^\/(en|fr)(?=\/|$)/, "");
+  const href = `/${currentLang === "en" ? "fr" : "en"}${pathWithoutLocale === "/" ? "" : pathWithoutLocale}`;
 
   const handleClick = (ev: React.MouseEvent<HTMLAnchorElement>) => {
     const isFormPage = document.querySelector('div[id="form-filler"]');

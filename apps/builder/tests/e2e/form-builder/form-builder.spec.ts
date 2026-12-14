@@ -1,8 +1,7 @@
 import { test, expect } from "@playwright/test";
+import { startNewForm } from "../../helpers";
 
 test.describe("Test FormBuilder", () => {
-  test.use({ storageState: { cookies: [], origins: [] } });
-
   test("Renders form builder home page", async ({ page }) => {
     await page.goto("/en/form-builder");
     await expect(page.locator("[data-testid='start-new-form'] h2")).toContainText("Design a form");
@@ -21,8 +20,7 @@ test.describe("Test FormBuilder", () => {
 
   test("Designs a form", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 }); // macbook-15 equivalent
-    await page.goto("/en/form-builder/0000/edit");
-    await page.waitForLoadState("networkidle");
+    await startNewForm(page);
 
     await page.fill("#formTitle", "Cypress Test Form");
     await expect(page.locator("#formTitle")).toHaveValue("Cypress Test Form");
@@ -122,7 +120,7 @@ test.describe("Test FormBuilder", () => {
     await expect(page.locator("[data-testid='preview-container']")).toContainText("option 2");
     await expect(
       page.locator("[data-testid='preview-container'] #PreviewSubmitButton")
-    ).toContainText("Sign in to test how you can submit and view responses");
+    ).toBeVisible();
 
     // settings
     // await page.getByTestId("settings").click();
@@ -134,10 +132,14 @@ test.describe("Test FormBuilder", () => {
     // await page.waitForLoadState("networkidle");
     await page.waitForTimeout(2000);
 
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("You can't publish yet");
-    await page.getByRole("link", { name: "create one now" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Publish your form");
+  });
 
-    // can visit create account
-    await expect(page).toHaveURL(/\/auth\/register/);
+  test("Rejects the former temporary-ID builder and preview routes", async ({ page }) => {
+    await page.goto("/form-builder/0000/edit");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Page not found");
+
+    await page.goto("/form-builder/0000/preview");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Page not found");
   });
 });
