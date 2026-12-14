@@ -16,6 +16,7 @@
     "@gcforms/types": "*"
   },
   "devDependencies": {
+    "@gcforms/typescript-config": "workspace:*",
     "vitest": "^5.0.0"
   },
   "scripts": {
