@@ -1,4 +1,5 @@
 import { getRedisInstance } from "@lib/integration/redisConnector";
+import { logMessage } from "@lib/logger";
 
 // TODO is there code we can reuse or a library for this? (e.g. https://www.npmjs.com/package/rate-limiter-flexible)
 // Or perrhaps this is good as is.
@@ -23,6 +24,11 @@ export async function checkClientLogRateLimit(ip: string): Promise<boolean> {
     if (count === 1) {
       // Set TTL on first write - 2x window gives the key time to expire after the next window try
       await redis.expire(key, WINDOW_SECONDS * 2);
+    }
+
+    // Log only the first rejection per IP/window so rejected traffic cannot flood the logs.
+    if (count === MAX_REQUESTS_PER_WINDOW + 1) {
+      logMessage.warn(`Client log rate limit exceeded: ${ip}`);
     }
 
     return count <= MAX_REQUESTS_PER_WINDOW;

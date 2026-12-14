@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { logMessage } from "@lib/logger";
 import { getClientIp } from "@lib/ip";
+import { allowedOrigin } from "@lib/origin";
 import { checkClientLogRateLimit } from "@lib/clientLogging/rateLimiter";
 import { validateLogToken } from "@lib/clientLogging/logToken";
 import { ClientLogBatch, ClientLogEntry, LogLevel } from "@lib/clientLogging/types";
@@ -115,11 +116,20 @@ const LOG_METHODS: Record<LogLevel, (msg: string) => void> = {
 
 export const POST = async (req: NextRequest): Promise<NextResponse> => {
   try {
+    if (!allowedOrigin) {
+      logMessage.error("Client logging: HOST_URL is not configured.");
+      return NextResponse.json({ error: "Server misconfiguration" }, { status: 500 });
+    }
+
+    // Browser-origin protection, not authentication: direct clients can forge this header.
+    if (req.headers.get("origin") !== allowedOrigin) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
     const ip = await getClientIp();
 
     const withinLimit = await checkClientLogRateLimit(ip);
     if (!withinLimit) {
-      logMessage.warn(`Client log rate limit exceeded: ${ip}`);
       return NextResponse.json({ error: "Too many requests" }, { status: 429 });
     }
 
