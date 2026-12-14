@@ -1,27 +1,85 @@
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import { playwright } from "@vitest/browser-playwright";
+import { createRequire } from "module";
 import path from "path";
 import { fileURLToPath } from "url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+const repoRoot = path.resolve(__dirname, "../..");
+const require = createRequire(import.meta.url);
 
-const sharedAliases = {
-  "@root": path.resolve(__dirname),
-  "@formBuilder": path.resolve(
-    __dirname,
-    "app/(gcforms)/[locale]/(form administration)/form-builder"
-  ),
-  "@responses-pilot": path.resolve(
-    __dirname,
-    "app/(gcforms)/[locale]/(form administration)/form-builder/[id]/responses-pilot"
-  ),
-  "next/server": path.resolve(__dirname, "./__mocks__/next/server.ts"),
-  "next/image": path.resolve(__dirname, "./__mocks__/next/image.tsx"),
-  "next-auth/lib/env": path.resolve(__dirname, "./__mocks__/next-auth/lib/env.js"),
-  "@lib": path.resolve(__dirname, "./lib"),
-};
+const sharedAliases = [
+  { find: /^@root\/__fixtures__\//, replacement: `${repoRoot}/__fixtures__/` },
+  { find: /^@root\/__utils__\//, replacement: `${repoRoot}/__utils__/` },
+  { find: /^@root(?:\/|$)/, replacement: `${__dirname}/` },
+  {
+    find: /^@formBuilder\//,
+    replacement: `${path.resolve(__dirname, "app/(gcforms)/[locale]/(form administration)/form-builder")}/`,
+  },
+  {
+    find: /^@responses-pilot\//,
+    replacement: `${path.resolve(
+      __dirname,
+      "app/(gcforms)/[locale]/(form administration)/form-builder/[id]/responses-pilot"
+    )}/`,
+  },
+  { find: /^@lib\//, replacement: `${path.resolve(__dirname, "lib")}/` },
+  { find: /^@testUtils$/, replacement: path.resolve(repoRoot, "__utils__/index.ts") },
+  { find: /^__utils__\//, replacement: `${path.resolve(repoRoot, "__utils__")}/` },
+  { find: /^@testFixtures\//, replacement: `${path.resolve(repoRoot, "__fixtures__")}/` },
+  { find: /^__fixtures__\//, replacement: `${path.resolve(repoRoot, "__fixtures__")}/` },
+  {
+    find: /^(?:\.\.\/)+__fixtures__\//,
+    replacement: `${path.resolve(repoRoot, "__fixtures__")}/`,
+  },
+  {
+    find: /^(?:\.\.\/)+packages\/core\/src(?:\/|$)/,
+    replacement: `${path.resolve(repoRoot, "packages/core/src")}/`,
+  },
+  {
+    find: /^next\/server$/,
+    replacement: path.resolve(repoRoot, "__mocks__/next/server.ts"),
+  },
+  {
+    find: /^next\/navigation$/,
+    replacement: path.resolve(repoRoot, "__mocks__/next/navigation.ts"),
+  },
+  {
+    find: /^next\/image$/,
+    replacement: path.resolve(repoRoot, "__mocks__/next/image.tsx"),
+  },
+  {
+    find: /^next-auth\/react(?:\.js)?$/,
+    replacement: path.resolve(repoRoot, "__mocks__/next-auth/react.ts"),
+  },
+  {
+    find: /^next-auth\/lib\/env(?:\.js)?$/,
+    replacement: path.resolve(repoRoot, "__mocks__/next-auth/lib/env.js"),
+  },
+  {
+    find: /^server-only$/,
+    replacement: path.resolve(repoRoot, "__mocks__/server-only.ts"),
+  },
+  {
+    find: /^lodash\/debounce$/,
+    replacement: path.resolve(repoRoot, "__mocks__/lodash/debounce.ts"),
+  },
+  {
+    find: /^@testing-library\/jest-dom\/vitest$/,
+    replacement: fileURLToPath(import.meta.resolve("@testing-library/jest-dom/vitest")),
+  },
+  {
+    find: /^@gcforms\/database$/,
+    replacement: fileURLToPath(import.meta.resolve("@gcforms/database")),
+  },
+  {
+    find: /^vitest-mock-extended$/,
+    replacement: fileURLToPath(import.meta.resolve("vitest-mock-extended")),
+  },
+  { find: /^ioredis-mock$/, replacement: require.resolve("ioredis-mock") },
+];
 
 const sharedDefine = {
   "process.env.VITEST_BROWSER": JSON.stringify(process.env.VITEST_BROWSER || "false"),
@@ -100,7 +158,7 @@ export default defineConfig({
                 environment: "node",
                 server: {
                   deps: {
-                    inline: ["next-i18next"],
+                    inline: ["next-auth", "next-i18next"],
                   },
                 },
                 include: [
@@ -109,7 +167,11 @@ export default defineConfig({
                   "**/*.test.+(ts|tsx|js|jsx)",
                 ],
                 exclude: [...sharedExclude, "**/*.browser.test.+(ts|tsx|js|jsx)"],
-                setupFiles: ["./__utils__/vitest.setup.ts", "./__utils__/prismaConnector.ts"],
+                setupFiles: [
+                  path.resolve(__dirname, "vitest.setup.ts"),
+                  path.resolve(__dirname, "../../__utils__/vitest.setup.ts"),
+                  path.resolve(__dirname, "../../__utils__/prismaConnector.ts"),
+                ],
               },
             },
           ],

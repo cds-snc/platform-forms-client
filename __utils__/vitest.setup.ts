@@ -1,5 +1,3 @@
-import "@testing-library/jest-dom/vitest";
-import type { ReactNode } from "react";
 import { vi } from "vitest";
 import { createTranslationMocks } from "./translationTestHelpers";
 
@@ -105,17 +103,6 @@ vi.mock("@root/i18n/client", () => createTranslationMocks());
 
 vi.mock("axios");
 
-// Ensure debounce runs immediately in tests to avoid timing flakes
-vi.mock("lodash/debounce", () => ({
-  __esModule: true,
-  default: <Args extends unknown[], R>(fn: (...args: Args) => R) => {
-    const wrapped = (...args: Args): R => fn(...args);
-    // attach a cancel method compatible with debounce's API
-    (wrapped as unknown as { cancel?: () => void }).cancel = () => {};
-    return wrapped as ((...args: Args) => R) & { cancel?: () => void };
-  },
-}));
-
 vi.mock("@lib/auth/nextAuth", () => ({
   __esModule: true,
   auth: vi.fn(async () => null),
@@ -128,42 +115,10 @@ vi.mock("@lib/client/csrfToken", () => ({
   getCsrfToken: vi.fn(() => "testtoken"),
 }));
 
-// Mock server-only module for tests (we're in jsdom which is client environment)
-vi.mock("server-only", () => ({}));
-
 // Mock useFeatureFlags to avoid auth/session calls
 vi.mock("@lib/hooks/useFeatureFlags", () => ({
   useFeatureFlags: () => ({
     getFlag: () => false,
-  }),
-}));
-
-// Mock NextAuth to avoid session fetch errors
-vi.mock("next-auth/react", () => ({
-  __esModule: true,
-  useSession: vi.fn(() => ({
-    data: { user: { email: "test@example.com" } },
-    status: "authenticated",
-  })),
-  getSession: vi.fn(async () => ({ user: { email: "test@example.com" } })),
-  signOut: vi.fn(async () => undefined),
-  signIn: vi.fn(async () => undefined),
-  SessionProvider: ({ children }: { children: ReactNode }) => children,
-}));
-
-interface RedirectError extends Error {
-  url: string;
-}
-
-vi.mock("next/navigation", () => ({
-  __esModule: true,
-  useRouter: vi.fn(() => ({ prefetch: vi.fn() })),
-  useSearchParams: vi.fn(() => ({ get: vi.fn() })),
-  useParams: vi.fn(() => vi.fn()),
-  redirect: vi.fn((url: string) => {
-    const error = new Error("NEXT_REDIRECT") as RedirectError;
-    error.url = url;
-    throw error;
   }),
 }));
 

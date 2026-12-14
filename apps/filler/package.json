@@ -13,6 +13,7 @@
     "start": "NODE_OPTIONS=\"--max-old-space-size=3584\" next start -p ${PORT:-3001}",
     "start:test": "APP_ENV=test NEXT_PUBLIC_APP_ENV=test next start",
     "lint": "eslint",
+    "test": "vitest run",
     "test:e2e": "playwright test"
   },
   "dependencies": {
@@ -39,6 +40,7 @@
     "@gcforms/typescript-config": "workspace:*",
     "@gcforms/eslint-config": "workspace:*",
     "@playwright/test": "^1.65.1",
+    "lodash.merge": "^4.6.2",
     "@tailwindcss/postcss": "^4.3.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
@@ -48,7 +50,8 @@
     "eslint-config-next": "16.5.1",
     "raw-loader": "^4.0.2",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.0"
   },
   "packageManager": "pnpm@11.26.0"
 }

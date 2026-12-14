@@ -68,7 +68,7 @@ const deserializeJsonObject = (value: string): Record<string, unknown> | string 
   return value;
 };
 
-export const fileInputFiller = (value: Response) => {
+export const fileInputFiller = (value: Response | undefined) => {
   if (isFileInputObj(value)) {
     return value;
   }
@@ -147,13 +147,16 @@ export const normalizeFormResponses = (
   // Ensure all submitted formData has the correct data shape
   Object.keys(formData).forEach((key) => {
     const response = originalValues[key];
-    if (typeof response === "undefined") {
-      return;
-    }
-
     const element = elementMap.get(key);
 
     if (!element) {
+      return;
+    }
+
+    if (typeof response === "undefined") {
+      if (element.type === FormElementTypes.fileInput) {
+        formData[key] = fileInputFiller(response);
+      }
       return;
     }
 
