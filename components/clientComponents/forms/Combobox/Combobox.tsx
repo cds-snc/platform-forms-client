@@ -126,10 +126,10 @@ export const Combobox = (props: ComboboxProps): React.ReactElement => {
   useAnnounce(targetMessage, {
     active: isOpen,
     delay: items.length > 0 ? 400 : 1400,
-    skipOnActivation: true,
+    skipOnOpen: true,
     allowDuplicates: true,
     lang,
-    resetKey: filterText,
+    debounceKey: filterText,
   });
 
   /**

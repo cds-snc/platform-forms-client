@@ -54,10 +54,10 @@ describe("useAnnounce", () => {
     }
   );
 
-  it("restarts the debounce when resetKey changes but the message stays the same", () => {
+  it("restarts the debounce when debounceKey changes but the message stays the same", () => {
     const region = screen.getByTestId("gc-announce-polite");
     const hook = renderHook(
-      ({ query }) => useAnnounce("2 options available", { resetKey: query, delay: 400 }),
+      ({ query }) => useAnnounce("2 options available", { debounceKey: query, delay: 400 }),
       { initialProps: { query: "a" } }
     );
     act(() => vi.advanceTimersByTime(300));
@@ -69,14 +69,13 @@ describe("useAnnounce", () => {
   });
 
   it.each([false, true])(
-    "skips activation feedback on mount and reopening (Strict Mode: %s)",
+    "skips opening feedback on mount and reopening (Strict Mode: %s)",
     (strict) => {
       const wrapper = ({ children }: { children: ReactNode }) =>
         strict ? <StrictMode>{children}</StrictMode> : <>{children}</>;
       const region = screen.getByTestId("gc-announce-polite");
       const hook = renderHook(
-        ({ message, active }) =>
-          useAnnounce(message, { active, skipOnActivation: true, delay: 400 }),
+        ({ message, active }) => useAnnounce(message, { active, skipOnOpen: true, delay: 400 }),
         { initialProps: { message: "Initial", active: true }, wrapper }
       );
       act(() => vi.advanceTimersByTime(400));

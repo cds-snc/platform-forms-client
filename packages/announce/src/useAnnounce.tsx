@@ -8,8 +8,8 @@ export interface UseAnnounceOptions extends Pick<AnnounceOptions, "allowDuplicat
   active?: boolean;
   delay?: number;
   priority?: Priority;
-  skipOnActivation?: boolean;
-  resetKey?: unknown;
+  skipOnOpen?: boolean;
+  debounceKey?: unknown;
 }
 
 /**
@@ -22,15 +22,15 @@ export function useAnnounce(
     active = true,
     delay = 0,
     priority = Priority.LOW,
-    skipOnActivation = false,
+    skipOnOpen = false,
     allowDuplicates = false,
     lang,
-    resetKey,
+    debounceKey,
   }: UseAnnounceOptions = {}
 ) {
   const wasActiveRef = useRef(false);
 
-  // Reset before the request effect so skipOnActivation also works during
+  // Reset before the request effect so skipOnOpen also works during
   // Strict Mode's development-only effect replay.
   useEffect(() => {
     wasActiveRef.current = false;
@@ -39,7 +39,7 @@ export function useAnnounce(
   useEffect(() => {
     const justActivated = active && !wasActiveRef.current;
     wasActiveRef.current = active;
-    if (!active || !message || (skipOnActivation && justActivated)) return;
+    if (!active || !message || (skipOnOpen && justActivated)) return;
 
     if (!Number.isFinite(delay) || delay < 0) {
       // eslint-disable-next-line no-console
@@ -56,5 +56,5 @@ export function useAnnounce(
       clearTimeout(timer);
       controller.abort();
     };
-  }, [message, active, delay, priority, skipOnActivation, allowDuplicates, lang, resetKey]);
+  }, [message, active, delay, priority, skipOnOpen, allowDuplicates, lang, debounceKey]);
 }

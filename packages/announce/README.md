@@ -74,8 +74,8 @@ import { useAnnounce } from "@gcforms/announce";
 useAnnounce(resultsMessage, {
   active: isOpen,
   delay: 400,
-  resetKey: searchText,
-  skipOnActivation: true,
+  debounceKey: searchText,
+  skipOnOpen: true,
 });
 ```
 
@@ -85,8 +85,14 @@ already published.
 
 - `active` defaults to `true`. Set to `false` when feedback is no longer relevant
 - `delay` defaults to `0` and accepts non-negative milliseconds
-- `resetKey` restarts the debounce even if the message stays the same
-- `skipOnActivation` skips the first update on mount or whenever `active` becomes true
+- `debounceKey` restarts the delay when its value changes, even if the message stays
+  the same. Typing another character might still leave "3 options available", but
+  feedback should wait until typing settles. This doesn't bypass duplicate
+  suppression; use `allowDuplicates` for that.
+- `skipOnOpen` defaults to `false`. Set to `true` to skip the initial message on
+  mount when active, or whenever `active` becomes `true`. A combobox may already
+  expose its expanded state and focused option to the screen reader, so additional
+  feedback on opening can be unnecessary. Later changes still produce feedback.
 - `priority`, `lang`, and `allowDuplicates` work like the imperative API
 
 The hook uses the shared host. It doesn't render live regions of its own.
