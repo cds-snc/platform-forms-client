@@ -1,7 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Button } from "../adapters/ui";
+import { Button, themes } from "../adapters/ui";
+import { cn } from "../utils";
 import { useTranslation } from "../i18n";
 import { formHasReviewPage, ReservedGroupIds, useOptionalFormFlow } from "../adapters/flow";
 import type { Language } from "../types";
@@ -112,7 +113,7 @@ export function NextButtonGroup({
   if (isOffBoard(currentGroup)) {
     const href = typeof exitHref === "function" ? exitHref() : exitHref;
     return href ? (
-      <a className="gc-button gc-button--primary" href={href}>
+      <a className={cn(themes.base, themes.primary)} href={href}>
         {t("exit", { lng: language })}
       </a>
     ) : (

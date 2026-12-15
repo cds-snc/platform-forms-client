@@ -94,6 +94,11 @@ describe("form flow", () => {
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     await waitFor(() => expect(screen.getByTestId("group")).toHaveTextContent("one"));
     await waitFor(() => expect(screen.getByRole("heading", { level: 2 })).toHaveFocus());
+    expect(screen.getByTestId("nextButton")).toHaveClass(
+      "bg-gcds-blue-muted",
+      "text-white-default",
+      "rounded-md"
+    );
     expect(screen.getByTestId("visible")).toHaveTextContent("1");
     expect(screen.getByTestId("previous")).toHaveTextContent("start");
   });
