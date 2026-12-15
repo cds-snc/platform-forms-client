@@ -1,4 +1,5 @@
 import type { JWT } from "next-auth/jwt";
+import type { Session } from "next-auth";
 
 export interface AuthLogger {
   info(message: string): void;
@@ -37,3 +38,4 @@ declare module "next-auth/jwt" {
 }
 
 export type { JWT };
+export type { Session };

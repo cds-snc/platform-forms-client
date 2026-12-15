@@ -1,8 +1,12 @@
 import { Response, SignedURLMap } from "@lib/types";
 import { logMessage } from "@lib/logger";
-import { getPublicTemplateByID } from "@lib/templates/queries/getPublicTemplateByID";
+import { getPublicTemplateByID } from "@/lib/template/getPublicTemplateByID";
 import { invokeSubmissionLambda } from "./invokeSubmissionLambda";
-import { FormIsClosedError, FormNotFoundError, MissingFormDataError } from "../client/exceptions";
+import {
+  FormIsClosedError,
+  FormNotFoundError,
+  MissingFormDataError,
+} from "../client/exceptions";
 import { validatePayloadSize } from "@lib/validation/validatePayloadSize";
 
 type ProcessFormDataParams = {
@@ -30,7 +34,7 @@ export const processFormData = async ({
   // Do not process if in TEST mode
   if (process.env.APP_ENV === "test") {
     logMessage.info(
-      `TEST MODE - Not submitting Form ID: ${responses ? formId : "No form attached"}`
+      `TEST MODE - Not submitting Form ID: ${responses ? formId : "No form attached"}`,
     );
     return { submissionId: "test-mode" };
   }
@@ -65,14 +69,16 @@ export const processFormData = async ({
       securityAttribute ? securityAttribute : "Protected A",
       version,
       fileChecksums,
-      notificationId
+      notificationId,
     );
 
     logMessage.info(`Response submitted for Form ID: ${form.id}`);
 
     return { submissionId, fileURLMap };
   } catch (error) {
-    logMessage.info(`Attempted response submission for Form ID: ${form.id} failed`);
+    logMessage.info(
+      `Attempted response submission for Form ID: ${form.id} failed`,
+    );
     throw error;
   }
 };

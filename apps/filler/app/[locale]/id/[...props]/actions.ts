@@ -5,7 +5,7 @@ import { normalizeFormResponses } from "./lib/server/normalizeFormResponses";
 import { processFormData } from "./lib/server/processFormData";
 import { logMessage } from "@lib/logger";
 import { getTemplateClosureState } from "@lib/templates/queries/getTemplateClosureState";
-import { getPublicTemplateByID } from "@lib/templates/queries/getPublicTemplateByID";
+import { getPublicTemplateByID } from "@/lib/template/getPublicTemplateByID";
 import { FormStatus } from "@gcforms/types";
 import { verifyHCaptchaToken } from "@gcforms/hcaptcha/server";
 import { dateHasPast } from "@lib/utils";
@@ -38,7 +38,7 @@ export async function isFormClosed(formId: string): Promise<boolean> {
   const timeout = new Promise<null>((resolve) => {
     timeoutId = setTimeout(() => {
       logMessage.warn(
-        `Form closure check timed out after ${FORM_CLOSED_CHECK_TIMEOUT_MS}ms for formId ${formId}`
+        `Form closure check timed out after ${FORM_CLOSED_CHECK_TIMEOUT_MS}ms for formId ${formId}`,
       );
       resolve(null);
     }, FORM_CLOSED_CHECK_TIMEOUT_MS);
@@ -47,7 +47,10 @@ export async function isFormClosed(formId: string): Promise<boolean> {
   try {
     // Handling case of a slow cache/DB lookup that could theoretically block the next hCaptcha
     // step indefinitely. SubmitForm still does the main closed check using the template.
-    const closedDetails = await Promise.race([getTemplateClosureState(formId), timeout]);
+    const closedDetails = await Promise.race([
+      getTemplateClosureState(formId),
+      timeout,
+    ]);
     if (closedDetails && closedDetails.isPastClosingDate) {
       return true;
     }
@@ -64,7 +67,7 @@ export async function submitForm(
   formRecordOrId: PublicFormRecord | string,
   isPreview: boolean,
   captchaToken?: string | undefined,
-  fileChecksums?: Record<string, string>
+  fileChecksums?: Record<string, string>,
 ): Promise<{
   id: string;
   submissionId?: string;
@@ -72,36 +75,48 @@ export async function submitForm(
   fileURLMap?: SignedURLMap;
 }> {
   return traceFunction("submitForm", async () => {
-    const formId = typeof formRecordOrId === "string" ? formRecordOrId : formRecordOrId.id;
+    const formId =
+      typeof formRecordOrId === "string" ? formRecordOrId : formRecordOrId.id;
 
     try {
-      const template = await getPublicTemplateByID(formId, isPreview ? "draft" : "published");
+      const template = await getPublicTemplateByID(formId);
 
       if (!template) {
-        throw new Error(`Could not find any form associated to identifier ${formId}`);
+        throw new Error(
+          `Could not find any form associated to identifier ${formId}`,
+        );
       }
 
-      if (template.closingDate && dateHasPast(Date.parse(template.closingDate))) {
+      if (
+        template.closingDate &&
+        dateHasPast(Date.parse(template.closingDate))
+      ) {
         return {
           id: formId,
-          error: { name: FormStatus.FORM_CLOSED_ERROR, message: "Form is closed" },
+          error: {
+            name: FormStatus.FORM_CLOSED_ERROR,
+            message: "Form is closed",
+          },
         };
       }
 
-      const hCaptchaEnabledSetting: boolean =
-        await getAppSettingAsBoolean("hCaptchaEnabledSetting");
+      const hCaptchaEnabledSetting: boolean = await getAppSettingAsBoolean(
+        "hCaptchaEnabledSetting",
+      );
 
       // TODO: Follow up by using the selected version's publication status here, so a draft
       // preview of a published template can be distinguished from the published form.
       const shouldVerifyHCaptcha = shouldCheckCaptcha(
         template?.isPublished,
-        hCaptchaEnabledSetting
+        hCaptchaEnabledSetting,
       );
 
       if (shouldVerifyHCaptcha) {
         const captchaSecret = process.env.HCAPTCHA_SITE_VERIFY_KEY;
         if (!captchaSecret) {
-          logMessage.info(`hCaptcha: missing siteVerifyKey for formId ${formId}`);
+          logMessage.info(
+            `hCaptcha: missing siteVerifyKey for formId ${formId}`,
+          );
           return {
             id: formId,
             error: {
@@ -117,8 +132,10 @@ export async function submitForm(
           remoteIp: captchaToken ? String(await getClientIp()) : undefined,
           maxAllowedScore: HCAPTCHA_MAX_ALLOWED_SCORE,
           logger: {
-            info: (message) => logMessage.info(`${message} for formId ${formId}`),
-            warn: (message) => logMessage.warn(`${message} for formId ${formId}`),
+            info: (message) =>
+              logMessage.info(`${message} for formId ${formId}`),
+            warn: (message) =>
+              logMessage.warn(`${message} for formId ${formId}`),
           },
         });
         if (!captchaResult.verified) {
@@ -142,8 +159,8 @@ export async function submitForm(
       if (Object.keys(validateOnSubmitResult.errors).length !== 0) {
         logMessage.info(
           `[server-action][submitForm] Detected validation errors on form ${formId}. Errors: ${JSON.stringify(
-            validateOnSubmitResult
-          )}`
+            validateOnSubmitResult,
+          )}`,
         );
 
         // 👉 Keeping in "passive mode" for now.
@@ -155,10 +172,12 @@ export async function submitForm(
       if (validateOnSubmitResult.valueMatchErrors) {
         const hasFileInputErrors = valuesMatchErrorContainsElementType(
           validateOnSubmitResult.valueMatchErrors,
-          "fileInput"
+          "fileInput",
         );
         if (hasFileInputErrors) {
-          throw new MissingFormDataError("Form data validation failed due to file input errors");
+          throw new MissingFormDataError(
+            "Form data validation failed due to file input errors",
+          );
         }
       }
 
@@ -168,7 +187,7 @@ export async function submitForm(
       const notificationId = await scheduleFormSubmissionNotification(
         formId,
         template.form.titleEn,
-        template.form.titleFr
+        template.form.titleFr,
       );
 
       const { submissionId, fileURLMap } = await processFormData({
@@ -185,10 +204,13 @@ export async function submitForm(
       return { id: formId, submissionId, fileURLMap };
     } catch (e) {
       logMessage.error(
-        `Could not submit response for form ${formId}. Received error: ${(e as Error).message}`
+        `Could not submit response for form ${formId}. Received error: ${(e as Error).message}`,
       );
 
-      return { id: formId, error: { name: (e as Error).name, message: (e as Error).message } };
+      return {
+        id: formId,
+        error: { name: (e as Error).name, message: (e as Error).message },
+      };
     }
   });
 }
@@ -196,20 +218,23 @@ export async function submitForm(
 const scheduleFormSubmissionNotification = async (
   formId: string,
   formTitleEn: string,
-  formTitleFr: string
+  formTitleFr: string,
 ): Promise<string | undefined> => {
   try {
     const interval = await getFormNotificationInterval(formId);
     if (!interval) return undefined;
 
-    const notificationEmailType = await updateNotificationMarker(formId, interval);
+    const notificationEmailType = await updateNotificationMarker(
+      formId,
+      interval,
+    );
     if (!notificationEmailType) return undefined;
 
     const emailData = await prepareFormSubmissionEmail(
       formId,
       formTitleEn,
       formTitleFr,
-      notificationEmailType
+      notificationEmailType,
     );
     if (!emailData) return undefined;
 
@@ -226,14 +251,14 @@ const scheduleFormSubmissionNotification = async (
       options: { mode: "deferred", notificationId },
     }).catch((error) =>
       logMessage.warn(
-        `scheduleFormSubmissionNotification: failed to send deferred email via notification pipeline. Form ID: ${formId}. Reason: ${(error as Error).message}`
-      )
+        `scheduleFormSubmissionNotification: failed to send deferred email via notification pipeline. Form ID: ${formId}. Reason: ${(error as Error).message}`,
+      ),
     );
 
     return notificationId;
   } catch (error) {
     logMessage.warn(
-      `scheduleFormSubmissionNotification processing failed for form ${formId}. Reason: ${(error as Error).message}`
+      `scheduleFormSubmissionNotification processing failed for form ${formId}. Reason: ${(error as Error).message}`,
     );
 
     return undefined;

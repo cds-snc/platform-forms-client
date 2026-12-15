@@ -1,10 +1,6 @@
-import { getPublicTemplateByID } from "@lib/templates/queries/getPublicTemplateByID";
+import { getPublicTemplateByID } from "@/lib/template/getPublicTemplateByID";
 import { dateHasPast } from "@lib/utils";
-import {
-  getLocalizedProperty,
-  LocalizedElementProperties,
-  Language,
-} from "@lib/utils";
+import { getLocalizedProperty, LocalizedElementProperties, Language } from "@lib/utils";
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import FormDisplayLayout from "@clientComponents/globals/layouts/FormDisplayLayout";
@@ -15,6 +11,7 @@ import { headers } from "next/headers";
 import { Footer } from "@serverComponents/globals/Footer";
 import { Suspense } from "react";
 import { getAppSettingAsBoolean } from "@lib/appSettings";
+import { logMessage } from "@/lib/logger";
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
 // Remove this opt-out after verifying the segment passes validation without it.
@@ -39,9 +36,7 @@ export async function generateMetadata(props0: {
 
   // Update the browser title so AT users know they are on the confirmation page
   const title = `${step === "confirmation" ? t("confirmationPage") + ": " : ""}${
-    publicForm.form[
-      getLocalizedProperty(LocalizedElementProperties.TITLE, locale)
-    ]
+    publicForm.form[getLocalizedProperty(LocalizedElementProperties.TITLE, locale)]
   }`;
 
   return {
@@ -66,7 +61,7 @@ export default async function Page(props0: {
   const formRecord = await getPublicTemplateByID(formId);
 
   // Redirect if form doesn't exist and only retrieve published forms
-  if (!formRecord || !formRecord?.isPublished) {
+  if (!formRecord) {
     notFound();
   }
 
@@ -88,15 +83,10 @@ export default async function Page(props0: {
   const saveAndResume = formRecord?.saveAndResume || false;
 
   const footer = (
-    <Footer
-      className="mt-4"
-      disableGcBranding={formRecord?.form.brand?.disableGcBranding}
-    />
+    <Footer className="mt-4" disableGcBranding={formRecord?.form.brand?.disableGcBranding} />
   );
 
-  const hCaptchaEnabledSetting: boolean = await getAppSettingAsBoolean(
-    "hCaptchaEnabledSetting",
-  );
+  const hCaptchaEnabledSetting: boolean = await getAppSettingAsBoolean("hCaptchaEnabledSetting");
 
   return (
     <Suspense>
@@ -112,10 +102,7 @@ export default async function Page(props0: {
         saveAndResume={saveAndResume}
         footer={footer}
       >
-        <GCFormsProvider
-          formRecord={formRecord}
-          hCaptchaEnabledSetting={hCaptchaEnabledSetting}
-        >
+        <GCFormsProvider formRecord={formRecord} hCaptchaEnabledSetting={hCaptchaEnabledSetting}>
           <PageContent
             formRecord={formRecord}
             language={language}

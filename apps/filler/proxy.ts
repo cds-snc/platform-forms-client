@@ -22,6 +22,7 @@ export function proxy(request: NextRequest) {
     return response;
   }
 
+  // Crypto Key is used on save and resume to encrypt and decrypt form data
   const cryptoKey = request.cookies.get("crypto-key")?.value;
   const requestHeaders = new Headers(request.headers);
   if (cryptoKey) requestHeaders.set("x-crypto-key", cryptoKey);

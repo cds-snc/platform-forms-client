@@ -1,9 +1,14 @@
-import { formCache } from "@lib/cache/formCache";
+import { formCache } from "@/lib/template/formCache";
 import { prisma, prismaErrors } from "@gcforms/database";
-import { PublicFormRecord } from "@lib/types";
-import { mapTemplateToPublicFormRecord, parseTemplate, templateRecordInclude } from "../internal";
-import { logMessage } from "@lib/logger";
-import type { PublicTemplateMode } from "../internal/types";
+import { PublicFormRecord } from "@gcforms/types";
+import {
+  mapTemplateToPublicFormRecord,
+  parseTemplate,
+  templateRecordInclude,
+} from "../../../builder/lib/templates/internal";
+import { logMessage } from "../logger";
+
+import { authorization } from "@lib/privileges";
 
 /**
  * Get a form template by ID (only includes public information but does not require any permission)
@@ -12,17 +17,29 @@ import type { PublicTemplateMode } from "../internal/types";
  */
 export async function getPublicTemplateByID(
   formID: string,
-  mode: PublicTemplateMode = "published"
 ): Promise<PublicFormRecord | null> {
   try {
-    if (formCache.cacheAvailable) {
+    let allowDraft = false;
+    await authorization
+      .canViewForm(formID)
+      .then(() => {
+        allowDraft = true;
+      })
+      .catch(() => {
+        allowDraft = false;
+      });
+
+    if (formCache.cacheAvailable && !allowDraft) {
       // This value will always be the latest if it exists because
       // the cache is invalidated on change of a template
       const cachedValue = await formCache.check(formID);
       if (cachedValue) {
-        if (cachedValue.versionNumber !== undefined && cachedValue.versionNumber !== null) {
+        if (allowDraft || cachedValue.isPublished) {
           return cachedValue;
         }
+        logMessage.info(
+          `cached value is :${cachedValue.isPublished} and allowDraft is :${allowDraft}`,
+        );
       }
     }
 
@@ -38,10 +55,15 @@ export async function getPublicTemplateByID(
     // Short circuit the public record filtering if no form record is found or the form is marked as deleted (ttl != null)
     if (!template || template.ttl) return null;
 
-    const selectedVersion =
-      mode === "published"
-        ? (template.currentPublishedVersion ?? null)
-        : (template.currentDraftVersion ?? template.currentPublishedVersion ?? null);
+    const selectedVersion = allowDraft
+      ? (template.currentDraftVersion ??
+        template.currentPublishedVersion ??
+        null)
+      : (template.currentPublishedVersion ?? null);
+
+    if (selectedVersion === null) {
+      return null;
+    }
 
     const parsedTemplate = parseTemplate(template, {
       version: selectedVersion,

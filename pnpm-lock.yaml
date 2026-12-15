@@ -558,6 +558,9 @@ importers:
       '@gcds-core/tokens':
         specifier: 1.5.0
         version: 1.5.0
+      '@gcforms/auth':
+        specifier: workspace:*
+        version: link:../../packages/auth
       '@gcforms/connectors':
         specifier: workspace:*
         version: link:../../packages/connectors
@@ -582,6 +585,9 @@ importers:
       i18next:
         specifier: ^26.3.1
         version: 26.7.2(typescript@5.9.3)
+      ioredis:
+        specifier: 6.0.0
+        version: 6.0.0(supports-color@8.1.1)
       markdown-to-jsx:
         specifier: 9.10.6
         version: 9.10.6(react@19.3.1)
@@ -11671,7 +11677,7 @@ snapshots:
       pathe: 2.0.3
       sirv: 3.0.2
       tinyrainbow: 3.2.1
-      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1)(vite@8.4.1(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
+      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
 
   '@vitest/utils@5.1.2':
     dependencies:
