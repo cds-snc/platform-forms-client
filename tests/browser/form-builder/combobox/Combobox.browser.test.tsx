@@ -2,10 +2,18 @@ import { describe, it, expect, beforeAll } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { Combobox } from "@gcforms/form-components";
 import { Formik } from "formik";
+import { FormikFormAdapterProvider } from "@gcforms/form-components/formik";
+import type { ReactNode } from "react";
 import { render } from "../testUtils";
 import { setupFonts } from "../../helpers/setupFonts";
 
 import "@root/styles/app.css";
+
+const FormikWithAdapter = ({ children }: { children: ReactNode }) => (
+  <Formik initialValues={{ combobox: "" }} onSubmit={() => undefined}>
+    <FormikFormAdapterProvider>{children}</FormikFormAdapterProvider>
+  </Formik>
+);
 
 describe("<Combobox />", () => {
   beforeAll(() => {
@@ -14,14 +22,9 @@ describe("<Combobox />", () => {
 
   it("mounts", async () => {
     await render(
-      <Formik
-        initialValues={{ combobox: "" }}
-        onSubmit={() => {
-          throw new Error("Function not implemented.");
-        }}
-      >
+      <FormikWithAdapter>
         <Combobox name="combobox" choices={["one", "two", "three", "four", "five"]} />
-      </Formik>
+      </FormikWithAdapter>
     );
 
     const combobox = page.getByTestId("combobox");
@@ -37,14 +40,9 @@ describe("<Combobox />", () => {
 
   it("filters list based on input", async () => {
     await render(
-      <Formik
-        initialValues={{ combobox: "" }}
-        onSubmit={() => {
-          throw new Error("Function not implemented.");
-        }}
-      >
+      <FormikWithAdapter>
         <Combobox name="combobox" choices={["one", "two", "three", "four", "five"]} />
-      </Formik>
+      </FormikWithAdapter>
     );
 
     const input = page.getByTestId("combobox-input");
@@ -64,14 +62,9 @@ describe("<Combobox />", () => {
 
   it("keyboard navigates the list", async () => {
     await render(
-      <Formik
-        initialValues={{ combobox: "" }}
-        onSubmit={() => {
-          throw new Error("Function not implemented.");
-        }}
-      >
+      <FormikWithAdapter>
         <Combobox name="combobox" choices={["one", "two", "three", "four", "five"]} />
-      </Formik>
+      </FormikWithAdapter>
     );
 
     const input = page.getByTestId("combobox-input");
@@ -105,14 +98,9 @@ describe("<Combobox />", () => {
 
   it("sets visibility of list based on focus", async () => {
     await render(
-      <Formik
-        initialValues={{ combobox: "" }}
-        onSubmit={() => {
-          throw new Error("Function not implemented.");
-        }}
-      >
+      <FormikWithAdapter>
         <Combobox name="combobox" choices={["one", "two", "three", "four", "five"]} />
-      </Formik>
+      </FormikWithAdapter>
     );
 
     const listbox = page.getByTestId("combobox-listbox");
@@ -130,14 +118,9 @@ describe("<Combobox />", () => {
 
   it("selects items from the list", async () => {
     await render(
-      <Formik
-        initialValues={{ combobox: "" }}
-        onSubmit={() => {
-          throw new Error("Function not implemented.");
-        }}
-      >
+      <FormikWithAdapter>
         <Combobox name="combobox" choices={["one", "two", "three", "four", "five"]} />
-      </Formik>
+      </FormikWithAdapter>
     );
 
     const input = page.getByTestId("combobox-input");
@@ -166,14 +149,9 @@ describe("<Combobox />", () => {
 
   it("clears input by pressing escape", async () => {
     await render(
-      <Formik
-        initialValues={{ combobox: "" }}
-        onSubmit={() => {
-          throw new Error("Function not implemented.");
-        }}
-      >
+      <FormikWithAdapter>
         <Combobox name="combobox" choices={["one", "two", "three", "four", "five"]} />
-      </Formik>
+      </FormikWithAdapter>
     );
 
     const input = page.getByTestId("combobox-input");

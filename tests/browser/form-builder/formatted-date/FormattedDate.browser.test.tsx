@@ -3,10 +3,23 @@ import { page } from "vitest/browser";
 import { FormattedDate } from "@gcforms/form-components";
 import { DateFormat } from "@gcforms/form-components";
 import { Formik } from "formik";
+import { FormikFormAdapterProvider } from "@gcforms/form-components/formik";
+import type { ReactNode } from "react";
 import { render } from "../testUtils";
 import { setupFonts } from "../../helpers/setupFonts";
 
 import "@root/styles/app.css";
+
+const FormikWithAdapter = ({ children }: { children: ReactNode }) => (
+  <Formik
+    initialValues={{}}
+    onSubmit={() => {
+      throw new Error("Function not implemented.");
+    }}
+  >
+    <FormikFormAdapterProvider>{children}</FormikFormAdapterProvider>
+  </Formik>
+);
 
 describe("<FormattedDate />", () => {
   beforeAll(() => {
@@ -15,14 +28,9 @@ describe("<FormattedDate />", () => {
 
   it("mounts", async () => {
     await render(
-      <Formik
-        initialValues={{}}
-        onSubmit={() => {
-          throw new Error("Function not implemented.");
-        }}
-      >
+      <FormikWithAdapter>
         <FormattedDate name="formattedDate" />
-      </Formik>
+      </FormikWithAdapter>
     );
 
     const formattedDate = page.getByTestId("formattedDate");
@@ -48,14 +56,9 @@ describe("<FormattedDate />", () => {
 
   it("sets date format to DD-MM-YYYY", async () => {
     await render(
-      <Formik
-        initialValues={{}}
-        onSubmit={() => {
-          throw new Error("Function not implemented.");
-        }}
-      >
+      <FormikWithAdapter>
         <FormattedDate name="formattedDate" dateFormat="DD-MM-YYYY" />
-      </Formik>
+      </FormikWithAdapter>
     );
 
     const formattedDate = page.getByTestId("formattedDate");
@@ -71,14 +74,9 @@ describe("<FormattedDate />", () => {
 
   it("sets date format to MM-DD-YYYY", async () => {
     await render(
-      <Formik
-        initialValues={{}}
-        onSubmit={() => {
-          throw new Error("Function not implemented.");
-        }}
-      >
+      <FormikWithAdapter>
         <FormattedDate name="formattedDate" dateFormat="MM-DD-YYYY" />
-      </Formik>
+      </FormikWithAdapter>
     );
 
     const formattedDate = page.getByTestId("formattedDate");
@@ -94,14 +92,9 @@ describe("<FormattedDate />", () => {
 
   it("sets date format to YYYY-MM-DD", async () => {
     await render(
-      <Formik
-        initialValues={{}}
-        onSubmit={() => {
-          throw new Error("Function not implemented.");
-        }}
-      >
+      <FormikWithAdapter>
         <FormattedDate name="formattedDate" dateFormat="YYYY-MM-DD" />
-      </Formik>
+      </FormikWithAdapter>
     );
 
     const formattedDate = page.getByTestId("formattedDate");
@@ -117,14 +110,9 @@ describe("<FormattedDate />", () => {
 
   it("defaults to YYYY-MM-DD when dateFormat is invalid", async () => {
     await render(
-      <Formik
-        initialValues={{}}
-        onSubmit={() => {
-          throw new Error("Function not implemented.");
-        }}
-      >
+      <FormikWithAdapter>
         <FormattedDate name="formattedDate" dateFormat={"XXXX-XX-XX" as unknown as DateFormat} />
-      </Formik>
+      </FormikWithAdapter>
     );
 
     const formattedDate = page.getByTestId("formattedDate");
@@ -140,14 +128,9 @@ describe("<FormattedDate />", () => {
 
   it("renders a legend for the fieldset", async () => {
     await render(
-      <Formik
-        initialValues={{}}
-        onSubmit={() => {
-          throw new Error("Function not implemented.");
-        }}
-      >
+      <FormikWithAdapter>
         <FormattedDate name="formattedDate" label="Enter a date" />
-      </Formik>
+      </FormikWithAdapter>
     );
 
     const legend = document.querySelector("[data-testid=formattedDate] legend");
@@ -157,14 +140,9 @@ describe("<FormattedDate />", () => {
 
   it("sets autocomplete bday for the inputs", async () => {
     await render(
-      <Formik
-        initialValues={{}}
-        onSubmit={() => {
-          throw new Error("Function not implemented.");
-        }}
-      >
+      <FormikWithAdapter>
         <FormattedDate name="formattedDate" autocomplete="bday" />
-      </Formik>
+      </FormikWithAdapter>
     );
 
     const yearNumber = page.getByTestId("year-number");
@@ -179,18 +157,13 @@ describe("<FormattedDate />", () => {
 
   it("adds aria-describedby description", async () => {
     await render(
-      <Formik
-        initialValues={{}}
-        onSubmit={() => {
-          throw new Error("Function not implemented.");
-        }}
-      >
+      <FormikWithAdapter>
         <FormattedDate
           name="formattedDate"
           label="Enter a date"
           description="This is a description"
         />
-      </Formik>
+      </FormikWithAdapter>
     );
 
     const formattedDate = page.getByTestId("formattedDate");
@@ -205,14 +178,9 @@ describe("<FormattedDate />", () => {
 
   it("keeps date part wrappers content-sized and top-aligned", async () => {
     await render(
-      <Formik
-        initialValues={{}}
-        onSubmit={() => {
-          throw new Error("Function not implemented.");
-        }}
-      >
+      <FormikWithAdapter>
         <FormattedDate name="formattedDate" />
-      </Formik>
+      </FormikWithAdapter>
     );
 
     const partsRow = document.querySelector("[data-testid='formattedDate-parts']") as HTMLElement;

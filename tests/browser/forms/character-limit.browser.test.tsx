@@ -2,11 +2,19 @@ import { describe, it, expect, beforeAll } from "vitest";
 import { page } from "vitest/browser";
 import { TextInput } from "@gcforms/form-components";
 import { Formik } from "formik";
+import { FormikFormAdapterProvider } from "@gcforms/form-components/formik";
+import type { ReactNode } from "react";
 import { render } from "vitest-browser-react";
 import { setupFonts } from "../helpers/setupFonts";
 
 import "@root/styles/app.css";
 import "@root/i18n/client";
+
+const FormikWithAdapter = ({ children }: { children: ReactNode }) => (
+  <Formik initialValues={{ textInput: "" }} onSubmit={() => undefined}>
+    <FormikFormAdapterProvider>{children}</FormikFormAdapterProvider>
+  </Formik>
+);
 
 describe("<TextInput />", () => {
   beforeAll(() => {
@@ -15,14 +23,9 @@ describe("<TextInput />", () => {
 
   it("mounts", async () => {
     await render(
-      <Formik
-        initialValues={{ textInput: "" }}
-        onSubmit={() => {
-          throw new Error("Function not implemented.");
-        }}
-      >
+      <FormikWithAdapter>
         <TextInput id="test" name="textInput" type="text" />
-      </Formik>
+      </FormikWithAdapter>
     );
 
     const input = page.getByTestId("textInput");
@@ -32,14 +35,9 @@ describe("<TextInput />", () => {
   describe("Character Limits", () => {
     it("does not display any message when not enough characters have been typed in", async () => {
       await render(
-        <Formik
-          initialValues={{ textInput: "" }}
-          onSubmit={() => {
-            throw new Error("Function not implemented.");
-          }}
-        >
+        <FormikWithAdapter>
           <TextInput id="test" name="textInput" type="text" maxLength={40} />
-        </Formik>
+        </FormikWithAdapter>
       );
 
       const input = page.getByTestId("textInput");
@@ -51,14 +49,9 @@ describe("<TextInput />", () => {
 
     it("displays a message with the number of characters remaining", async () => {
       await render(
-        <Formik
-          initialValues={{ textInput: "" }}
-          onSubmit={() => {
-            throw new Error("Function not implemented.");
-          }}
-        >
+        <FormikWithAdapter>
           <TextInput id="test" name="textInput" type="text" maxLength={40} />
-        </Formik>
+        </FormikWithAdapter>
       );
 
       const input = page.getByTestId("textInput");
@@ -71,14 +64,9 @@ describe("<TextInput />", () => {
 
     it("displays an error message indicating too many characters", async () => {
       await render(
-        <Formik
-          initialValues={{ textInput: "" }}
-          onSubmit={() => {
-            throw new Error("Function not implemented.");
-          }}
-        >
+        <FormikWithAdapter>
           <TextInput id="test" name="textInput" type="text" maxLength={40} />
-        </Formik>
+        </FormikWithAdapter>
       );
 
       const input = page.getByTestId("textInput");
@@ -90,14 +78,9 @@ describe("<TextInput />", () => {
 
     it("updates character count message dynamically as user types", async () => {
       await render(
-        <Formik
-          initialValues={{ textInput: "" }}
-          onSubmit={() => {
-            throw new Error("Function not implemented.");
-          }}
-        >
+        <FormikWithAdapter>
           <TextInput id="test" name="textInput" type="text" maxLength={40} />
-        </Formik>
+        </FormikWithAdapter>
       );
 
       const input = page.getByTestId("textInput");
