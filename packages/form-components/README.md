@@ -6,6 +6,14 @@ The controls do not depend on Next.js, React Router, or a form library. Host
 applications provide those integrations through adapters. Translations use
 `react-i18next`.
 
+## Installation
+
+The package is currently published on the canary channel:
+
+```sh
+pnpm add @gcforms/form-components@canary
+```
+
 ## Styles
 
 The controls keep the existing GC Forms classes. Load the published core styles

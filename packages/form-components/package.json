@@ -1,11 +1,12 @@
 {
   "name": "@gcforms/form-components",
-  "version": "0.1.0",
+  "version": "0.1.0-canary.0",
   "author": "Canadian Digital Service",
   "license": "MIT",
   "type": "module",
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "tag": "canary"
   },
   "packageManager": "pnpm@11.26.0",
   "main": "./dist/index.cjs",
@@ -65,7 +66,8 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "build": "tsdown",
