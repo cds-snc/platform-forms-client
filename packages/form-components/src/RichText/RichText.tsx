@@ -14,6 +14,21 @@ interface RichTextProps {
 type MarkdownBlock =
   { type: "markdown"; content: string } | { type: "collapsible"; summary: string; content: string };
 
+const collapsibleMarker = ":::collapsible";
+
+const getCollapsibleSummary = (line: string): string | null => {
+  if (!line.startsWith(collapsibleMarker)) {
+    return null;
+  }
+
+  const suffix = line.slice(collapsibleMarker.length);
+  if (suffix && suffix.trimStart() === suffix) {
+    return null;
+  }
+
+  return suffix.trim() || "Details";
+};
+
 const splitCollapsibleBlocks = (markdown: string): MarkdownBlock[] => {
   const lines = markdown.split(/\r?\n/);
   const blocks: MarkdownBlock[] = [];
@@ -27,13 +42,13 @@ const splitCollapsibleBlocks = (markdown: string): MarkdownBlock[] => {
   };
 
   for (let index = 0; index < lines.length; index++) {
-    const match = lines[index].match(/^:::collapsible(?:\s+(.*))?\s*$/);
-    if (!match) {
+    const summary = getCollapsibleSummary(lines[index]);
+    if (summary === null) {
       markdownLines.push(lines[index]);
       continue;
     }
 
-    const endIndex = lines.slice(index + 1).findIndex((line) => /^:::\s*$/.test(line));
+    const endIndex = lines.slice(index + 1).findIndex((line) => line.trim() === ":::");
     if (endIndex === -1) {
       markdownLines.push(lines[index]);
       continue;
@@ -43,7 +58,7 @@ const splitCollapsibleBlocks = (markdown: string): MarkdownBlock[] => {
     const closingIndex = index + endIndex + 1;
     blocks.push({
       type: "collapsible",
-      summary: match[1]?.trim() || "Details",
+      summary,
       content: lines.slice(index + 1, closingIndex).join("\n"),
     });
     index = closingIndex;
