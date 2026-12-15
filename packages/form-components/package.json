@@ -1,12 +1,16 @@
 {
   "name": "@gcforms/form-components",
-  "version": "0.1.0-canary.0",
+  "version": "0.1.1-canary.0",
   "author": "Canadian Digital Service",
   "license": "MIT",
   "type": "module",
   "publishConfig": {
     "access": "public",
     "tag": "canary"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cds-snc/platform-forms-client"
   },
   "packageManager": "pnpm@11.26.0",
   "main": "./dist/index.cjs",
