@@ -2,7 +2,7 @@
 
 Live regions work best when they’re already in the DOM before a message is added. 
 This package sets up shared polite and assertive live regions near your app root, ready to use. 
-Components can then call announce() instead of creating and managing their own regions.
+Components can then call `announce()` instead of creating and managing their own regions.
 
 Messages are published immediately. This package manages live regions and routing,
 not a queue of announcements.
@@ -49,7 +49,7 @@ announce("Your session is about to expire.", Priority.HIGH);
 ```
 
 Use assertive announcements sparingly: they can interrupt what the screen reader
-is already saying. Keep important information available in the interface too.
+is already saying. Ideally keep important information available in the interface also.
 
 Pass options as the third argument:
 
@@ -83,19 +83,19 @@ The hook waits until updates settle, then submits the latest message. Changing
 inputs, closing the UI, or unmounting cancels its scheduled feedback, not speech
 already published.
 
-- `active` defaults to `true`. Set to `false` when feedback is no longer relevant
-- `delay` defaults to `0` and accepts non-negative milliseconds
-- `debounceKey` restarts the delay when its value changes, even if the message stays
-  the same. Typing another character might still leave "3 options available", but
-  feedback should wait until typing settles. This doesn't bypass duplicate
-  suppression; use `allowDuplicates` for that.
-- `skipOnOpen` defaults to `false`. Set to `true` to skip the initial message on
-  mount when active, or whenever `active` becomes `true`. A combobox may already
-  expose its expanded state and focused option to the screen reader, so additional
-  feedback on opening can be unnecessary. Later changes still produce feedback.
-- `priority`, `lang`, and `allowDuplicates` work like the imperative API
+| Option | Default | Purpose |
+| --- | --- | --- |
+| `active` | `true` | Pause feedback when `false` |
+| `delay` | `0` | Wait this many milliseconds before publishing; must be finite and non-negative |
+| `debounceKey` | — | Restart the delay when this value changes, even if the message stays the same |
+| `skipOnOpen` | `false` | Skip initial feedback when becoming active, including on mount when active |
 
-The hook uses the shared host. It doesn't render live regions of its own.
+For a combobox, `debounceKey: searchText` waits for typing even when the result count
+stays unchanged. `skipOnOpen: true` avoids extra feedback when the screen reader
+already announces the control opening. Later changes still produce feedback.
+
+`priority`, `lang`, and `allowDuplicates` work like the imperative API.
+`debounceKey` doesn't bypass duplicate suppression; use `allowDuplicates` for that.
 
 ### Using inside a modal
 
@@ -112,25 +112,16 @@ import { AnnounceLiveRegion } from "@gcforms/announce";
 </Modal>
 ```
 
-Place the host inside the modal's accessible content, including when the modal
-renders through a portal. Keep `active` in sync with the modal's open state.
-Messages go to the most recently
-registered active modal host, then back to the previous modal or root when it
-unregisters.
-
-Callers still use the same `announce()` or `useAnnounce()` API. The package chooses
-the host, so components don't need to know whether they're inside a modal.
-Each message goes to one host. Published messages aren't replayed when hosts change.
-
-Routing chooses the destination, not which messages are relevant. All callers,
-including background components, send messages to the active modal host. Pause
-feedback that's no longer relevant while a modal is open; background announcements
-aren't automatically filtered out. With `useAnnounce()`, use `active` to pause that
-component's feedback.
+- Keep the host inside the modal's accessible content, including when using a
+  portal, and sync `active` with its open state.
+- The latest registered active modal receives announcements. Deactivating or
+  unmounting its host restores the previous modal or root.
+- Keep using `announce()` or `useAnnounce()`. Each message goes to one host;
+  published messages aren't replayed when hosts change.
+- Background callers also route into the modal; their messages aren't filtered
+  out. Pause irrelevant feedback yourself, using `active` with `useAnnounce()`.
 
 **GC Forms integration:** Pass `withAnnounce` to the shared `Dialog` to enable its modal host.
-Nested controls can handle Escape first. An unhandled Escape closes only their
-dialog.
 
 ## What about rapid updates?
 
