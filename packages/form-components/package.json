@@ -8,6 +8,9 @@
     "access": "public"
   },
   "packageManager": "pnpm@11.26.0",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "sideEffects": false,
   "dependencies": {
     "@gcforms/core": "workspace:*",
@@ -68,6 +71,7 @@
     "build": "tsdown",
     "test": "vitest run",
     "test:watch": "vitest",
-    "prepack": "pnpm build"
+    "prepack": "pnpm build",
+    "form-components:prepack": "pnpm prepack"
   }
 }
