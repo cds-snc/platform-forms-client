@@ -1,0 +1,24 @@
+{
+  "addElementDialog": {
+    "addressComplete": {
+      "city": "Ville ou communauté",
+      "components": {
+        "postalCode": "Code postal",
+        "postalCodeOrZip": "Code postal ou zip",
+        "province": "Province ou territoire",
+        "provinceOrState": "Province, territoire ou état"
+      },
+      "country": "Pays",
+      "multipleAddresses": "Adresses",
+      "street": {
+        "description": "Indiquez d’abord le numéro d’unité, le cas échéant, suivi du numéro municipal et du nom de la rue.",
+        "label": "Adresse municipale"
+      }
+    }
+  },
+  "confirmationPage": "Page de confirmation",
+  "exit": "Sortie",
+  "formActions": "Actions liées au formulaire",
+  "goBack": "Retourner",
+  "next": "Continuer"
+}

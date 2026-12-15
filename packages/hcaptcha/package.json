@@ -16,6 +16,7 @@
     "react": "^19.1.0"
   },
   "devDependencies": {
+    "@gcforms/typescript-config": "workspace:*",
     "@hcaptcha/react-hcaptcha": "^2.0.2",
     "@types/react": "19.2.18",
     "react": "19.2.8",

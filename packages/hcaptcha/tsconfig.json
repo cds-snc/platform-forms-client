@@ -1,15 +1,9 @@
 {
+  "extends": "@gcforms/typescript-config/react-library.json",
   "compilerOptions": {
-    "target": "es2020",
-    "lib": ["es2020", "dom"],
-    "strict": true,
-    "module": "esnext",
-    "moduleResolution": "bundler",
-    "jsx": "react-jsx",
-    "noEmit": true,
-    "isolatedModules": true,
-    "skipLibCheck": true,
-    "ignoreDeprecations": "6.0"
+    "outDir": "dist",
+    "strictNullChecks": true
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx"]
+  "include": ["src"],
+  "exclude": ["node_modules", "dist"]
 }

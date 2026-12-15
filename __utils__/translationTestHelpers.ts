@@ -21,7 +21,7 @@ type TranslationModule = {
   }>;
 };
 
-const translationsDir = path.resolve(__dirname, "../i18n/translations");
+const translationsDir = path.resolve(__dirname, "../apps/builder/i18n/translations");
 const namespaceCache = new Map<string, TranslationValues | null>();
 
 const getNamespaceName = (namespace?: string | string[]) => {
