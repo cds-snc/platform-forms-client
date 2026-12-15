@@ -141,7 +141,7 @@ export function SubmitProgress({
       className="flex flex-col items-center justify-center gap-2"
     >
       {icon}
-      <div className="w-full">
+      <div>
         <div className="mx-4 mb-3 font-bold">{text}</div>
         {showSpinner ? (
           <Spinner label={t("submitProgress.spinner")} />
