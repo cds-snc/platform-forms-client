@@ -62,7 +62,10 @@ export const FormattedDate = (props: FormattedDateProps): React.ReactElement => 
   // Update the field value when the date object changes
   useEffect(() => {
     if (dateObject) {
-      helpers.setValue(JSON.stringify(dateObject));
+      // Keep JSON keys in a consistent order. The display format is still customizable.
+      helpers.setValue(
+        JSON.stringify({ YYYY: dateObject.YYYY, MM: dateObject.MM, DD: dateObject.DD })
+      );
     } else {
       helpers.setValue("");
     }
