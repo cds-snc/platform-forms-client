@@ -23,7 +23,6 @@ import {
   PropertyChoices,
   PublicFormRecord,
   Responses,
-  Response,
   type Language,
   LocalizedElementProperties,
 } from "./types";
@@ -31,6 +30,7 @@ import { getLocalizedProperty } from "./utils";
 import { AddressComplete } from "./AddressComplete/AddressComplete";
 import type { DateFormat } from "./FormattedDate/types";
 import { isNumberInput } from "@gcforms/core";
+import { getElementInitialValue } from "./initialValues";
 
 // This function is used for select/radio/checkbox i18n change of form labels
 function getLocaleChoices(choices: Array<PropertyChoices> | undefined, lang: Language) {
@@ -364,6 +364,7 @@ function _buildForm(
           rowElements={subElements}
           lang={lang}
           maxNumberOfRows={element.properties.maxNumberOfRows}
+          managedChoices={managedChoices}
         />
       );
     }
@@ -462,40 +463,6 @@ export const getRenderedForm = (
  * @param element
  * @param language
  */
-const _getElementInitialValue = (element: FormElement, language: Language): Response => {
-  switch (element.type) {
-    // Radio and dropdown resolve to string values
-    case FormElementTypes.radio:
-    case FormElementTypes.starRating:
-    case FormElementTypes.dropdown:
-    case FormElementTypes.combobox:
-    case FormElementTypes.formattedDate:
-    case FormElementTypes.textField:
-    case FormElementTypes.numberInput:
-    case FormElementTypes.textArea:
-    case FormElementTypes.addressComplete:
-      return "";
-    case FormElementTypes.checkbox:
-      return [];
-    case FormElementTypes.fileInput:
-      return { name: null, size: null, content: null };
-    case FormElementTypes.dynamicRow: {
-      const dynamicRowInitialValue: Responses =
-        element.properties.subElements?.reduce((accumulator, currentValue, currentIndex) => {
-          const subElementID = `${currentIndex}`;
-          const richTextElements: FormElementTypes[] = [FormElementTypes.richText];
-          if (!richTextElements.includes(currentValue.type)) {
-            accumulator[subElementID] = _getElementInitialValue(currentValue, language);
-          }
-          return accumulator;
-        }, {} as Responses) ?? {};
-      return [dynamicRowInitialValue];
-    }
-    default:
-      throw `Initial value for component ${element.type} is not handled`;
-  }
-};
-
 /**
  * DynamicForm calls this function to set the initial form values
  * getFormInitialValues
@@ -504,7 +471,7 @@ const _getElementInitialValue = (element: FormElement, language: Language): Resp
  */
 export const getFormInitialValues = (
   formRecord: PublicFormRecord,
-  language: Language
+  _language: Language
 ): Responses => {
   if (!formRecord?.form) {
     return {};
@@ -517,7 +484,7 @@ export const getFormInitialValues = (
   formRecord.form.elements
     .filter((element) => !richTextElements.includes(element.type))
     .forEach((element: FormElement) => {
-      initialValues[element.id] = _getElementInitialValue(element, language);
+      initialValues[element.id] = getElementInitialValue(element);
     });
 
   // Used to track the current group dynamically

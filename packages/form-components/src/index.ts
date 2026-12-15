@@ -4,6 +4,7 @@ export { ManagedCombobox } from "./AddressComplete/ManagedCombobox";
 export { Checkbox } from "./Checkbox/Checkbox";
 export { Combobox } from "./Combobox/Combobox";
 export { ClosedPage } from "./ClosedPage";
+export { ClosingNotice, type ClosingNoticeProps } from "./ClosingNotice";
 export { ConditionalWrapper } from "./ConditionalWrapper";
 export { Description } from "./Description/Description";
 export { Dropdown } from "./Dropdown/Dropdown";
@@ -22,8 +23,44 @@ export { StarRating } from "./StarRating/StarRating";
 export { TextArea } from "./TextArea/TextArea";
 export { TextInput } from "./TextInput/TextInput";
 export { TextPage } from "./TextPage";
+export { ReviewPage, FlowReviewPage, type ReviewPageProps } from "./Review/Review";
+export { ReviewList, type RenderReviewEditButton, type ReviewListProps } from "./Review/ReviewList";
+export {
+  defaultReviewLabels,
+  frenchReviewLabels,
+  getReviewLabels,
+  type ReviewLabels,
+} from "./Review/labels";
+export {
+  getReviewDynamicRows,
+  getReviewItems,
+  getGroupTitle,
+  type GetReviewItemsOptions,
+  type ReviewItem,
+  type ReviewItemValue,
+  type ReviewSection,
+} from "./Review/helpers";
+export { Button, type ButtonTheme } from "./adapters/ui";
+export {
+  FormFlowProvider,
+  ReservedGroupIds,
+  formHasReviewPage,
+  useFormFlow,
+  type FormFlowContextValue,
+} from "./adapters/flow";
+export { BackButtonGroup, NextButtonGroup } from "./Navigation/Navigation";
+export {
+  SubmitProgress,
+  Spinner,
+  ProgressBar,
+  dispatchSubmitProgress,
+  getPercentage,
+  SUBMIT_PROGRESS_EVENT,
+  type SubmitProgressDetail,
+  type SubmitProgressProps,
+} from "./SubmitProgress/SubmitProgress";
 
-export { FormRenderer, type FormRendererProps } from "./FormRenderer";
+export { FlowFormRenderer, FormRenderer, type FormRendererProps } from "./FormRenderer";
 export {
   GenerateElement,
   getFormInitialValues,
@@ -31,6 +68,7 @@ export {
   mergeFormValuesWithInitialValues,
   type ManagedChoices,
 } from "./renderer";
+export { getElementInitialValue } from "./initialValues";
 
 export {
   FormAdapterProvider,
@@ -52,11 +90,15 @@ export { FormTranslationProvider, useTranslation, formComponentResources } from 
 
 export type {
   ConditionalRule,
+  AddressComponents,
+  AddressElements,
   FileInputResponse,
   FormElement,
   FormProperties,
   FormRecord,
   FormValues,
+  Group,
+  GroupsType,
   Language,
   PropertyChoices,
   PublicFormRecord,

@@ -85,4 +85,129 @@ describe("@gcforms/form-components", () => {
       )
     );
   });
+
+  it("can provide grouped navigation and review from the template", async () => {
+    const groupedRecord = {
+      ...formRecord,
+      form: {
+        ...formRecord.form,
+        layout: [2],
+        groups: {
+          start: {
+            name: "start",
+            titleEn: "Start",
+            titleFr: "Début",
+            elements: [],
+            nextAction: "details",
+          },
+          details: {
+            name: "details",
+            titleEn: "Details",
+            titleFr: "Détails",
+            elements: ["2"],
+            nextAction: "review",
+          },
+          review: {
+            name: "review",
+            titleEn: "Review",
+            titleFr: "Révision",
+            elements: [],
+            nextAction: "end",
+          },
+          end: { name: "end", titleEn: "End", titleFr: "Fin", elements: [] },
+        },
+        groupsLayout: ["start", "details", "review", "end"],
+      },
+    } as PublicFormRecord;
+
+    render(
+      <FormikGeneratedForm
+        formRecord={groupedRecord}
+        language="en"
+        onSubmit={() => undefined}
+        groupNavigation
+        submit={<button type="submit">Submit</button>}
+      />
+    );
+
+    fireEvent.click(screen.getByTestId("nextButton"));
+    await waitFor(() =>
+      expect(screen.getByRole("textbox", { name: /Your name/ })).toBeInTheDocument()
+    );
+    fireEvent.change(screen.getByRole("textbox", { name: /Your name/ }), {
+      target: { value: "Ada" },
+    });
+    fireEvent.click(screen.getByTestId("nextButton"));
+
+    await waitFor(() => expect(screen.getByText("Ada")).toBeInTheDocument());
+    expect(screen.getByRole("button", { name: "Submit" })).toBeInTheDocument();
+  });
+
+  it("supports repeating sets with type-aware defaults and managed choices", () => {
+    const repeatingRecord = {
+      ...formRecord,
+      form: {
+        ...formRecord.form,
+        layout: [3],
+        elements: [
+          {
+            id: 3,
+            type: FormElementTypes.dynamicRow,
+            properties: {
+              titleEn: "Expenses",
+              titleFr: "Dépenses",
+              validation: { required: false },
+              maxNumberOfRows: 2,
+              subElements: [
+                {
+                  id: 1,
+                  type: FormElementTypes.checkbox,
+                  properties: {
+                    titleEn: "Approved",
+                    titleFr: "Approuvé",
+                    choices: [
+                      { en: "Yes", fr: "Oui" },
+                      { en: "No", fr: "Non" },
+                    ],
+                    validation: { required: false },
+                  },
+                },
+                {
+                  id: 2,
+                  type: FormElementTypes.combobox,
+                  properties: {
+                    titleEn: "Department",
+                    titleFr: "Ministère",
+                    managedChoices: "departments",
+                    validation: { required: false },
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    } as PublicFormRecord;
+
+    const { container } = render(
+      <FormikGeneratedForm
+        formRecord={repeatingRecord}
+        language="en"
+        managedChoices={{
+          departments: [{ en: "Finance", fr: "Finances" }],
+        }}
+        onSubmit={() => undefined}
+      />
+    );
+
+    expect(screen.getAllByTestId("dynamic-row-1")).toHaveLength(1);
+    expect(screen.getByRole("checkbox", { name: "Yes" })).not.toBeChecked();
+    fireEvent.keyDown(screen.getByTestId("combobox-input"), { key: "ArrowDown" });
+    expect(screen.getByRole("option", { name: /Finance/ })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId("add-row-button-3"));
+    expect(container.querySelectorAll('[data-testid^="dynamic-row-"]')).toHaveLength(2);
+    fireEvent.click(screen.getByTestId("delete-row-button-3.0"));
+    expect(container.querySelectorAll('[data-testid^="dynamic-row-"]')).toHaveLength(1);
+  });
 });

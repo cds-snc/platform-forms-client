@@ -6,9 +6,12 @@ import type { FormikHelpers } from "formik";
 import type { i18n as I18nInstance } from "i18next";
 import type { FormValues, Language, PublicFormRecord, Responses } from "../types";
 import { FormikForm } from "./formik";
-import { FormRenderer, type FormRendererProps } from "../FormRenderer";
+import { FlowFormRenderer, FormRenderer, type FormRendererProps } from "../FormRenderer";
 import { FormTranslationProvider } from "../i18n";
 import { getFormInitialValues } from "../renderer";
+import { FormFlowProvider, ReservedGroupIds, useFormFlow } from "./flow";
+import { BackButtonGroup, NextButtonGroup } from "../Navigation/Navigation";
+import { FlowReviewPage } from "../Review/Review";
 
 export interface FormikGeneratedFormProps extends Omit<FormRendererProps, "before" | "after"> {
   formRecord: PublicFormRecord;
@@ -19,6 +22,48 @@ export interface FormikGeneratedFormProps extends Omit<FormRendererProps, "befor
   i18n?: I18nInstance;
   formProps?: Omit<FormHTMLAttributes<HTMLFormElement>, "children" | "onSubmit">;
   submit?: ReactNode;
+  groupNavigation?: boolean;
+  reviewTitle?: ReactNode;
+  onValidationError?: () => void;
+}
+
+function GroupedGeneratedForm({
+  formRecord,
+  language,
+  validate,
+  submit,
+  reviewTitle,
+  onValidationError,
+  rendererProps,
+}: {
+  formRecord: PublicFormRecord;
+  language: Language;
+  validate: () => Promise<Record<string, unknown>>;
+  submit?: ReactNode;
+  reviewTitle?: ReactNode;
+  onValidationError?: () => void;
+  rendererProps: Omit<
+    FormRendererProps,
+    "formRecord" | "language" | "visibleElementIds" | "before" | "after"
+  >;
+}) {
+  const { currentGroup } = useFormFlow();
+  return (
+    <>
+      {currentGroup === ReservedGroupIds.REVIEW ? (
+        <FlowReviewPage language={language} title={reviewTitle} />
+      ) : (
+        <FlowFormRenderer formRecord={formRecord} language={language} {...rendererProps} />
+      )}
+      <BackButtonGroup language={language} />
+      <NextButtonGroup
+        language={language}
+        validate={validate}
+        onValidationError={onValidationError}
+        fallback={submit}
+      />
+    </>
+  );
 }
 
 export function FormikGeneratedForm({
@@ -30,6 +75,9 @@ export function FormikGeneratedForm({
   i18n,
   formProps,
   submit,
+  groupNavigation = false,
+  reviewTitle,
+  onValidationError,
   ...rendererProps
 }: FormikGeneratedFormProps) {
   const form = (
@@ -42,6 +90,23 @@ export function FormikGeneratedForm({
     >
       {(formik) => {
         const values = formik.values as FormValues;
+        if (groupNavigation) {
+          const { visibleElementIds: _visibleElementIds, ...groupRendererProps } = rendererProps;
+          return (
+            <FormFlowProvider formRecord={formRecord} values={values}>
+              <GroupedGeneratedForm
+                formRecord={formRecord}
+                language={language}
+                validate={formik.validateForm}
+                submit={submit}
+                reviewTitle={reviewTitle}
+                onValidationError={onValidationError}
+                rendererProps={groupRendererProps}
+              />
+            </FormFlowProvider>
+          );
+        }
+
         const visibleElementIds =
           rendererProps.visibleElementIds ??
           new Set(

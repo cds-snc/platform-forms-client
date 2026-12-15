@@ -1,14 +1,16 @@
-/* eslint-disable react-hooks/refs */
 "use client";
-import React, { useState, useEffect, createRef, useRef } from "react";
+import React, { useEffect, createRef, useMemo, useRef } from "react";
 import { cn } from "../utils";
 import { useFormField as useField } from "../adapters/form";
 import { GenerateElement } from "../renderer";
+import type { ManagedChoices } from "../renderer";
 import { FormElement, FormElementTypes, Language } from "@gcforms/types";
 import { Description } from "../Description/Description";
 import { Button } from "../adapters/ui";
 import { useTranslation } from "../i18n";
 import { announce } from "../announcer";
+import { getElementInitialValue } from "../initialValues";
+import type { Responses } from "../types";
 
 interface DynamicGroupProps {
   name: string;
@@ -24,19 +26,28 @@ interface DynamicGroupProps {
   error?: boolean;
   value?: string;
   maxNumberOfRows?: number;
+  managedChoices?: ManagedChoices;
 }
 
 interface DynamicRowProps {
   elements: Array<FormElement>;
   lang: Language;
   name: string;
+  managedChoices?: ManagedChoices;
 }
 
 const DynamicRow = (props: DynamicRowProps) => {
-  const { name, elements, lang } = props;
+  const { name, elements, lang, managedChoices } = props;
   const rowGroup = elements.map((subItem, subIndex) => {
-    subItem.subId = `${name}.${subIndex}`;
-    return <GenerateElement key={subItem.subId} element={subItem} language={lang} />;
+    const element = { ...subItem, subId: `${name}.${subIndex}` };
+    return (
+      <GenerateElement
+        key={element.subId}
+        element={element}
+        language={lang}
+        managedChoices={managedChoices}
+      />
+    );
   });
 
   return <div>{rowGroup}</div>;
@@ -54,16 +65,17 @@ export const DynamicGroup = (props: DynamicGroupProps): React.ReactElement => {
     addButtonText,
     removeButtonText,
     maxNumberOfRows,
+    managedChoices,
   } = props;
-  const [field, , helpers] = useField<Array<Record<string, string>>>(props);
+  const [field, , helpers] = useField<Responses[]>(props);
 
   // Helper function to create initial values for a new row
   const createInitialRowValue = () => {
-    const initialValue: Record<string, string> = {};
+    const initialValue: Responses = {};
     rowElements.forEach((element, index) => {
       // Initialize each field with an empty string to prevent controlled/uncontrolled warnings
       if (element.type !== FormElementTypes.richText) {
-        initialValue[index.toString()] = "";
+        initialValue[index] = getElementInitialValue(element);
       }
     });
     return initialValue;
@@ -74,9 +86,10 @@ export const DynamicGroup = (props: DynamicGroupProps): React.ReactElement => {
   const fieldValue =
     Array.isArray(field.value) && field.value.length > 0 ? field.value : [createInitialRowValue()]; // Initialize with proper field defaults
 
-  const [rows, setRows] = useState(() => Array(fieldValue.length).fill(rowElements));
-  const rowRefs = useRef<Array<React.RefObject<HTMLFieldSetElement | null>>>(
-    Array(fieldValue.length).fill(createRef<HTMLFieldSetElement>())
+  const rows = Array.from({ length: fieldValue.length }, () => rowElements);
+  const rowRefs = useMemo(
+    () => Array.from({ length: fieldValue.length }, () => createRef<HTMLFieldSetElement>()),
+    [fieldValue.length]
   );
   const focusedRow = useRef<number | null>(null);
 
@@ -88,8 +101,8 @@ export const DynamicGroup = (props: DynamicGroupProps): React.ReactElement => {
   useEffect(() => {
     if (focusedRow.current !== null) {
       try {
-        rowRefs.current[focusedRow.current].current?.querySelector("legend")?.focus();
-        rowRefs.current[focusedRow.current].current?.scrollIntoView();
+        rowRefs[focusedRow.current]?.current?.querySelector("legend")?.focus();
+        rowRefs[focusedRow.current]?.current?.scrollIntoView();
         focusedRow.current = null;
       } catch (e) {
         // no-op
@@ -97,7 +110,7 @@ export const DynamicGroup = (props: DynamicGroupProps): React.ReactElement => {
     }
 
     // When rows are added or deleted run the useEffect again to focus on the new row
-  }, [rows.length]);
+  }, [rowRefs, rows.length]);
 
   const addRow = () => {
     if (hasReachedMaxNumberOfRows) return;
@@ -105,10 +118,6 @@ export const DynamicGroup = (props: DynamicGroupProps): React.ReactElement => {
     const newValue = [...fieldValue];
     newValue.push(createInitialRowValue()); // Push an object with proper field defaults
     helpers.setValue(newValue);
-    // Add the new row to the rows state
-    setRows([...rows, rowElements]);
-    // Add a new ref to the rowRefs state
-    rowRefs.current.push(createRef<HTMLFieldSetElement>());
     // Do not subtract one because the rows state has not yet updated its length when this is called
     focusedRow.current = rows.length;
     // Let an AT user know a new repeating set was added
@@ -120,14 +129,6 @@ export const DynamicGroup = (props: DynamicGroupProps): React.ReactElement => {
     const newValues = [...fieldValue];
     newValues.splice(index, 1);
     helpers.setValue(newValues);
-    // Remove the row from the rows state
-    setRows((prevState) => {
-      const newState = [...prevState];
-      newState.splice(index, 1);
-      return newState;
-    });
-    // Remove ref from the rowRefs state
-    rowRefs.current.splice(index, 1);
     focusedRow.current = index > 0 ? index - 1 : 0;
     // Let an AT user know a new repeating set was removed
     announce(
@@ -154,7 +155,7 @@ export const DynamicGroup = (props: DynamicGroupProps): React.ReactElement => {
             id={`${field.name}.${index}`}
             className="gc-item-row"
             data-testid={`dynamic-row-${index + 1}`}
-            ref={rowRefs.current[index]}
+            ref={rowRefs[index]}
           >
             <legend tabIndex={-1}>
               {rowLabel ? rowLabel : "Item"}
@@ -166,6 +167,7 @@ export const DynamicGroup = (props: DynamicGroupProps): React.ReactElement => {
               elements={row}
               name={`${field.name}.${index}`}
               lang={lang}
+              managedChoices={managedChoices}
             />
             <div className="mb-4">
               {!hasReachedMaxNumberOfRows && index === rows.length - 1 && (

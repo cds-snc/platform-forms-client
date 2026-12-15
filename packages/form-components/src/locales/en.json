@@ -29,6 +29,23 @@
     "starRating": {
       "label": "{{count}} of {{total}} stars"
     },
+    "logic": {
+      "start": "Start page"
+    },
+    "input-validation": {
+      "bytes": "bytes",
+      "KB": "KB",
+      "MB": "MB"
+    },
+    "submitProgress": {
+      "text": "Submitting form...",
+      "spinner": "Submitting form"
+    },
+    "closingNotice": {
+      "title": "Form closing",
+      "text1": "Form accepting submissions until:",
+      "text2": "{{month}} {{day}}, {{year}} at {{hour}}:{{minute}} ET."
+    },
     "number": "Number"
   },
   "confirmation": {
@@ -41,5 +58,23 @@
     "body1": "The",
     "body2": " form is closed.",
     "backButton": "Back to home"
+  },
+  "review": {
+    "reviewForm": "Review your answers before submitting the form.",
+    "edit": "Change these answers",
+    "addressComponents": {
+      "streetName": "Street name",
+      "city": "City or town",
+      "province": "Province or territory",
+      "postalCode": "Postal code",
+      "provinceOrState": "Province, territory, or state",
+      "postalCodeOrZip": "Postal or zip code",
+      "country": "Country"
+    }
+  },
+  "form-builder": {
+    "goBack": "Go back",
+    "next": "Continue",
+    "exit": "Exit"
   }
 }

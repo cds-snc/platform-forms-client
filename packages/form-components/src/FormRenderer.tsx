@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import type { Language, PublicFormRecord } from "./types";
 import { FormVisibilityProvider } from "./adapters/visibility";
 import { getRenderedForm, type ManagedChoices } from "./renderer";
+import { useFormFlow } from "./adapters/flow";
 
 export interface FormRendererProps {
   formRecord: PublicFormRecord;
@@ -29,4 +30,9 @@ export function FormRenderer({
       {after}
     </FormVisibilityProvider>
   );
+}
+
+export function FlowFormRenderer(props: Omit<FormRendererProps, "visibleElementIds">) {
+  const { visibleElementIds } = useFormFlow();
+  return <FormRenderer {...props} visibleElementIds={visibleElementIds} />;
 }

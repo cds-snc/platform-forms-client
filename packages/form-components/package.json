@@ -54,6 +54,11 @@
       "types": "./dist/formik.d.ts",
       "require": "./dist/formik.cjs",
       "import": "./dist/formik.js"
+    },
+    "./server": {
+      "types": "./dist/server.d.ts",
+      "require": "./dist/server.cjs",
+      "import": "./dist/server.js"
     }
   },
   "files": [

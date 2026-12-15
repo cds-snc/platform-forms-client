@@ -31,7 +31,13 @@ export interface FormikFormProps<Values extends FormikValues> extends Omit<
   "children"
 > {
   children:
-    ReactNode | ((formik: { values: Values; errors: unknown; isSubmitting: boolean }) => ReactNode);
+    | ReactNode
+    | ((formik: {
+        values: Values;
+        errors: unknown;
+        isSubmitting: boolean;
+        validateForm: () => Promise<Record<string, unknown>>;
+      }) => ReactNode);
   formProps?: Omit<React.FormHTMLAttributes<HTMLFormElement>, "children" | "onSubmit">;
 }
 
