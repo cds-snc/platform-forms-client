@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Add ability for duplicate announcements, root/modal routing, queuing etc.
 
+## [1.0.6] - 2026-12-08
+
+- Switch package management to pnpm.
+
 ## [1.0.5] - 2026-06-11
 
 - Add announce Priority to exports

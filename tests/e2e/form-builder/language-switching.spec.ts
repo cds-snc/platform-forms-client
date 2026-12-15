@@ -15,7 +15,7 @@ test.describe("Test FormBuilder language switching", () => {
 
     // Lang switcher only appears after page hydration
     await expect(langSwitcher).toBeVisible();
-    await expect(langSwitcher).toHaveAttribute("aria-activedescendant", "switch-english");
+    await expect(langSwitcher).toHaveAccessibleDescription("English");
 
     // Setup a form with one question
     await expect(addElementButton).toBeVisible();
@@ -47,8 +47,8 @@ test.describe("Test FormBuilder language switching", () => {
     await waitForEditorSave();
 
     // Switch to French
-    await langSwitcher.click();
-    await expect(langSwitcher).toHaveAttribute("aria-activedescendant", "switch-french");
+    await langSwitcher.press("Space");
+    await expect(langSwitcher).toHaveAccessibleDescription("French");
 
     // Enter French Title and Description
     await expect(formTitle).toBeEditable();
@@ -73,7 +73,7 @@ test.describe("Test FormBuilder language switching", () => {
 
     // Switch back to English
     await langSwitcher.click();
-    await expect(langSwitcher).toHaveAttribute("aria-activedescendant", "switch-english");
+    await expect(langSwitcher).toHaveAccessibleDescription("English");
     await expect(formTitle).toHaveValue("Cypress Test Form");
     await expect(formIntroduction).toContainText("form description in english");
     await expect(pageText).toContainText("page text in english");
@@ -81,7 +81,7 @@ test.describe("Test FormBuilder language switching", () => {
 
     // Switch back to French
     await langSwitcher.click();
-    await expect(langSwitcher).toHaveAttribute("aria-activedescendant", "switch-french");
+    await expect(langSwitcher).toHaveAccessibleDescription("French");
     await expect(formTitle).toHaveValue("Formulaire de test Cypress");
     await expect(formIntroduction).toContainText("form description in french");
     await expect(pageText).toContainText("page text in french");

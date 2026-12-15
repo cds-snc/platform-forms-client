@@ -67,6 +67,12 @@ export const GcPlatformMigrationPanel = ({ locale, showPanel }: GcPlatformMigrat
             components={{ strong: <strong /> }}
           />
         </p>
+        <p className="mb-4 text-base">
+          <Trans
+            ns="login"
+            i18nKey="migrationPanel.bodyContinue"
+          />
+        </p>
         <div className="mb-4">
           <GcPlatformRegisterButton locale={language} label={t("migrationPanel.createAccount")} />
         </div>

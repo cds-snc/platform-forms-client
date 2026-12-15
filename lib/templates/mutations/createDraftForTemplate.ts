@@ -136,9 +136,9 @@ export async function createDraftVersionForTemplate(
 
       // The published template is never migrated in place; migrate on copy so the
       // new draft starts at the current template schema version.
-      const migratedDraftJson = migrateTemplate(
-        draftJson as unknown as FormProperties
-      ) as unknown as Prisma.JsonObject;
+      const migratedDraftJson = migrateTemplate(draftJson as unknown as FormProperties, {
+        templateId: formID,
+      }) as unknown as Prisma.JsonObject;
 
       const draftVersion = await tx.templateVersion.create({
         data: {

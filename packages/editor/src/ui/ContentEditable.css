@@ -17,9 +17,10 @@
   height: 100%;
 }
 
+/* Keep the editable's direct parent non-flex to avoid Chrome focus issues. */
 .gc-editor-container:has(> .gc-toolbar-container) > .gc-editor-container {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
   flex: 1;
   min-height: 0;
 }

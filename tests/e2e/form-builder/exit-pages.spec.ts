@@ -54,6 +54,8 @@ test.describe("Exit pages", () => {
       await renameInput.scrollIntoViewIfNeeded();
       await renameInput.fill(name);
       await renameInput.press("Enter");
+      await page.getByRole("treeitem").filter({ hasText: name }).click();
+      await expect(page.getByRole("textbox", { name: "Page name", exact: true })).toHaveValue(name);
       await page.getByRole("textbox", { name: "Page title", exact: true }).scrollIntoViewIfNeeded();
       await page.getByRole("textbox", { name: "Page title", exact: true }).fill(name);
     };
@@ -274,9 +276,9 @@ test.describe("Exit pages", () => {
 
       await chooseBranch(page, "No");
       const previewLanguage = page.getByTestId("lang-switcher").filter({ visible: true });
-      await expect(previewLanguage).toHaveAttribute("aria-activedescendant", "switch-english");
+      await expect(previewLanguage).toHaveAccessibleDescription("English");
       await previewLanguage.click();
-      await expect(previewLanguage).toHaveAttribute("aria-activedescendant", "switch-french");
+      await expect(previewLanguage).toHaveAccessibleDescription("French");
       const frenchPreview = page.getByTestId("preview-container");
       const frenchExitLink = frenchPreview.locator(`a[href="${exitUrlFr}"]`);
       await expect(frenchExitLink).toBeVisible();

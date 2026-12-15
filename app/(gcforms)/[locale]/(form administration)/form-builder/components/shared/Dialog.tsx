@@ -34,8 +34,8 @@ export const Dialog = ({
   const { t } = useTranslation("form-builder");
   const [isOpen, changeOpen] = useState(true);
   const close = useCallback(() => {
-    dialogRef.current?.close();
     handleClose && handleClose();
+    dialogRef.current?.close();
     changeOpen(false);
   }, [dialogRef, handleClose]);
 

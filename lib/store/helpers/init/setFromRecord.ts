@@ -1,5 +1,5 @@
 import { NotificationsIntervalDefault } from "@gcforms/types";
-import { orderGroups } from "@lib/utils/form-builder/orderUsingGroupsLayout";
+import { orderGroups } from "@gcforms/core";
 import { initializeGroups } from "@root/lib/groups/utils/initializeGroups";
 
 import { defaultForm } from "../../defaults";
@@ -14,7 +14,7 @@ export const setFromRecord: TemplateStore<"setFromRecord"> = (set) => (record) =
   const closingDate = typeof record.closingDate === "string" ? record.closingDate : null;
 
   // Migrate before merging with defaultForm, so a missing schemaVersion is read as version 0.
-  const migratedForm = migrateTemplate(record.form);
+  const migratedForm = migrateTemplate(record.form, { templateId: record.id });
 
   set((state) => {
     state.id = record.id;

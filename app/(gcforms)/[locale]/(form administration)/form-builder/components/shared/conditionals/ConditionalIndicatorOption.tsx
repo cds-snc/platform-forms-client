@@ -63,11 +63,12 @@ export const ConditionalIndicatorOption = ({
               theme="link"
               className="cursor-pointer text-left underline"
               id={rulesTitleId}
-              onClick={() => {
+              onClick={(event) => {
                 Event.fire(EventKeys.openRulesDialog, {
                   mode: "add",
                   itemId: itemId,
                   optionId: id,
+                  trigger: event.currentTarget,
                 });
               }}
             >
@@ -143,12 +144,13 @@ export const ConditionalIndicatorOption = ({
               <Button
                 theme="link"
                 className="text-left"
-                onClick={() => {
+                onClick={(event) => {
                   Event.fire(EventKeys.openRulesDialog, {
                     mode: "edit",
                     itemId: itemId,
                     optionId: id,
                     targetElementId: elementId,
+                    trigger: event.currentTarget,
                   });
                 }}
               >

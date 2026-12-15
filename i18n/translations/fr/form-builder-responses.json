@@ -98,12 +98,12 @@
     "delete": "Supprimer",
     "movedToDownloaded": "Déplacée vers Téléchargements",
     "partialDownload": {
-      "title": "Toutes les réponses et pièces jointes n’ont pas pu être téléchargées.",
+      "title": "Impossible de télécharger toutes les réponses et pièces jointes.",
       "body": "Essayez de télécharger les réponses restantes à nouveau."
     },
     "sizeLimitReached": {
       "title": "Téléchargez en plus petits lots",
-      "body": "Ce téléchargement dépasse notre limite maximale de {{maxSizeMB}} Mo."
+      "body": "Ce téléchargement dépasse notre limite de {{maxSizeMB}} Mo."
     },
     "header": {
       "tableTitle": "Tableau de réponses",
@@ -195,7 +195,7 @@
   "downloadResponsesModals": {
     "downloadDialog": {
       "title": "Télécharger les réponses",
-      "sizeLimit": "Jusqu'à un maximum de {{maxSizeMB}} Mo à la fois. Sélectionnez de plus petits lots si le téléchargement échoue.",
+      "sizeLimit": "Jusqu'à un maximum de {{maxSizeMB}} Mo à la fois. Si le téléchargement échoue, sélectionnez de plus petits lots.",
       "attachmentWarning": {
         "title": "Soyez prudent lorsque vous ouvrez les fichiers joints aux soumissions",
         "separateFolder": "Toutes les pièces jointes se trouvent dans un dossier distinct des réponses.",
@@ -204,14 +204,14 @@
       },
       "chooseDownloadFormat": "Choisissez le format des fichiers de réponses",
       "downloadFormatContext1": "Vous recevrez un ",
-      "downloadFormatContext2": "Reçu officiel",
+      "downloadFormatContext2": "reçu officiel",
       "downloadFormatContext3": " avec les fichiers de réponses que vous téléchargez. Ce reçu pour vérifier que les réponses sont bien passées de Formulaires GC à votre ordinateur.",
       "html": "Réponses individuelles en HTML",
       "htmlDescription": "Des fichiers distincts pour chaque soumission de formulaire",
       "csv": "CSV",
       "csvDescription": "Pour des listes, feuilles de calcul ou tableaux",
       "json": "JSON",
-      "jsonDescription": "Pour API ou configuration des données",
+      "jsonDescription": "Pour une API ou la configuration des données",
       "downloadAllAsZip": "Télécharger tout sous forme de fichier ZIP (compressé)",
       "cancel": "Annuler",
       "download": "Télécharger",

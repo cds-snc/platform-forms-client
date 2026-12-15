@@ -1,4 +1,5 @@
-import { Schema, Validator, ValidatorResult, PreValidatePropertyFunction } from "jsonschema";
+import { Schema, ValidatorResult, PreValidatePropertyFunction } from "jsonschema";
+import { createTemplateValidator } from "@lib/templates/schemas/templates";
 import { type NextRequest, NextResponse } from "next/server";
 import { MiddlewareRequest, MiddlewareReturn } from "@lib/types";
 import { padAngleBrackets } from "@lib/utils/form-builder";
@@ -99,7 +100,7 @@ export const jsonValidator = (schema: Schema, options?: ValidateOptions): Middle
         };
       }
 
-      const validator = new Validator();
+      const validator = createTemplateValidator();
       const validateObject = options?.jsonKey ? requestBody[options.jsonKey] : requestBody;
 
       const validatorResult: ValidatorResult = validator.validate(

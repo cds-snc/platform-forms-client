@@ -7,7 +7,7 @@ Reusable hCaptcha client and server helpers for React applications.
 Install `@gcforms/hcaptcha` together with its peer dependencies:
 
 ```sh
-yarn add @gcforms/hcaptcha @hcaptcha/react-hcaptcha react
+pnpm add @gcforms/hcaptcha @hcaptcha/react-hcaptcha react
 ```
 
 The package provides separate entry points:
