@@ -69,6 +69,8 @@ function FlowHarness() {
   const { currentGroup, getPreviousGroup, visibleElementIds } = useFormFlow();
   return (
     <>
+      <h1 tabIndex={-1}>Start</h1>
+      {currentGroup !== ReservedGroupIds.START && <form><h2 tabIndex={-1}>Group</h2></form>}
       <div data-testid="group">{currentGroup}</div>
       <div data-testid="previous">{currentGroup ? getPreviousGroup(currentGroup) : ""}</div>
       <div data-testid="visible">{[...(visibleElementIds ?? [])].join(",")}</div>
@@ -91,6 +93,7 @@ describe("form flow", () => {
     expect(screen.getByTestId("visible")).toBeEmptyDOMElement();
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     await waitFor(() => expect(screen.getByTestId("group")).toHaveTextContent("one"));
+    await waitFor(() => expect(screen.getByRole("heading", { level: 2 })).toHaveFocus());
     expect(screen.getByTestId("visible")).toHaveTextContent("1");
     expect(screen.getByTestId("previous")).toHaveTextContent("start");
   });

@@ -19,10 +19,11 @@ export interface FormNavigationAdapter {
 }
 
 const focusFormHeading = () => {
-  requestAnimationFrame(() => {
-    const heading = document.querySelector<HTMLElement>("form h2, h1");
+  setTimeout(() => {
+    const heading =
+      document.querySelector<HTMLElement>("form h2") ?? document.querySelector<HTMLElement>("h1");
     heading?.focus();
-  });
+  }, 40);
 };
 
 export function BackButtonGroup({
