@@ -21,6 +21,8 @@ const sharedAliases = {
   "next/image": path.resolve(__dirname, "./__mocks__/next/image.tsx"),
   "next-auth/lib/env": path.resolve(__dirname, "./__mocks__/next-auth/lib/env.js"),
   "@lib": path.resolve(__dirname, "./lib"),
+  "@gcforms/core": path.resolve(__dirname, "./packages/core/src/index.ts"),
+  "@gcforms/types": path.resolve(__dirname, "./packages/types/src/index.ts"),
 };
 
 const sharedDefine = {
