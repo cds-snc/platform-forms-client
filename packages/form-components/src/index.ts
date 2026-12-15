@@ -46,9 +46,14 @@ export {
   ReservedGroupIds,
   formHasReviewPage,
   useFormFlow,
+  useOptionalFormFlow,
   type FormFlowContextValue,
 } from "./adapters/flow";
-export { BackButtonGroup, NextButtonGroup } from "./Navigation/Navigation";
+export {
+  BackButtonGroup,
+  NextButtonGroup,
+  type FormNavigationAdapter,
+} from "./Navigation/Navigation";
 export {
   SubmitProgress,
   Spinner,
@@ -84,6 +89,7 @@ export {
   AddressLookupProvider,
   useAddressLookup,
   type AddressLookupAdapter,
+  type AddressLookupResult,
 } from "./adapters/address";
 export { FormVisibilityProvider, useVisibleElementIds } from "./adapters/visibility";
 export { FormTranslationProvider, useTranslation, formComponentResources } from "./i18n";
@@ -109,3 +115,37 @@ export type {
 export { FormElementTypes, FormStatus, SortOption } from "./types";
 export type { DateFormat, DateObject } from "./FormattedDate/types";
 export { DatePart } from "./FormattedDate/types";
+export {
+  getFormattedDateFromObject,
+  getFormattedDateResponse,
+  getMaxMonthDay,
+  isLeapYear,
+  isValidDate,
+  isValidDateFormat,
+  isValidDateObject,
+} from "./FormattedDate/utils";
+export { formattedDateDefaultElementProperties } from "./FormattedDate/defaults";
+export {
+  countDigits,
+  formatNumberForDisplay,
+  getNumberFormatOptions,
+  langToLocale,
+  MAX_NUMBER_INPUT_DIGITS,
+  normalizeLocaleInput,
+  type NumberFormatConfig,
+} from "./NumberInput/utils";
+export {
+  getFormattedStarRatingFromObject,
+  getScoreFromStarRatingObject,
+  getStarRatingResponse,
+  isValidStarRatingObject,
+} from "./StarRating/utils";
+export { starRatingDefaultElementProperties } from "./StarRating/defaults";
+export type { StarRatingObject } from "./StarRating/types";
+export type {
+  AddressCompleNext,
+  AddressCompleteChoice,
+  AddressCompleteLabels,
+  AddressCompleteProps,
+  AddressCompleteResult,
+} from "@gcforms/types";

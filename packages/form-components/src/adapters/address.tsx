@@ -3,6 +3,8 @@
 import { createContext, useContext, type ReactNode } from "react";
 import type { AddressCompleteChoice, AddressElements, Language } from "@gcforms/types";
 
+export type AddressLookupResult = AddressElements | AddressCompleteChoice[];
+
 export interface AddressLookupAdapter {
   find: (
     query: string,
@@ -11,7 +13,7 @@ export interface AddressLookupAdapter {
   retrieve?: (
     choice: AddressCompleteChoice,
     options: { country?: string; language: Language }
-  ) => Promise<AddressElements>;
+  ) => Promise<AddressLookupResult>;
 }
 
 const AddressLookupContext = createContext<AddressLookupAdapter | null>(null);

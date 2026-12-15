@@ -18,7 +18,13 @@ import {
   inGroup,
   mapIdsToValues,
 } from "@gcforms/core";
-import type { FormValues, GroupsType, Language, PublicFormRecord } from "@gcforms/types";
+import type {
+  FormProperties,
+  FormValues,
+  GroupsType,
+  Language,
+  PublicFormRecord,
+} from "@gcforms/types";
 import { getLocalizedProperty } from "../utils";
 import { LocalizedElementProperties } from "../types";
 
@@ -191,7 +197,14 @@ export function useFormFlow() {
   return context;
 }
 
-export const formHasReviewPage = (formRecord: PublicFormRecord) =>
-  formHasGroups(formRecord.form) &&
-  Array.isArray(formRecord.form.groupsLayout) &&
-  formRecord.form.groupsLayout.length > 0;
+export const useOptionalFormFlow = () => useContext(FormFlowContext);
+
+export const formHasReviewPage = (form: PublicFormRecord | FormProperties | null | undefined) => {
+  if (!form) return false;
+  const properties = "form" in form ? form.form : form;
+  return (
+    formHasGroups(properties) &&
+    Array.isArray(properties.groupsLayout) &&
+    properties.groupsLayout.length > 0
+  );
+};

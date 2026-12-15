@@ -3,8 +3,20 @@
 import type { ReactNode } from "react";
 import { Button } from "../adapters/ui";
 import { useTranslation } from "../i18n";
-import { formHasReviewPage, ReservedGroupIds, useFormFlow } from "../adapters/flow";
+import { formHasReviewPage, ReservedGroupIds, useOptionalFormFlow } from "../adapters/flow";
 import type { Language } from "../types";
+import type { PublicFormRecord, GroupsType } from "@gcforms/types";
+
+export interface FormNavigationAdapter {
+  formRecord: PublicFormRecord;
+  groups: GroupsType;
+  currentGroup: string | null;
+  setGroup: (groupId: string | null) => void;
+  getPreviousGroup: (groupId: string) => string;
+  handleNextAction: () => string | null | void;
+  hasNextAction: (groupId: string) => boolean;
+  isOffBoard: (groupId: string) => boolean;
+}
 
 const focusFormHeading = () => {
   requestAnimationFrame(() => {
@@ -18,14 +30,19 @@ export function BackButtonGroup({
   children,
   icon,
   onNavigate,
+  navigation,
 }: {
   language: Language;
   children?: ReactNode;
   icon?: ReactNode;
   onNavigate?: () => void;
+  navigation?: FormNavigationAdapter;
 }) {
   const { t } = useTranslation("form-builder");
-  const { currentGroup, getPreviousGroup, setGroup } = useFormFlow();
+  const context = useOptionalFormFlow();
+  const flow = navigation ?? context;
+  if (!flow) throw new Error("BackButtonGroup requires FormFlowProvider or navigation.");
+  const { currentGroup, getPreviousGroup, setGroup } = flow;
   if (
     !currentGroup ||
     currentGroup === ReservedGroupIds.START ||
@@ -60,6 +77,10 @@ export function NextButtonGroup({
   onNavigate,
   fallback,
   exitHref,
+  navigation,
+  onBeforeNext,
+  children,
+  icon,
 }: {
   language: Language;
   validate?: () => boolean | Record<string, unknown> | Promise<boolean | Record<string, unknown>>;
@@ -67,9 +88,16 @@ export function NextButtonGroup({
   onNavigate?: (nextGroup: string) => void;
   fallback?: ReactNode;
   exitHref?: string | (() => string | undefined);
+  navigation?: FormNavigationAdapter;
+  onBeforeNext?: () => void | Promise<void>;
+  children?: ReactNode;
+  icon?: ReactNode;
 }) {
   const { t } = useTranslation("form-builder");
-  const { currentGroup, formRecord, handleNextAction, hasNextAction, isOffBoard } = useFormFlow();
+  const context = useOptionalFormFlow();
+  const flow = navigation ?? context;
+  if (!flow) throw new Error("NextButtonGroup requires FormFlowProvider or navigation.");
+  const { currentGroup, formRecord, handleNextAction, hasNextAction, isOffBoard } = flow;
   if (
     !currentGroup ||
     currentGroup === ReservedGroupIds.REVIEW ||
@@ -96,6 +124,7 @@ export function NextButtonGroup({
       dataTestId="nextButton"
       aria-label={t("next", { lng: language })}
       onClick={async () => {
+        await onBeforeNext?.();
         const validation = await validate?.();
         if (
           validation === false ||
@@ -109,7 +138,8 @@ export function NextButtonGroup({
         focusFormHeading();
       }}
     >
-      {t("next", { lng: language })}
+      {children ?? t("next", { lng: language })}
+      {icon}
     </Button>
   );
 }

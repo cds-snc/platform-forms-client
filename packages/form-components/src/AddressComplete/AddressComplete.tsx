@@ -22,6 +22,13 @@ const defaultAddress: AddressElements = {
   country: "Canada",
 };
 
+type AddressErrors = Partial<Record<keyof AddressElements, string | null>>;
+
+const getAddressErrors = (error: unknown): AddressErrors =>
+  error && typeof error === "object" && "fields" in error
+    ? ((error as { fields: AddressErrors }).fields ?? {})
+    : {};
+
 export function AddressComplete(props: AddressCompleteProps) {
   const { id, name, label, required, lang = "en", splitAddress = true, canadianOnly } = props;
   const language = lang === "fr" ? "fr" : "en";
@@ -67,19 +74,24 @@ export function AddressComplete(props: AddressCompleteProps) {
       return;
     }
     try {
-      setAddress(
-        await lookup.retrieve(choice, {
-          country: address.country,
-          language: language as Language,
-        })
-      );
+      const result = await lookup.retrieve(choice, {
+        country: address.country,
+        language: language as Language,
+      });
+      if (Array.isArray(result)) {
+        setSuggestions(result);
+        return;
+      }
+      setAddress(result);
     } catch {
       update("streetAddress", choice.Text);
     }
     setSuggestions([]);
   };
 
-  const describedBy = meta.error ? getErrorMessageId(id) : undefined;
+  const addressErrors = getAddressErrors(meta.error);
+  const topLevelError = typeof meta.error === "string" ? meta.error : undefined;
+  const describedBy = topLevelError ? getErrorMessageId(id) : undefined;
   const fields = useMemo(
     () =>
       splitAddress
@@ -95,8 +107,13 @@ export function AddressComplete(props: AddressCompleteProps) {
   return (
     <fieldset id={id} aria-describedby={describedBy} data-testid="address-complete">
       {label && <legend className="gcds-label">{label}</legend>}
-      {meta.error && <ErrorMessage id={describedBy}>{meta.error}</ErrorMessage>}
+      {topLevelError && <ErrorMessage id={describedBy}>{topLevelError}</ErrorMessage>}
       <label htmlFor={`${name}-streetAddress`}>{t("address.streetAddress")}</label>
+      {addressErrors.streetAddress && (
+        <ErrorMessage id={getErrorMessageId(`${name}-streetAddress`)}>
+          {addressErrors.streetAddress}
+        </ErrorMessage>
+      )}
       <input
         id={`${name}-streetAddress`}
         name={`${name}-streetAddress`}
@@ -104,7 +121,10 @@ export function AddressComplete(props: AddressCompleteProps) {
         required={required}
         onChange={search}
         list={lookup ? `${name}-suggestions` : undefined}
-        aria-invalid={meta.error ? "true" : undefined}
+        aria-invalid={addressErrors.streetAddress || topLevelError ? "true" : undefined}
+        aria-describedby={
+          addressErrors.streetAddress ? getErrorMessageId(`${name}-streetAddress`) : undefined
+        }
       />
       {lookup && suggestions.length > 0 && (
         <datalist id={`${name}-suggestions`}>
@@ -117,12 +137,25 @@ export function AddressComplete(props: AddressCompleteProps) {
       )}
       {fields.map(([key, text]) => (
         <div key={key}>
-          <label htmlFor={`${name}-${key}`}>{text}</label>
+          <label htmlFor={`${name}-${key === "postalCode" ? "postal" : key}`}>{text}</label>
+          {addressErrors[key] && (
+            <ErrorMessage
+              id={getErrorMessageId(`${name}-${key === "postalCode" ? "postal" : key}`)}
+            >
+              {addressErrors[key]}
+            </ErrorMessage>
+          )}
           <input
-            id={`${name}-${key}`}
-            name={`${name}-${key}`}
+            id={`${name}-${key === "postalCode" ? "postal" : key}`}
+            name={`${name}-${key === "postalCode" ? "postal" : key}`}
             value={address[key]}
             required={required}
+            aria-invalid={addressErrors[key] ? "true" : undefined}
+            aria-describedby={
+              addressErrors[key]
+                ? getErrorMessageId(`${name}-${key === "postalCode" ? "postal" : key}`)
+                : undefined
+            }
             onChange={(event) => update(key, event.target.value)}
           />
         </div>
