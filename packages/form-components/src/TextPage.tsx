@@ -23,7 +23,7 @@ export interface TextPageProps {
 
 export function TextPage({ formRecord, language: requestedLanguage, saveResponse }: TextPageProps) {
   const { t, i18n } = useTranslation("confirmation");
-  const language = requestedLanguage ?? i18n.language;
+  const language = requestedLanguage ?? (i18n.language.startsWith("fr") ? "fr" : "en");
   const heading = useRef<HTMLHeadingElement>(null);
   const confirmation = formRecord.form.confirmation;
   const pageText = confirmation?.[getLocalizedProperty("description", language)] ?? "";

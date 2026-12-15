@@ -1,3 +1,5 @@
+// @vitest-environment jsdom
+
 import { createInstance } from "i18next";
 import { render, screen } from "@testing-library/react";
 import { initReactI18next } from "react-i18next";
