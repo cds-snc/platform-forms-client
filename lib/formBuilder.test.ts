@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { mergeFormValuesWithInitialValues } from "./formBuilder";
+import { mergeFormValuesWithInitialValues } from "@gcforms/form-components";
 import { FormElementTypes, type PublicFormRecord } from "./types";
 
 const makeFormRecord = (): PublicFormRecord =>

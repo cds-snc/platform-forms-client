@@ -5,7 +5,7 @@ import { useTranslation } from "@i18n/client";
 import { useTemplateStore } from "@lib/store/useTemplateStore";
 import { SubOption } from "./SubOption";
 import { Button } from "@clientComponents/globals";
-import { ChoiceOptionsCsvUpload } from "@clientComponents/forms/ChoiceOptionsCsvUpload";
+import { ChoiceOptionsCsvUpload } from "@clientComponents/formBuilder/ChoiceOptionsCsvUpload";
 import { FormElementTypes, type PropertyChoices } from "@lib/types";
 import { FormElementWithIndex } from "@lib/types/form-builder-types";
 import { MAX_CHOICE_AMOUNT } from "@root/constants";

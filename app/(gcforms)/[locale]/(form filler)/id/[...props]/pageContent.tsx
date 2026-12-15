@@ -1,12 +1,16 @@
 "use client";
 import React from "react";
 import { TypeOmit, FormRecord } from "@lib/types";
-import { ClosedPage, TextPage } from "@clientComponents/forms";
+import { ClosedPage, TextPage } from "@gcforms/form-components";
 import { FormWrapper } from "./clientSide";
-import { ResumeForm } from "@clientComponents/forms/ResumeForm/ResumeForm";
-import { ClosingNotice } from "@clientComponents/forms/ClosingNotice/ClosingNotice";
+import { ResumeForm } from "@clientComponents/formFiller/ResumeForm/ResumeForm";
+import { ClosingNotice } from "@gcforms/form-components";
 import { GcdsH1 } from "@serverComponents/globals/GcdsH1";
 import { cn } from "@lib/utils";
+import { useGCFormsContext } from "@lib/hooks/useGCFormContext";
+import { SaveResponse } from "@clientComponents/formFiller/SaveAndResume/SaveResponse";
+import { formHasGroups } from "@gcforms/core";
+import { encryptedCache } from "@lib/hooks/useResponseCache";
 
 export interface PageContentProps {
   formRecord: TypeOmit<FormRecord, "name" | "deliveryOption">;
@@ -28,6 +32,13 @@ export const PageContent = ({
   saveAndResume,
 }: PageContentProps) => {
   const classes = cn("gc-form-wrapper");
+  const { submissionId } = useGCFormsContext();
+
+  React.useEffect(() => {
+    if (step === "confirmation") {
+      encryptedCache.clearCache();
+    }
+  }, [step]);
 
   // Closed page
   if (isPastClosingDate) {
@@ -49,7 +60,15 @@ export const PageContent = ({
   if (step === "confirmation") {
     return (
       <div className={classes}>
-        <TextPage formRecord={formRecord} />
+        <TextPage
+          formRecord={formRecord}
+          language={language}
+          saveResponse={
+            formHasGroups(formRecord.form) ? (
+              <SaveResponse submissionId={submissionId || ""} language={language} />
+            ) : null
+          }
+        />
       </div>
     );
   }

@@ -9,8 +9,7 @@ import {
   type PublicFormRecord,
 } from "@gcforms/types";
 
-import { ReviewList } from "@clientComponents/forms/Review/ReviewList";
-import { getReviewItems } from "@clientComponents/forms/Review/helpers";
+import { ReviewList, getReviewItems } from "@gcforms/form-components";
 import { setupFonts } from "../helpers/setupFonts";
 
 const elements: FormElement[] = [
@@ -210,7 +209,6 @@ describe("<ReviewList />", () => {
     const reviewItems = getReviewItems({
       formRecord,
       formValues,
-      groups,
       groupHistoryIds,
       language: "en",
     });

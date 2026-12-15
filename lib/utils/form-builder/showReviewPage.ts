@@ -1,7 +1,1 @@
-import { FormProperties } from "@lib/types";
-import { formHasGroups } from "@gcforms/core";
-
-export function showReviewPage(form: FormProperties) {
-  if (!formHasGroups(form)) return false;
-  return Array.isArray(form.groupsLayout) && form.groupsLayout.length > 0;
-}
+export { formHasReviewPage as showReviewPage } from "@gcforms/form-components";

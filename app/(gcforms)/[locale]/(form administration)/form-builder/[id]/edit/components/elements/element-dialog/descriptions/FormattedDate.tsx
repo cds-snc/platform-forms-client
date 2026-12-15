@@ -2,7 +2,7 @@
 import React from "react";
 import { useTranslation } from "@i18n/client";
 import { ExampleWrapper } from "./ExampleWrapper";
-import { FormattedDate as FormattedDateComponent, Label } from "@clientComponents/forms";
+import { FormattedDate as FormattedDateComponent, Label } from "@gcforms/form-components";
 
 export const FormattedDate = () => {
   const { t } = useTranslation("form-builder");

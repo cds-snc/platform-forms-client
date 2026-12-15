@@ -1,22 +1,24 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { NextButton } from "@clientComponents/forms/NextButton/NextButton";
+import { NextButton } from "@clientComponents/formFiller/NextButton/NextButton";
 import { useTranslation } from "@i18n/client";
 import { FormRecord, TypeOmit } from "@lib/types";
-import { Form } from "@clientComponents/forms/Form/Form";
+import { Form } from "@clientComponents/formFiller/Form/Form";
 import React, { useMemo, useState } from "react";
 import { useGCFormsContext } from "@lib/hooks/useGCFormContext";
 
-import { getRenderedForm } from "@lib/formBuilder";
-import { mergeFormValuesWithInitialValues } from "@lib/formBuilder";
+import { getRenderedForm } from "@gcforms/form-components";
+import { mergeFormValuesWithInitialValues } from "@gcforms/form-components";
 import { ToastContainer } from "@formBuilder/components/shared/Toast";
-import { TextPage } from "@clientComponents/forms";
+import { TextPage } from "@gcforms/form-components";
 import { showReviewPage } from "@root/lib/utils/form-builder/showReviewPage";
 import { useUpdateHeadTitle } from "@root/lib/hooks/useUpdateHeadTitle";
 import { getLocalizedProperty, LocalizedElementProperties, Language } from "@root/lib/utils";
 import { LOCKED_GROUPS } from "@formBuilder/components/shared/right-panel/headless-treeview/constants";
-import { useResponsesCache } from "@root/lib/hooks/useResponseCache";
+import { encryptedCache, useResponsesCache } from "@root/lib/hooks/useResponseCache";
 import { formHasGroups } from "@gcforms/core";
+import { SaveResponse } from "@clientComponents/formFiller/SaveAndResume/SaveResponse";
+import { managedData } from "@lib/managedData";
 
 export const FormWrapper = ({
   formRecord,
@@ -44,7 +46,7 @@ export const FormWrapper = ({
 
   // Generate form elements on the client to ensure Formik context is available
   const currentForm = useMemo(() => {
-    return getRenderedForm(formRecord, language as Language);
+    return getRenderedForm(formRecord, language as Language, managedData);
   }, [formRecord, language]);
 
   const router = useRouter();
@@ -85,12 +87,26 @@ export const FormWrapper = ({
     return mergeFormValuesWithInitialValues(formRecord, language as Language, cachedSession.values);
   }, [cachedSession, formRecord, language]);
 
+  React.useEffect(() => {
+    if (submissionId && submissionDate) {
+      encryptedCache.clearCache();
+    }
+  }, [submissionDate, submissionId]);
+
   // Show confirmation page if submissionId is present
   if (submissionId && submissionDate) {
     return (
       <div className="gc-form-wrapper">
         <style dangerouslySetInnerHTML={{ __html: `.gc-date-modified { display: none; }` }} />
-        <TextPage formRecord={formRecord} />
+        <TextPage
+          formRecord={formRecord}
+          language={language as Language}
+          saveResponse={
+            saveAndResume && formHasGroups(formRecord.form) ? (
+              <SaveResponse submissionId={submissionId} language={language as Language} />
+            ) : null
+          }
+        />
         {saveAndResume && (
           <ToastContainer limit={1} autoClose={5000} containerId="public-facing-form" />
         )}

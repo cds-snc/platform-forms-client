@@ -5,7 +5,7 @@ import { useTranslation } from "@i18n/client";
 import { Button } from "@clientComponents/globals";
 import { useAccessControl } from "@lib/hooks/useAccessControl";
 import { TextInput } from "./components/TextInput";
-import { Label } from "@clientComponents/forms";
+import { Label } from "@gcforms/form-components";
 import { getLatestPublishedTemplates } from "./actions";
 import Link from "next/link";
 

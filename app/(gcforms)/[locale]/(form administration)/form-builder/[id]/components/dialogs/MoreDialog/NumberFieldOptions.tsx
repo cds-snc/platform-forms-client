@@ -4,7 +4,7 @@ import { useTranslation } from "@i18n/client";
 import { MAX_NUMBER_INPUT_DIGITS } from "@gcforms/core";
 import { FormElementTypes, FormElement } from "@lib/types";
 import { InfoDetails } from "@formBuilder/components/shared/InfoDetails";
-import { ErrorMessage } from "@clientComponents/forms";
+import { ErrorMessage } from "@gcforms/form-components";
 import { LabelledInput } from "../../../../components/shared/LabelledInput";
 
 export const NumberFieldOptions = ({

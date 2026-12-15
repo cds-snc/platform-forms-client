@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { Combobox } from "@clientComponents/forms/Combobox/Combobox";
+import { Combobox } from "@gcforms/form-components";
 import { Formik } from "formik";
 import { render } from "../testUtils";
 import { setupFonts } from "../../helpers/setupFonts";

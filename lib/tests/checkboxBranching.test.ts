@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { FormValues, NextActionRule, PublicFormRecord } from "@gcforms/types";
 import { getNextAction } from "@lib/formContext";
-import { getReviewItems } from "@clientComponents/forms/Review/helpers";
+import { getReviewItems } from "@gcforms/form-components";
 import { getValuesWithMatchedIds, mapIdsToValues } from "../../packages/core/src/helpers";
 import {
   checkPageVisibility,
@@ -110,7 +110,6 @@ describe("checkbox branching consistency", () => {
       const sections = getReviewItems({
         formRecord: record,
         formValues: values,
-        groups,
         groupHistoryIds: path,
         language: "en",
       });

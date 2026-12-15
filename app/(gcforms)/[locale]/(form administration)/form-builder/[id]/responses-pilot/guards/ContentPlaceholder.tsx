@@ -1,6 +1,6 @@
 "use client";
 
-import { Spinner } from "@clientComponents/forms/SubmitProgress/Spinner";
+import { Spinner } from "@gcforms/form-components";
 
 export const ContentPlaceholder = () => {
   return (

@@ -6,7 +6,7 @@ import { formatUserInput } from "@lib/utils/strings";
 import { FormElementTypes, FormRecord } from "@lib/types";
 import { Language } from "@lib/types/form-builder-types";
 import { formatNumberInputAnswer } from "@lib/responseDownloadFormats/utils/formatNumberInputAnswer";
-import { getFormattedStarRatingFromObject } from "@root/components/clientComponents/forms/StarRating/utils";
+import { getFormattedStarRatingFromObject } from "@gcforms/form-components";
 
 export interface TableHeader {
   title: string;

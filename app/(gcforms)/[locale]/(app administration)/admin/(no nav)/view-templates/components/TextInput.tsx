@@ -1,6 +1,6 @@
 import { cn } from "@lib/utils";
 import { InputFieldProps, HTMLTextInputTypeAttribute } from "@lib/types";
-import { ErrorMessage } from "@clientComponents/forms";
+import { ErrorMessage } from "@gcforms/form-components";
 
 export interface TextInputProps extends InputFieldProps {
   type: HTMLTextInputTypeAttribute;

@@ -1,6 +1,6 @@
 import { vi } from "vitest";
 
-vi.mock("@clientComponents/forms/AddressComplete/actions", () => ({
+vi.mock("@lib/addressComplete/actions", () => ({
   getAddressCompleteChoices: vi.fn().mockResolvedValue({ items: [], error: null }),
   getSelectedAddress: vi.fn().mockResolvedValue({ address: null, error: null }),
   getAddressCompleteRetrieve: vi.fn().mockResolvedValue({ items: [], error: null }),

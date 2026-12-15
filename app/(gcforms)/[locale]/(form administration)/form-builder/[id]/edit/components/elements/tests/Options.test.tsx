@@ -18,7 +18,7 @@ const { toastSuccess } = vi.hoisted(() => ({
   toastSuccess: vi.fn(),
 }));
 
-vi.mock("@clientComponents/forms/ChoiceOptionsCsvUpload", () => ({
+vi.mock("@clientComponents/formBuilder/ChoiceOptionsCsvUpload", () => ({
   ChoiceOptionsCsvUpload: ({
     onImport,
   }: {

@@ -3,7 +3,7 @@
 import { PreviewNavigation } from "./PreviewNavigation";
 import { useTemplateStore } from "@lib/store/useTemplateStore";
 import { defaultForm } from "@lib/store/defaults";
-import { ClosedPage } from "@clientComponents/forms";
+import { ClosedPage } from "@gcforms/form-components";
 import { ClosedDetails, PublicFormRecord } from "@lib/types";
 import { useSession } from "next-auth/react";
 import { useTranslation } from "@i18n/client";
@@ -82,7 +82,7 @@ export const PreviewClosed = ({ closedDetails }: { closedDetails: ClosedDetails 
           )}
         </div>
         <div className="gc-formview">
-          <ClosedPage language={language} formRecord={formRecord} isPreview={true} />
+          <ClosedPage language={language} formRecord={formRecord} homeHref="#" />
         </div>
       </div>
     </div>

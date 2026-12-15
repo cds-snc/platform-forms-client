@@ -3,8 +3,8 @@ import { FormResponseSubmissions } from "../types";
 import { FormElementTypes } from "@lib/types";
 import { serverTranslation } from "@i18n";
 import { sortByLayout } from "@gcforms/core";
-import { starRatingDefaultElementProperties } from "@clientComponents/forms/StarRating/defaults";
-import { getScoreFromStarRatingObject } from "@clientComponents/forms/StarRating/utils";
+import { starRatingDefaultElementProperties } from "@gcforms/form-components";
+import { getScoreFromStarRatingObject } from "@gcforms/form-components";
 
 const specialChars = ["=", "+", "-", "@"];
 

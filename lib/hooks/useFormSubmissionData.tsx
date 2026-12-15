@@ -3,7 +3,7 @@
 import { type FormValues } from "@gcforms/types";
 import { type Language } from "@lib/types/form-builder-types";
 import { useGCFormsContext } from "@lib/hooks/useGCFormContext";
-import { getReviewItems } from "@clientComponents/forms/Review/helpers";
+import { getReviewItems } from "@gcforms/form-components";
 import { useCallback } from "react";
 import { useTranslation } from "@i18n/client";
 import { getDate, slugify } from "@lib/client/clientHelpers";
@@ -43,7 +43,6 @@ export const useFormSubmissionData = ({
   const reviewItems = getReviewItems({
     formRecord: formRecord,
     formValues: formValuesWithoutFileContent as FormValues,
-    groups,
     groupHistoryIds,
     language,
   });

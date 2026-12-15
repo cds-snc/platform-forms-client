@@ -3,7 +3,7 @@ import { useTranslation } from "@i18n/client";
 import { FormElement, FormElementTypes } from "@lib/types";
 import { Label } from "./Label";
 import { Input } from "@formBuilder/components/shared/Input";
-import { ErrorMessage } from "@clientComponents/forms";
+import { ErrorMessage } from "@gcforms/form-components";
 import { useTemplateStore } from "@lib/store/useTemplateStore";
 import { InfoDetails } from "../../../../components/shared/InfoDetails";
 import { isSafeRegex, isValidRegex } from "@gcforms/core";

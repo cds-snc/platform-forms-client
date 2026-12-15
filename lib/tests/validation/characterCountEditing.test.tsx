@@ -5,8 +5,9 @@ import React from "react";
 import { createInstance } from "i18next";
 import { Formik, Form, useFormikContext, getIn } from "formik";
 import { render, screen, fireEvent, waitFor, cleanup } from "@testing-library/react";
-import { TextInput } from "@clientComponents/forms/TextInput/TextInput";
-import { TextArea } from "@clientComponents/forms/TextArea/TextArea";
+import { FormTranslationProvider, TextInput } from "@gcforms/form-components";
+import { TextArea } from "@gcforms/form-components";
+import { FormikFormAdapterProvider } from "@gcforms/form-components/formik";
 import en from "../../../i18n/translations/en/common.json";
 
 const i18n = createInstance();
@@ -31,23 +32,35 @@ describe.each(["input", "textarea"] as const)("%s character errors", (kind) => {
       const required = `Enter an answer for: ${question}`;
       const exceeded = "You've exceeded the limit by 1 character: Question";
       const { container } = render(
-        <Formik
-          initialValues={name === "answer" ? { answer: "" } : { rows: [{ 0: "" }] }}
-          validateOnChange={false}
-          validateOnBlur={false}
-          validate={() => (name === "answer" ? { answer: required } : { rows: [{ 0: required }] })}
-          onSubmit={vi.fn()}
-        >
-          <Form>
-            <Summary name={name} />
-            {kind === "input" ? (
-              <TextInput id={name} name={name} type="text" maxLength={2} questionLabel="Question" />
-            ) : (
-              <TextArea id={name} name={name} maxLength={2} questionLabel="Question" />
-            )}
-            <button type="submit">Submit</button>
-          </Form>
-        </Formik>
+        <FormTranslationProvider i18n={i18n}>
+          <Formik
+            initialValues={name === "answer" ? { answer: "" } : { rows: [{ 0: "" }] }}
+            validateOnChange={false}
+            validateOnBlur={false}
+            validate={() =>
+              name === "answer" ? { answer: required } : { rows: [{ 0: required }] }
+            }
+            onSubmit={vi.fn()}
+          >
+            <FormikFormAdapterProvider>
+              <Form>
+                <Summary name={name} />
+                {kind === "input" ? (
+                  <TextInput
+                    id={name}
+                    name={name}
+                    type="text"
+                    maxLength={2}
+                    questionLabel="Question"
+                  />
+                ) : (
+                  <TextArea id={name} name={name} maxLength={2} questionLabel="Question" />
+                )}
+                <button type="submit">Submit</button>
+              </Form>
+            </FormikFormAdapterProvider>
+          </Formik>
+        </FormTranslationProvider>
       );
       fireEvent.click(screen.getByRole("button"));
       await waitFor(() => expect(screen.getByTestId("errorMessage")).toHaveTextContent(required));
@@ -67,25 +80,35 @@ describe.each(["input", "textarea"] as const)("%s character errors", (kind) => {
       const message = (count: number) => i18n.t("formElements.characterCount.exceeded", { count });
       const fieldMessage = (count: number) => `${message(count).replace(/\.$/, "")}: Question`;
       const { container } = render(
-        <Formik
-          initialValues={name === "answer" ? { answer: "" } : { rows: [{ 0: "" }] }}
-          validateOnChange={false}
-          validateOnBlur={false}
-          validate={() =>
-            name === "answer" ? { answer: fieldMessage(1) } : { rows: [{ 0: fieldMessage(1) }] }
-          }
-          onSubmit={vi.fn()}
-        >
-          <Form>
-            <Summary name={name} />
-            {kind === "input" ? (
-              <TextInput id={name} name={name} type="text" maxLength={2} questionLabel="Question" />
-            ) : (
-              <TextArea id={name} name={name} maxLength={2} questionLabel="Question" />
-            )}
-            <button type="submit">Submit</button>
-          </Form>
-        </Formik>
+        <FormTranslationProvider i18n={i18n}>
+          <Formik
+            initialValues={name === "answer" ? { answer: "" } : { rows: [{ 0: "" }] }}
+            validateOnChange={false}
+            validateOnBlur={false}
+            validate={() =>
+              name === "answer" ? { answer: fieldMessage(1) } : { rows: [{ 0: fieldMessage(1) }] }
+            }
+            onSubmit={vi.fn()}
+          >
+            <FormikFormAdapterProvider>
+              <Form>
+                <Summary name={name} />
+                {kind === "input" ? (
+                  <TextInput
+                    id={name}
+                    name={name}
+                    type="text"
+                    maxLength={2}
+                    questionLabel="Question"
+                  />
+                ) : (
+                  <TextArea id={name} name={name} maxLength={2} questionLabel="Question" />
+                )}
+                <button type="submit">Submit</button>
+              </Form>
+            </FormikFormAdapterProvider>
+          </Formik>
+        </FormTranslationProvider>
       );
       const input = screen.getByRole("textbox");
       fireEvent.change(input, { target: { value: "abc" } });
@@ -118,18 +141,22 @@ describe.each(["input", "textarea"] as const)("%s character errors", (kind) => {
 
   test("keeps unrelated errors and counts prefilled values", () => {
     render(
-      <Formik
-        initialValues={{ answer: "abcd" }}
-        initialErrors={{ answer: "Invalid email" }}
-        onSubmit={vi.fn()}
-        validateOnChange={false}
-      >
-        {kind === "input" ? (
-          <TextInput id="answer" name="answer" type="text" maxLength={2} />
-        ) : (
-          <TextArea id="answer" name="answer" maxLength={2} />
-        )}
-      </Formik>
+      <FormTranslationProvider i18n={i18n}>
+        <Formik
+          initialValues={{ answer: "abcd" }}
+          initialErrors={{ answer: "Invalid email" }}
+          onSubmit={vi.fn()}
+          validateOnChange={false}
+        >
+          <FormikFormAdapterProvider>
+            {kind === "input" ? (
+              <TextInput id="answer" name="answer" type="text" maxLength={2} />
+            ) : (
+              <TextArea id="answer" name="answer" maxLength={2} />
+            )}
+          </FormikFormAdapterProvider>
+        </Formik>
+      </FormTranslationProvider>
     );
     expect(
       screen.getByText(i18n.t("formElements.characterCount.exceeded", { count: 2 }))

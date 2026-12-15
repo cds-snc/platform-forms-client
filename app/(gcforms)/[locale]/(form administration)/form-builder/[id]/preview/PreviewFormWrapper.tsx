@@ -1,7 +1,7 @@
 "use client";
 import { useGCFormsContext } from "@lib/hooks/useGCFormContext";
-import { Form } from "@clientComponents/forms/Form/Form";
-import { NextButton } from "@clientComponents/forms/NextButton/NextButton";
+import { Form } from "@clientComponents/formFiller/Form/Form";
+import { NextButton } from "@clientComponents/formFiller/NextButton/NextButton";
 import { BackButton } from "./BackButton";
 import { Button } from "@clientComponents/globals";
 import Markdown from "markdown-to-jsx/react";

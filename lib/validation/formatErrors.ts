@@ -7,7 +7,7 @@ import type {
 } from "@gcforms/core";
 import { truncateString } from "@lib/client/clientHelpers";
 import { formatInvalidError } from "./formatInvalidError";
-import { getAddressFieldLabel } from "@clientComponents/forms/AddressComplete/utils";
+import { getAddressFieldLabel } from "@lib/addressComplete/utils";
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 

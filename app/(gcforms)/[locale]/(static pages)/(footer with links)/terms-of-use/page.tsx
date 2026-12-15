@@ -1,5 +1,5 @@
 import React from "react";
-import { RichText } from "@clientComponents/forms/RichText/RichText";
+import { RichText } from "@gcforms/form-components";
 import { serverTranslation } from "@i18n";
 import { Metadata } from "next";
 import frContent from "@content/fr/terms-of-use.md";

@@ -2,7 +2,7 @@
 import React from "react";
 import { useTranslation } from "@i18n/client";
 import { ExampleWrapper } from "./ExampleWrapper";
-import { Combobox, Description, Label } from "@clientComponents/forms";
+import { Combobox, Description, Label } from "@gcforms/form-components";
 import { managedData } from "@lib/managedData";
 import { Language } from "@lib/types/form-builder-types";
 

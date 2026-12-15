@@ -1,5 +1,5 @@
 import { cn } from "@lib/utils";
-import { ErrorMessage } from "@clientComponents/forms";
+import { ErrorMessage } from "@gcforms/form-components";
 import { InputFieldProps } from "@lib/types";
 import type { JSX } from "react";
 

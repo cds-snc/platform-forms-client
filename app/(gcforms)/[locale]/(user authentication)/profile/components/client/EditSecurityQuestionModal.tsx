@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Label } from "@clientComponents/forms";
+import { Label } from "@gcforms/form-components";
 import { Button, Alert } from "@clientComponents/globals";
 import { useTranslation } from "@i18n/client";
 import { Dialog, useDialogRef } from "@formBuilder/components/shared/Dialog";

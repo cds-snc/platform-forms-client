@@ -23,6 +23,15 @@ const sharedAliases = {
   "@lib": path.resolve(__dirname, "./lib"),
   "@gcforms/core": path.resolve(__dirname, "./packages/core/src/index.ts"),
   "@gcforms/types": path.resolve(__dirname, "./packages/types/src/index.ts"),
+  "@gcforms/form-components/formik": path.resolve(
+    __dirname,
+    "./packages/form-components/src/adapters/formik.tsx"
+  ),
+  "@gcforms/form-components/server": path.resolve(
+    __dirname,
+    "./packages/form-components/src/server.ts"
+  ),
+  "@gcforms/form-components": path.resolve(__dirname, "./packages/form-components/src/index.ts"),
 };
 
 const sharedDefine = {

@@ -3,7 +3,7 @@ import React, { useCallback, useState } from "react";
 import { useTranslation } from "@i18n/client";
 
 import { Button } from "@clientComponents/globals";
-import { stringifyChoiceOptionsCsv } from "@clientComponents/forms/ChoiceOptionsCsvUpload";
+import { stringifyChoiceOptionsCsv } from "@clientComponents/formBuilder/ChoiceOptionsCsvUpload";
 import { type PropertyChoices } from "@lib/types";
 import { CheckIcon } from "@serverComponents/icons/CheckIcon";
 import { CopyIcon } from "@serverComponents/icons/CopyIcon";

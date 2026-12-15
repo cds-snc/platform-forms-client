@@ -3,7 +3,7 @@ import React from "react";
 import { Trans } from "react-i18next";
 import { useTranslation } from "@i18n/client";
 import { ExampleWrapper } from "./ExampleWrapper";
-import { AddressComplete as AddressCompleteComponent } from "@clientComponents/forms/AddressComplete/AddressComplete";
+import { AddressComplete as AddressCompleteComponent } from "@gcforms/form-components";
 import Image from "next/image";
 
 export const AddressComplete = () => {

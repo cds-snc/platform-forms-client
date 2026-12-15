@@ -1,7 +1,7 @@
 import React from "react";
 import { cn } from "@lib/utils";
 import { useTranslation } from "@i18n/client";
-import { ErrorMessage } from "@clientComponents/forms";
+import { ErrorMessage } from "@gcforms/form-components";
 import { InputFieldProps } from "@lib/types";
 
 interface DropdownProps extends InputFieldProps {

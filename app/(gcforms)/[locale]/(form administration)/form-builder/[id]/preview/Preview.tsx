@@ -4,10 +4,10 @@ import { useTranslation } from "@i18n/client";
 import { useSession } from "next-auth/react";
 import Markdown from "markdown-to-jsx/react";
 import { PreviewNavigation } from "./PreviewNavigation";
-import { getRenderedForm } from "@lib/formBuilder";
+import { getRenderedForm } from "@gcforms/form-components";
 import { FormProperties, PublicFormRecord } from "@lib/types";
-import { RichText } from "@clientComponents/forms";
-import { ClosingNotice } from "@clientComponents/forms/ClosingNotice/ClosingNotice";
+import { RichText } from "@gcforms/form-components";
+import { ClosingNotice } from "@gcforms/form-components";
 import { GcdsH1 } from "@serverComponents/globals/GcdsH1";
 import { GcdsHeader } from "@serverComponents/globals/GcdsHeader/GcdsHeader";
 
@@ -23,6 +23,7 @@ import { GCFormsProvider } from "@lib/hooks/useGCFormContext";
 import Skeleton from "react-loading-skeleton";
 import { safeJSONParse } from "@lib/utils";
 import { ErrorSaving } from "@formBuilder/components/shared/ErrorSaving";
+import { managedData } from "@lib/managedData";
 import { toast } from "@formBuilder/components/shared/Toast";
 import { defaultForm } from "@lib/store/defaults";
 import { useIsFormClosed } from "@lib/hooks/useIsFormClosed";
@@ -72,7 +73,7 @@ export const Preview = ({ disableSubmit = true }: { disableSubmit?: boolean }) =
   const { t } = useTranslation(translationNamespaces);
 
   const language = translationLanguagePriority;
-  const currentForm = getRenderedForm(formRecord, language);
+  const currentForm = getRenderedForm(formRecord, language, managedData);
 
   if (!currentForm.length) {
     disableSubmit = true;

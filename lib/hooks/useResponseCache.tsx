@@ -1,6 +1,6 @@
 "use client";
-import { FormRestoredWarning } from "@clientComponents/forms/ResumeForm/FormRestoredWarning";
-import { VersionChangedToast } from "@clientComponents/forms/ResumeForm/VersionChangedToast";
+import { FormRestoredWarning } from "@clientComponents/formFiller/ResumeForm/FormRestoredWarning";
+import { VersionChangedToast } from "@clientComponents/formFiller/ResumeForm/VersionChangedToast";
 import { toast } from "@formBuilder/components/shared/Toast";
 import type { Language } from "@lib/types/form-builder-types";
 import {

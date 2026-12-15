@@ -67,6 +67,7 @@
     "@gcforms/core": "workspace:*",
     "@gcforms/database": "workspace:*",
     "@gcforms/editor": "workspace:*",
+    "@gcforms/form-components": "workspace:*",
     "@gcforms/hcaptcha": "workspace:*",
     "@gcforms/tag-input": "workspace:*",
     "@gcforms/types": "workspace:*",

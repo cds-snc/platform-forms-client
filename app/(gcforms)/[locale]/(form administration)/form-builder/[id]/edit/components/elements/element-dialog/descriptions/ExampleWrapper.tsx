@@ -3,6 +3,7 @@ import { cn } from "@lib/utils";
 import { FormikProvider, useFormik } from "formik";
 import React from "react";
 import { useTranslation } from "@i18n/client";
+import { FormikFormAdapterProvider } from "@gcforms/form-components/formik";
 
 export const ExampleWrapper = ({
   children,
@@ -30,7 +31,9 @@ export const ExampleWrapper = ({
       <legend className="absolute -top-4 right-6 rounded border border-slate-500 bg-gray-50 px-2 py-1 text-slate-950">
         {t("addElementDialog.tryIt")}
       </legend>
-      <FormikProvider value={formik}>{children}</FormikProvider>
+      <FormikProvider value={formik}>
+        <FormikFormAdapterProvider>{children}</FormikFormAdapterProvider>
+      </FormikProvider>
     </fieldset>
   );
 };

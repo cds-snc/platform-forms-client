@@ -1,7 +1,11 @@
 "use client";
 import { useTranslation } from "@i18n/client";
 import { ExampleWrapper } from "./ExampleWrapper";
-import { Description, FormGroup, StarRating as StarRatingComponent } from "@clientComponents/forms";
+import {
+  Description,
+  FormGroup,
+  StarRating as StarRatingComponent,
+} from "@gcforms/form-components";
 
 export const StarRating = () => {
   const { t } = useTranslation("form-builder");

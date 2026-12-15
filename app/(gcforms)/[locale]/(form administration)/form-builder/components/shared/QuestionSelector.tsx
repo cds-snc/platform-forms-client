@@ -2,7 +2,7 @@
 
 import { type ReactNode, useMemo, useState } from "react";
 import { useTranslation } from "@i18n/client";
-import { SearchSelector } from "@clientComponents/forms/SearchSelector/SearchSelector";
+import { SearchSelector } from "@clientComponents/formBuilder/SearchSelector/SearchSelector";
 import { FormElement } from "@lib/types";
 import { LocalizedElementProperties, LocalizedFormProperties } from "@lib/types/form-builder-types";
 import { useTemplateStore } from "@lib/store/useTemplateStore";

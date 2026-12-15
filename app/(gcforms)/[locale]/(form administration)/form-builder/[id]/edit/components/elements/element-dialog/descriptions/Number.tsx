@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
 import { ExampleWrapper } from "./ExampleWrapper";
-import { Description, Label, NumberInput } from "@clientComponents/forms";
+import { Description, Label, NumberInput } from "@gcforms/form-components";
 import { useTranslation } from "@i18n/client";
 import { Trans } from "react-i18next";
 

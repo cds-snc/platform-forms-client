@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import { page } from "vitest/browser";
-import { FormattedDate } from "@clientComponents/forms/FormattedDate/FormattedDate";
-import { DateFormat } from "@clientComponents/forms/FormattedDate/types";
+import { FormattedDate } from "@gcforms/form-components";
+import { DateFormat } from "@gcforms/form-components";
 import { Formik } from "formik";
 import { render } from "../testUtils";
 import { setupFonts } from "../../helpers/setupFonts";

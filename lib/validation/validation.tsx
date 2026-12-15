@@ -3,11 +3,8 @@ import type { Language } from "lib/types/form-builder-types";
 import { FormElement, Responses, PublicFormRecord, GroupsType } from "@gcforms/types";
 import { inGroup } from "@gcforms/core";
 import { FormikProps } from "formik";
-import { ErrorListItem } from "@clientComponents/forms";
-import {
-  addressErrorSummaryFields,
-  isAddressValidationError,
-} from "@clientComponents/forms/AddressComplete/utils";
+import { ErrorListItem } from "@gcforms/form-components";
+import { addressErrorSummaryFields, isAddressValidationError } from "@lib/addressComplete/utils";
 import { isServer } from "../tsUtils";
 import uuidArraySchema from "@lib/middleware/schemas/uuid-array.schema.json";
 import formNameArraySchema from "@lib/middleware/schemas/submission-name-array.schema.json";
