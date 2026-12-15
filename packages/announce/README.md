@@ -4,6 +4,9 @@ Live regions work best when they’re already in the DOM before a message is add
 This package sets up shared polite and assertive live regions near your app root, ready to use. 
 Components can then call announce() instead of creating and managing their own regions.
 
+Messages are published immediately. This package manages live regions and routing,
+not a queue of announcements.
+
 ## Features
 - Set the language of individual announcements
 - Support repeated identical messages when needed
@@ -80,7 +83,7 @@ The hook waits until updates settle, then submits the latest message. Changing
 inputs, closing the UI, or unmounting cancels its scheduled feedback, not speech
 already published.
 
-- `active` defaults to `true`.Set to `false` when feedback is no longer relevant
+- `active` defaults to `true`. Set to `false` when feedback is no longer relevant
 - `delay` defaults to `0` and accepts non-negative milliseconds
 - `resetKey` restarts the debounce even if the message stays the same
 - `skipOnActivation` skips the first update on mount or whenever `active` becomes true
@@ -94,10 +97,18 @@ Background live regions can become inaccessible while a modal is open. Keep the
 root host mounted and add a host inside the modal so announcements stay accessible:
 
 ```tsx
-<AnnounceLiveRegion scope="modal" active={isOpen} />
+import { AnnounceLiveRegion } from "@gcforms/announce";
+
+// Inside your component, using your existing Modal component:
+<Modal open={isOpen}>
+  {/* Your modal content */}
+  <AnnounceLiveRegion scope="modal" active={isOpen} />
+</Modal>
 ```
 
-Keep `active` in sync with the modal's open state. Messages go to the most recently
+Place the host inside the modal's accessible content, including when the modal
+renders through a portal. Keep `active` in sync with the modal's open state.
+Messages go to the most recently
 registered active modal host, then back to the previous modal or root when it
 unregisters.
 
@@ -105,7 +116,13 @@ Callers still use the same `announce()` or `useAnnounce()` API. The package choo
 the host, so components don't need to know whether they're inside a modal.
 Each message goes to one host. Published messages aren't replayed when hosts change.
 
-In GC Forms, pass `withAnnounce` to the shared `Dialog` to enable its modal host.
+Routing chooses the destination, not which messages are relevant. All callers,
+including background components, send messages to the active modal host. Pause
+feedback that's no longer relevant while a modal is open; background announcements
+aren't automatically filtered out. With `useAnnounce()`, use `active` to pause that
+component's feedback.
+
+**GC Forms integration:** Pass `withAnnounce` to the shared `Dialog` to enable its modal host.
 Nested controls can handle Escape first. An unhandled Escape closes only their
 dialog.
 
