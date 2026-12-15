@@ -1,0 +1,45 @@
+{
+  "common": {
+    "alert": {
+      "dismissAlert": "Fermer l'alerte"
+    },
+    "dropdown-initial-option-text": "Aucune sélection",
+    "loadingResult": "Chargement du résultat",
+    "remove": "Supprimer",
+    "required": "obligatoire",
+    "file-upload-button-text": "Choisir un fichier",
+    "file-upload-no-file-selected": "Aucun fichier sélectionné",
+    "file-upload-sr-only-file-selected": "Fichier sélectionné",
+    "fileInput": {
+      "addedMessage": "{{fileName}} ajouté",
+      "removedMessage": "{{fileName}} supprimé"
+    },
+    "dynamicRow": {
+      "add": "Ajouter",
+      "delete": "Supprimer",
+      "addedMessage": "{{rowTitle}} {{count}} ajouté",
+      "removedMessage": "{{rowTitle}} {{count}} supprimé"
+    },
+    "formattedDate": {
+      "roleDescription": "Date",
+      "YYYY": "Année",
+      "MM": "Mois",
+      "DD": "Jour"
+    },
+    "starRating": {
+      "label": "{{count}} sur {{total}} étoiles"
+    },
+    "number": "Nombre"
+  },
+  "confirmation": {
+    "title": "Formulaire soumis",
+    "body": "Votre réponse a été envoyée.",
+    "backLink": "Retour"
+  },
+  "form-closed": {
+    "title": "Formulaire fermé",
+    "body1": "Le formulaire",
+    "body2": " est fermé.",
+    "backButton": "Retour à l'accueil"
+  }
+}

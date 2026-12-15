@@ -1,0 +1,68 @@
+{
+  "name": "@gcforms/form-components",
+  "version": "0.1.0",
+  "author": "Canadian Digital Service",
+  "license": "MIT",
+  "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
+  "packageManager": "pnpm@11.26.0",
+  "sideEffects": false,
+  "dependencies": {
+    "@gcforms/core": "workspace:*",
+    "@gcforms/types": "workspace:*",
+    "clsx": "^2.1.1",
+    "downshift": "^9.0.13",
+    "lodash.deburr": "^4.1.0",
+    "markdown-to-jsx": "9.10.6",
+    "tailwind-merge": "^3.6.0"
+  },
+  "peerDependencies": {
+    "formik": ">=2.4",
+    "i18next": "^26.3.1",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-i18next": "^17.0.8"
+  },
+  "peerDependenciesMeta": {
+    "formik": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/react": "^16.3.3",
+    "@types/lodash.deburr": "^4.1.9",
+    "@types/react": "19.3.3",
+    "formik": "2.4.9",
+    "i18next": "^26.3.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-i18next": "^17.0.8",
+    "tsdown": "^0.15.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "require": "./dist/index.cjs",
+      "import": "./dist/index.js"
+    },
+    "./formik": {
+      "types": "./dist/formik.d.ts",
+      "require": "./dist/formik.cjs",
+      "import": "./dist/formik.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepack": "pnpm build"
+  }
+}
