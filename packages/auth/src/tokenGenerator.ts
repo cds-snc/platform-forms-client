@@ -28,15 +28,21 @@ const easyReadCharacters = [..."2346789bdfghjmnpqrtBDFGHJLMNPQRT"];
 
 const randomBytesAsync = promisify(randomBytes);
 
-const getRandomBytes = async (size: number) => new Uint8Array(await randomBytesAsync(size));
+const getRandomBytes = async (size: number) =>
+  new Uint8Array(await randomBytesAsync(size));
 
 const readUInt16LE = (uInt8Array: Uint8Array, offset: number) =>
-  uInt8Array[offset] + (uInt8Array[offset + 1] << 8);
+  new DataView(
+    uInt8Array.buffer,
+    uInt8Array.byteOffset,
+    uInt8Array.byteLength,
+  ).getUint16(offset, true);
 
 export const generateTokenCode = async (length = 5) => {
   // Generating entropy is faster than complex math operations, so we use the simplest way
   const characterCount = easyReadCharacters.length;
-  const maxValidSelector = Math.floor(0x1_00_00 / characterCount) * characterCount - 1; // Using values above this will ruin distribution when using modular division
+  const maxValidSelector =
+    Math.floor(0x1_00_00 / characterCount) * characterCount - 1; // Using values above this will ruin distribution when using modular division
   const entropyLength = 2 * Math.ceil(1.1 * length); // Generating a bit more than required so chances we need more than one pass will be really low
   let string = "";
   let stringLength = 0;

@@ -2,7 +2,7 @@
 
 import * as v from "valibot";
 import { serverTranslation } from "@i18n";
-import { createSecurityAnswers } from "@lib/auth";
+import { createSecurityAnswers } from "@lib/auth/securityQuestions";
 import { logMessage } from "@lib/logger";
 import { AuthenticatedAction } from "@lib/actions";
 

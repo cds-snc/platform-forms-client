@@ -1,0 +1,35 @@
+{
+  "name": "@gcforms/auth",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@auth/prisma-adapter": "^2.11.0",
+    "@aws-sdk/client-cognito-identity-provider": "^3.1161.0",
+    "@gcforms/database": "workspace:*"
+  },
+  "peerDependencies": {
+    "next": "^16.5.0",
+    "next-auth": "5.0.0-beta.32",
+    "react": "^19.3.1"
+  },
+  "devDependencies": {
+    "@gcforms/typescript-config": "workspace:*",
+    "@types/node": "^26.0.0",
+    "@types/react": "19.3.3",
+    "next": "16.5.0",
+    "next-auth": "5.0.0-beta.32",
+    "react": "19.3.1",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.0",
+    "vitest-mock-extended": "^6.0.0"
+  }
+}

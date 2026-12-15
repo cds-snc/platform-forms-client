@@ -1,5 +1,6 @@
 import { Abilities } from "@lib/types";
 import { RawRuleOf, MongoAbility } from "@casl/ability";
+import "@gcforms/auth/types";
 
 declare module "next-auth" {
   interface Session {
@@ -22,27 +23,5 @@ declare module "next-auth" {
       hasSecurityQuestions: boolean;
       featureFlags?: string[];
     };
-  }
-}
-
-declare module "next-auth/jwt" {
-  interface JWT {
-    userId?: string;
-    name: string;
-    email: string;
-    profile?: {
-      givenName?: string;
-      familyName?: string;
-      preferredUsername?: string;
-      emailVerified?: boolean;
-    };
-    provider?: string;
-    issuer?: string;
-    accountUrl?: string;
-    lastLoginTime?: Date;
-    acceptableUse?: boolean;
-    hasSecurityQuestions?: boolean;
-    newlyRegistered?: boolean;
-    deactivated?: boolean;
   }
 }

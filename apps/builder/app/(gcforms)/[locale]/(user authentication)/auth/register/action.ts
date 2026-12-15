@@ -9,7 +9,7 @@ import {
   containsSymbol,
 } from "@lib/validation/validation";
 import { serverTranslation } from "@i18n";
-import { begin2FAAuthentication, initiateSignIn } from "@lib/auth";
+import { begin2FAAuthentication, initiateSignIn } from "@lib/auth/cognito";
 import {
   SignUpCommand,
   SignUpCommandInput,

@@ -1,0 +1,8 @@
+{
+  "extends": "@gcforms/typescript-config/nextjs.json",
+  "compilerOptions": {
+    "incremental": false
+  },
+  "include": ["src/**/*.ts", "tests/**/*.ts", "vitest.config.ts"],
+  "exclude": ["node_modules"]
+}

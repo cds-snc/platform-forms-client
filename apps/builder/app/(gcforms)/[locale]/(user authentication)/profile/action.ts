@@ -1,7 +1,7 @@
 "use server";
 
 import { AuthenticatedAction } from "@lib/actions";
-import { updateSecurityAnswer } from "@lib/auth";
+import { updateSecurityAnswer } from "@lib/auth/securityQuestions";
 import { revalidatePath } from "next/cache";
 import * as v from "valibot";
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@clientComponents/globals";
-import { gcFormsAuthorizationParamsLogin } from "@lib/auth/gcFormsAuthorizationParams";
+import { gcFormsAuthorizationParamsLogin } from "@gcforms/auth/gcFormsAuthorizationParams";
 import { createGcPlatformLoginHintCookie } from "./gcPlatformLoginHintCookie";
 import { signIn } from "next-auth/react";
 

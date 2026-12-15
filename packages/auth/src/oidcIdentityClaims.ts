@@ -1,4 +1,4 @@
-import { JWT } from "next-auth/jwt";
+import type { JWT } from "./types";
 
 type IdentityClaims = {
   iss?: string;
@@ -8,7 +8,10 @@ type IdentityClaims = {
   email_verified?: boolean;
 };
 
-export const applyIdentityClaimsToToken = (token: JWT, claims?: IdentityClaims | null): JWT => {
+export const applyIdentityClaimsToToken = (
+  token: JWT,
+  claims?: IdentityClaims | null,
+): JWT => {
   if (!claims) {
     return token;
   }

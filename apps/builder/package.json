@@ -43,7 +43,6 @@
     "upgrade": "pnpm exec next upgrade"
   },
   "dependencies": {
-    "@auth/prisma-adapter": "^2.11.0",
     "@aws-sdk/client-cognito-identity-provider": "^3.1161.0",
     "@aws-sdk/client-dynamodb": "^3.1161.0",
     "@aws-sdk/client-lambda": "^3.1161.0",
@@ -62,6 +61,7 @@
     "@gcds-core/fonts": "^1.1.1",
     "@gcds-core/tokens": "1.5.0",
     "@gcforms/announce": "workspace:*",
+    "@gcforms/auth": "workspace:*",
     "@gcforms/connectors": "workspace:*",
     "@gcforms/core": "workspace:*",
     "@gcforms/database": "workspace:*",

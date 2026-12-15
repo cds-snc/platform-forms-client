@@ -1,4 +1,4 @@
-import { auth } from "@lib/auth";
+import { auth } from "@lib/auth/nextAuth";
 
 import { redirect } from "next/navigation";
 import { getCurrentLanguage } from "@i18n/utils";

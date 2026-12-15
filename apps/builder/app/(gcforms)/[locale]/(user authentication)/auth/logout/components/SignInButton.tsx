@@ -1,7 +1,7 @@
 "use client";
 import { signIn } from "next-auth/react";
 import { Button } from "@clientComponents/globals";
-import { gcFormsAuthorizationParamsLogin } from "@lib/auth/gcFormsAuthorizationParams";
+import { gcFormsAuthorizationParamsLogin } from "@gcforms/auth/gcFormsAuthorizationParams";
 
 /*
  * This component renders a sign-in button that initiates the OIDC login flow when clicked. It uses NextAuth's signIn function to redirect the user to the OIDC provider's login page, and specifies a callback URL to return to after authentication.

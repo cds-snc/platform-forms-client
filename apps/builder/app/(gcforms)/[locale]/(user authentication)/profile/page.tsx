@@ -1,6 +1,9 @@
 import { serverTranslation } from "@i18n";
 import { Metadata } from "next";
-import { retrievePoolOfSecurityQuestions, retrieveUserSecurityQuestions } from "@lib/auth";
+import {
+  retrievePoolOfSecurityQuestions,
+  retrieveUserSecurityQuestions,
+} from "@gcforms/auth/securityQuestions";
 import { Profile } from "./components/server/Profile";
 import { authCheckAndRedirect } from "@lib/actions";
 import { authorization } from "@lib/privileges";

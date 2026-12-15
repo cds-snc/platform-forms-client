@@ -2,14 +2,13 @@ import type { MockedFunction } from "vitest";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import { prismaMock } from "@testUtils";
+import { createSecurityAnswers, updateSecurityAnswer } from "@lib/auth/securityQuestions";
 import {
-  createSecurityAnswers,
-  updateSecurityAnswer,
   AlreadyHasSecurityAnswers,
   InvalidSecurityQuestionId,
   DuplicatedQuestionsNotAllowed,
   SecurityAnswersNotFound,
-} from "@lib/auth/securityQuestions";
+} from "@gcforms/auth/securityQuestions";
 import { mockAuthorizationPass } from "__utils__/authorization";
 
 vi.mock("@lib/privileges");
@@ -183,9 +182,9 @@ describe("Update Security Questions", () => {
       { id: "10", questionEn: "question", questionFr: "question", deprecated: false },
     ]);
 
-    const userUpdate = (
-      prismaMock.securityAnswer.update as MockedFunction<any>
-    ).mockResolvedValue({});
+    const userUpdate = (prismaMock.securityAnswer.update as MockedFunction<any>).mockResolvedValue(
+      {}
+    );
 
     await expect(async () => {
       await updateSecurityAnswer({

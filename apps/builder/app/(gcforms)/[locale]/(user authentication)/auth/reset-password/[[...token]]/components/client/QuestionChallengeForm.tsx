@@ -7,7 +7,7 @@ import { LinkButton } from "@serverComponents/globals/Buttons/LinkButton";
 import { useTranslation } from "@i18n/client";
 import { ErrorStates, checkQuestionChallenge } from "../../action";
 import Link from "next/link";
-import { SecurityQuestion } from "@lib/auth";
+import type { SecurityQuestion } from "@gcforms/auth/securityQuestions";
 import { SubmitButton } from "./SubmitButton";
 import { ErrorStatus } from "@lib/constants";
 
@@ -97,7 +97,7 @@ export const QuestionChallengeForm = ({
           </Alert>
         )}
 
-      <h1 className="mb-12 mt-6 border-b-0">{t("securityQuestions.title")}</h1>
+      <h1 className="mt-6 mb-12 border-b-0">{t("securityQuestions.title")}</h1>
       <p className="mb-6 max-w-lg">{t("securityQuestions.description")}</p>
       <form id="resetPassword" action={formAction} noValidate>
         <div className="gcds-input-wrapper">

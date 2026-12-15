@@ -2,7 +2,9 @@
 
 import * as v from "valibot";
 import { serverTranslation } from "@i18n";
-import { sendPasswordResetLink, validateSecurityAnswers } from "@lib/auth";
+import { deleteMagicLinkEntry } from "@gcforms/auth/passwordReset";
+import { validateSecurityAnswers } from "@gcforms/auth/securityQuestions";
+import { sendPasswordResetLink } from "@lib/auth/passwordReset";
 import { prisma, prismaErrors } from "@gcforms/database";
 import { logEvent } from "@lib/auditLogs";
 import { hasError } from "@lib/hasError";
@@ -22,7 +24,6 @@ import {
   containsNumber,
   containsSymbol,
 } from "@lib/validation/validation";
-import { deleteMagicLinkEntry } from "@lib/auth/passwordReset";
 import { cognitoIdentityProviderClient } from "@lib/integration/awsServicesConnector";
 
 export interface ErrorStates {
