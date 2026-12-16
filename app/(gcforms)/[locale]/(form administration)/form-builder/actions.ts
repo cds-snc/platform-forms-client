@@ -112,7 +112,9 @@ export const createOrUpdateTemplate = AuthenticatedAction(
     const validationResult = validateTemplate(normalizedFormConfig);
 
     if (!validationResult.valid) {
-      logMessage.info(`Template validation failed: ${JSON.stringify(validationResult.errors)}`);
+      logMessage.info(
+        `Template validation failed${id ? ` for form ${id}` : ""}: ${JSON.stringify(validationResult.errors)}`
+      );
       return { formRecord: null, error: "validationError", problems: validationResult.problems };
     }
 
