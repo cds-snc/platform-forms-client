@@ -36,6 +36,7 @@ import {
 } from "@lib/editLocks";
 import { validateTemplate, type TemplateValidationProblem } from "@lib/utils/form-builder/validate";
 import { authorization } from "@lib/privileges";
+import { normalizeGroupsLayout } from "@lib/groups/utils/normalizeGroupsLayout";
 
 const assertTemplateEditLockIfEnabled = async ({
   templateId,
@@ -104,7 +105,11 @@ export const createOrUpdateTemplate = AuthenticatedAction(
     error?: string;
     problems?: TemplateValidationProblem[];
   }> => {
-    const validationResult = validateTemplate(formConfig);
+    const normalizedFormConfig = {
+      ...formConfig,
+      groupsLayout: normalizeGroupsLayout(formConfig.groupsLayout),
+    };
+    const validationResult = validateTemplate(normalizedFormConfig);
 
     if (!validationResult.valid) {
       logMessage.info(`Template validation failed: ${JSON.stringify(validationResult.errors)}`);
@@ -124,7 +129,7 @@ export const createOrUpdateTemplate = AuthenticatedAction(
           const formRecord = await updateDbTemplate({
             action: UpdateTemplateAction.FormConfig,
             formId: id,
-            formConfig: formConfig,
+            formConfig: normalizedFormConfig,
           });
 
           return { formRecord };
@@ -138,7 +143,7 @@ export const createOrUpdateTemplate = AuthenticatedAction(
 
       const formRecord = await createDbTemplate({
         userID: session.user.id,
-        formConfig: formConfig,
+        formConfig: normalizedFormConfig,
         name: name,
         deliveryOption: deliveryOption,
         securityAttribute: securityAttribute,
