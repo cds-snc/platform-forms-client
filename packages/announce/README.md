@@ -135,8 +135,10 @@ Set the flag to `false` to disable logs. It defaults to off and resets on a full
 
 Logs show publication to root or modal hosts, plus requests skipped because of
 duplicates, cancellation, empty messages, or a missing host. They include priority
-and language, but never message text or filenames. Enable the console's Debug/Verbose
-level if needed.
+and language, and published entries include the message text. These use
+`console.log`, so enable the console's Info level if needed. Message text can include
+filenames or sensitive information. Only enable logs with safe test data, and
+check them before sharing.
 
 Still silent? Try a temporary delay before calling `announce()`. Focus changes or
 a file picker closing can compete with speech. If a delay helps, it's a timing

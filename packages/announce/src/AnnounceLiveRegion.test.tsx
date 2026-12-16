@@ -15,15 +15,15 @@ afterEach(() => {
 
 describe("announcement debugging", () => {
   it("stays silent by default without changing delivery", () => {
-    const debug = vi.spyOn(console, "debug").mockImplementation(() => {});
+    const debug = vi.spyOn(console, "log").mockImplementation(() => {});
     render(<AnnounceLiveRegion />);
     act(() => announce("Saved"));
     expect(screen.getByTestId("gc-announce-polite")).toHaveTextContent("Saved");
     expect(debug).not.toHaveBeenCalled();
   });
 
-  it("reports routing and skipped requests without exposing message text", () => {
-    const debug = vi.spyOn(console, "debug").mockImplementation(() => {});
+  it("reports routing and skipped requests, including text for published messages", () => {
+    const debug = vi.spyOn(console, "log").mockImplementation(() => {});
     window.__GCFORMS_ANNOUNCE_DEBUG__ = true;
     const message = "private-filename.pdf removed";
     announce(message);
@@ -44,16 +44,45 @@ describe("announcement debugging", () => {
         priority: Priority.LOW,
         lang: undefined,
         scope: undefined,
+        message: undefined,
       },
-      { outcome: "published", priority: Priority.LOW, lang: "fr", scope: "root" },
-      { outcome: "skipped: duplicate", priority: Priority.LOW, lang: "fr", scope: "root" },
-      { outcome: "skipped: cancelled", priority: Priority.LOW, lang: undefined, scope: "root" },
-      { outcome: "skipped: empty message", priority: Priority.LOW, lang: undefined, scope: "root" },
-      { outcome: "published", priority: Priority.HIGH, lang: undefined, scope: "modal" },
-      { outcome: "published", priority: Priority.LOW, lang: undefined, scope: "root" },
+      { outcome: "published", priority: Priority.LOW, lang: "fr", scope: "root", message },
+      {
+        outcome: "skipped: duplicate",
+        priority: Priority.LOW,
+        lang: "fr",
+        scope: "root",
+        message: undefined,
+      },
+      {
+        outcome: "skipped: cancelled",
+        priority: Priority.LOW,
+        lang: undefined,
+        scope: "root",
+        message: undefined,
+      },
+      {
+        outcome: "skipped: empty message",
+        priority: Priority.LOW,
+        lang: undefined,
+        scope: "root",
+        message: undefined,
+      },
+      {
+        outcome: "published",
+        priority: Priority.HIGH,
+        lang: undefined,
+        scope: "modal",
+        message: "Modal feedback",
+      },
+      {
+        outcome: "published",
+        priority: Priority.LOW,
+        lang: undefined,
+        scope: "root",
+        message: "Back to root",
+      },
     ]);
-    expect(JSON.stringify(debug.mock.calls)).not.toContain(message);
-    expect(JSON.stringify(debug.mock.calls)).not.toContain("Modal feedback");
     window.__GCFORMS_ANNOUNCE_DEBUG__ = false;
     debug.mockClear();
     act(() => announce("Debug disabled"));
