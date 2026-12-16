@@ -3,6 +3,26 @@ import type { AnnounceOptions } from "./announce";
 
 const DUPLICATE_WINDOW_MS = 1000;
 
+declare global {
+  interface Window {
+    __GCFORMS_ANNOUNCE_DEBUG__?: boolean;
+  }
+}
+
+const debugAnnouncement = (
+  outcome: string,
+  priority: Priority,
+  lang?: string,
+  scope?: Host["scope"],
+  message?: string
+) => {
+  if (typeof window === "undefined" || window.__GCFORMS_ANNOUNCE_DEBUG__ !== true) return;
+
+  // Generally only log routing metadata. Be careful about announcing sensitive information in message.
+  // eslint-disable-next-line no-console
+  console.log("[gcforms/announce]", { outcome, priority, lang, scope, message });
+};
+
 // A host is a mounted set of live regions. The root host handles normal updates;
 // a modal host keeps announcements inside the modal, since background content
 // can become inaccessible while it's open. Only one host can receive an
@@ -72,7 +92,18 @@ export function publishAnnouncement(
   priority: Priority,
   options: AnnounceOptions = {}
 ) {
-  if (!activeHost || !message || options.signal?.aborted) return;
+  if (options.signal?.aborted) {
+    debugAnnouncement("skipped: cancelled", priority, options.lang, activeHost?.scope);
+    return;
+  }
+  if (!message) {
+    debugAnnouncement("skipped: empty message", priority, options.lang, activeHost?.scope);
+    return;
+  }
+  if (!activeHost) {
+    debugAnnouncement("skipped: no active host", priority, options.lang);
+    return;
+  }
 
   const previous = lastPublished[priority];
   if (
@@ -81,14 +112,17 @@ export function publishAnnouncement(
     previous.lang === options.lang &&
     performance.now() - previous.publishedAt < DUPLICATE_WINDOW_MS
   ) {
+    debugAnnouncement("skipped: duplicate", priority, options.lang, activeHost.scope);
     return;
   }
 
   try {
     activeHost.publish(message, priority, options.lang);
   } catch {
+    debugAnnouncement("failed: publication", priority, options.lang, activeHost.scope);
     reportFailure("publication");
     return;
   }
   lastPublished[priority] = { message, lang: options.lang, publishedAt: performance.now() };
+  debugAnnouncement("published", priority, options.lang, activeHost.scope, message);
 }

@@ -16,9 +16,5 @@ export const announce = (
     return;
   }
 
-  if (!message || options.signal?.aborted) {
-    return;
-  }
-
   publishAnnouncement(message, priority, options);
 };

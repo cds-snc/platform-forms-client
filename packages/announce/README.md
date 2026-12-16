@@ -123,6 +123,24 @@ import { AnnounceLiveRegion } from "@gcforms/announce";
 
 **GC Forms integration:** Pass `withAnnounce` to the shared `Dialog` to enable its modal host.
 
+## Debugging announcements
+
+Enable routing logs in the browser's developer console:
+
+```js
+window.__GCFORMS_ANNOUNCE_DEBUG__ = true;
+```
+
+Logs show publication to root or modal hosts, plus requests skipped because of
+duplicates, cancellation, empty messages, or a missing host. They include priority
+and language, but never message text or filenames. Enable the console's Debug/Verbose
+level if needed.
+
+"Published" means sent to the live region, not confirmation that a screen reader
+spoke it. Debounced updates cancelled before they call `announce()` aren't logged.
+
+Set the flag to `false` to disable logs. It defaults to off and resets on a full page reload.
+
 ## What about rapid updates?
 
 This package doesn’t queue or space out announcements. Rapid updates can overwrite each other before they’re spoken.
