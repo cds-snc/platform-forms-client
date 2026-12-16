@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.35.2](https://github.com/cds-snc/platform-forms-client/compare/v4.35.1...v4.35.2) (2026-12-16)
+
+
+### Bug Fixes
+
+* cleanup group layout before save ([#8332](https://github.com/cds-snc/platform-forms-client/issues/8332)) ([ed5774c](https://github.com/cds-snc/platform-forms-client/commit/ed5774c2ca1fb61bee5ebe8dc697934867191977))
+* ensure a consistent date order ([#8327](https://github.com/cds-snc/platform-forms-client/issues/8327)) ([afe34ed](https://github.com/cds-snc/platform-forms-client/commit/afe34edf286f488c704eb592d38e48d6d2fd678a))
+
+
+### Miscellaneous Chores
+
+* add agents note ([#8329](https://github.com/cds-snc/platform-forms-client/issues/8329)) ([d13d881](https://github.com/cds-snc/platform-forms-client/commit/d13d881552db84d9299c8eb2cc63f748d0186254))
+* Add forms component package (canary  version) ([#8323](https://github.com/cds-snc/platform-forms-client/issues/8323)) ([fe1486e](https://github.com/cds-snc/platform-forms-client/commit/fe1486edfe4905e1d259c960b09d427ebdfb6905))
+* add repository prop to package.json ([#8330](https://github.com/cds-snc/platform-forms-client/issues/8330)) ([4726a32](https://github.com/cds-snc/platform-forms-client/commit/4726a323fd284f44ba177950435f2dea74801674))
+
 ## [4.35.1](https://github.com/cds-snc/platform-forms-client/compare/v4.35.0...v4.35.1) (2026-12-11)
 
 
