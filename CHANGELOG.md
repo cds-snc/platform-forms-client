@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.35.5](https://github.com/cds-snc/platform-forms-client/compare/v4.35.4...v4.35.5) (2026-12-16)
+
+
+### Bug Fixes
+
+* Add other fails template validation ([#8339](https://github.com/cds-snc/platform-forms-client/issues/8339)) ([faf6163](https://github.com/cds-snc/platform-forms-client/commit/faf61634e4e13f391f789982e8183c0e5fd02862))
+
 ## [4.35.4](https://github.com/cds-snc/platform-forms-client/compare/v4.35.3...v4.35.4) (2026-12-16)
 
 
