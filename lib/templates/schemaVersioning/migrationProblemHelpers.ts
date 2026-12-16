@@ -2,6 +2,7 @@ import isEqual from "lodash.isequal";
 import { type TemplateValidationProblem } from "@lib/utils/form-builder/validate";
 
 export type ProblemElement = {
+  type?: string;
   properties?: {
     titleEn?: string;
     titleFr?: string;
