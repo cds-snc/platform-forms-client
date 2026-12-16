@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.35.3](https://github.com/cds-snc/platform-forms-client/compare/v4.35.2...v4.35.3) (2026-12-16)
+
+
+### Miscellaneous Chores
+
+* add id to message if available. ([#8334](https://github.com/cds-snc/platform-forms-client/issues/8334)) ([6f7ecc5](https://github.com/cds-snc/platform-forms-client/commit/6f7ecc57234f306b1ae47d0ed1f8320e42d1594b))
+* Update Next.js 16.5.2 ([#8333](https://github.com/cds-snc/platform-forms-client/issues/8333)) ([065c11c](https://github.com/cds-snc/platform-forms-client/commit/065c11c5d55940bf23159b67e059b33b0f85f5c9))
+
 ## [4.35.2](https://github.com/cds-snc/platform-forms-client/compare/v4.35.1...v4.35.2) (2026-12-16)
 
 
