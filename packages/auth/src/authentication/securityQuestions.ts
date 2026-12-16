@@ -1,5 +1,8 @@
 import { prisma, prismaErrors } from "@gcforms/database";
 import { scrypt, randomBytes } from "crypto";
+import { authorization } from "@authorization/privileges";
+import { AccessControlError } from "@errors";
+import { AuditLogAccessDeniedDetails, logEvent } from "@audit";
 
 export type SecurityQuestionId = string;
 
@@ -90,116 +93,125 @@ export async function retrievePoolOfSecurityQuestions(): Promise<
   });
 }
 
-export function createSecurityQuestionService({
-  authorizeUpdate,
-  onChange,
-}: {
-  authorizeUpdate: (
-    operation: "create" | "update",
-  ) => Promise<{ user: { id: string } }>;
-  onChange: (
-    userId: string,
-    event: "CreateSecurityAnswers" | "ChangeSecurityAnswers",
-  ) => void;
-}) {
-  async function createSecurityAnswers(
-    questionsWithAssociatedAnswers: {
-      questionId: SecurityQuestionId;
-      answer: string;
-    }[],
-  ): Promise<void> {
-    const { user } = await authorizeUpdate("create");
-
-    const userSecurityAnswers = await _retrieveUserSecurityAnswers({
-      userId: user.id,
+export async function createSecurityAnswers(
+  questionsWithAssociatedAnswers: {
+    questionId: SecurityQuestionId;
+    answer: string;
+  }[],
+): Promise<void> {
+  const { user } = await authorization
+    .canUpdateSecurityQuestions()
+    .catch((e) => {
+      if (e instanceof AccessControlError) {
+        logEvent(
+          e.user.id,
+          { type: "User" },
+          "AccessDenied",
+          AuditLogAccessDeniedDetails.AccessDenied_AttemptToCreateSecurityAnswers,
+        );
+      }
+      throw e;
     });
-    if (userSecurityAnswers.length > 0) throw new AlreadyHasSecurityAnswers();
 
-    const questionIds = questionsWithAssociatedAnswers.map(
-      (questionAnswer) => questionAnswer.questionId,
-    );
+  const userSecurityAnswers = await _retrieveUserSecurityAnswers({
+    userId: user.id,
+  });
+  if (userSecurityAnswers.length > 0) throw new AlreadyHasSecurityAnswers();
 
-    const areQuestionIdsValidResult = await areQuestionIdsValid(questionIds);
-    if (!areQuestionIdsValidResult) throw new InvalidSecurityQuestionId();
+  const questionIds = questionsWithAssociatedAnswers.map(
+    (questionAnswer) => questionAnswer.questionId,
+  );
 
-    const hasDuplicatedQuestions = questionIds.some((e) => {
-      if (questionIds.indexOf(e) !== questionIds.lastIndexOf(e)) return true;
-      return false;
+  const areQuestionIdsValidResult = await areQuestionIdsValid(questionIds);
+  if (!areQuestionIdsValidResult) throw new InvalidSecurityQuestionId();
+
+  const hasDuplicatedQuestions = questionIds.some((e) => {
+    if (questionIds.indexOf(e) !== questionIds.lastIndexOf(e)) return true;
+    return false;
+  });
+  if (hasDuplicatedQuestions) throw new DuplicatedQuestionsNotAllowed();
+
+  const dataPayload = await Promise.all(
+    questionsWithAssociatedAnswers.map(async (item) => {
+      const sanitizedAnswer = sanitizeAnswer(item.answer);
+      return {
+        question: { connect: { id: item.questionId } },
+        answer: await hashAnswer(sanitizedAnswer),
+      };
+    }),
+  );
+
+  const operationResult = await prisma.user
+    .update({
+      where: {
+        id: user.id,
+      },
+      data: {
+        securityAnswers: {
+          create: dataPayload,
+        },
+      },
+    })
+    .catch((e) => prismaErrors(e, null));
+
+  if (!operationResult) throw new SecurityQuestionDatabaseOperationFailed();
+  logEvent(user.id, { type: "User" }, "CreateSecurityAnswers");
+}
+
+export async function updateSecurityAnswer(
+  command: UpdateSecurityAnswerCommand,
+): Promise<void> {
+  const { user } = await authorization
+    .canUpdateSecurityQuestions()
+    .catch((e) => {
+      if (e instanceof AccessControlError) {
+        logEvent(
+          e.user.id,
+          { type: "User" },
+          "AccessDenied",
+          AuditLogAccessDeniedDetails.AccessDenied_AttemptToUpdateSecurityAnswers,
+        );
+      }
+      throw e;
     });
-    if (hasDuplicatedQuestions) throw new DuplicatedQuestionsNotAllowed();
+  const areQuestionIdsValidResult = await areQuestionIdsValid([
+    command.newQuestionId,
+  ]);
+  if (!areQuestionIdsValidResult) throw new InvalidSecurityQuestionId();
 
-    const dataPayload = await Promise.all(
-      questionsWithAssociatedAnswers.map(async (item) => {
-        const sanitizedAnswer = sanitizeAnswer(item.answer);
-        return {
-          question: { connect: { id: item.questionId } },
-          answer: await hashAnswer(sanitizedAnswer),
-        };
-      }),
-    );
+  const userSecurityAnswers = await _retrieveUserSecurityAnswers({
+    userId: user.id,
+  });
+  if (userSecurityAnswers.length === 0) throw new SecurityAnswersNotFound();
 
-    const operationResult = await prisma.user
-      .update({
-        where: {
-          id: user.id,
-        },
-        data: {
-          securityAnswers: {
-            create: dataPayload,
-          },
-        },
-      })
-      .catch((e) => prismaErrors(e, null));
+  const oldAnswer = userSecurityAnswers.find(
+    (answer) => answer.question.id === command.oldQuestionId,
+  );
+  if (!oldAnswer) throw new SecurityQuestionNotFound();
 
-    if (!operationResult) throw new SecurityQuestionDatabaseOperationFailed();
-    onChange(user.id, "CreateSecurityAnswers");
-  }
+  const hasDuplicatedQuestions = userSecurityAnswers
+    .filter((e) => e.question.id !== oldAnswer.question.id)
+    .map((e) => e.question.id)
+    .includes(command.newQuestionId);
+  if (hasDuplicatedQuestions) throw new DuplicatedQuestionsNotAllowed();
 
-  async function updateSecurityAnswer(
-    command: UpdateSecurityAnswerCommand,
-  ): Promise<void> {
-    const { user } = await authorizeUpdate("update");
-    const areQuestionIdsValidResult = await areQuestionIdsValid([
-      command.newQuestionId,
-    ]);
-    if (!areQuestionIdsValidResult) throw new InvalidSecurityQuestionId();
+  const sanitizedAnswer = sanitizeAnswer(command.newAnswer);
+  const hashedAnswer = await hashAnswer(sanitizedAnswer);
 
-    const userSecurityAnswers = await _retrieveUserSecurityAnswers({
-      userId: user.id,
-    });
-    if (userSecurityAnswers.length === 0) throw new SecurityAnswersNotFound();
+  const operationResult = await prisma.securityAnswer
+    .update({
+      where: {
+        id: oldAnswer.id,
+      },
+      data: {
+        question: { connect: { id: command.newQuestionId } },
+        answer: hashedAnswer,
+      },
+    })
+    .catch((e) => prismaErrors(e, null));
 
-    const oldAnswer = userSecurityAnswers.find(
-      (answer) => answer.question.id === command.oldQuestionId,
-    );
-    if (!oldAnswer) throw new SecurityQuestionNotFound();
-
-    const hasDuplicatedQuestions = userSecurityAnswers
-      .filter((e) => e.question.id !== oldAnswer.question.id)
-      .map((e) => e.question.id)
-      .includes(command.newQuestionId);
-    if (hasDuplicatedQuestions) throw new DuplicatedQuestionsNotAllowed();
-
-    const sanitizedAnswer = sanitizeAnswer(command.newAnswer);
-    const hashedAnswer = await hashAnswer(sanitizedAnswer);
-
-    const operationResult = await prisma.securityAnswer
-      .update({
-        where: {
-          id: oldAnswer.id,
-        },
-        data: {
-          question: { connect: { id: command.newQuestionId } },
-          answer: hashedAnswer,
-        },
-      })
-      .catch((e) => prismaErrors(e, null));
-
-    if (!operationResult) throw new SecurityQuestionDatabaseOperationFailed();
-    onChange(user.id, "ChangeSecurityAnswers");
-  }
-
-  return { createSecurityAnswers, updateSecurityAnswer };
+  if (!operationResult) throw new SecurityQuestionDatabaseOperationFailed();
+  logEvent(user.id, { type: "User" }, "ChangeSecurityAnswers");
 }
 
 export async function retrieveUserSecurityQuestions({
@@ -387,12 +399,10 @@ async function hashAnswer(answer: string): Promise<string> {
 }
 
 async function verifyAnswer(answer: string, hash: string): Promise<boolean> {
+  const [salt, key] = hash.split(":");
+  if (salt === undefined || key === undefined) return false;
+
   return new Promise((resolve, reject) => {
-    const [salt, key] = hash.split(":");
-    if (!salt || !key) {
-      reject(new Error("Invalid security answer hash"));
-      return;
-    }
     scrypt(answer, salt, 64, (err, derivedKey) => {
       if (err) reject(err);
       resolve(key == derivedKey.toString("hex"));

@@ -1,43 +1,4 @@
-import { createCognitoAuthentication } from "@gcforms/auth/cognito";
-import { AuditLogAccessDeniedDetails, logEvent } from "@lib/auditLogs";
-import { sendVerificationCode } from "./2fa";
-import { registerFailed2FAAttempt, clear2FALockout } from "./2faLockout";
-import { logMessage } from "@lib/logger";
 import { serverTranslation } from "@i18n";
-import { cognitoIdentityProviderClient } from "@lib/integration/awsServicesConnector";
-
-export const {
-  initiateSignIn,
-  begin2FAAuthentication,
-  requestNew2FAVerificationCode,
-  validate2FAVerificationCode,
-} = createCognitoAuthentication({
-  cognitoIdentityProviderClient,
-  sendVerificationCode,
-  registerFailed2FAAttempt,
-  clear2FALockout,
-  logMessage,
-  onLockout(userId, email, reason) {
-    if (reason === "password") {
-      logEvent(
-        userId,
-        { type: "User", id: userId },
-        "UserTooManyFailedAttempts",
-        AuditLogAccessDeniedDetails.PasswordAttemptsExceeded,
-        { sanitizedUsername: email }
-      );
-    } else {
-      logEvent(
-        userId,
-        { type: "User", id: userId },
-        "UserTooManyFailedAttempts",
-        AuditLogAccessDeniedDetails.MFAAttemptsExceeded,
-        { sanitizedEmail: email }
-      );
-    }
-  },
-});
-
 export async function handleErrorById(id: string, language: string) {
   const { t } = await serverTranslation("cognito-errors", { lang: language });
   const errorObj: {

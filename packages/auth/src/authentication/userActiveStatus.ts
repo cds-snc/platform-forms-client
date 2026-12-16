@@ -1,13 +1,16 @@
-import { logMessage } from "@lib/logger";
-import { getRedisInstance } from "../integration/redisConnector";
+import { logMessage } from "@logger";
+import { getRedisInstance } from "@integration/redisConnector";
 
 // If NODE_ENV is in test mode (Jest Tests) do not use the cache
-const cacheAvailable: boolean = process.env.APP_ENV !== "test" && Boolean(process.env.REDIS_URL);
+const cacheAvailable: boolean =
+  process.env.APP_ENV !== "test" && Boolean(process.env.REDIS_URL);
 
 // Return a random number between 300 and 600  (5 - 10 minutes)
 const randomCacheExpiry = () => Math.floor(Math.random() * 300 + 300);
 
-export const activeStatusCheck = async (userID: string): Promise<boolean | null> => {
+export const activeStatusCheck = async (
+  userID: string,
+): Promise<boolean | null> => {
   const checkParameter = `auth:active:${userID}`;
 
   if (cacheAvailable) {
@@ -26,7 +29,10 @@ export const activeStatusCheck = async (userID: string): Promise<boolean | null>
   return null;
 };
 
-export const activeStatusUpdate = async (userID: string, status: boolean): Promise<void> => {
+export const activeStatusUpdate = async (
+  userID: string,
+  status: boolean,
+): Promise<void> => {
   const modifyParameter = `auth:active:${userID}`;
 
   if (!cacheAvailable) return;

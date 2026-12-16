@@ -1,4 +1,4 @@
-import type { AuthLogger } from "./types";
+import { logMessage } from "@logger";
 
 export function formatAuthError(error: Error): string {
   const type =
@@ -21,18 +21,16 @@ export function formatAuthError(error: Error): string {
   return `NextAuth error [${type}]: ${error.message}${causeMessage}`;
 }
 
-export function createAuthDebugLogger(logMessage: AuthLogger) {
-  return function logNextAuthError(code: string, ...message: unknown[]) {
-    const details = message
-      .map((entry) =>
-        entry instanceof Error
-          ? `${entry.name}: ${entry.message}`
-          : JSON.stringify(entry),
-      )
-      .join(" ");
+export function logNextAuthError(code: string, ...message: unknown[]) {
+  const details = message
+    .map((entry) =>
+      entry instanceof Error
+        ? `${entry.name}: ${entry.message}`
+        : JSON.stringify(entry),
+    )
+    .join(" ");
 
-    if (details) {
-      logMessage.info(`NextAuth debug details for ${code}: ${details}`);
-    }
-  };
+  if (details) {
+    logMessage.info(`NextAuth debug details for ${code}: ${details}`);
+  }
 }

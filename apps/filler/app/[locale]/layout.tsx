@@ -3,7 +3,6 @@ import { I18nProvider } from "@i18n/client";
 import { fallbackLng, languages, defaultNS } from "@fillerI18n/settings";
 import { translationNamespaces } from "@fillerI18n/config";
 import { generateI18nStaticParams, getResources, getT } from "@fillerI18n/server";
-import { SessionProvider } from "@gcforms/auth";
 import { fontVariables } from "../fonts";
 import "../globals.css";
 

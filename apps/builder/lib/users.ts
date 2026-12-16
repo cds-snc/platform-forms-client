@@ -80,8 +80,7 @@ const buildUserSearchWhere = ({
   property = "all",
   userState,
 }: Pick<GetUsersPageOptions, "query" | "property" | "userState">):
-  | Prisma.UserWhereInput
-  | undefined => {
+  Prisma.UserWhereInput | undefined => {
   const normalizedQuery = query?.trim();
   const where: Prisma.UserWhereInput = {};
 
@@ -107,114 +106,6 @@ const buildUserSearchWhere = ({
   where.OR = searchConditionsByProperty[property];
 
   return where;
-};
-
-/**
- * Get or Create a user if a record does not exist
- * @returns A User Object
- */
-export const getOrCreateUser = async ({
-  name,
-  email,
-  picture,
-}: {
-  name?: string | null;
-  email?: string | null;
-  picture?: string | null;
-}): Promise<{
-  newlyRegistered?: boolean;
-  name: string | null;
-  email: string;
-  privileges: Privilege[];
-  id: string;
-  active: boolean;
-} | null> => {
-  if (!email) throw new Error("Email does not exist on token");
-  logMessage.info(`getOrCreateUser - email: ${email}`);
-  const user = await prisma.user
-    .findUnique({
-      where: {
-        email: email,
-      },
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        privileges: true,
-        active: true,
-      },
-    })
-    .catch((e) => prismaErrors(e, null));
-
-  logMessage.info(`getOrCreateUser -find user: ${user?.id ?? "none"}`);
-
-  // If a user already exists and has privileges return the record
-  if (user !== null && user.privileges.length) return user;
-
-  // User does not exist, create and return a record or assign base privileges
-  const basePrivileges = await prisma.privilege
-    .findUnique({
-      where: {
-        name: "Base",
-      },
-      select: {
-        id: true,
-      },
-    })
-    .catch((e) => prismaErrors(e, null));
-
-  if (basePrivileges === null) {
-    throw new Error("Base Privileges is not set in Database");
-  }
-
-  if (!user) {
-    const newUser = await prisma.user
-      .create({
-        data: {
-          name,
-          email,
-          image: picture,
-          privileges: {
-            connect: basePrivileges,
-          },
-        },
-        select: {
-          id: true,
-          name: true,
-          email: true,
-          privileges: true,
-          active: true,
-        },
-      })
-      .catch((e) => prismaErrors(e, null));
-
-    if (newUser !== null) {
-      logEvent(newUser.id, { type: "User", id: newUser.id }, "UserRegistration");
-      return { ...newUser, newlyRegistered: true };
-    }
-
-    return null;
-  } else {
-    return prisma.user
-      .update({
-        where: {
-          id: user.id,
-        },
-        data: {
-          privileges: {
-            connect: basePrivileges,
-          },
-        },
-        select: {
-          id: true,
-          name: true,
-          email: true,
-          privileges: true,
-          active: true,
-        },
-      })
-      .catch((e) => prismaErrors(e, null));
-  }
 };
 
 /**

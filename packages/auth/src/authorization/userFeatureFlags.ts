@@ -1,15 +1,17 @@
-import { authorization } from "@lib/privileges";
+import { authorization } from "./privileges";
 import { prisma } from "@gcforms/database";
-import { featureFlagsCheck, featureFlagsPut } from "@lib/cache/userFeatureFlagsCache";
-import { FeatureFlagKeys } from "./cache/types";
-import { checkOne } from "./cache/flags";
+import { featureFlagsCheck, featureFlagsPut } from "./userFeatureFlagsCache";
+
+import { checkOne } from "@common/flags";
 
 /**
  * Get all feature flags enabled for a user.
  * @param userId id of the user
  * @returns Array of feature flag keys (strings)
  */
-export const getUserFeatureFlags = async (userId: string): Promise<string[]> => {
+export const getUserFeatureFlags = async (
+  userId: string,
+): Promise<string[]> => {
   try {
     // Try cache first
     const cachedFlags = await featureFlagsCheck(userId);
@@ -22,7 +24,9 @@ export const getUserFeatureFlags = async (userId: string): Promise<string[]> => 
       })
       ?.features({ select: { feature: true } });
 
-    const featureKeys = userFeatures ? userFeatures.map((uf) => uf.feature) : [];
+    const featureKeys = userFeatures
+      ? userFeatures.map((uf) => uf.feature)
+      : [];
 
     // Cache result
     await featureFlagsPut(userId, featureKeys);
@@ -35,7 +39,10 @@ export const getUserFeatureFlags = async (userId: string): Promise<string[]> => 
 };
 
 // Remove a specific feature flag for a user
-export const removeUserFeatureFlag = async (userId: string, flag: string): Promise<void> => {
+export const removeUserFeatureFlag = async (
+  userId: string,
+  flag: string,
+): Promise<void> => {
   await authorization.canManageFlags();
   await authorization.canManageUser(userId);
 
@@ -71,7 +78,10 @@ export const removeUserFeatureFlag = async (userId: string, flag: string): Promi
 };
 
 // Add multiple feature flags for a user
-export const addUserFeatureFlags = async (userId: string, flags: string[]): Promise<void> => {
+export const addUserFeatureFlags = async (
+  userId: string,
+  flags: string[],
+): Promise<void> => {
   await authorization.canManageFlags();
   await authorization.canManageUser(userId);
 
@@ -101,7 +111,7 @@ export const addUserFeatureFlags = async (userId: string, flags: string[]): Prom
 
 export const featureFlagAllowedForUser = async (
   userId: string,
-  flag: FeatureFlagKeys
+  flag: string,
 ): Promise<boolean> => {
   // Check if flag is enabled globally
   const flagEnabled = await checkOne(flag);

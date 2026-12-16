@@ -57,7 +57,13 @@ export { VaultStatus, ScanStatus } from "./retrieval-types";
 
 export type { FormOwner } from "./user-types";
 
-export type { Abilities, Privilege, UserAbility, Permission, AnyObject } from "./privileges-types";
+export type {
+  Abilities,
+  Privilege,
+  UserAbility,
+  Permission,
+  AnyObject,
+} from "@gcforms/auth/types/privileges-types";
 
 // Utility type creator
 export type TypeOmit<Type, Key extends PropertyKey> = {

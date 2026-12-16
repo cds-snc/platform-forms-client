@@ -8,7 +8,7 @@ import {
 } from "../../../builder/lib/templates/internal";
 import { logMessage } from "../logger";
 
-import { authorization } from "@lib/privileges";
+import { authorization } from "@gcforms/auth";
 
 /**
  * Get a form template by ID (only includes public information but does not require any permission)

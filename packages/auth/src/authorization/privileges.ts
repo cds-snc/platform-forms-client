@@ -1,6 +1,10 @@
 import { Prisma } from "@gcforms/database";
 import { prisma, prismaErrors } from "@gcforms/database";
-import { privilegeCheck, privilegePut, privilegeDelete } from "@lib/cache/privilegeCache";
+import {
+  privilegeCheck,
+  privilegePut,
+  privilegeDelete,
+} from "./privilegeCache";
 import {
   createMongoAbility,
   MongoAbility,
@@ -14,19 +18,18 @@ import {
   Subject,
   AnyObject,
   UserAbility,
-} from "@lib/types/privileges-types";
+} from "@typeDefs";
 
 import { Session } from "next-auth";
 
 import get from "lodash/get";
 
-import { logMessage } from "./logger";
-import { AuditLogAccessDeniedDetails, AuditLogDetails, logEvent } from "./auditLogs";
-import { checkOne } from "./cache/flags";
-import { InMemoryCache } from "./cache/inMemoryCache";
-import { auth } from "@lib/auth/nextAuth";
-import { AccessControlError } from "@lib/auth/errors";
-import { getCurrentLanguage } from "@i18n/utils";
+import { logMessage } from "@logger";
+import { AuditLogAccessDeniedDetails, AuditLogDetails, logEvent } from "@audit";
+import { checkOne } from "@common/flags";
+import { InMemoryCache } from "./inMemoryCache";
+import { auth } from "@authentication/nextAuth";
+import { AccessControlError } from "@errors";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 /*
@@ -58,7 +61,7 @@ export const getAbility = cache(async (): Promise<UserAbility> => {
 
 export const createAbility = (session: Session): UserAbility => {
   const ability = createMongoAbility<MongoAbility<Abilities>>(
-    session.user.privileges
+    session.user.privileges,
   ) as UserAbility;
   ability.user = {
     id: session.user.id,
@@ -69,7 +72,7 @@ export const createAbility = (session: Session): UserAbility => {
 
 export function interpolatePermissionCondition(
   condition: MongoQuery<AnyObject>,
-  values: AnyObject
+  values: AnyObject,
 ): MongoQuery<AnyObject> {
   const placeHolderRegex = /\$\{[^}]*\}/g;
   const objectPathRegex = /([a-zA-Z]+(\.*[a-zA-Z]+)+)/;
@@ -87,11 +90,13 @@ export function interpolatePermissionCondition(
         return acc.replace(current[0], String(value));
       } else {
         throw new Error(
-          `Could not interpolate permission condition because of missing value (${objectPath[0]})`
+          `Could not interpolate permission condition because of missing value (${objectPath[0]})`,
         );
       }
     } else {
-      throw new Error("Could not find object path in permission condition placeholder");
+      throw new Error(
+        "Could not find object path in permission condition placeholder",
+      );
     }
   }, conditionAsString);
 
@@ -122,7 +127,8 @@ export const getPrivilegeRulesForUser = async (userId: string) => {
       },
     });
 
-    if (!user || !user?.privileges) throw new Error("No privileges assigned to user");
+    if (!user || !user?.privileges)
+      throw new Error("No privileges assigned to user");
 
     const userPrivilegeRules = user.privileges
       .map((privilege) => (privilege as Privilege).permissions)
@@ -131,7 +137,9 @@ export const getPrivilegeRulesForUser = async (userId: string) => {
         return p.conditions
           ? {
               ...p,
-              conditions: interpolatePermissionCondition(p.conditions, { user }),
+              conditions: interpolatePermissionCondition(p.conditions, {
+                user,
+              }),
             }
           : p;
       });
@@ -152,21 +160,23 @@ export const getPrivilegeRulesForUser = async (userId: string) => {
  */
 export const updatePrivilegesForUser = async (
   userID: string,
-  privileges: { id: string; action: "add" | "remove" }[]
+  privileges: { id: string; action: "add" | "remove" }[],
 ) => {
   try {
-    const { user: abilityUser } = await authorization.canManageUser(userID).catch((e) => {
-      if (e instanceof AccessControlError) {
-        logEvent(
-          e.user.id,
-          { type: "Privilege" },
-          "AccessDenied",
-          AuditLogAccessDeniedDetails.AccessDenied_AttemptToModifyPrivilege,
-          { userId: userID }
-        );
-      }
-      throw e;
-    });
+    const { user: abilityUser } = await authorization
+      .canManageUser(userID)
+      .catch((e) => {
+        if (e instanceof AccessControlError) {
+          logEvent(
+            e.user.id,
+            { type: "Privilege" },
+            "AccessDenied",
+            AuditLogAccessDeniedDetails.AccessDenied_AttemptToModifyPrivilege,
+            { userId: userID },
+          );
+        }
+        throw e;
+      });
 
     const addPrivileges: { id: string }[] = [];
     const removePrivileges: { id: string }[] = [];
@@ -222,13 +232,14 @@ export const updatePrivilegesForUser = async (
         "GrantPrivilege",
         AuditLogDetails.GrantedPrivilege,
         {
-          privilege: privilegesInfo.find((p) => p.id === privilege.id)?.name ?? "",
+          privilege:
+            privilegesInfo.find((p) => p.id === privilege.id)?.name ?? "",
           email: user.email,
           userId: user.id,
           userEmail: privilegedUser?.email,
           abilityUserId: abilityUser.id,
-        }
-      )
+        },
+      ),
     );
 
     removePrivileges.forEach((privilege) =>
@@ -238,13 +249,14 @@ export const updatePrivilegesForUser = async (
         "RevokePrivilege",
         AuditLogDetails.RevokedPrivilege,
         {
-          privilege: privilegesInfo.find((p) => p.id === privilege.id)?.name ?? "",
+          privilege:
+            privilegesInfo.find((p) => p.id === privilege.id)?.name ?? "",
           email: user.email,
           userId: user.id,
           userEmail: privilegedUser?.email,
           abilityUserId: abilityUser.id,
-        }
-      )
+        },
+      ),
     );
 
     // Remove existing values from Cache
@@ -253,7 +265,10 @@ export const updatePrivilegesForUser = async (
     return user.privileges;
   } catch (error) {
     logMessage.error(error as Error);
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2025"
+    ) {
       // Error P2025: Record to update not found.
       return null;
     }
@@ -378,7 +393,7 @@ const _retrieveSubjects = async (
     type: Extract<Subject, string>;
     scope: "all" | { subjectId: string } | { subjectIds: string[] };
   },
-  allowDeleted: boolean
+  allowDeleted: boolean,
 ) => {
   if (subject.scope === "all") {
     return [{}];
@@ -400,10 +415,14 @@ const _retrieveSubjects = async (
       const cachedItem = cache.get(`${subject.type}:${id}`);
       if (cachedItem) return cachedItem;
 
-      const item = await _getSubject({ type: subject.type, id, allowDeleted: allowDeleted });
+      const item = await _getSubject({
+        type: subject.type,
+        id,
+        allowDeleted: allowDeleted,
+      });
       cache.set(`${subject.type}:${id}`, item);
       return item;
-    })
+    }),
   );
 };
 
@@ -423,7 +442,7 @@ const _authorizationCheck = async (
     fields?: string[];
     allowDeleted?: boolean;
   }[],
-  logic: "all" | "one" = "all"
+  logic: "all" | "one" = "all",
 ) => {
   // Create a local scoped memory cache to store the subject objects between rules
   const cache = new Map();
@@ -431,7 +450,11 @@ const _authorizationCheck = async (
 
   const result = await Promise.all(
     rules.flatMap(async ({ action, subject, fields, allowDeleted }) => {
-      const subjectsToValidate = await _retrieveSubjects(cache, subject, allowDeleted ?? false);
+      const subjectsToValidate = await _retrieveSubjects(
+        cache,
+        subject,
+        allowDeleted ?? false,
+      );
 
       return subjectsToValidate.flatMap((subjectToValidate) => {
         if (fields) {
@@ -439,32 +462,38 @@ const _authorizationCheck = async (
             const ruleResult = ability.can(
               action,
               setSubjectType(subject.type, subjectToValidate),
-              f
+              f,
             );
             logMessage.debug(
               `Privilege Check ${ruleResult ? "PASS" : "FAIL"}: Can ${action} on ${subject.type} ${
                 fields && `for field ${fields}`
-              } `
+              } `,
             );
             return ruleResult;
           });
         } else {
           // There are no fields to validate
-          const ruleResult = ability.can(action, setSubjectType(subject.type, subjectToValidate));
+          const ruleResult = ability.can(
+            action,
+            setSubjectType(subject.type, subjectToValidate),
+          );
           logMessage.debug(
-            `Privilege Check ${ruleResult ? "PASS" : "FAIL"}: Can ${action} on ${subject.type}`
+            `Privilege Check ${ruleResult ? "PASS" : "FAIL"}: Can ${action} on ${subject.type}`,
           );
           return ruleResult;
         }
       });
-    })
+    }),
   )
     .then((results) => results.flat())
     .catch((e) => {
       const data = JSON.stringify(rules);
       logMessage.error(`Error in privilege check: ${e} data: ${data}`);
       //  On any error in the promise chain, default to forbidden
-      throw new AccessControlError(ability.user.id, "Access Control Forbidden Action");
+      throw new AccessControlError(
+        ability.user.id,
+        "Access Control Forbidden Action",
+      );
     });
 
   let accessAllowed = false;
@@ -479,7 +508,10 @@ const _authorizationCheck = async (
       break;
   }
   if (!accessAllowed) {
-    throw new AccessControlError(ability.user.id, "Access Control Forbidden Action");
+    throw new AccessControlError(
+      ability.user.id,
+      "Access Control Forbidden Action",
+    );
   }
   return { user: ability.user };
 };
@@ -524,7 +556,7 @@ export const authorization = {
           subject: { type: "Flag", scope: "all" },
         },
       ],
-      "one"
+      "one",
     );
   },
   /**
@@ -781,7 +813,6 @@ export const authorization = {
     return userFeatureFlags.includes(flag);
   },
   unauthorizedRedirect: async () => {
-    const language = await getCurrentLanguage();
-    redirect(`/${language}/unauthorized`);
+    redirect(`/unauthorized`);
   },
 };

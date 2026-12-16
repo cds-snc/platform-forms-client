@@ -1,13 +1,16 @@
-import { logMessage } from "@lib/logger";
-import { getRedisInstance } from "../integration/redisConnector";
+import { logMessage } from "@logger";
+import { getRedisInstance } from "@integration/redisConnector";
 
 // If NODE_ENV is in test mode (Jest Tests) do not use the cache
-const cacheAvailable: boolean = process.env.APP_ENV !== "test" && Boolean(process.env.REDIS_URL);
+const cacheAvailable: boolean =
+  process.env.APP_ENV !== "test" && Boolean(process.env.REDIS_URL);
 
 // Return a random number between 300 and 600  (5 - 10 minutes)
 const randomCacheExpiry = () => Math.floor(Math.random() * 300 + 300);
 
-export const featureFlagsCheck = async (userID: string): Promise<string[] | null> => {
+export const featureFlagsCheck = async (
+  userID: string,
+): Promise<string[] | null> => {
   const checkParameter = `auth:featureFlags:${userID}`;
 
   if (cacheAvailable) {
@@ -26,14 +29,21 @@ export const featureFlagsCheck = async (userID: string): Promise<string[] | null
   return null;
 };
 
-export const featureFlagsPut = async (userID: string, flags: string[]): Promise<void> => {
+export const featureFlagsPut = async (
+  userID: string,
+  flags: string[],
+): Promise<void> => {
   const modifyParameter = `auth:featureFlags:${userID}`;
 
   if (!cacheAvailable) return;
   try {
     const redis = await getRedisInstance();
 
-    await redis.setex(modifyParameter, randomCacheExpiry(), JSON.stringify(flags));
+    await redis.setex(
+      modifyParameter,
+      randomCacheExpiry(),
+      JSON.stringify(flags),
+    );
     logMessage.debug(`Updating Cached Feature Flags for ${modifyParameter}`);
   } catch (e) {
     logMessage.error(e as Error);
@@ -42,7 +52,9 @@ export const featureFlagsPut = async (userID: string, flags: string[]): Promise<
 };
 
 // Gets all users that have feature flags set
-export const featureFlagsGetAll = async (): Promise<{ userID: string; flag: string }[]> => {
+export const featureFlagsGetAll = async (): Promise<
+  { userID: string; flag: string }[]
+> => {
   if (!cacheAvailable) return [];
 
   try {

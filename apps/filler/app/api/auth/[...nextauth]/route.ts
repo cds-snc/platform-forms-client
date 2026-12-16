@@ -1,4 +1,4 @@
-import { GET as NextGET } from "../../../../lib/auth/nextAuth";
+import { GET as NextGET } from "@gcforms/auth";
 import { NextRequest, NextResponse } from "next/server";
 import { logMessage } from "../../../../lib/logger";
 

@@ -1,14 +1,17 @@
-import { logMessage } from "@lib/logger";
-import { getRedisInstance } from "../integration/redisConnector";
-import { Permission } from "@lib/types";
+import { logMessage } from "@logger";
+import { getRedisInstance } from "@integration/redisConnector";
+import { Permission } from "@typeDefs";
 
 // If NODE_ENV is in test mode (Jest Tests) do not use the cache
-const cacheAvailable: boolean = process.env.APP_ENV !== "test" && Boolean(process.env.REDIS_URL);
+const cacheAvailable: boolean =
+  process.env.APP_ENV !== "test" && Boolean(process.env.REDIS_URL);
 
 // Return a random number between 300 and 600  (5 - 10 minutes)
 const randomCacheExpiry = () => Math.floor(Math.random() * 300 + 300);
 
-export const privilegeCheck = async (userID: string): Promise<Permission[] | null> => {
+export const privilegeCheck = async (
+  userID: string,
+): Promise<Permission[] | null> => {
   const checkParameter = `auth:privileges:${userID}`;
 
   if (cacheAvailable) {
@@ -42,14 +45,21 @@ export const privilegeDelete = async (userID: string): Promise<void> => {
   }
 };
 
-export const privilegePut = async (userID: string, privileges: Permission[]): Promise<void> => {
+export const privilegePut = async (
+  userID: string,
+  privileges: Permission[],
+): Promise<void> => {
   const modifyParameter = `auth:privileges:${userID}`;
 
   if (!cacheAvailable) return;
   try {
     const redis = await getRedisInstance();
 
-    await redis.setex(modifyParameter, randomCacheExpiry(), JSON.stringify(privileges));
+    await redis.setex(
+      modifyParameter,
+      randomCacheExpiry(),
+      JSON.stringify(privileges),
+    );
     logMessage.debug(`Updating Cached Privileges for ${modifyParameter}`);
   } catch (e) {
     logMessage.error(e as Error);
@@ -81,7 +91,7 @@ export const flushValues = async () => {
       stream.on("end", () => {
         logMessage.debug("Cached privileges have been cleared");
         resolve();
-      })
+      }),
     );
   } catch (e) {
     logMessage.error(e as Error);

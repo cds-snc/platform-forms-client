@@ -1,7 +1,17 @@
 {
-  "extends": "@gcforms/typescript-config/nextjs.json",
+  "extends": "@gcforms/typescript-config/react-library.json",
   "compilerOptions": {
-    "incremental": false
+    "incremental": true,
+    "paths": {
+      "@audit": ["./src/auditLogs"],
+      "@authentication/*": ["./src/authentication/*"],
+      "@authorization/*": ["./src/authorization/*"],
+      "@integration/*": ["./src/integration/*"],
+      "@logger": ["./src/common/logger"],
+      "@common/*": ["./src/common/*"],
+      "@errors": ["./src/errors"],
+      "@typeDefs": ["./src/types"]
+    }
   },
   "include": ["src/**/*.ts", "tests/**/*.ts", "vitest.config.ts"],
   "exclude": ["node_modules"]

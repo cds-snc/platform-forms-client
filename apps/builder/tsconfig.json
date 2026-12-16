@@ -33,7 +33,13 @@
     "**/*.ts",
     "**/*.tsx",
     ".next/types/**/*.ts",
-    ".next/dev/types/**/*.ts"
+    ".next/dev/types/**/*.ts",
+    "../../packages/auth/src/authorization/privileges.ts",
+    "../../packages/auth/src/authorization/privilegeCache.ts",
+    "../../packages/auth/src/types/authorization.d.ts",
+    "../../packages/auth/src/authorization/userFeatureFlags.ts",
+    "../../packages/auth/src/authorization/userFeatureFlagsCache.ts",
+    "../../packages/auth/src/authentication/userActiveStatus.ts"
   ],
   "exclude": ["node_modules", "utils", ".next", "__tests__"]
 }
