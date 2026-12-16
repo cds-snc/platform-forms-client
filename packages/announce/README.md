@@ -131,15 +131,17 @@ Enable routing logs in the browser's developer console:
 window.__GCFORMS_ANNOUNCE_DEBUG__ = true;
 ```
 
+Set the flag to `false` to disable logs. It defaults to off and resets on a full page reload.
+
 Logs show publication to root or modal hosts, plus requests skipped because of
 duplicates, cancellation, empty messages, or a missing host. They include priority
 and language, but never message text or filenames. Enable the console's Debug/Verbose
 level if needed.
 
-"Published" means sent to the live region, not confirmation that a screen reader
-spoke it. Debounced updates cancelled before they call `announce()` aren't logged.
-
-Set the flag to `false` to disable logs. It defaults to off and resets on a full page reload.
+Still silent? Try a temporary delay before calling `announce()`. Focus changes or
+a file picker closing can compete with speech. If a delay helps, it's a timing
+clue, not a guaranteed fix. Check focus handling too, especially when removing the
+focused control, and retest with your target browsers and screen readers.
 
 ## What about rapid updates?
 
