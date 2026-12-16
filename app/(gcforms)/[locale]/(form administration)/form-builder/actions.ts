@@ -112,8 +112,24 @@ export const createOrUpdateTemplate = AuthenticatedAction(
     const validationResult = validateTemplate(normalizedFormConfig);
 
     if (!validationResult.valid) {
+      const invalidElementIndexes = [
+        ...new Set(
+          validationResult.errors.flatMap((error) => {
+            const match = error.property?.match(/^elements\.(\d+)(?:\.|$)/);
+            return match ? [Number(match[1])] : [];
+          })
+        ),
+      ];
+      const invalidElements = invalidElementIndexes.map((index) => ({
+        index,
+        element: normalizedFormConfig.elements[index],
+      }));
+
       logMessage.info(
-        `Template validation failed${id ? ` for form ${id}` : ""}: ${JSON.stringify(validationResult.errors)}`
+        `Template validation failed${id ? ` for form ${id}` : ""}: ${JSON.stringify({
+          errors: validationResult.errors,
+          elements: invalidElements,
+        })}`
       );
       return { formRecord: null, error: "validationError", problems: validationResult.problems };
     }
