@@ -131,7 +131,11 @@ export const createOrUpdateTemplate = AuthenticatedAction(
           errors: validationResult.errors,
           problems: validationResult.problems.map(({ path, name, message }) => ({
             path,
-            code: isDuplicateChoicesProblem({ path, name, message }) ? "duplicateChoices" : name,
+            code: name,
+            message,
+            ...(isDuplicateChoicesProblem({ path, name, message })
+              ? { classification: "duplicateChoices" }
+              : {}),
           })),
           elements: invalidElements,
         })}`
