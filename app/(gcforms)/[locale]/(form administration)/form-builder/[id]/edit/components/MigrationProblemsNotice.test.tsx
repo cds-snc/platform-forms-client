@@ -81,6 +81,9 @@ vi.mock("@lib/store/useTemplateStore", () => ({
       getId: () => "form-1",
       form: {
         schemaVersion: 2,
+        groups: {
+          start: { name: "Start page" },
+        },
         elements: [
           {
             id: 1,
@@ -114,11 +117,14 @@ vi.mock("@lib/utils/form-builder/templateValidationDiagnostics", () => ({
 vi.mock("@i18n/client", () => ({
   useTranslation: () => ({
     i18n: { language: mock.language },
-    t: (key: string) => {
+    t: (key: string, options?: { pageName?: string }) => {
       if (key === "migrationProblems.title") return "We continuously update GC Forms";
       if (key === "migrationProblems.notice") return "You can still save and publish it.";
       if (key === "migrationProblems.show") return "Show";
       if (key === "migrationProblems.hide") return "Hide";
+      if (key === "migrationProblems.invalidNextAction") {
+        return `Review the branching for page ${options?.pageName}`;
+      }
       if (key === "validationProblems.title") return "Edit before saving or publishing";
       if (key === "validationProblems.notice") return "Adjust these form elements:";
       if (key === "validationProblems.show") return "Show";
@@ -384,5 +390,18 @@ describe("MigrationProblemsNotice", () => {
     expect(mock.setId).toHaveBeenCalledWith("page-2");
     expect(mock.focus).toHaveBeenCalledOnce();
     expect(screen.queryByRole("link", { name: "Province" })).toBeNull();
+  });
+
+  it("links invalid next actions back to branching", () => {
+    mock.path = "groups.start.nextAction";
+    mock.validationCount = 1;
+    render(<TemplateValidationErrors />);
+    fireEvent.click(screen.getByText("Show"));
+
+    expect(
+      screen.getByRole("link", {
+        name: "Review the branching for page Start page",
+      })
+    ).toHaveAttribute("href", "/en/form-builder/form-1/edit/logic");
   });
 });
