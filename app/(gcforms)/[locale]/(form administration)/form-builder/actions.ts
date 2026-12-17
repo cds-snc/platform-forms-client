@@ -35,6 +35,7 @@ import {
   TemplateEditLockedError,
 } from "@lib/editLocks";
 import { validateTemplate, type TemplateValidationProblem } from "@lib/utils/form-builder/validate";
+import { isDuplicateChoicesProblem } from "@lib/templates/schemaVersioning/migrationProblemHelpers";
 import { authorization } from "@lib/privileges";
 import { normalizeGroupsLayout } from "@lib/groups/utils/normalizeGroupsLayout";
 
@@ -128,6 +129,14 @@ export const createOrUpdateTemplate = AuthenticatedAction(
       logMessage.info(
         `Template validation failed${id ? ` for form ${id}` : ""}: ${JSON.stringify({
           errors: validationResult.errors,
+          problems: validationResult.problems.map(({ path, name, message }) => ({
+            path,
+            code: name,
+            message,
+            ...(isDuplicateChoicesProblem({ path, name, message })
+              ? { classification: "duplicateChoices" }
+              : {}),
+          })),
           elements: invalidElements,
         })}`
       );
