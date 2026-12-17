@@ -11,14 +11,16 @@ export const prepareTemplateForSave = (
   options: { logFailure?: boolean; templateId?: string } = {}
 ): FormProperties => {
   const candidate = structuredClone(form);
-  for (const element of candidate.elements.flatMap((element) => [
-    element,
-    ...(element.properties.subElements ?? []),
-  ])) {
-    if (element.type === "richText") {
-      // The shared element type requires titles, but the rich-text schema forbids them.
-      Reflect.deleteProperty(element.properties, "titleEn");
-      Reflect.deleteProperty(element.properties, "titleFr");
+  if (Array.isArray(candidate.elements)) {
+    for (const element of candidate.elements.flatMap((element) => [
+      element,
+      ...(element.properties.subElements ?? []),
+    ])) {
+      if (element.type === "richText") {
+        // The shared element type requires titles, but the rich-text schema forbids them.
+        Reflect.deleteProperty(element.properties, "titleEn");
+        Reflect.deleteProperty(element.properties, "titleFr");
+      }
     }
   }
 
