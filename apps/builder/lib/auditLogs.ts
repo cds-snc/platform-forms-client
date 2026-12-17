@@ -9,8 +9,7 @@ import { delay } from "@lib/utils/retryability";
 import { GetQueueUrlCommand, SendMessageCommand } from "@aws-sdk/client-sqs";
 import { logMessage } from "./logger";
 import { sqsClient, dynamoDBDocumentClient } from "./integration/awsServicesConnector";
-import { authorization } from "@lib/privileges";
-import { AccessControlError } from "@lib/auth/errors";
+import { authorization, AccessControlError } from "@gcforms/auth";
 import { prisma } from "@gcforms/database";
 import { getClientIp } from "./ip";
 

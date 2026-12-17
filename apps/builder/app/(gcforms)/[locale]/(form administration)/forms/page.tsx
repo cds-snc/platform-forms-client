@@ -2,7 +2,7 @@ import { serverTranslation } from "@i18n";
 import { Metadata } from "next";
 import { io } from "next/cache";
 import { authCheckAndRedirect } from "@lib/actions";
-import { AccessControlError } from "@lib/auth/errors";
+import { AccessControlError } from "@gcforms/auth";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Navigation } from "./components/server/Navigation";

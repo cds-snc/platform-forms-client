@@ -1,5 +1,5 @@
 import { serverTranslation } from "@i18n";
-import { authorization } from "@lib/privileges";
+import { authorization } from "@gcforms/auth";
 import { Metadata } from "next";
 import { AuthenticatedPage } from "@lib/pages/auth";
 import { Search } from "./components/Search";

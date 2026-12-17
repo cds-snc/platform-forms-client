@@ -1,4 +1,4 @@
-import { generateVerificationCode } from "@gcforms/auth/2fa";
+import { generateVerificationCode } from "@gcforms/auth";
 
 describe("Test 2FA library", () => {
   it("Should generate a valid and complex verification code", async () => {

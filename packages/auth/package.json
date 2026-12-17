@@ -3,20 +3,35 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "main": "./dist/index.js",
+  "main": "./dist/index.cjs",
   "module": "./dist/index.mjs",
-  "types": "./dist/index.d.ts",
+  "types": "./dist/index.d.mts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "require": "./dist/index.js",
-      "import": "./dist/index.mjs"
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./gcFormsAuthorizationParams": {
+      "import": {
+        "types": "./dist/authentication/gcFormsAuthorizationParams.d.mts",
+        "default": "./dist/authentication/gcFormsAuthorizationParams.mjs"
+      },
+      "require": {
+        "types": "./dist/authentication/gcFormsAuthorizationParams.d.cts",
+        "default": "./dist/authentication/gcFormsAuthorizationParams.cjs"
+      }
     }
   },
   "scripts": {
     "check-types": "tsc --noEmit",
     "test": "vitest run",
-    "build": "tsdown src/index.ts --format cjs,esm --dts --clean --splitting",
+    "build": "tsdown src/index.ts src/authentication/gcFormsAuthorizationParams.ts --format cjs,esm --dts --clean --splitting",
     "prepack": "pnpm build",
     "auth:prepack": "pnpm prepack"
   },
@@ -29,6 +44,7 @@
     "@casl/ability": "7.1.1",
     "@gcforms/connectors": "workspace:*",
     "@gcforms/database": "workspace:*",
+    "@gcforms/types": "workspace:*",
     "ioredis": "6.0.0",
     "lodash": "^4.18.1",
     "pino": "10.4.0"

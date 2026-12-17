@@ -1,6 +1,5 @@
 import { prisma, prismaErrors, Privilege, Prisma } from "@gcforms/database";
-import { authorization } from "@lib/privileges";
-import { AccessControlError } from "@lib/auth/errors";
+import { authorization, AccessControlError, activeStatusUpdate } from "@gcforms/auth";
 import { DeactivationReason, DeactivationReasons, NagwareResult } from "./types";
 import { AuditLogAccessDeniedDetails, AuditLogDetails, logEvent } from "./auditLogs";
 import { logMessage } from "@lib/logger";
@@ -9,7 +8,6 @@ import { getAllTemplatesForUser } from "@lib/templates/queries/getAllTemplatesFo
 import { listAllSubmissions } from "./vault";
 import { detectOldUnprocessedSubmissions } from "./nagware";
 import { AppUser } from "./types/user-types";
-import { activeStatusUpdate } from "@lib/cache/userActiveStatus";
 
 const userListSelect = {
   id: true,

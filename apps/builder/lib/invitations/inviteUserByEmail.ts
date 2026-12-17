@@ -21,8 +21,7 @@ import {
   logEvent,
 } from "@lib/auditLogs";
 import { isValidGovEmail } from "@lib/validation/validation";
-import { authorization } from "@lib/privileges";
-import { AccessControlError } from "@lib/auth/errors";
+import { authorization, AccessControlError } from "@gcforms/auth";
 import { invalidateTemplateEditLockUserCountCache } from "@lib/editLocks";
 
 /**

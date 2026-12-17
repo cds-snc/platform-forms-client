@@ -7,3 +7,5 @@ export * from "./passwordReset";
 export * from "./2fa";
 export * from "./2faLockout";
 export * from "./gcFormsAuthorizationParams";
+export { activeStatusUpdate } from "./userActiveStatus";
+export { formatAuthError } from "./authLogging";

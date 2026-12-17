@@ -20,15 +20,12 @@
       }
     ],
     "paths": {
-      "@/*": ["./*"],
       "@i18n": ["../builder/i18n"],
       "@i18n/*": ["../builder/i18n/*"],
       "@lib/logger": ["./lib/logger"],
       "@lib/*": ["../builder/lib/*"],
       "@api/*": ["../builder/app/api/*"],
-      "@formBuilder/*": [
-        "../builder/app/(gcforms)/[locale]/(form administration)/form-builder/*"
-      ],
+      "@formBuilder/*": ["../builder/app/(gcforms)/[locale]/(form administration)/form-builder/*"],
       "@responses-pilot/*": [
         "../builder/app/(gcforms)/[locale]/(form administration)/form-builder/[id]/responses-pilot/*"
       ],
@@ -44,7 +41,7 @@
       "lib/*": ["../builder/lib/*"],
       "__fixtures__/*": ["../builder/__fixtures__/*"],
       "__utils__/*": ["../builder/__utils__/*"],
-      "@root/*": ["../builder/*"],
+      "@root/*": ["./*"],
       "@fillerApp/*": ["./app/*"],
       "@fillerI18n": ["./i18n"],
       "@fillerI18n/*": ["./i18n/*"],
@@ -62,11 +59,5 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-  "exclude": [
-    "node_modules",
-    "**/*.test.ts",
-    "**/*.test.tsx",
-    "**/*.test.js",
-    "**/*.test.jsx"
-  ]
+  "exclude": ["node_modules", "**/*.test.ts", "**/*.test.tsx", "**/*.test.js", "**/*.test.jsx"]
 }

@@ -2,17 +2,18 @@ import type { MockedFunction } from "vitest";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import { prismaMock } from "@testUtils";
-import { getUsers, getUsersPage, getOrCreateUser } from "@lib/users";
+import { getUsers, getUsersPage } from "@lib/users";
 import { Prisma } from "@gcforms/database";
 
-import { AccessControlError } from "@lib/auth/errors";
-import { ManageUsers, Base } from "__utils__/permissions";
-
+import { AccessControlError, getOrCreateUser, logEvent as logAuthEvent } from "@gcforms/auth";
 import { logEvent } from "@lib/auditLogs";
-vi.mock("@lib/privileges");
+import { ManageUsers, Base } from "@lib/tests/helpers/permissions";
+
+vi.mock("@root/../../packages/auth/src/authorization/privileges");
+vi.unmock("@root/../../packages/auth/src/authentication/nextAuth");
 
 import { JWT } from "next-auth/jwt";
-import { mockAuthorizationFail, mockAuthorizationPass } from "__utils__/authorization";
+import { mockAuthorizationFail, mockAuthorizationPass } from "@lib/tests/helpers/authorization";
 
 const userId = "1";
 
@@ -26,6 +27,7 @@ vi.mock("@lib/auditLogs", async () => {
 });
 
 const mockedLogEvent = vi.mocked(logEvent);
+const mockedLogAuthEvent = vi.mocked(logAuthEvent);
 
 describe("User query tests should fail gracefully", () => {
   beforeEach(() => {
@@ -43,7 +45,7 @@ describe("User query tests should fail gracefully", () => {
 
     const result = await getOrCreateUser({ email: "test-user@test.ca" } as JWT);
     expect(result).toEqual(null);
-    expect(mockedLogEvent).not.toHaveBeenCalled();
+    expect(mockedLogAuthEvent).not.toHaveBeenCalled();
   });
 
   it("getOrCreateUser should fail gracefully - lookup", async () => {
@@ -62,7 +64,7 @@ describe("User query tests should fail gracefully", () => {
     );
     const result = await getOrCreateUser({ email: "test-user@test.ca" } as JWT);
     expect(result).toEqual(null);
-    expect(mockedLogEvent).not.toHaveBeenCalled();
+    expect(mockedLogAuthEvent).not.toHaveBeenCalled();
   });
 
   it("getUsers should fail silenty", async () => {
@@ -92,7 +94,7 @@ describe("getOrCreateUser", () => {
 
     const result = await getOrCreateUser({ email: "fads@asdf.ca" } as JWT);
     expect(result).toMatchObject(user);
-    expect(mockedLogEvent).not.toHaveBeenCalled();
+    expect(mockedLogAuthEvent).not.toHaveBeenCalled();
   });
 
   it("Creates a new User", async () => {
@@ -134,7 +136,7 @@ describe("getOrCreateUser", () => {
         active: true,
       },
     });
-    expect(mockedLogEvent).toHaveBeenCalledWith(
+    expect(mockedLogAuthEvent).toHaveBeenCalledWith(
       user.id,
       { id: user.id, type: "User" },
       "UserRegistration"

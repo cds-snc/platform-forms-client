@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { getCurrentLanguage } from "@i18n/utils";
-import { auth } from "@lib/auth/nextAuth";
+import { auth } from "@gcforms/auth";
 import { JSX } from "react";
 import { Session } from "next-auth";
 

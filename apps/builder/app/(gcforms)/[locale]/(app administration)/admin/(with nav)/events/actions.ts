@@ -2,8 +2,7 @@
 
 import { prisma } from "@gcforms/database";
 import { AuditLogDetails, logEvent, retrieveEvents } from "@lib/auditLogs";
-import { authorization } from "@lib/privileges";
-import { AccessControlError } from "@lib/auth/errors";
+import { authorization, AccessControlError } from "@gcforms/auth";
 import {
   object,
   string,

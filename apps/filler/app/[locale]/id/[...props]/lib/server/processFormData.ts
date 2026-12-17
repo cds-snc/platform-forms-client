@@ -1,6 +1,6 @@
 import { Response, SignedURLMap } from "@lib/types";
 import { logMessage } from "@lib/logger";
-import { getPublicTemplateByID } from "@/lib/template/getPublicTemplateByID";
+import { getPublicTemplateByID } from "../../../../../../lib/template/getPublicTemplateByID";
 import { invokeSubmissionLambda } from "./invokeSubmissionLambda";
 import {
   FormIsClosedError,

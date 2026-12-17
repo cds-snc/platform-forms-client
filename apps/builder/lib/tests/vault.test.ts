@@ -9,17 +9,17 @@ import {
   BatchWriteCommand,
   BatchGetCommand,
 } from "@aws-sdk/lib-dynamodb";
-import { AccessControlError } from "@lib/auth/errors";
+import { AccessControlError } from "@gcforms/auth";
 import { deleteDraftFormResponses, retrieveSubmissions, unprocessedSubmissions } from "@lib/vault";
 import formConfiguration from "@testFixtures/cdsIntakeTestForm.json";
 import { DeliveryOption } from "@lib/types";
 import { TemplateAlreadyPublishedError } from "@lib/templates/internal/errors";
 import { getAppSetting } from "@lib/appSettings";
 import { getRedisInstance } from "@lib/integration/redisConnector";
-import { mockAuthorizationFail, mockAuthorizationPass } from "__utils__/authorization";
+import { mockAuthorizationFail, mockAuthorizationPass } from "@lib/tests/helpers/authorization";
 
 vi.mock("@lib/appSettings");
-vi.mock("@lib/privileges");
+vi.mock("@root/../../packages/auth/src/authorization/privileges");
 
 vi.mock("@lib/auditLogs", async () => {
   const __actual0 = await vi.importActual<any>("@lib/auditLogs");

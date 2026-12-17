@@ -2,9 +2,9 @@ import { dir } from "i18next";
 import type { Metadata } from "next";
 import { serverTranslation } from "@fillerI18n";
 import { fallbackLng, languages } from "@fillerI18n/settings";
-import { Footer } from "@/components/globals/Footer";
-import { GcdsHeader } from "@/components/globals/GcdsHeader/GcdsHeader";
-import { NotFoundContent } from "@/components/globals/NotFoundContent";
+import { Footer } from "@root/components/globals/Footer";
+import { GcdsHeader } from "@root/components/globals/GcdsHeader/GcdsHeader";
+import { NotFoundContent } from "@root/components/globals/NotFoundContent";
 import { fontVariables } from "./fonts";
 import "./globals.css";
 

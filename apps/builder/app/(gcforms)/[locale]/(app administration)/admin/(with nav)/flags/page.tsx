@@ -1,12 +1,11 @@
 import { Suspense } from "react";
 import { serverTranslation } from "@i18n";
-import { authorization } from "@lib/privileges";
+import { authorization, getAllUsersWithFeatures } from "@gcforms/auth";
 import { AuthenticatedPage } from "@lib/pages/auth";
 import { Metadata } from "next";
 import { FlagList } from "./components/server/FlagList";
 import { UserList } from "./components/server/UserList";
 import { Loader } from "@clientComponents/globals/Loader";
-import { getAllUsersWithFeatures } from "@root/lib/userFeatureFlags";
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
 // Remove this opt-out after verifying the segment passes validation without it.

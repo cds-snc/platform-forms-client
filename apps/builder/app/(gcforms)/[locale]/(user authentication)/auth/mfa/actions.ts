@@ -3,9 +3,8 @@
 import * as v from "valibot";
 import { serverTranslation } from "@i18n";
 import { redirect } from "next/navigation";
-import { Missing2FASession } from "@gcforms/auth/cognito";
-import { signIn } from "@lib/auth/nextAuth";
-import { handleErrorById, requestNew2FAVerificationCode } from "@lib/auth/cognito";
+import { Missing2FASession, requestNew2FAVerificationCode, signIn } from "@gcforms/auth";
+import { handleErrorById } from "@lib/auth/cognito";
 import { prisma } from "@gcforms/database";
 import { CredentialsSignin } from "next-auth";
 import { getUnprocessedSubmissionsForUser } from "@lib/users";

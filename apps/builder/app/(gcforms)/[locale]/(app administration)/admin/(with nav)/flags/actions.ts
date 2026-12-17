@@ -18,7 +18,7 @@ export const modifyFlag = AuthenticatedAction(async (_, id: string, value: boole
 });
 
 export const removeUserFlag = AuthenticatedAction(async (_, userId: string, flag: string) => {
-  const { removeUserFeatureFlag } = await import("@lib/userFeatureFlags");
+  const { removeUserFeatureFlag } = await import("@gcforms/auth");
   await removeUserFeatureFlag(userId, flag);
   revalidatePath("(gcforms)/[locale]/(app administration)/admin/(with nav)/flags", "page");
 });

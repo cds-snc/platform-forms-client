@@ -2,9 +2,11 @@
 
 import * as v from "valibot";
 import { serverTranslation } from "@i18n";
-import { deleteMagicLinkEntry } from "@gcforms/auth/passwordReset";
-import { validateSecurityAnswers } from "@gcforms/auth/securityQuestions";
-import { sendPasswordResetLink } from "@lib/auth/passwordReset";
+import {
+  deleteMagicLinkEntry,
+  validateSecurityAnswers,
+  sendPasswordResetLink,
+} from "@gcforms/auth";
 import { prisma, prismaErrors } from "@gcforms/database";
 import { logEvent } from "@lib/auditLogs";
 import { hasError } from "@lib/hasError";

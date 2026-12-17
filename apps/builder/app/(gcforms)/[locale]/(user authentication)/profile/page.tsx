@@ -3,10 +3,10 @@ import { Metadata } from "next";
 import {
   retrievePoolOfSecurityQuestions,
   retrieveUserSecurityQuestions,
-} from "@gcforms/auth/securityQuestions";
+  authorization,
+} from "@gcforms/auth";
 import { Profile } from "./components/server/Profile";
 import { authCheckAndRedirect } from "@lib/actions";
-import { authorization } from "@lib/privileges";
 import { redirect } from "next/navigation";
 import { checkOne } from "@lib/cache/flags";
 import { FeatureFlags } from "@lib/cache/types";

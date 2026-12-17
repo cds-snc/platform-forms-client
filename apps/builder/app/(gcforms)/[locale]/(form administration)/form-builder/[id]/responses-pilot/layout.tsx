@@ -2,7 +2,7 @@ import { serverTranslation } from "@i18n";
 
 import { authCheckAndThrow } from "@lib/actions";
 import { FeatureFlags } from "@lib/cache/types";
-import { featureFlagAllowedForUser } from "@lib/userFeatureFlags";
+import { featureFlagAllowedForUser } from "@gcforms/auth";
 import { redirect } from "next/navigation";
 import { ResponsesProvider } from "./context/ResponsesContext";
 import { ResponsesAppProvider } from "./context/ResponsesAppProvider";

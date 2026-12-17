@@ -1,4 +1,4 @@
-import { authorization } from "@lib/privileges";
+import { authorization } from "@gcforms/auth";
 import { ThrottlingRate } from "./ThrottlingRate";
 
 export const ManageApiThrottle = async ({ formId }: { formId: string }) => {

@@ -4,8 +4,8 @@ import {
   PasswordResetExpiredLink,
   PasswordResetInvalidLink,
   getPasswordResetAuthenticatedUserEmailAddress,
-} from "@gcforms/auth/passwordReset";
-import { retrieveUserSecurityQuestions } from "@gcforms/auth/securityQuestions";
+  retrieveUserSecurityQuestions,
+} from "@gcforms/auth";
 import { redirect } from "next/navigation";
 import { CheckEmail, CannotReset, ExpiredLink, InvalidLink } from "./components/server";
 import { InitiateResetForm, QuestionChallengeForm } from "./components/client";

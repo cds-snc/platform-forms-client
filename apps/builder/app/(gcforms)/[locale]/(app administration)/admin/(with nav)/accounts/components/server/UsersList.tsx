@@ -2,7 +2,7 @@ import { UserCard } from "./UserCard";
 import { authCheckAndThrow } from "@lib/actions";
 import { serverTranslation } from "@i18n";
 import { ScrollHelper } from "../client/ScrollHelper";
-import { authorization, getPrivilege } from "@lib/privileges";
+import { authorization, getPrivilege } from "@gcforms/auth";
 import { getUsersPage, type UserSearchProperty, type UserSearchState } from "@lib/users";
 import { AccountsPagination } from "./AccountsPagination";
 import { ACCOUNTS_PAGE_SIZE } from "../../lib/search";

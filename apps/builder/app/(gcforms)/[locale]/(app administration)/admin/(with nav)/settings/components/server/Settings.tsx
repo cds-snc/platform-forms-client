@@ -1,5 +1,5 @@
 import React from "react";
-import { authorization } from "@lib/privileges";
+import { authorization } from "@gcforms/auth";
 import { getAllAppSettings } from "@lib/appSettings";
 import { serverTranslation } from "@i18n";
 import { SettingValueEditor } from "../client/SettingValueEditor";

@@ -4,7 +4,6 @@ import { prismaMock } from "@testUtils";
 import { createTemplate } from "@lib/templates/mutations/createTemplate";
 import { getAllTemplates } from "@lib/templates/queries/getAllTemplates";
 import { getAllTemplatesForUser } from "@lib/templates/queries/getAllTemplatesForUser";
-import { getPublicTemplateByID } from "@lib/templates/queries/getPublicTemplateByID";
 import { getFullTemplateByID } from "@lib/templates/queries/getFullTemplateByID";
 import { getTemplateWithAssignedUsers } from "@lib/templates/queries/getTemplateWithAssignedUsers";
 import { updateTemplate } from "@lib/templates/mutations/updateTemplate";
@@ -28,12 +27,12 @@ import { Prisma } from "@gcforms/database";
 import { AuditLogAccessDeniedDetails, AuditLogEvent, logEvent } from "@lib/auditLogs";
 import { unprocessedSubmissions } from "@lib/vault";
 import { deleteKey } from "@lib/serviceAccount";
-import { AccessControlError } from "@lib/auth/errors";
+import { AccessControlError } from "@gcforms/auth";
 import {
   mockAuthorizationPass,
   mockAuthorizationFail,
   mockGetAbility,
-} from "__utils__/authorization";
+} from "@lib/tests/helpers/authorization";
 import { UpdateTemplateAction } from "../templates/types";
 
 vi.mock("@lib/auditLogs", async () => {
@@ -48,7 +47,7 @@ vi.mock("@lib/auditLogs", async () => {
 });
 
 vi.mock("@lib/serviceAccount");
-vi.mock("@lib/privileges");
+vi.mock("@root/../../packages/auth/src/authorization/privileges");
 
 const mockedDeleteKey = vi.mocked(deleteKey);
 
@@ -254,58 +253,6 @@ describe("Template CRUD functions", () => {
       );
     });
 
-    it("Get a public template", async () => {
-      (prismaMock.template.findUnique as MockedFunction<any>).mockResolvedValue(
-        buildPrismaResponse("formtestID", formConfiguration)
-      );
-
-      const template = await getPublicTemplateByID("formTestID");
-
-      expect(prismaMock.template.findUnique).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: {
-            id: "formTestID",
-          },
-        })
-      );
-
-      expect(template).toEqual(
-        expect.objectContaining({
-          closingDate: undefined,
-          id: "formtestID",
-          form: formConfiguration,
-          isPublished: false,
-          securityAttribute: "Unclassified",
-        })
-      );
-      expect(mockedLogEvent).toHaveBeenCalledTimes(0);
-    });
-
-    it("Gets a public template with a version number from the published version", async () => {
-      (prismaMock.template.findUnique as MockedFunction<any>).mockResolvedValue({
-        ...buildPrismaResponse("formtestID", formConfiguration, true),
-        currentPublishedVersion: {
-          id: "published-version-2",
-          versionNumber: 2,
-          status: "PUBLISHED",
-          jsonConfig: formConfiguration,
-        },
-        currentDraftVersion: null,
-      });
-
-      const template = await getPublicTemplateByID("formTestID");
-
-      expect(template).toEqual(
-        expect.objectContaining({
-          id: "formtestID",
-          form: formConfiguration,
-          isPublished: true,
-          securityAttribute: "Unclassified",
-          versionNumber: 2,
-        })
-      );
-    });
-
     it("Get a full template", async () => {
       (prismaMock.template.findUnique as MockedFunction<any>).mockResolvedValue(
         buildPrismaResponse("formtestID", formConfiguration)
@@ -414,25 +361,6 @@ describe("Template CRUD functions", () => {
         },
       });
       expect(template).toBeNull();
-    });
-
-    it("Null returned when Template does not Exist", async () => {
-      (prismaMock.template.findUnique as MockedFunction<any>).mockResolvedValue(null);
-
-      const template = await getPublicTemplateByID("asdf");
-      expect(template).toBe(null);
-      expect(mockedLogEvent).toHaveBeenCalledTimes(0);
-    });
-
-    test("Get template by id returns null if item is marked as archived", async () => {
-      (prismaMock.template.findUnique as MockedFunction<any>).mockResolvedValue({
-        ...buildPrismaResponse("formtestID", formConfiguration),
-        ttl: new Date(),
-      });
-
-      const template = await getPublicTemplateByID("formtestID");
-
-      expect(template).toBe(null);
     });
 
     it("Get templates with associated users", async () => {

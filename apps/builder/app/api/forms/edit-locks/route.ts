@@ -3,7 +3,7 @@ import { logMessage } from "@lib/logger";
 import { getEditLockInfoForTemplates } from "@lib/editLockUtils";
 import { middleware, sessionExists } from "@lib/middleware";
 import { MiddlewareProps, WithRequired } from "@lib/types";
-import { authorization } from "@lib/privileges";
+import { authorization } from "@gcforms/auth";
 
 type EditLockResponse = {
   lockedByUserId: string;

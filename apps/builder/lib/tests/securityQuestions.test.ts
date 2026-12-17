@@ -2,16 +2,17 @@ import type { MockedFunction } from "vitest";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import { prismaMock } from "@testUtils";
-import { createSecurityAnswers, updateSecurityAnswer } from "@lib/auth/securityQuestions";
 import {
+  createSecurityAnswers,
+  updateSecurityAnswer,
   AlreadyHasSecurityAnswers,
   InvalidSecurityQuestionId,
   DuplicatedQuestionsNotAllowed,
   SecurityAnswersNotFound,
-} from "@gcforms/auth/securityQuestions";
-import { mockAuthorizationPass } from "__utils__/authorization";
+} from "@gcforms/auth";
+import { mockAuthorizationPass } from "@lib/tests/helpers/authorization";
 
-vi.mock("@lib/privileges");
+vi.mock("@root/../../packages/auth/src/authorization/privileges");
 const userId = "1";
 mockAuthorizationPass(userId);
 

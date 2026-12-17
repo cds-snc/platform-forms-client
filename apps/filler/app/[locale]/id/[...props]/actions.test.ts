@@ -4,7 +4,7 @@ import { isFormClosed, submitForm } from "./actions";
 import { PublicFormRecord, Responses, FormElementTypes } from "@lib/types";
 
 // Mock all the dependencies
-vi.mock("@lib/templates/queries/getPublicTemplateByID", () => ({
+vi.mock("../../../../lib/template/getPublicTemplateByID", () => ({
   getPublicTemplateByID: vi.fn(),
 }));
 
@@ -51,7 +51,7 @@ vi.mock("./lib/server/processFormData", () => ({
   processFormData: vi.fn(),
 }));
 
-import { getPublicTemplateByID } from "@lib/templates/queries/getPublicTemplateByID";
+import { getPublicTemplateByID } from "../../../../lib/template/getPublicTemplateByID";
 import { getTemplateClosureState } from "@lib/templates/queries/getTemplateClosureState";
 import { verifyHCaptchaToken } from "@gcforms/hcaptcha/server";
 import { getAppSettingAsBoolean } from "@lib/appSettings";
@@ -167,7 +167,7 @@ describe("submitForm", () => {
     });
 
     // Verify function calls
-    expect(getPublicTemplateByID).toHaveBeenCalledWith(mockFormId, "published");
+    expect(getPublicTemplateByID).toHaveBeenCalledWith(mockFormId);
     expect(validateVisibleElements).toHaveBeenCalledWith(mockValues, {
       formRecord: mockTemplate,
     });
@@ -351,7 +351,7 @@ describe("submitForm", () => {
     });
 
     // Verify that the template was fetched
-    expect(getPublicTemplateByID).toHaveBeenCalledWith(mockFormId, "published");
+    expect(getPublicTemplateByID).toHaveBeenCalledWith(mockFormId);
 
     // Verify that real validation was called with our form data
     expect(validateVisibleElements).toHaveBeenCalledWith(valuesWithExeFile, {
@@ -359,13 +359,16 @@ describe("submitForm", () => {
     });
   });
 
-  it("should fetch draft template when isPreview is true", async () => {
-    const previewTemplate = { ...mockTemplate } as PublicFormRecord;
+  it("should use the draft returned by the template lookup during preview", async () => {
+    const previewTemplate = { ...mockTemplate, isPublished: false };
     (getPublicTemplateByID as Mock).mockResolvedValue(previewTemplate);
 
     const result = await submitForm(mockValues, mockLanguage, mockFormId, true);
 
-    expect(getPublicTemplateByID).toHaveBeenCalledWith(mockFormId, "draft");
+    expect(getPublicTemplateByID).toHaveBeenCalledWith(mockFormId);
+    expect(validateVisibleElements).toHaveBeenCalledWith(mockValues, {
+      formRecord: previewTemplate,
+    });
     expect(result).toEqual({ id: mockFormId, submissionId: "test-submission-id", fileURLMap: {} });
   });
 });

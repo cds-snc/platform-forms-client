@@ -2,9 +2,8 @@ import { prisma } from "@gcforms/database";
 import { InvitationNotFoundError, UserNotFoundError } from "./exceptions";
 import { getUser } from "@lib/users";
 import { AuditLogDetails, logEvent, AuditLogEvent } from "@lib/auditLogs";
-import { getAbility } from "@lib/privileges";
+import { getAbility, AccessControlError } from "@gcforms/auth";
 import { logMessage } from "@lib/logger";
-import { AccessControlError } from "@lib/auth/errors";
 import { invalidateTemplateEditLockUserCountCache } from "@lib/editLocks";
 
 /**

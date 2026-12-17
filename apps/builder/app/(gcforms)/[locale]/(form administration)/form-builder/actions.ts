@@ -35,7 +35,7 @@ import {
   TemplateEditLockedError,
 } from "@lib/editLocks";
 import { validateTemplate, type TemplateValidationProblem } from "@lib/utils/form-builder/validate";
-import { authorization } from "@lib/privileges";
+import { authorization } from "@gcforms/auth";
 
 const assertTemplateEditLockIfEnabled = async ({
   templateId,

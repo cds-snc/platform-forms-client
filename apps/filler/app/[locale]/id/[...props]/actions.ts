@@ -5,7 +5,7 @@ import { normalizeFormResponses } from "./lib/server/normalizeFormResponses";
 import { processFormData } from "./lib/server/processFormData";
 import { logMessage } from "@lib/logger";
 import { getTemplateClosureState } from "@lib/templates/queries/getTemplateClosureState";
-import { getPublicTemplateByID } from "@/lib/template/getPublicTemplateByID";
+import { getPublicTemplateByID } from "../../../../lib/template/getPublicTemplateByID";
 import { FormStatus } from "@gcforms/types";
 import { verifyHCaptchaToken } from "@gcforms/hcaptcha/server";
 import { dateHasPast } from "@lib/utils";

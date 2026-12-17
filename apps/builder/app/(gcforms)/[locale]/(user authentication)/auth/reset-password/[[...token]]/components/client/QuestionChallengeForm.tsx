@@ -7,7 +7,7 @@ import { LinkButton } from "@serverComponents/globals/Buttons/LinkButton";
 import { useTranslation } from "@i18n/client";
 import { ErrorStates, checkQuestionChallenge } from "../../action";
 import Link from "next/link";
-import type { SecurityQuestion } from "@gcforms/auth/securityQuestions";
+import type { SecurityQuestion } from "@gcforms/auth";
 import { SubmitButton } from "./SubmitButton";
 import { ErrorStatus } from "@lib/constants";
 

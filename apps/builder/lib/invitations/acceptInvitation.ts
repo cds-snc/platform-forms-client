@@ -6,11 +6,10 @@ import {
   UnableToAssignUserToTemplateError,
   UserNotFoundError,
 } from "./exceptions";
-import { getAbility } from "@lib/privileges";
+import { getAbility, AccessControlError } from "@gcforms/auth";
 import { AuditLogDetails, AuditLogEvent, logEvent } from "@lib/auditLogs";
 import { notifyOwnerAdded } from "@lib/templates/internal/notifications";
 import { logMessage } from "@lib/logger";
-import { AccessControlError } from "@lib/auth/errors";
 import { invalidateTemplateEditLockUserCountCache } from "@lib/editLocks";
 import { safeJSONParse } from "@lib/utils";
 

@@ -1,12 +1,11 @@
 import { ViewTransition } from "react";
 import { AuthenticatedPage } from "@lib/pages/auth";
-import { authorization } from "@lib/privileges";
+import { authorization, getUserFeatureFlags } from "@gcforms/auth";
 import { serverTranslation } from "@i18n";
 import { getUser } from "@lib/users";
 import { UserFeaturesList } from "./components/server/UserFeaturesList";
 import { AddUserFeatureModal } from "./components/client/AddUserFeatureModal";
 import { checkAll } from "@lib/cache/flags";
-import { getUserFeatureFlags } from "@lib/userFeatureFlags";
 import { UserNameEmail } from "@root/app/(gcforms)/[locale]/(form administration)/form-builder/components/shared/account/UserNameEmail";
 import { BackLink } from "@root/components/clientComponents/admin/LeftNav/BackLink";
 import { buildAccountsSearchParams, parseAccountsSearchParams } from "../../lib/search";

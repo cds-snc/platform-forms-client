@@ -103,8 +103,7 @@ vi.mock("@root/i18n/client", () => createTranslationMocks());
 
 vi.mock("axios");
 
-vi.mock("@lib/auth/nextAuth", () => ({
-  __esModule: true,
+vi.mock("../packages/auth/src/authentication/nextAuth", () => ({
   auth: vi.fn(async () => null),
   signIn: vi.fn(async () => undefined),
   signOut: vi.fn(async () => undefined),
@@ -125,6 +124,11 @@ vi.mock("@lib/hooks/useFeatureFlags", () => ({
 vi.mock("@lib/auditLogs", () => ({
   __esModule: true,
   logEvent: vi.fn(vi.fn(async () => undefined)),
+}));
+
+vi.mock("../packages/auth/src/auditLogs/index", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  logEvent: vi.fn(async () => undefined),
 }));
 
 vi.mock("@lib/logger", () => ({
@@ -155,11 +159,14 @@ vi.mock("@lib/actions/auth", () => ({
   authCheckAndRedirect: vi.fn(),
 }));
 
-vi.mock("@lib/integration/redisConnector", async () => {
+const mockRedisConnector = async () => {
   const Redis = (await import("ioredis-mock")).default;
   const redis = new Redis();
   return { getRedisInstance: vi.fn(async () => redis) };
-});
+};
+
+vi.mock("@lib/integration/redisConnector", () => mockRedisConnector());
+vi.mock("../packages/auth/src/integration/redisConnector", () => mockRedisConnector());
 
 vi.mock("file-type", () => ({
   __esModule: true,

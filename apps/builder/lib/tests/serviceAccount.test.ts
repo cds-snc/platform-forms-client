@@ -2,8 +2,8 @@ import type { Mock, MockedFunction } from "vitest";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import { checkMachineUserExists, checkKeyExists, createKey, deleteKey } from "@lib/serviceAccount";
-import { mockAuthorizationPass, mockAuthorizationFail } from "__utils__/authorization";
-import { AccessControlError } from "@lib/auth/errors";
+import { mockAuthorizationPass, mockAuthorizationFail } from "@lib/tests/helpers/authorization";
+import { AccessControlError } from "@gcforms/auth";
 import { prismaMock } from "@testUtils";
 import { logEvent } from "@lib/auditLogs";
 import * as ZitadelConnector from "@lib/integration/zitadelConnector";
@@ -19,7 +19,7 @@ vi.mock("@lib/auditLogs", async () => {
   };
 });
 
-vi.mock("@lib/privileges");
+vi.mock("@root/../../packages/auth/src/authorization/privileges");
 const mockedLogEvent = vi.mocked(logEvent);
 
 vi.mock("@lib/integration/zitadelConnector", () => ({

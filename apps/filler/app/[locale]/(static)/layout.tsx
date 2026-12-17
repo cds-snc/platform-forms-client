@@ -1,5 +1,5 @@
-import { GcdsHeader } from "@/components/globals/GcdsHeader/GcdsHeader";
-import { Footer } from "@/components/globals/Footer";
+import { GcdsHeader } from "@root/components/globals/GcdsHeader/GcdsHeader";
+import { Footer } from "@root/components/globals/Footer";
 import { fallbackLng, languages } from "@fillerI18n/settings";
 
 export default async function StaticLayout({

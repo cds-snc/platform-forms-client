@@ -1,5 +1,5 @@
 "use server";
-import { addUserFeatureFlags, removeUserFeatureFlag } from "@lib/userFeatureFlags";
+import { addUserFeatureFlags, removeUserFeatureFlag } from "@gcforms/auth";
 import { revalidatePath } from "next/cache";
 import { AuthenticatedAction } from "@lib/actions";
 import { logEvent } from "@lib/auditLogs";

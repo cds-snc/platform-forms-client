@@ -1,5 +1,5 @@
 import { serverTranslation } from "@i18n";
-import { authorization } from "@lib/privileges";
+import { authorization } from "@gcforms/auth";
 import { Metadata } from "next";
 import { Settings } from "./components/server/Settings";
 import { Suspense } from "react";

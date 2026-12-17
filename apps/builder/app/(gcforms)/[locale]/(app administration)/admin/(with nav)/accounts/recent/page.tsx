@@ -6,7 +6,7 @@ import { FilterAll } from "./components/FilterAll";
 import { FilterFlagged } from "./components/FilterFlagged";
 import { ConfirmDeactivateDialog } from "./components/ConfirmDeactivateDialog";
 import { AddNoteDialog } from "./components/AddNoteDialog";
-import { authorization } from "@lib/privileges";
+import { authorization } from "@gcforms/auth";
 import { AuthenticatedPage } from "@lib/pages/auth";
 import { authCheckAndThrow } from "@lib/actions";
 import { isPotentialSharedInbox } from "@lib/validation/isPotentialSharedInbox";

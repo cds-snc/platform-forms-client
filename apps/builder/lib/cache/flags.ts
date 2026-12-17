@@ -1,7 +1,6 @@
 import { getRedisInstance } from "@lib/integration/redisConnector";
 import flagInitialSettings from "../flags/default_flag_settings.json";
-import { authorization } from "@lib/privileges";
-import { AccessControlError } from "@lib/auth/errors";
+import { authorization, AccessControlError } from "@gcforms/auth";
 import { AuditLogAccessDeniedDetails, logEvent } from "@lib/auditLogs";
 import { FeatureFlagKeys, FeatureFlags, Flags, PickFlags } from "./types";
 

@@ -878,6 +878,9 @@ importers:
       '@gcforms/database':
         specifier: workspace:*
         version: link:../database
+      '@gcforms/types':
+        specifier: workspace:*
+        version: link:../types
       ioredis:
         specifier: 6.0.0
         version: 6.0.0(supports-color@8.1.1)

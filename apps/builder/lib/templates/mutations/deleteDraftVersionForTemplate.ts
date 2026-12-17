@@ -1,5 +1,5 @@
 import { prisma, prismaErrors } from "@gcforms/database";
-import { authorization } from "@lib/privileges";
+import { authorization } from "@gcforms/auth";
 import { formCache } from "@lib/cache/formCache";
 import { AuditLogEvent, logEvent } from "@lib/auditLogs";
 

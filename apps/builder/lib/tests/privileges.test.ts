@@ -1,8 +1,12 @@
 import type { MockedFunction } from "vitest";
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { interpolatePermissionCondition, authorization } from "@lib/privileges";
-import { auth } from "@lib/auth/nextAuth";
-import { AccessControlError } from "@lib/auth/errors";
+import {
+  interpolatePermissionCondition,
+  authorization,
+  auth,
+  AccessControlError,
+  type Action,
+} from "@gcforms/auth";
 import {
   Base,
   mockUserPrivileges,
@@ -12,17 +16,14 @@ import {
   ViewUserPrivileges,
   ViewApplicationSettings,
   ManageApplicationSettings,
-} from "__utils__/permissions";
+} from "@lib/tests/helpers/permissions";
 import { Session } from "next-auth";
 import { prismaMock } from "@testUtils";
 import { User } from "@gcforms/database";
-import { Action } from "@lib/types/privileges-types";
-import { checkOne } from "@lib/cache/flags";
 
-vi.mock("@lib/cache/flags");
-vi.mock("@lib/auth/nextAuth");
+const { mockedCheckOne } = vi.hoisted(() => ({ mockedCheckOne: vi.fn<() => Promise<boolean>>() }));
+vi.mock("@root/../../packages/auth/src/common/flags", () => ({ checkOne: mockedCheckOne }));
 
-const mockedCheckOne = checkOne as MockedFunction<typeof checkOne>;
 const mockedAuth = auth as unknown as MockedFunction<() => Promise<Session | null>>;
 
 type TestUser = {

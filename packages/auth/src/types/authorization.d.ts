@@ -1,5 +1,5 @@
 import { InferSubjects, MongoQuery, MongoAbility } from "@casl/ability";
-import { FormRecord } from "@lib/types";
+import type { FormRecord } from "@gcforms/types";
 import { User, Privilege as PrismaPrivilege, Setting } from "@gcforms/database";
 
 interface CASL_FormRecord extends Omit<FormRecord, "form"> {

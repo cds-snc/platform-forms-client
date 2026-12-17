@@ -17,7 +17,7 @@ import {
 } from "valibot";
 import { isValidGovEmail } from "@lib/validation/validation";
 import { AuthenticatedAction } from "@lib/actions";
-import { authorization } from "@lib/privileges";
+import { authorization } from "@gcforms/auth";
 import { getOrigin } from "@lib/origin";
 
 export interface ErrorStates {

@@ -1,5 +1,31 @@
+import type { MongoAbility, RawRuleOf } from "@casl/ability";
 import type { JWT } from "next-auth/jwt";
 import type { Session } from "next-auth";
+import type { Abilities } from "../types/authorization";
+
+declare module "next-auth" {
+  interface Session {
+    user: {
+      id: string;
+      email: string;
+      name: string | null;
+      profile?: {
+        givenName?: string;
+        familyName?: string;
+        preferredUsername?: string;
+        emailVerified?: boolean;
+      };
+      accountUrl?: string;
+      lastLoginTime?: Date;
+      privileges: RawRuleOf<MongoAbility<Abilities>>[];
+      acceptableUse: boolean;
+      newlyRegistered?: boolean;
+      deactivated?: boolean;
+      hasSecurityQuestions: boolean;
+      featureFlags?: string[];
+    };
+  }
+}
 
 export interface AuthLogger {
   info(message: string): void;

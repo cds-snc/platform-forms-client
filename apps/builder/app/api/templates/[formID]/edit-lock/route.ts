@@ -21,7 +21,7 @@ import {
   TemplateEditLockedError,
   waitForEditLockTakeoverSaveAcknowledgement,
 } from "@lib/editLocks";
-import { authorization } from "@lib/privileges";
+import { authorization } from "@gcforms/auth";
 
 type LockAction = "acquire" | "heartbeat" | "release" | "takeover" | "takeover-save-complete";
 

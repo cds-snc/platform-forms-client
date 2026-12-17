@@ -1,4 +1,4 @@
-import { auth } from "@lib/auth/nextAuth";
+import { auth } from "@gcforms/auth";
 import { ClientContexts } from "@clientComponents/globals/ClientContexts";
 import { checkAll } from "@lib/cache/flags";
 import { FeatureFlags, Flags } from "@lib/cache/types";

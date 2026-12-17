@@ -21,7 +21,7 @@ export async function register() {
 
     // Flush the privilege cache for users when the app server is started
     // This ensures that if privileges were changed they take immediate global effect.
-    await import("@lib/cache/privilegeCache").then(async (m) => {
+    await import("@gcforms/auth").then(async (m) => {
       m.flushValues();
     });
   }

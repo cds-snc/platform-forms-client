@@ -1,7 +1,7 @@
 import { logMessage } from "@lib/logger";
 import { getRedisInstance } from "../integration/redisConnector";
 import { getWeeksInSeconds } from "@lib/utils/date/dateConversions";
-import { authorization } from "@lib/privileges";
+import { authorization } from "@gcforms/auth";
 
 const REDIS_RATE_LIMIT_KEY_PREFIX: string = "rate-limit";
 

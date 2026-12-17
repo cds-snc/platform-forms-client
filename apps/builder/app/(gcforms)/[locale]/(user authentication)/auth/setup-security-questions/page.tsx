@@ -1,7 +1,7 @@
 import { serverTranslation } from "@i18n";
 import { Metadata } from "next";
 import { SecurityQuestionsForm } from "./components/client/SecurityQuestionsForm";
-import { retrievePoolOfSecurityQuestions } from "@gcforms/auth/securityQuestions";
+import { retrievePoolOfSecurityQuestions } from "@gcforms/auth";
 import { redirect } from "next/navigation";
 import { authCheckAndRedirect } from "@lib/actions";
 import { checkOne } from "@lib/cache/flags";

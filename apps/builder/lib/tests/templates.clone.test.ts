@@ -1,7 +1,7 @@
 import type { MockedFunction } from "vitest";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { prismaMock } from "@testUtils";
-import { mockAuthorizationPass, mockGetAbility } from "__utils__/authorization";
+import { mockAuthorizationPass, mockGetAbility } from "@lib/tests/helpers/authorization";
 import { cloneTemplate } from "@lib/templates/mutations/cloneTemplate";
 import { logEvent } from "@lib/auditLogs";
 
@@ -14,7 +14,7 @@ vi.mock("@lib/auditLogs", async () => {
   AuditLogAccessDeniedDetails: __actual0.AuditLogAccessDeniedDetails,};
 });
 
-vi.mock("@lib/privileges");
+vi.mock("@root/../../packages/auth/src/authorization/privileges");
 
 const mockedLogEvent = vi.mocked(logEvent);
 

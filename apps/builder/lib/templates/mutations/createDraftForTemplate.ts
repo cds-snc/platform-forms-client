@@ -1,6 +1,6 @@
 import { FormRecord } from "@lib/types";
 import { templateRecordInclude, templateVersionSelect } from "../internal/index";
-import { authorization } from "@lib/privileges";
+import { authorization } from "@gcforms/auth";
 import {
   AuditLogAccessDeniedDetails,
   AuditLogDetails,

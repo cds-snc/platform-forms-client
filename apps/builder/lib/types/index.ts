@@ -63,7 +63,7 @@ export type {
   UserAbility,
   Permission,
   AnyObject,
-} from "@gcforms/auth/types/privileges-types";
+} from "@gcforms/auth";
 
 // Utility type creator
 export type TypeOmit<Type, Key extends PropertyKey> = {

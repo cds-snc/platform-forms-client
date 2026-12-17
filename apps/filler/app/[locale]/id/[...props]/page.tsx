@@ -1,4 +1,4 @@
-import { getPublicTemplateByID } from "@/lib/template/getPublicTemplateByID";
+import { getPublicTemplateByID } from "@root/lib/template/getPublicTemplateByID";
 import { dateHasPast } from "@lib/utils";
 import { getLocalizedProperty, LocalizedElementProperties, Language } from "@lib/utils";
 import { notFound } from "next/navigation";
@@ -11,7 +11,7 @@ import { headers } from "next/headers";
 import { Footer } from "@serverComponents/globals/Footer";
 import { Suspense } from "react";
 import { getAppSettingAsBoolean } from "@lib/appSettings";
-import { logMessage } from "@/lib/logger";
+import { logMessage } from "@root/lib/logger";
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
 // Remove this opt-out after verifying the segment passes validation without it.

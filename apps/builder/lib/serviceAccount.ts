@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import { prisma, prismaErrors } from "@gcforms/database";
 import { AuditLogDetails, logEvent, AuditLogEvent } from "@lib/auditLogs";
-import { authorization } from "@lib/privileges";
+import { authorization } from "@gcforms/auth";
 import * as ZitadelConnector from "@lib/integration/zitadelConnector";
 import { logMessage } from "./logger";
 

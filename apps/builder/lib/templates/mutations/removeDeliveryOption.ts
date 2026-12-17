@@ -1,5 +1,5 @@
 import { prisma } from "@gcforms/database";
-import { authorization } from "@lib/privileges";
+import { authorization } from "@gcforms/auth";
 import { AuditLogAccessDeniedDetails, AuditLogDetails, logEvent } from "@lib/auditLogs";
 import { TemplateAlreadyPublishedError, TemplateNotFoundError } from "../internal/errors";
 

@@ -2,7 +2,7 @@ import { serverTranslation } from "@i18n";
 import { Metadata } from "next";
 import { redirect } from "next/navigation";
 
-import { AccessControlError } from "@lib/auth/errors";
+import { AccessControlError } from "@gcforms/auth";
 import { authCheckAndRedirect } from "@lib/actions";
 
 import { FileAPITest } from "./components/FileAPITest";

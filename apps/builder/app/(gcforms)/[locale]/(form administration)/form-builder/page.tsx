@@ -10,7 +10,7 @@ import Link from "next/link";
 import { CachedFooter } from "@serverComponents/globals/CachedFooter";
 import { SiteLogo } from "@serverComponents/icons";
 import { TemplateStoreProvider } from "@lib/store/useTemplateStore";
-import { authorization } from "@root/lib/privileges";
+import { authorization } from "@gcforms/auth";
 import { io } from "next/cache";
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.

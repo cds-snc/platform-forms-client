@@ -1,5 +1,5 @@
 import { serverTranslation } from "@i18n";
-import { authorization } from "@lib/privileges";
+import { authorization } from "@gcforms/auth";
 import { Metadata } from "next";
 import { RedirectType, redirect } from "next/navigation";
 import { UnlockPublishingForm } from "./components/client/UnlockPublishingForm";

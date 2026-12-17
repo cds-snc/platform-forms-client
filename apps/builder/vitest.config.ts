@@ -75,6 +75,10 @@ const sharedAliases = [
     replacement: fileURLToPath(import.meta.resolve("@gcforms/database")),
   },
   {
+    find: /^@gcforms\/auth$/,
+    replacement: path.resolve(repoRoot, "packages/auth/src/index.ts"),
+  },
+  {
     find: /^vitest-mock-extended$/,
     replacement: fileURLToPath(import.meta.resolve("vitest-mock-extended")),
   },

@@ -3,7 +3,7 @@
 import { AuthenticatedAction } from "@lib/actions";
 import { prisma } from "@gcforms/database";
 import { TemplateUser } from "./types";
-import { AccessControlError } from "@lib/auth/errors";
+import { AccessControlError } from "@gcforms/auth";
 import {
   InvalidDomainError,
   MismatchedEmailDomainError,

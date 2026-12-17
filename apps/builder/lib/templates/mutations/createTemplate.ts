@@ -1,6 +1,6 @@
 import { prisma, prismaErrors, Prisma } from "@gcforms/database";
 import { DeliveryOption, FormProperties, FormRecord, SecurityAttribute } from "@lib/types";
-import { authorization } from "@lib/privileges";
+import { authorization } from "@gcforms/auth";
 import { AuditLogAccessDeniedDetails, logEvent } from "@lib/auditLogs";
 import { logMessage } from "@lib/logger";
 import { validateTemplate } from "@lib/utils/form-builder/validate";

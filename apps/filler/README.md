@@ -26,7 +26,7 @@ file uploads and save/resume. Locale-prefixed links such as `/en/id/<form-id>` r
 clean URL. The route and its submission helpers live in this app; it temporarily reuses form UI,
 data-access, and utility modules from `apps/builder` to keep the move small.
 
-The filler `dev:filler` and `build` scripts build the database and connector workspace packages
-required by the form route before starting Next.js.
+The filler `dev:filler` and `build` scripts build the database, connector, and auth workspace
+packages required by the form and authentication routes before starting Next.js.
 
 Run the locale and static-page tests with `pnpm --filter @gcforms/filler test:e2e`.

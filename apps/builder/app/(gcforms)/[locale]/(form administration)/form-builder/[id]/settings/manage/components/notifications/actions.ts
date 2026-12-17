@@ -9,7 +9,7 @@ import {
   AuditLogEvent,
   AuditLogAccessDeniedDetails,
 } from "@root/lib/auditLogs";
-import { authorization } from "@root/lib/privileges";
+import { authorization } from "@gcforms/auth";
 
 // Public facing functions - they can be used by anyone who finds the associated server action identifer
 

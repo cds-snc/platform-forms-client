@@ -7,7 +7,7 @@ import LanguageToggle from "@serverComponents/globals/LanguageToggle";
 import { SkipLink } from "@serverComponents/globals/SkipLink";
 import { Footer } from "@serverComponents/globals/Footer";
 import { AuthenticatedLayout } from "@lib/pages/auth";
-import { authorization } from "@lib/privileges";
+import { authorization } from "@gcforms/auth";
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
 // Remove this opt-out after verifying the segment passes validation without it.

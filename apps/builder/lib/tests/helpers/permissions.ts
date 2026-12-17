@@ -1,5 +1,4 @@
-import { interpolatePermissionCondition } from "@lib/privileges";
-import { Abilities } from "@lib/types/privileges-types";
+import { interpolatePermissionCondition, type Abilities } from "@gcforms/auth";
 import { RawRuleOf, MongoAbility } from "@casl/ability";
 
 type AnyObject = {

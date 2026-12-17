@@ -16,7 +16,7 @@ vi.mock("@gcforms/database", () => ({
   },
 }));
 
-vi.mock("@lib/privileges", () => ({
+vi.mock("@root/../../packages/auth/src/authorization/privileges", () => ({
   getAbility: vi.fn(),
 }));
 
@@ -47,7 +47,7 @@ vi.mock("@lib/editLocks", () => ({
 import { prisma } from "@gcforms/database";
 import { invalidateTemplateEditLockUserCountCache } from "@lib/editLocks";
 import { acceptInvitation } from "@lib/invitations/acceptInvitation";
-import { mockGetAbility } from "__utils__/authorization";
+import { mockGetAbility } from "@lib/tests/helpers/authorization";
 
 type TemplateFindUniqueResult = Awaited<ReturnType<typeof prisma.template.findUnique>>;
 type TemplateUpdateResult = Awaited<ReturnType<typeof prisma.template.update>>;

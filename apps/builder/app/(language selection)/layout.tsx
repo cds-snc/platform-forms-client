@@ -6,7 +6,7 @@ import { SkipLink } from "@serverComponents/globals/SkipLink";
 import type { Metadata } from "next";
 import { I18nProvider } from "next-i18next/client";
 import { ClientContexts } from "@clientComponents/globals/ClientContexts";
-import { auth } from "@lib/auth/nextAuth";
+import { auth } from "@gcforms/auth";
 import "react-app-polyfill/stable";
 import "../../styles/app.css";
 import { fontVariables } from "@root/app/fonts";

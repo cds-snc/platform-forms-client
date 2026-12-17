@@ -5,10 +5,10 @@ import {
   getAllAppSettings,
   updateAppSettingValue,
 } from "@lib/appSettings";
-import { AccessControlError } from "@lib/auth/errors";
+import { AccessControlError } from "@gcforms/auth";
 import * as settingCache from "@lib/cache/settingCache";
 import { logEvent } from "@lib/auditLogs";
-import { mockAuthorizationFail, mockAuthorizationPass } from "__utils__/authorization";
+import { mockAuthorizationFail, mockAuthorizationPass } from "@lib/tests/helpers/authorization";
 
 vi.mock("@lib/auditLogs", async () => {
   const actual = await vi.importActual<typeof import("@lib/auditLogs")>("@lib/auditLogs");
@@ -18,7 +18,7 @@ vi.mock("@lib/auditLogs", async () => {
   };
 });
 
-vi.mock("@lib/privileges");
+vi.mock("@root/../../packages/auth/src/authorization/privileges");
 
 vi.mock("@lib/cache/settingCache", async () => {
   const actual =

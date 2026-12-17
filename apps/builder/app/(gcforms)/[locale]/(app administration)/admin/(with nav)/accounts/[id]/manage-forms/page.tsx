@@ -3,7 +3,7 @@ import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 import { serverTranslation } from "@i18n";
 import { AuthenticatedPage } from "@lib/pages/auth";
-import { authorization } from "@lib/privileges";
+import { authorization } from "@gcforms/auth";
 import { getUser } from "@lib/users";
 import { BackLink } from "@clientComponents/admin/LeftNav/BackLink";
 import { Metadata } from "next";

@@ -1,4 +1,4 @@
-import { authorization } from "@lib/privileges";
+import { authorization } from "@gcforms/auth";
 import {
   AuditLogAccessDeniedDetails,
   AuditLogDetails,

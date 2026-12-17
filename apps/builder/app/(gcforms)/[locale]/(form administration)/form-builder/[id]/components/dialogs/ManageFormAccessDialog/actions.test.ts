@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, Mock, vi } from "vitest";
 
-vi.mock("@lib/auth/nextAuth", () => ({
+vi.mock("@root/../../packages/auth/src/authentication/nextAuth", () => ({
   auth: vi.fn().mockResolvedValue({ user: { id: "test-user-id" } }),
 }));
 

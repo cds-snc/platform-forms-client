@@ -21,8 +21,7 @@ import {
 } from "./cache/unprocessedSubmissionsCache";
 import { dynamoDBDocumentClient } from "./integration/awsServicesConnector";
 import { logMessage } from "./logger";
-import { authorization } from "@gcforms/auth/authorization/privileges";
-import { AccessControlError } from "@lib/auth/errors";
+import { authorization, AccessControlError } from "@gcforms/auth";
 import { chunkArray } from "@lib/utils";
 import { TemplateAlreadyPublishedError } from "@lib/templates/internal/errors";
 import { getAppSetting } from "./appSettings";

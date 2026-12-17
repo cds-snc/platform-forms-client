@@ -13,7 +13,7 @@ import {
   SecurityAttribute,
 } from "@gcforms/types";
 
-import { authorization } from "@lib/privileges";
+import { authorization } from "@gcforms/auth";
 import { checkOne } from "@lib/cache/flags";
 import { FormPurpose } from "@gcforms/types";
 

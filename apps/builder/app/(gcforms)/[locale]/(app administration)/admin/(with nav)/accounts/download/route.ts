@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { authCheckAndThrow } from "@lib/actions";
-import { authorization } from "@lib/privileges";
+import { authorization } from "@gcforms/auth";
 import { getExportableUsers, type UserSearchState } from "@lib/users";
 import { buildAccountsCsv, getAccountsCsvFileName } from "../lib/download";
 

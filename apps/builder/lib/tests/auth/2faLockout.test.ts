@@ -1,9 +1,9 @@
 import Redis from "ioredis-mock";
-import { registerFailed2FAAttempt, clear2FALockout } from "@lib/auth/2faLockout";
+import { registerFailed2FAAttempt, clear2FALockout } from "@gcforms/auth";
 
 const redis = new Redis();
 
-vi.mock("@lib/integration/redisConnector", () => ({
+vi.mock("@root/../../packages/auth/src/integration/redisConnector", () => ({
   getRedisInstance: vi.fn(() => redis),
 }));
 

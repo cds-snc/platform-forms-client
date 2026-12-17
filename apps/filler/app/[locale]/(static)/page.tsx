@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { serverTranslation } from "@fillerI18n";
-import { NotFoundContent } from "@/components/globals/NotFoundContent";
+import { NotFoundContent } from "@root/components/globals/NotFoundContent";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]">): Promise<Metadata> {
   const { locale } = await params;

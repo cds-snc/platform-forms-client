@@ -1,6 +1,6 @@
 import { authCheckAndThrow } from "@lib/actions";
 import { isResponsesPilotModeEnabled } from "./actions";
-import { featureFlagAllowedForUser } from "@lib/userFeatureFlags";
+import { featureFlagAllowedForUser } from "@gcforms/auth";
 import { FeatureFlags } from "@lib/cache/types";
 import { getFullTemplateByID } from "@lib/templates/queries/getFullTemplateByID";
 import { redirect } from "next/navigation";

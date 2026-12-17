@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatAuthError } from "@gcforms/auth/authLogging";
+import { formatAuthError } from "@gcforms/auth";
 
 describe("formatAuthError", () => {
   it("includes the Auth.js error type and nested cause", () => {

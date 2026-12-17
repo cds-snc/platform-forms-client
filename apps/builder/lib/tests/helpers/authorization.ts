@@ -1,7 +1,5 @@
 import { vi, type Mock } from "vitest";
-import { authorization, getAbility } from "@lib/privileges";
-import { UserAbility } from "@lib/types";
-import { AccessControlError } from "@lib/auth/errors";
+import { AccessControlError, authorization, getAbility, type UserAbility } from "@gcforms/auth";
 
 type MockedAuthFunction = {
   [key: string]: Mock;

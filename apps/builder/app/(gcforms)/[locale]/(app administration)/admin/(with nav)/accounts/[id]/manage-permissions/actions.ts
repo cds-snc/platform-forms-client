@@ -1,6 +1,6 @@
 "use server";
 
-import { updatePrivilegesForUser } from "@lib/privileges";
+import { updatePrivilegesForUser } from "@gcforms/auth";
 import { revalidatePath } from "next/cache";
 import { AuthenticatedAction } from "@lib/actions";
 

@@ -1,6 +1,6 @@
 import type { Mock, MockedFunction } from "vitest";
 import { prismaMock } from "@testUtils";
-import { mockAuthorizationPass, mockGetAbility } from "__utils__/authorization";
+import { mockAuthorizationPass, mockGetAbility } from "@lib/tests/helpers/authorization";
 import { getUser } from "@lib/users";
 import { getTemplateWithAssignedUsers } from "@lib/templates/queries/getTemplateWithAssignedUsers";
 import { sendDefaultEmail } from "@lib/integration/notifyConnector";
@@ -27,7 +27,7 @@ import { declineInvitation } from "../declineInvitation";
 import { logEvent } from "@lib/auditLogs";
 import { mockTemplate } from "./fixtures/Template";
 import { invalidateTemplateEditLockUserCountCache } from "@lib/editLocks";
-vi.mock("@lib/privileges");
+vi.mock("@root/../../packages/auth/src/authorization/privileges");
 vi.mock("@lib/integration/notifyConnector");
 vi.mock("@lib/logger");
 vi.mock("@lib/users");

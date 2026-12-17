@@ -1,7 +1,7 @@
 import { prisma, prismaErrors } from "@gcforms/database";
 import { FormProperties } from "@lib/types";
 import { jsonToFormProperties } from "../internal";
-import { authorization } from "@lib/privileges";
+import { authorization } from "@gcforms/auth";
 import { AuditLogAccessDeniedDetails, logEvent } from "@lib/auditLogs";
 
 export const getFormJSONConfig = async (formId: string): Promise<FormProperties> => {

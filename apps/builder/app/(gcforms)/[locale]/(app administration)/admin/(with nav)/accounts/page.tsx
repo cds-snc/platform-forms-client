@@ -1,7 +1,7 @@
 import { Suspense, use, ViewTransition } from "react";
 import { serverTranslation } from "@i18n";
 import { AuthenticatedPage } from "@lib/pages/auth";
-import { authorization } from "@lib/privileges";
+import { authorization } from "@gcforms/auth";
 import { Metadata } from "next";
 import { Loader } from "@clientComponents/globals/Loader";
 import { ManageAccountsIcon } from "@serverComponents/icons/ManageAccountsIcon";

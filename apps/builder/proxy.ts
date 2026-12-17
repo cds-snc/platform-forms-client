@@ -24,7 +24,7 @@ const debugLogger = async (message: string) => {
 
 /**
  * We need to instantiate the NextAuth middleware to decrypt the token on the header.
- * The builder's `auth` from @lib/auth/nextAuth invokes Prisma, which is not Edge runtime compatible.
+ * The shared `auth` from @gcforms/auth invokes Prisma, which is not Edge runtime compatible.
  */
 const { auth } = NextAuth({
   providers: [

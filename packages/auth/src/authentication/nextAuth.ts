@@ -1,7 +1,8 @@
 import CredentialsProvider from "next-auth/providers/credentials";
 import NextAuth, { CredentialsSignin, Session } from "next-auth";
 import { AdapterUser } from "next-auth/adapters";
-import { userHasSecurityQuestions, validate2FAVerificationCode } from ".";
+import { validate2FAVerificationCode } from "./cognito";
+import { userHasSecurityQuestions } from "./securityQuestions";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { logMessage } from "@logger";
 import { prisma, prismaErrors } from "@gcforms/database";
@@ -401,7 +402,7 @@ const {
  * Get or Create a user if a record does not exist
  * @returns A User Object
  */
-const getOrCreateUser = async ({
+export const getOrCreateUser = async ({
   name,
   email,
   picture,

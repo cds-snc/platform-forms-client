@@ -1,4 +1,4 @@
-import { formCache } from "@/lib/template/formCache";
+import { formCache } from "./formCache";
 import { prisma, prismaErrors } from "@gcforms/database";
 import { PublicFormRecord } from "@gcforms/types";
 import {

@@ -1,8 +1,7 @@
-import { auth } from "@lib/auth/nextAuth";
+import { auth, getAbility } from "@gcforms/auth";
 
 import { redirect } from "next/navigation";
 import { getCurrentLanguage } from "@i18n/utils";
-import { getAbility } from "@lib/privileges";
 import { Session } from "next-auth";
 
 export const AuthenticatedAction = <Input extends unknown[], R>(

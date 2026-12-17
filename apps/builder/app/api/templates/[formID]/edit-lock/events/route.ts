@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { middleware, sessionExists } from "@lib/middleware";
 import { MiddlewareProps, WithRequired } from "@lib/types";
-import { authorization } from "@lib/privileges";
+import { authorization } from "@gcforms/auth";
 import {
   EditLockEvent,
   getEditLockStatus,
