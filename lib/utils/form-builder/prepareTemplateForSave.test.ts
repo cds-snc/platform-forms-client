@@ -20,7 +20,7 @@ describe("prepareTemplateForSave", () => {
     expect(form).toEqual(original);
   });
 
-  it("removes rich text titles from the save candidate without changing editor state", () => {
+  it("removes rich text titles from the save candidate", () => {
     const form = structuredClone(navigationFocus) as FormProperties;
     form.schemaVersion = 2;
     form.elements = [
