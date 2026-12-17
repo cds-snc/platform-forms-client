@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.35.6](https://github.com/cds-snc/platform-forms-client/compare/v4.35.5...v4.35.6) (2026-12-17)
+
+
+### Bug Fixes
+
+* Add descriptive problem message for next action issue ([#8342](https://github.com/cds-snc/platform-forms-client/issues/8342)) ([536f33c](https://github.com/cds-snc/platform-forms-client/commit/536f33c7f7b9adc0fbcdc9c1cbf12bb0e503a8dd))
+
+
+### Miscellaneous Chores
+
+* add a way for developers to load snapshots for debugging ([#8344](https://github.com/cds-snc/platform-forms-client/issues/8344)) ([0006fd2](https://github.com/cds-snc/platform-forms-client/commit/0006fd202865bd12c17bb63284f40aacc9b7bb04))
+
 ## [4.35.5](https://github.com/cds-snc/platform-forms-client/compare/v4.35.4...v4.35.5) (2026-12-16)
 
 
