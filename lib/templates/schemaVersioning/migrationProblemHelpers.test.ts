@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   getDuplicateChoiceIndexes,
+  getNextActionGroupId,
   getLocalizedLabel,
   getProblemElement,
   getProblemField,
   isDuplicateChoicesProblem,
+  isNextActionProblem,
 } from "./migrationProblemHelpers";
 
 const problem = (path: string, name = "uniqueItems", message = "contains duplicate item") => ({
@@ -58,6 +60,13 @@ describe("migrationProblemHelpers", () => {
       ])
     ).toEqual([0, 2]);
     expect(getDuplicateChoiceIndexes(undefined)).toEqual([]);
+  });
+
+  it("detects next action problems and resolves their group IDs", () => {
+    expect(isNextActionProblem(problem("groups.start.nextAction", "minLength"))).toBe(true);
+    expect(getNextActionGroupId(problem("groups.start.nextAction", "minLength"))).toBe("start");
+    expect(isNextActionProblem(problem("groups.start.name", "minLength"))).toBe(false);
+    expect(getNextActionGroupId(problem("groups.start.name", "minLength"))).toBeUndefined();
   });
 
   it("falls back to the other language for labels", () => {

@@ -152,6 +152,24 @@ describe("validateTemplate", () => {
     ]);
   });
 
+  it("reports an empty next action as a navigation problem", () => {
+    const invalidTemplate = JSON.parse(JSON.stringify(navigationFocus)) as FormProperties;
+    invalidTemplate.groups!.start.nextAction = "";
+
+    const result = validateTemplate(invalidTemplate);
+
+    expect(result.problems).toContainEqual(
+      expect.objectContaining({
+        path: "groups.start.nextAction",
+        name: "minLength",
+      })
+    );
+    expect(result.errors).toContainEqual({
+      property: "groups.start.nextAction",
+      message: "formInvalidProperty",
+    });
+  });
+
   // it("reports each invalid property once", () => {
   //   const invalidTemplate = JSON.parse(JSON.stringify(navigationFocus)) as FormProperties;
   //   invalidTemplate.groups!["exit-page"] = {

@@ -892,6 +892,7 @@
     "tooMany": "Remove some options.",
     "tooManyWithLimit": "Remove some options. The maximum number of options is {{maximum}}.",
     "invalidFormat": "Review or update form element.",
+    "invalidNextAction": "Review the branching for page {{pageName}} and choose a next page.",
     "required": "Enter all parts for this question",
     "invalid": "Adjust question: {{detail}}.",
     "cannotUpgrade": "Unknown problem: delete and re-enter this question."
