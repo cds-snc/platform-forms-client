@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.35.7](https://github.com/cds-snc/platform-forms-client/compare/v4.35.6...v4.35.7) (2026-12-18)
+
+
+### Bug Fixes
+
+* Block tree view edit for rich text ([#8345](https://github.com/cds-snc/platform-forms-client/issues/8345)) ([788ebf2](https://github.com/cds-snc/platform-forms-client/commit/788ebf28e9b7f4ed12077ec450cd9457683db9db))
+* pin node version ([#8347](https://github.com/cds-snc/platform-forms-client/issues/8347)) ([88dc396](https://github.com/cds-snc/platform-forms-client/commit/88dc3962ed991f8aac9741ee6247e07b699b2534))
+
 ## [4.35.6](https://github.com/cds-snc/platform-forms-client/compare/v4.35.5...v4.35.6) (2026-12-17)
 
 
