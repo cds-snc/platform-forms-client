@@ -1,6 +1,7 @@
 /**
  * @vitest-environment jsdom
  */
+import { ValidationErrorCode } from "@gcforms/core";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { ErrorMessage, Field } from "formik";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -72,7 +73,8 @@ vi.mock("@gcforms/hcaptcha/client", () => ({
   }),
 }));
 
-vi.mock("@gcforms/core", () => ({
+vi.mock("@gcforms/core", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@gcforms/core")>()),
   validateOnSubmit: mocks.validateOnSubmit,
 }));
 
@@ -249,7 +251,7 @@ describe("Form", () => {
       "@lib/validation/validation"
     );
     mocks.getErrorList.mockImplementation(validation.getErrorList);
-    mocks.validateOnSubmit.mockReturnValue({ 1: { code: "required" } });
+    mocks.validateOnSubmit.mockReturnValue({ 1: { code: ValidationErrorCode.Required } });
 
     const formProps = createFormProps({
       formRecord: {
@@ -285,7 +287,7 @@ describe("Form", () => {
   });
 
   it("formats core error objects into strings before Formik exposes them", async () => {
-    mocks.validateOnSubmit.mockReturnValue({ 1: { code: "max-length", count: 2 } });
+    mocks.validateOnSubmit.mockReturnValue({ 1: { code: ValidationErrorCode.MaxLength, count: 2 } });
     const props = createFormProps();
     renderForm({
       formRecord: {
@@ -398,7 +400,7 @@ describe("Form", () => {
   });
 
   it("does not execute hCaptcha or submit when client validation fails", async () => {
-    mocks.validateOnSubmit.mockReturnValue({ 1: { code: "required" } });
+    mocks.validateOnSubmit.mockReturnValue({ 1: { code: ValidationErrorCode.Required } });
     mocks.getErrorList.mockReturnValue(<div>Required</div>);
 
     renderForm();
@@ -412,7 +414,7 @@ describe("Form", () => {
   });
 
   it("does not refocus the validation summary on a later render", async () => {
-    mocks.validateOnSubmit.mockReturnValue({ 1: { code: "required" } });
+    mocks.validateOnSubmit.mockReturnValue({ 1: { code: ValidationErrorCode.Required } });
     mocks.getErrorList.mockReturnValue(<div>Required</div>);
 
     const formProps = createFormProps();
