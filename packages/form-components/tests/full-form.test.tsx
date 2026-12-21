@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { FormElementTypes, type PublicFormRecord } from "../src";
 import { FormikGeneratedForm } from "../src/adapters/formik-full-form";
@@ -209,5 +209,78 @@ describe("@gcforms/form-components", () => {
     expect(container.querySelectorAll('[data-testid^="dynamic-row-"]')).toHaveLength(2);
     fireEvent.click(screen.getByTestId("delete-row-button-3.0"));
     expect(container.querySelectorAll('[data-testid^="dynamic-row-"]')).toHaveLength(1);
+  });
+
+  it("keeps stateful fields aligned with their row when an earlier row is removed", async () => {
+    const repeatingRecord = {
+      ...formRecord,
+      form: {
+        ...formRecord.form,
+        layout: [3],
+        elements: [
+          {
+            id: 3,
+            type: FormElementTypes.dynamicRow,
+            properties: {
+              titleEn: "Entries",
+              titleFr: "Entrées",
+              validation: { required: false },
+              subElements: [
+                {
+                  id: 1,
+                  type: FormElementTypes.numberInput,
+                  properties: {
+                    titleEn: "Amount",
+                    titleFr: "Montant",
+                    validation: { required: false },
+                  },
+                },
+                {
+                  id: 2,
+                  type: FormElementTypes.fileInput,
+                  properties: {
+                    titleEn: "File",
+                    titleFr: "Fichier",
+                    validation: { required: false },
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    } as PublicFormRecord;
+
+    const { container } = render(
+      <FormikGeneratedForm
+        formRecord={repeatingRecord}
+        language="en"
+        onSubmit={() => undefined}
+      />
+    );
+    fireEvent.click(screen.getByTestId("add-row-button-3"));
+    fireEvent.change(within(screen.getByTestId("dynamic-row-1")).getByRole("textbox"), {
+      target: { value: "12" },
+    });
+    fireEvent.change(within(screen.getByTestId("dynamic-row-2")).getByRole("textbox"), {
+      target: { value: "34" },
+    });
+
+    const files = container.querySelectorAll('input[type="file"]');
+    fireEvent.change(files[0], {
+      target: { files: [new File(["first"], "first.txt", { type: "text/plain" })] },
+    });
+    fireEvent.change(files[1], {
+      target: { files: [new File(["second"], "second.txt", { type: "text/plain" })] },
+    });
+    await waitFor(() => expect(screen.getByRole("button", { name: /first.txt/ })).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole("button", { name: /second.txt/ })).toBeInTheDocument());
+
+    fireEvent.click(screen.getByTestId("delete-row-button-3.0"));
+
+    const remaining = within(screen.getByTestId("dynamic-row-1"));
+    expect(remaining.getByRole("textbox")).toHaveValue("34");
+    expect(remaining.getByRole("button", { name: /second.txt/ })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /first.txt/ })).not.toBeInTheDocument();
   });
 });

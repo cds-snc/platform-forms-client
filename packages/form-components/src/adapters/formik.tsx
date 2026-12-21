@@ -3,6 +3,7 @@
 import {
   Formik,
   useField,
+  useFormikContext,
   type FieldHookConfig,
   type FormikConfig,
   type FormikHelpers,
@@ -15,12 +16,35 @@ import {
   type FormFieldOptions,
   type FormFieldState,
 } from "./form";
+import { removeRowMetadata, removeRowValue } from "./field-path";
 
 export { useFormikContext } from "formik";
 export type { FormikHelpers, FormikValues } from "formik";
 
-export const useFormikFieldAdapter: FormFieldHook = <Value,>(options: FormFieldOptions | string) =>
-  useField<Value>(options as unknown as FieldHookConfig<Value> | string);
+export const useFormikFieldAdapter: FormFieldHook = <Value,>(
+  options: FormFieldOptions | string
+) => {
+  const [field, meta, helpers] = useField<Value>(
+    options as unknown as FieldHookConfig<Value> | string
+  );
+  const { setFormikState } = useFormikContext<FormikValues>();
+  const name = typeof options === "string" ? options : options.name;
+
+  return [
+    field,
+    meta,
+    {
+      ...helpers,
+      removeItem: (index: number) =>
+        setFormikState((current) => ({
+          ...current,
+          values: removeRowValue(current.values, name, index),
+          errors: removeRowMetadata(current.errors, name, index),
+          touched: removeRowMetadata(current.touched, name, index),
+        })),
+    },
+  ];
+};
 
 export function FormikFormAdapterProvider({ children }: { children: ReactNode }) {
   return <FormAdapterProvider useField={useFormikFieldAdapter}>{children}</FormAdapterProvider>;
