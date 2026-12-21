@@ -4,14 +4,18 @@ import { defineConfig } from "vitest/config";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(root, "../..");
-const builderRoot = path.resolve(root, "../builder");
 const mockRoot = path.resolve(repoRoot, "__mocks__");
 
 export default defineConfig({
   resolve: {
     tsconfigPaths: true,
     alias: [
-      { find: /^@lib\//, replacement: `${path.resolve(builderRoot, "lib")}/` },
+      { find: /^@fillerLib\//, replacement: `${path.resolve(root, "lib")}/` },
+      {
+        find: /^@fillerI18n\/(.+)/,
+        replacement: `${path.resolve(root, "i18n")}/$1`,
+      },
+      { find: /^@fillerI18n$/, replacement: path.resolve(root, "i18n") },
       {
         find: /^next\/server$/,
         replacement: path.resolve(mockRoot, "next/server.ts"),
@@ -26,7 +30,7 @@ export default defineConfig({
       },
       {
         find: /^__fixtures__\//,
-        replacement: `${path.resolve(repoRoot, "__fixtures__")}/`,
+        replacement: `${path.resolve(root, "__fixtures__")}/`,
       },
     ],
     dedupe: ["react", "react-dom"],

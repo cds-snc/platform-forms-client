@@ -1,5 +1,5 @@
 import { dir } from "i18next";
-import { I18nProvider } from "@i18n/client";
+import { I18nProvider } from "@fillerI18n/client";
 import { fallbackLng, languages, defaultNS } from "@fillerI18n/settings";
 import { translationNamespaces } from "@fillerI18n/config";
 import { generateI18nStaticParams, getResources, getT } from "@fillerI18n/server";

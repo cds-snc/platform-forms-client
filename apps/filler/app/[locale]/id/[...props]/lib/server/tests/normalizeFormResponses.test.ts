@@ -29,7 +29,7 @@ import {
 } from "./fixtures/includingRichText";
 
 import merge from "lodash.merge";
-import { FormRecord, Responses } from "@root/lib/types";
+import { FormRecord, Responses } from "@fillerLib/types";
 import { normalizeFormResponses } from "../normalizeFormResponses";
 
 describe("transformFormResponses", () => {

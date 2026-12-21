@@ -1,3 +1,3 @@
 "use client";
 
-export { useT as useTranslation } from "next-i18next/client";
+export { I18nProvider, useT as useTranslation } from "next-i18next/client";

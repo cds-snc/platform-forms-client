@@ -4,7 +4,10 @@
       "link": "https://articles.alpha.canada.ca/forms-formulaires/?utm_source=EN_FormsFooter&utm_medium=Product&utm_campaign=forms_product",
       "desc": "About GC Forms"
     },
-    "terms-and-conditions": { "link": "/en/terms-and-conditions", "desc": "Terms and conditions" },
+    "terms-and-conditions": {
+      "link": "/en/terms-and-conditions",
+      "desc": "Terms and conditions"
+    },
     "terms-of-use": { "link": "/en/terms-of-use", "desc": "Terms of use" },
     "sla": { "link": "/en/sla", "desc": "Service-level agreement" },
     "support": { "link": "/en/support", "desc": "Support" },
@@ -18,6 +21,86 @@
   "lang-toggle": "Language selection",
   "version": "Version",
   "formPlaceholder": "Form goes here",
+  "submitButton": "Submit",
+  "server-error": "Sorry, it seems there was a problem submitting your form. Please try again later.",
+  "form-closed-error": "This form is closed and no longer accepting form submissions. Refresh this page for a more specific message about this closed form.",
+  "loading": "We are processing your form submission. Please wait.",
+  "error": "Error",
+  "close": "Close",
+  "closingNotice": {
+    "title": "Form closing",
+    "text1": "Form accepting submissions until:",
+    "text2": "{{month}} {{day}}, {{year}} at {{hour}}:{{minute}} ET."
+  },
+  "input-validation": {
+    "heading": "Please correct the errors on the page",
+    "required": "Complete the required field to continue.",
+    "all-checkboxes-required": "Read and check all boxes to confirm the items in this section",
+    "number": "Enter a number",
+    "email": "Enter a valid email address",
+    "date": "Enter a valid date in mm/dd/yyyy format",
+    "date-invalid": "Enter a valid date",
+    "phone": "Enter a valid telephone number",
+    "regex": "Enter the correct format",
+    "invalidRegex": "There was a problem processing the form",
+    "alphanumeric": "Enter letters and numbers only",
+    "too-few-digits": "The number entered does not have enough digits",
+    "too-many-digits": "The number entered has too many digits",
+    "too-small": "The number entered must be at least {{min}}",
+    "too-large": "The number entered must be at most {{max}}",
+    "too-many-characters": "Shorten the response.",
+    "mismatched-type": "The answer does not match the required type",
+    "file-type-invalid": "Select a different file type",
+    "file-size-too-large": {
+      "message": "The file is too large."
+    },
+    "file-upload": {
+      "file-size-too-large": {
+        "message": "{{fileName}} is too large. Choose a file smaller than {{maxSizeInMb}} MB."
+      },
+      "mime": {
+        "message": "{{fileName}} could not be uploaded. Choose a supported file type."
+      }
+    }
+  },
+  "saveAndResume": {
+    "navigationLabel": "Save and resume this form",
+    "saveBtn": "Save to device",
+    "loadAnswers": "Load your answers",
+    "more": "More",
+    "saveToDevice": "Save to device",
+    "resumeForm": "Load saved answers",
+    "protectYourDataNote": "Protect your data by keeping the downloaded file in a safe place on a trusted device.",
+    "resumeUploadError": {
+      "description": "Try uploading the file again or restart a new form and copy-paste your answers from the file."
+    },
+    "resumePage": {
+      "upload": {
+        "title": "Load your saved answers",
+        "description": "If you attached documents to your form, you need to attach them again.",
+        "continue": "Continue"
+      },
+      "readyToContinue": {
+        "title": "Ready to continue?",
+        "intro": "For questions you’ve already answered:",
+        "text1": "1. Find the saved copy on your device.",
+        "text2": "2. Upload the copy to load saved answers to the form.",
+        "text3": "3. Reattach any documents, as they do not upload with your answers.",
+        "text4": "4. Continue with the form."
+      },
+      "mismatchedForm": {
+        "title": "Continue the form with these answers?",
+        "description": "This saved progress was from a different form.",
+        "warning": "If you continue, review all loaded answers before submitting.",
+        "matchingFormLink": "Go to the original form instead",
+        "cancel": "Cancel",
+        "continue": "Continue anyway"
+      },
+      "restart": {
+        "title": "Start blank form"
+      }
+    }
+  },
   "errorPanel": {
     "cta": {
       "home": "Back to home",

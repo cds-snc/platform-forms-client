@@ -1,9 +1,9 @@
-import { Responses } from "@lib/types";
+import { Responses } from "@fillerLib/types";
 import { InvokeCommand } from "@aws-sdk/client-lambda";
 import { SubmissionLambdaInvocationError } from "../client/exceptions";
-import { lambdaClient } from "@lib/integration/awsServicesConnector";
-import { logMessage } from "@lib/logger";
-import { SignedURLMap } from "@lib/types";
+import { lambdaClient } from "@fillerLib/integration/awsServicesConnector";
+import { logMessage } from "@fillerLib/logger";
+import { SignedURLMap } from "@fillerLib/types";
 
 export const invokeSubmissionLambda = async (
   formID: string,

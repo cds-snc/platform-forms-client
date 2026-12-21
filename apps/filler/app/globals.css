@@ -1,8 +1,8 @@
-@import "../../builder/styles/app.css";
+@import "../styles/app.css";
 
-@source "./**/*.{js,ts,jsx,tsx,mdx}";
-@source "../components/**/*.{js,ts,jsx,tsx,mdx}";
-@source "../lib/**/*.{js,ts,jsx,tsx,mdx}";
+.gc-formview:has([data-id="submission-progress-loader"]) .gc-date-modified {
+  display: none;
+}
 
 @layer base {
   html,

@@ -1,4 +1,4 @@
-import { LOCKED_GROUPS } from "@root/app/(gcforms)/[locale]/(form administration)/form-builder/components/shared/right-panel/headless-treeview/constants";
+import { ReservedGroupIds } from "@gcforms/form-components";
 
 type JsonPrimitive = string | number | boolean | null;
 
@@ -28,7 +28,7 @@ export const flattenStructureToValues = (root: unknown): JsonPrimitive[] => {
 };
 
 const NON_VALUE_FORM_ELEMENTS = new Set([
-  ...Object.values(LOCKED_GROUPS),
+  ...Object.values(ReservedGroupIds),
   "currentGroup",
   "matchedIds",
 ]);

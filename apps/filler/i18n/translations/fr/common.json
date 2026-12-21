@@ -4,8 +4,14 @@
       "link": "https://articles.alpha.canada.ca/forms-formulaires/fr/?utm_source=FR_FormsFooter&utm_medium=Product&utm_campaign=forms_product",
       "desc": "À propos de Formulaires GC"
     },
-    "terms-and-conditions": { "link": "/fr/terms-and-conditions", "desc": "Conditions générales" },
-    "terms-of-use": { "link": "/fr/terms-of-use", "desc": "Conditions d'utilisation" },
+    "terms-and-conditions": {
+      "link": "/fr/terms-and-conditions",
+      "desc": "Conditions générales"
+    },
+    "terms-of-use": {
+      "link": "/fr/terms-of-use",
+      "desc": "Conditions d'utilisation"
+    },
     "sla": { "link": "/fr/sla", "desc": "Accord sur les niveaux de service" },
     "support": { "link": "/fr/support", "desc": "Soutien" },
     "ariaLabel": "Bas de page"
@@ -18,6 +24,86 @@
   "lang-toggle": "Sélection de la langue",
   "version": "Version ",
   "formPlaceholder": "Le formulaire apparaît ici",
+  "submitButton": "Soumettre",
+  "server-error": "Désolé, il semble qu'un problème est survenu lors de l'envoi de votre formulaire. Veuillez réessayer plus tard.",
+  "form-closed-error": "Ce formulaire est fermé et n'accepte plus de soumissions. Réinitialisez cette page pour un message plus spécifique par rapport à la fermeture du formulaire.",
+  "loading": "Nous traitons votre soumission de formulaire. Veuillez patienter.",
+  "error": "Erreur",
+  "close": "Fermer",
+  "closingNotice": {
+    "title": "Fermeture du formulaire",
+    "text1": "Les soumissions sont acceptées jusqu'au :",
+    "text2": "{{day}} {{month}} {{year}} à {{hour}} h {{minute}} HE"
+  },
+  "input-validation": {
+    "heading": "Veuillez corriger les erreurs sur la page",
+    "required": "Compléter le champ obligatoire afin de continuer",
+    "all-checkboxes-required": "Lisez et cochez toutes les cases pour confirmer les éléments de cette section.",
+    "number": "Entrer un numéro",
+    "email": "Entrer une adresse courriel valide",
+    "date": "Entrer une date valide au format mm/jj/aaaa",
+    "date-invalid": "Entrer une date valide",
+    "phone": "Entrer un numéro de téléphone valide",
+    "regex": "Veuillez utiliser le bon format",
+    "invalidRegex": "Il y a eu un problème lors du traitement du formulaire",
+    "alphanumeric": "Entrer uniquement des lettres et des chiffres",
+    "too-few-digits": "Le chiffre saisi ne contient pas assez de chiffres",
+    "too-many-digits": "Le chiffre saisi contient trop de chiffres",
+    "too-small": "Le chiffre saisi doit être au moins {{min}}",
+    "too-large": "Le chiffre saisi doit être au plus {{max}}",
+    "too-many-characters": "Raccourcir la réponse.",
+    "mismatched-type": "La réponse ne correspond pas au type requis.",
+    "file-type-invalid": "Sélectionner un autre type de fichier.",
+    "file-size-too-large": {
+      "message": "Le fichier est trop volumineux."
+    },
+    "file-upload": {
+      "file-size-too-large": {
+        "message": "{{fileName}} est trop volumineux. Choisissez un fichier de moins de {{maxSizeInMb}} Mo."
+      },
+      "mime": {
+        "message": "{{fileName}} n'a pas pu être envoyé. Choisissez un type de fichier pris en charge."
+      }
+    }
+  },
+  "saveAndResume": {
+    "navigationLabel": "Enregistrer ce formulaire et le poursuivre",
+    "saveBtn": "Sauvegarder sur l’appareil",
+    "loadAnswers": "Téléverser vos réponses",
+    "more": "Plus",
+    "saveToDevice": "Sauvegarder sur l’appareil",
+    "resumeForm": "Téléverser les réponses sauvegardées",
+    "protectYourDataNote": "Protégez vos données en conservant le fichier téléchargé en lieu sûr sur un appareil de confiance.",
+    "resumeUploadError": {
+      "description": "Essayez de téléverser à nouveau le fichier ou recommencez un nouveau formulaire et copiez-collez vos réponses du fichier."
+    },
+    "resumePage": {
+      "upload": {
+        "title": "Téléversez vos réponses sauvegardées",
+        "description": "Si vous aviez joint des fichiers à votre formulaire, vous devez les téléverser à nouveau.",
+        "continue": "Continuer"
+      },
+      "readyToContinue": {
+        "title": "Prêt à continuer?",
+        "intro": "Pour les questions auxquelles vous avez déjà répondu :",
+        "text1": "1. Trouvez la copie sauvegardée sur votre appareil.",
+        "text2": "2. Téléversez-la pour intégrer vos réponses dans le formulaire.",
+        "text3": "3. Joignez à nouveau tous les documents, car ils ne seront pas téléversés avec vos réponses.",
+        "text4": "4. Continuez à remplir le formulaire."
+      },
+      "mismatchedForm": {
+        "title": "Souhaitez-vous poursuivre le formulaire avec ces réponses?",
+        "description": "Ces réponses sauvegardées proviennent d’un autre formulaire.",
+        "warning": "Si vous continuez, vérifiez toutes les réponses avant de soumettre le formulaire.",
+        "matchingFormLink": "Aller au formulaire d’origine",
+        "cancel": "Annuler",
+        "continue": "Continuer quand même"
+      },
+      "restart": {
+        "title": "Commencez le formulaire à nouveau"
+      }
+    }
+  },
   "errorPanel": {
     "cta": {
       "home": "Retourner à l’accueil",

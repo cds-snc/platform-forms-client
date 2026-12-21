@@ -5,7 +5,7 @@ import {
   mapTemplateToPublicFormRecord,
   parseTemplate,
   templateRecordInclude,
-} from "../../../builder/lib/templates/internal";
+} from "./internal";
 import { logMessage } from "../logger";
 
 import { authorization } from "@gcforms/auth";

@@ -1,5 +1,5 @@
-import { Response, SignedURLMap } from "@lib/types";
-import { logMessage } from "@lib/logger";
+import { Response, SignedURLMap } from "@fillerLib/types";
+import { logMessage } from "@fillerLib/logger";
 import { getPublicTemplateByID } from "../../../../../../lib/template/getPublicTemplateByID";
 import { invokeSubmissionLambda } from "./invokeSubmissionLambda";
 import {
@@ -7,7 +7,7 @@ import {
   FormNotFoundError,
   MissingFormDataError,
 } from "../client/exceptions";
-import { validatePayloadSize } from "@lib/validation/validatePayloadSize";
+import { validatePayloadSize } from "@fillerLib/validation/validatePayloadSize";
 
 type ProcessFormDataParams = {
   responses: Record<string, Response>;

@@ -1,4 +1,4 @@
-import { Submission } from "@lib/types";
+import { Submission } from "@fillerLib/types";
 
 export const submission = <Submission>{
   form: {

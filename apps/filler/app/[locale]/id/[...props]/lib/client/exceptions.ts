@@ -1,4 +1,4 @@
-import { FileInputResponse } from "@lib/types";
+import { FileInputResponse } from "@fillerLib/types";
 
 export interface FileInput extends FileInputResponse {
   name: string;
@@ -35,7 +35,7 @@ export class FileUploadError extends Error {
     message: string,
     file: FileInput,
     status?: number,
-    type: "default" | "mime" | "size" = "default"
+    type: "default" | "mime" | "size" = "default",
   ) {
     super(message ?? "FileUploadError");
     this.name = "FileUploadError";

@@ -1,14 +1,14 @@
 import { describe, it, expect, vi, beforeEach, afterEach, Mock } from "vitest";
 import { FormStatus, NotificationsInterval } from "@gcforms/types";
 import { isFormClosed, submitForm } from "./actions";
-import { PublicFormRecord, Responses, FormElementTypes } from "@lib/types";
+import { PublicFormRecord, Responses, FormElementTypes } from "@fillerLib/types";
 
 // Mock all the dependencies
 vi.mock("../../../../lib/template/getPublicTemplateByID", () => ({
   getPublicTemplateByID: vi.fn(),
 }));
 
-vi.mock("@lib/templates/queries/getTemplateClosureState", () => ({
+vi.mock("@fillerLib/templates/getTemplateClosureState", () => ({
   getTemplateClosureState: vi.fn(),
 }));
 
@@ -16,13 +16,14 @@ vi.mock("@gcforms/hcaptcha/server", () => ({
   verifyHCaptchaToken: vi.fn(),
 }));
 
-vi.mock("@lib/appSettings", () => ({
+vi.mock("@fillerLib/appSettings", () => ({
   getAppSettingAsBoolean: vi.fn(),
 }));
 
-vi.mock("@lib/utils", () => ({
-  dateHasPast: vi.fn(),
-}));
+vi.mock("@fillerLib/form", async () => {
+  const actual = await vi.importActual("@fillerLib/form");
+  return { ...actual, dateHasPast: vi.fn() };
+});
 
 vi.mock("@gcforms/core", async () => {
   const actual = await vi.importActual("@gcforms/core");
@@ -33,13 +34,13 @@ vi.mock("@gcforms/core", async () => {
   };
 });
 
-vi.mock("@lib/formEmailOrchestration", () => ({
+vi.mock("@fillerLib/formEmailOrchestration", () => ({
   getFormNotificationInterval: vi.fn(),
   updateNotificationMarker: vi.fn(),
   prepareFormSubmissionEmail: vi.fn(),
 }));
 
-vi.mock("@lib/integration/notifyConnector", () => ({
+vi.mock("@fillerLib/integration/notifyConnector", () => ({
   sendDefaultEmail: vi.fn(),
 }));
 
@@ -52,17 +53,17 @@ vi.mock("./lib/server/processFormData", () => ({
 }));
 
 import { getPublicTemplateByID } from "../../../../lib/template/getPublicTemplateByID";
-import { getTemplateClosureState } from "@lib/templates/queries/getTemplateClosureState";
+import { getTemplateClosureState } from "@fillerLib/templates/getTemplateClosureState";
 import { verifyHCaptchaToken } from "@gcforms/hcaptcha/server";
-import { getAppSettingAsBoolean } from "@lib/appSettings";
-import { dateHasPast } from "@lib/utils";
+import { getAppSettingAsBoolean } from "@fillerLib/appSettings";
+import { dateHasPast } from "@fillerLib/form";
 import { validateVisibleElements, valuesMatchErrorContainsElementType } from "@gcforms/core";
 import {
   getFormNotificationInterval,
   prepareFormSubmissionEmail,
   updateNotificationMarker,
-} from "@lib/formEmailOrchestration";
-import { sendDefaultEmail } from "@lib/integration/notifyConnector";
+} from "@fillerLib/formEmailOrchestration";
+import { sendDefaultEmail } from "@fillerLib/integration/notifyConnector";
 import { normalizeFormResponses } from "./lib/server/normalizeFormResponses";
 import { processFormData } from "./lib/server/processFormData";
 

@@ -1,30 +1,28 @@
 "use server";
 
-import { PublicFormRecord, Responses, SignedURLMap } from "@lib/types";
+import { PublicFormRecord, Responses, SignedURLMap } from "@fillerLib/types";
 import { normalizeFormResponses } from "./lib/server/normalizeFormResponses";
 import { processFormData } from "./lib/server/processFormData";
-import { logMessage } from "@lib/logger";
-import { getTemplateClosureState } from "@lib/templates/queries/getTemplateClosureState";
+import { logMessage } from "@fillerLib/logger";
+import { getTemplateClosureState } from "@fillerLib/templates/getTemplateClosureState";
 import { getPublicTemplateByID } from "../../../../lib/template/getPublicTemplateByID";
 import { FormStatus } from "@gcforms/types";
 import { verifyHCaptchaToken } from "@gcforms/hcaptcha/server";
-import { dateHasPast } from "@lib/utils";
+import { dateHasPast, shouldCheckCaptcha } from "@fillerLib/form";
 import { validateVisibleElements } from "@gcforms/core";
 import {
   getFormNotificationInterval,
   prepareFormSubmissionEmail,
   updateNotificationMarker,
-} from "@lib/formEmailOrchestration";
-import { sendDefaultEmail } from "@lib/integration/notifyConnector";
-import { traceFunction } from "@lib/otel";
+} from "@fillerLib/formEmailOrchestration";
+import { sendDefaultEmail } from "@fillerLib/integration/notifyConnector";
+import { traceFunction } from "@fillerLib/otel";
 
 import { MissingFormDataError } from "./lib/client/exceptions";
 import { valuesMatchErrorContainsElementType } from "@gcforms/core";
-import { shouldCheckCaptcha } from "@lib/utils/shouldCheckCaptcha";
-
 import { randomUUID } from "crypto";
-import { getClientIp } from "@lib/ip";
-import { getAppSettingAsBoolean } from "@lib/appSettings";
+import { getClientIp } from "@fillerLib/ip";
+import { getAppSettingAsBoolean } from "@fillerLib/appSettings";
 
 // The maximum allowed score for hCaptcha verification. Scores above this threshold are considered suspicious.
 const HCAPTCHA_MAX_ALLOWED_SCORE = 0.79;

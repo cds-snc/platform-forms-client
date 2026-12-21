@@ -1,24 +1,17 @@
 "use client";
-import React from "react";
-import { TypeOmit, FormRecord } from "@lib/types";
-import { ClosedPage, TextPage } from "@clientComponents/forms";
+
+import {
+  ClosedPage,
+  ClosingNotice,
+  TextPage,
+  type PublicFormRecord,
+} from "@gcforms/form-components";
+import type { Responses } from "@gcforms/types";
+import { ResumeForm } from "@fillerClientComponents/ResumeForm";
+import { cn } from "@fillerLib/utils";
 import { FormWrapper } from "./clientSide";
-import { ResumeForm } from "@clientComponents/forms/ResumeForm/ResumeForm";
-import { ClosingNotice } from "@clientComponents/forms/ClosingNotice/ClosingNotice";
-import { GcdsH1 } from "@serverComponents/globals/GcdsH1";
-import { cn } from "@lib/utils";
 
-export interface PageContentProps {
-  formRecord: TypeOmit<FormRecord, "name" | "deliveryOption">;
-  language: "en" | "fr";
-  formTitle: string;
-  isPastClosingDate: boolean;
-  step: string;
-  formId: string;
-  saveAndResume: boolean;
-}
-
-export const PageContent = ({
+export function PageContent({
   formRecord,
   language,
   formTitle,
@@ -26,46 +19,51 @@ export const PageContent = ({
   step,
   formId,
   saveAndResume,
-}: PageContentProps) => {
-  const classes = cn("gc-form-wrapper");
-
-  // Closed page
-  if (isPastClosingDate) {
+  hCaptchaEnabledSetting,
+  initialResponses,
+}: {
+  formRecord: PublicFormRecord;
+  language: "en" | "fr";
+  formTitle: string;
+  isPastClosingDate: boolean;
+  step: string;
+  formId: string;
+  saveAndResume: boolean;
+  hCaptchaEnabledSetting: boolean;
+  initialResponses?: Responses;
+}) {
+  if (isPastClosingDate)
     return <ClosedPage language={language} formRecord={formRecord} />;
-  }
 
-  // Resume form page
   if (saveAndResume && step === "resume") {
-    return (
-      <ResumeForm
-        titleEn={formRecord.form.titleEn}
-        titleFr={formRecord.form.titleFr}
-        formId={formId}
-      />
-    );
+    return <ResumeForm formId={formId} language={language} title={formTitle} />;
   }
 
-  // Confirmation page
   if (step === "confirmation") {
     return (
-      <div className={classes}>
-        <TextPage formRecord={formRecord} />
+      <div className={cn("gc-form-wrapper")}>
+        <TextPage formRecord={formRecord} language={language} />
       </div>
     );
   }
 
-  // Form page (default)
   return (
-    <div className={classes}>
+    <div className={cn("gc-form-wrapper")}>
       <FormWrapper
         header={
           <>
-            <ClosingNotice language={language} closingDate={formRecord.closingDate} />
-            <GcdsH1 tabIndex={-1}>{formTitle}</GcdsH1>
+            <ClosingNotice
+              language={language}
+              closingDate={formRecord.closingDate}
+            />
+            <h1 tabIndex={-1}>{formTitle}</h1>
           </>
         }
         formRecord={formRecord}
+        language={language}
+        hCaptchaEnabledSetting={hCaptchaEnabledSetting}
+        initialResponses={initialResponses}
       />
     </div>
   );
-};
+}
