@@ -42,6 +42,25 @@ const Card = ({ label, value, detail }: { label: string; value: string; detail?:
   </div>
 );
 
+const NotConnected = ({ children }: { children: React.ReactNode }) => (
+  <div className="relative h-full">
+    {children}
+    <span
+      className="pointer-events-none absolute inset-0 flex items-center justify-center"
+      role="img"
+      aria-label="Not connected to live data"
+    >
+      <svg
+        className="size-1/2 max-h-20 max-w-20 text-red-600 opacity-80"
+        viewBox="0 0 100 100"
+        aria-hidden="true"
+      >
+        <path d="M10 10L90 90M90 10L10 90" fill="none" stroke="currentColor" strokeWidth="10" />
+      </svg>
+    </span>
+  </div>
+);
+
 export const Insights = () => {
   const { t } = useTranslation("form-builder");
   const { form, isPublished } = useTemplateStore((state) => ({
@@ -94,96 +113,112 @@ export const Insights = () => {
     <main className="mr-6 max-w-7xl pb-10">
       <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <div className="mb-2 flex items-center gap-3">
-            <h1 className="my-0 border-0">{t("insights.heading")}</h1>
-            <span className="rounded-full bg-violet-100 px-3 py-1 text-xs font-bold text-violet-900">
-              {t("insights.prototype")}
-            </span>
-          </div>
+          <h1 className="my-0 mb-2 border-0">{t("insights.heading")}</h1>
           <p className="my-0 max-w-3xl text-lg">{t("insights.description")}</p>
         </div>
         {isPublished && (
-          <div
-            className="flex rounded-lg border border-slate-400 bg-white p-1"
-            aria-label={t("insights.dateRange")}
-          >
-            {(["7", "30"] as const).map((option) => (
-              <button
-                key={option}
-                type="button"
-                aria-pressed={range === option}
-                onClick={() => setRange(option)}
-                className={`rounded px-4 py-2 text-sm font-bold ${
-                  range === option ? "bg-indigo-700 text-white" : "bg-white text-slate-800"
-                }`}
-              >
-                {t("insights.days", { count: Number(option) })}
-              </button>
-            ))}
-          </div>
+          <NotConnected>
+            <div
+              className="flex rounded-lg border border-slate-400 bg-white p-1"
+              aria-label={t("insights.dateRange")}
+            >
+              {(["7", "30"] as const).map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  aria-pressed={range === option}
+                  onClick={() => setRange(option)}
+                  className={`rounded px-4 py-2 text-sm font-bold ${
+                    range === option ? "bg-indigo-700 text-white" : "bg-white text-slate-800"
+                  }`}
+                >
+                  {t("insights.days", { count: Number(option) })}
+                </button>
+              ))}
+            </div>
+          </NotConnected>
         )}
       </div>
 
       {isPublished && (
         <section aria-labelledby="performance-heading" className="mb-10">
-          <div className="mb-4 flex items-center justify-between gap-4">
+          <div className="mb-4">
             <h2 id="performance-heading" className="my-0">
               {t("insights.performance.title")}
             </h2>
-            <span className="text-sm text-slate-600">{t("insights.sampleData")}</span>
           </div>
           <div className="tablet:grid-cols-2 laptop:grid-cols-3 grid gap-4">
-            <Card
-              label={t("insights.performance.loads")}
-              value={numberFormatter.format(performance.loads)}
-            />
-            <Card
-              label={t("insights.performance.starts")}
-              value={numberFormatter.format(performance.starts)}
-              detail={`${Math.round((performance.starts / performance.loads) * 100)}% ${t(
-                "insights.performance.ofLoads"
-              )}`}
-            />
-            <Card
-              label={t("insights.performance.submissions")}
-              value={numberFormatter.format(performance.submissions)}
-              detail={`${completionRate}% ${t("insights.performance.completionRate")}`}
-            />
-            <Card
-              label={t("insights.performance.averageTime")}
-              value={`${performance.averageMinutes} ${t("insights.minutes")}`}
-            />
-            <Card
-              label={t("insights.performance.language")}
-              value={`${performance.english}% / ${performance.french}%`}
-              detail={t("insights.performance.languageDetail")}
-            />
-            <Card
-              label={t("insights.performance.errorRate")}
-              value={`${errorRate}%`}
-              detail={t("insights.performance.errors", {
-                count: performance.errors,
-              })}
-            />
+            <NotConnected>
+              <Card
+                label={t("insights.performance.loads")}
+                value={numberFormatter.format(performance.loads)}
+              />
+            </NotConnected>
+            <NotConnected>
+              <Card
+                label={t("insights.performance.starts")}
+                value={numberFormatter.format(performance.starts)}
+                detail={`${Math.round((performance.starts / performance.loads) * 100)}% ${t(
+                  "insights.performance.ofLoads"
+                )}`}
+              />
+            </NotConnected>
+            <NotConnected>
+              <Card
+                label={t("insights.performance.submissions")}
+                value={numberFormatter.format(performance.submissions)}
+                detail={`${completionRate}% ${t("insights.performance.completionRate")}`}
+              />
+            </NotConnected>
+            <NotConnected>
+              <Card
+                label={t("insights.performance.averageTime")}
+                value={`${performance.averageMinutes} ${t("insights.minutes")}`}
+              />
+            </NotConnected>
+            <NotConnected>
+              <Card
+                label={t("insights.performance.language")}
+                value={`${performance.english}% / ${performance.french}%`}
+                detail={t("insights.performance.languageDetail")}
+              />
+            </NotConnected>
+            <NotConnected>
+              <Card
+                label={t("insights.performance.errorRate")}
+                value={`${errorRate}%`}
+                detail={t("insights.performance.errors", {
+                  count: performance.errors,
+                })}
+              />
+            </NotConnected>
           </div>
 
-          <div className="mt-4 rounded-lg border border-gray-300 bg-white p-5">
-            <h3 className="mt-0 text-lg">{t("insights.submissionsTrend")}</h3>
-            <div className="flex h-44 items-end gap-3" aria-label={t("insights.submissionsTrend")}>
-              {performance.days.map((value, index) => (
-                <div key={`${range}-${index}`} className="flex h-full flex-1 flex-col justify-end">
+          <NotConnected>
+            <div className="mt-4 rounded-lg border border-gray-300 bg-white p-5">
+              <h3 className="mt-0 text-lg">{t("insights.submissionsTrend")}</h3>
+              <div
+                className="flex h-44 items-end gap-3"
+                aria-label={t("insights.submissionsTrend")}
+              >
+                {performance.days.map((value, index) => (
                   <div
-                    className="min-h-2 rounded-t bg-indigo-600"
-                    style={{
-                      height: `${Math.max(8, (value / Math.max(...performance.days)) * 100)}%`,
-                    }}
-                    title={numberFormatter.format(value)}
-                  />
-                  <span className="mt-2 text-center text-xs text-slate-600">{index + 1}</span>
-                </div>
-              ))}
+                    key={`${range}-${index}`}
+                    className="flex h-full flex-1 flex-col justify-end"
+                  >
+                    <div
+                      className="min-h-2 rounded-t bg-indigo-600"
+                      style={{
+                        height: `${Math.max(8, (value / Math.max(...performance.days)) * 100)}%`,
+                      }}
+                      title={numberFormatter.format(value)}
+                    />
+                    <span className="mt-2 text-center text-xs text-slate-600">{index + 1}</span>
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
+          </NotConnected>
         </section>
       )}
 

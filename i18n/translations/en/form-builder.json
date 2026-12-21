@@ -1373,9 +1373,7 @@
   "insights": {
     "title": "Insights",
     "heading": "Form insights",
-    "prototype": "Prototype",
     "description": "Understand how your form is designed and how people move through it.",
-    "sampleData": "Showing sample performance data",
     "dateRange": "Select date range",
     "days": "Last {{count}} days",
     "minutes": "min",

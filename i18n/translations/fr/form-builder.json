@@ -1382,9 +1382,7 @@
   "insights": {
     "title": "Aperçus",
     "heading": "Aperçu du formulaire",
-    "prototype": "Prototype",
     "description": "Comprenez la conception de votre formulaire et la façon dont les personnes le parcourent.",
-    "sampleData": "Données de rendement fictives",
     "dateRange": "Sélectionner une période",
     "days": "{{count}} derniers jours",
     "minutes": "min",
