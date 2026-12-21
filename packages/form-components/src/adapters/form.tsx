@@ -22,6 +22,7 @@ export interface FormFieldHelpers<Value = unknown> {
   setValue: (value: Value, shouldValidate?: boolean) => void | Promise<unknown>;
   setError: (error: string | undefined) => void;
   setTouched: (touched: boolean, shouldValidate?: boolean) => void | Promise<unknown>;
+  removeItem?: (index: number) => void;
 }
 
 export interface FormFieldOptions {

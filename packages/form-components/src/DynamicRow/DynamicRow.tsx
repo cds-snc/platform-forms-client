@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, createRef, useMemo, useRef } from "react";
+import React, { useEffect, createRef, useMemo, useRef, useState } from "react";
 import { cn } from "../utils";
 import { useFormField as useField } from "../adapters/form";
 import { GenerateElement } from "../renderer";
@@ -92,6 +92,7 @@ export const DynamicGroup = (props: DynamicGroupProps): React.ReactElement => {
     [fieldValue.length]
   );
   const focusedRow = useRef<number | null>(null);
+  const [rowVersions, setRowVersions] = useState<number[]>([]);
 
   // Compute this value directly instead of using state
   const hasReachedMaxNumberOfRows = maxNumberOfRows ? rows.length >= maxNumberOfRows : false;
@@ -125,10 +126,24 @@ export const DynamicGroup = (props: DynamicGroupProps): React.ReactElement => {
   };
 
   const deleteRow = (index: number) => {
-    // Remove the value from the formik state
+    // Remove the row and its adapter metadata when supported.
     const newValues = [...fieldValue];
     newValues.splice(index, 1);
-    helpers.setValue(newValues);
+    if (index < newValues.length) {
+      // Shifted fields have new positional names; reset their local component state.
+      setRowVersions((versions) => {
+        const next = [...versions];
+        for (let i = index; i < newValues.length; i++) {
+          next[i] = (next[i] ?? 0) + 1;
+        }
+        return next;
+      });
+    }
+    if (helpers.removeItem) {
+      helpers.removeItem(index);
+    } else {
+      helpers.setValue(newValues);
+    }
     focusedRow.current = index > 0 ? index - 1 : 0;
     // Let an AT user know a new repeating set was removed
     announce(
@@ -163,7 +178,7 @@ export const DynamicGroup = (props: DynamicGroupProps): React.ReactElement => {
                 ` - ${index + 1} `}
             </legend>
             <DynamicRow
-              key={`${field.name}.${index}`}
+              key={`${field.name}.${index}.${rowVersions[index] ?? 0}`}
               elements={row}
               name={`${field.name}.${index}`}
               lang={lang}

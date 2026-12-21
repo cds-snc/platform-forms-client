@@ -51,9 +51,27 @@ export function FormPage({ formRecord, language, i18n }) {
 ```
 
 `FormFieldHook` returns the field input, metadata, and `setValue`, `setError`,
-and `setTouched` helpers. Conditional visibility can be supplied with
+and `setTouched` helpers. Adapters for repeating fields can also provide
+`removeItem` so row values and metadata are removed atomically. Conditional
+visibility can be supplied with
 `visibleElementIds`; otherwise the adapter host can choose its own visibility
 strategy.
+
+For a small built-in React state adapter, import `useFormAdapter` from
+`@gcforms/form-components/react`. Pass the returned `useField` to
+`FormAdapterProvider` and pass `values` to `FormFlowProvider`. Call
+`adapter.validate(validationErrors, includeField)` with the host's validation
+result; component-level errors are preserved, and the optional predicate limits
+them to active fields. `adapter.reset()` resets values and metadata. Pass a
+stable template identity as the second argument to reset when it changes:
+
+```tsx
+const adapter = useFormAdapter(() => getFormInitialValues(formRecord, language), formRecord.id);
+```
+
+The adapter also removes and reindexes repeating-row errors and touched state.
+The host remains responsible for validation, active-field selection, and
+submission.
 
 ## Optional Formik adapter
 

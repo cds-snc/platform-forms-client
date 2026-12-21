@@ -42,11 +42,49 @@ export const FileInput = (props: FileInputProps): React.ReactElement => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { value } = field;
 
-  const [fileName, setFileName] = useState(value?.name);
-  const [fileSize, setFileSize] = useState<{
-    size: number | string;
-    unit: "bytes" | "KB" | "MB";
-  }>(bytesToKbOrMbString(value?.size ?? 0, lang));
+  const [display, setDisplay] = useState<{
+    source: typeof value;
+    fileName: string | undefined;
+    fileSize: {
+      size: number | string;
+      unit: "bytes" | "KB" | "MB";
+    };
+  }>({
+    source: value,
+    fileName: value?.name,
+    fileSize: bytesToKbOrMbString(value?.size ?? 0, lang),
+  });
+  const currentDisplay =
+    display.source === value
+      ? display
+      : {
+          source: value,
+          fileName: value?.name,
+          fileSize: bytesToKbOrMbString(value?.size ?? 0, lang),
+        };
+  const { fileName, fileSize } = currentDisplay;
+  const setFileName = (fileName: string) =>
+    setDisplay((current) => ({
+      ...(current.source === value
+        ? current
+        : {
+            source: value,
+            fileName: value?.name,
+            fileSize: bytesToKbOrMbString(value?.size ?? 0, lang),
+          }),
+      fileName,
+    }));
+  const setFileSize = (fileSize: { size: number | string; unit: "bytes" | "KB" | "MB" }) =>
+    setDisplay((current) => ({
+      ...(current.source === value
+        ? current
+        : {
+            source: value,
+            fileName: value?.name,
+            fileSize: bytesToKbOrMbString(value?.size ?? 0, lang),
+          }),
+      fileSize,
+    }));
 
   const resetInput = () => {
     announce(t("fileInput.removedMessage", { fileName }));
