@@ -1,5 +1,5 @@
 import React from "react";
-import { RichText } from "../../../../../../../../components/clientComponents/forms/RichText/RichText";
+import { RichText } from "@gcforms/form-components";
 import { AcceptButton } from "../client/AcceptButton";
 import { serverTranslation } from "@i18n";
 import enAcceptableUse from "@content/en/responsibilities.md";

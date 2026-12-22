@@ -3,7 +3,7 @@
 import { Editor } from "@gcforms/editor";
 import { useTranslation } from "@i18n/client";
 import { useCallback, useState } from "react";
-import { RichText as RichTextRenderer } from "@clientComponents/forms/RichText/RichText";
+import { RichText as RichTextRenderer } from "@gcforms/form-components";
 
 export const RichText = () => {
   const { i18n } = useTranslation();

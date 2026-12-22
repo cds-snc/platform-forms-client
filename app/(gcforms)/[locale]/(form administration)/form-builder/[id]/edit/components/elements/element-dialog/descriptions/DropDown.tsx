@@ -2,7 +2,7 @@
 import React from "react";
 import { useTranslation } from "@i18n/client";
 import { ExampleWrapper } from "./ExampleWrapper";
-import { Description, Dropdown, Label } from "@clientComponents/forms";
+import { Description, Dropdown, Label } from "@gcforms/form-components";
 
 export const DropDown = () => {
   const { t } = useTranslation("form-builder");

@@ -2,7 +2,7 @@
 import React from "react";
 import { useTranslation } from "@i18n/client";
 import { ExampleWrapper } from "./ExampleWrapper";
-import { Checkbox, Description, FormGroup } from "@clientComponents/forms";
+import { Checkbox, Description, FormGroup } from "@gcforms/form-components";
 
 export const CheckBox = () => {
   const { t } = useTranslation("form-builder");

@@ -4,17 +4,18 @@ import {
   FormElementTypes,
   ValidationProperties,
   FileInputResponse,
-  DateObject,
 } from "@gcforms/types";
 
 import { isInputTooLong, inputLengthOverLimit, isWordCountTooHigh } from "./text";
 import { isValidDate } from "./date";
-import { getRegexByType } from "./regex";
+import { getRegexByType, isValidRegex } from "./regex";
 import { isFileExtensionValid, isIndividualFileSizeValid, MAX_FILE_SIZE } from "./file";
 import { isSafeRegex } from "./regex";
 import { isNumberInput } from "../utils/isNumberInput";
 import { isValidAddress } from "./isValidAddress";
 import type { FieldValidationResult, ValidationErrors } from "./validationErrorTypes";
+import { isResponseShapeValid, parseResponseObject } from "./responseShape";
+import { ValidationErrorCode } from "./validationErrorTypes";
 
 // Number.MAX_SAFE_INTEGER (9,007,199,254,740,991) has 16 digits — the largest integer JS
 // can represent exactly. This hard cap (independent of any form-configured maxDigits) keeps
@@ -31,15 +32,24 @@ export const isFieldResponseValid = (
     return { code: "input-too-long", count: inputLengthOverLimit(value as string) };
   }
 
+  if (!isResponseShapeValid(value, formElement)) {
+    return {
+      code:
+        formElement.type === FormElementTypes.formattedDate
+          ? ValidationErrorCode.InvalidDate
+          : ValidationErrorCode.MismatchedType,
+    };
+  }
+
   const componentType = formElement.type;
-  const validator = formElement.properties.validation as ValidationProperties;
+  const validator = formElement.properties.validation as ValidationProperties | undefined;
 
   switch (componentType) {
     case FormElementTypes.textField:
     case FormElementTypes.numberInput: {
       // Required check first
-      const typedValue = String(value).trim();
-      if (validator.required && !typedValue) return { code: "required" };
+      const typedValue = String(value ?? "").trim();
+      if (validator?.required && !typedValue) return { code: "required" };
 
       // Handle NumberInput validation with backwards compatibility
       // for legacy number inputs that were stored as text fields
@@ -72,21 +82,21 @@ export const isFieldResponseValid = (
           }
 
           // MinValue and Max Value validation
-          if (validator.minValue != null && numericValue < validator.minValue) {
+          if (validator?.minValue != null && numericValue < validator.minValue) {
             return { code: "min-value", min: validator.minValue };
           }
 
-          if (validator.maxValue != null && numericValue > validator.maxValue) {
+          if (validator?.maxValue != null && numericValue > validator.maxValue) {
             return { code: "max-value", max: validator.maxValue };
           }
 
           // minDigits and maxDigits validation
           const digitCount = typedValue.replace(/[^\d]/g, "").length;
-          if (validator.minDigits && digitCount < validator.minDigits) {
+          if (validator?.minDigits && digitCount < validator.minDigits) {
             return { code: "min-digits" };
           }
 
-          if (validator.maxDigits && digitCount > validator.maxDigits) {
+          if (validator?.maxDigits && digitCount > validator.maxDigits) {
             return { code: "max-digits" };
           }
 
@@ -99,9 +109,12 @@ export const isFieldResponseValid = (
         break;
       }
 
-      const currentRegex = getRegexByType(validator.type, validator.regex);
+      if (validator?.type === "custom" && validator.regex && !isValidRegex(validator.regex)) {
+        return { code: ValidationErrorCode.UnsafeRegex };
+      }
+      const currentRegex = getRegexByType(validator?.type, validator?.regex);
 
-      if (validator.type && currentRegex && currentRegex.regex) {
+      if (validator?.type && currentRegex && currentRegex.regex) {
         // Check regex for safety before using it.
         if (!isSafeRegex(currentRegex.regex.source)) {
           return { code: "unsafe-regex" };
@@ -114,31 +127,31 @@ export const isFieldResponseValid = (
         }
       }
 
-      if (validator.maxLength && (value as string).length > validator.maxLength) {
+      if (validator?.maxLength && String(value ?? "").length > validator.maxLength) {
         return {
           code: "max-length",
-          count: (value as string).length - validator.maxLength,
+          count: String(value ?? "").length - validator.maxLength,
         };
       }
 
       break;
     }
     case FormElementTypes.textArea: {
-      const typedValue = String(value).trim();
-      if (validator.required && !typedValue) return { code: "required" };
-      if (validator.maxWords && isWordCountTooHigh(String(value), validator.maxWords)) {
+      const typedValue = String(value ?? "").trim();
+      if (validator?.required && !typedValue) return { code: "required" };
+      if (validator?.maxWords && isWordCountTooHigh(String(value ?? ""), validator.maxWords)) {
         return { code: "max-words" };
       }
-      if (validator.maxLength && (value as string).length > validator.maxLength) {
+      if (validator?.maxLength && String(value ?? "").length > validator.maxLength) {
         return {
           code: "max-length",
-          count: (value as string).length - validator.maxLength,
+          count: String(value ?? "").length - validator.maxLength,
         };
       }
       break;
     }
     case FormElementTypes.checkbox: {
-      if (validator.required) {
+      if (validator?.required) {
         if (
           validator.all &&
           (value === undefined ||
@@ -157,14 +170,14 @@ export const isFieldResponseValid = (
     case FormElementTypes.radio:
     case FormElementTypes.starRating:
     case FormElementTypes.dropdown: {
-      if (validator.required && (value === undefined || value === "")) {
+      if (validator?.required && (value === undefined || value === null || value === "")) {
         return { code: "required" };
       }
       break;
     }
     case FormElementTypes.combobox: {
-      const trimmedValue = String(value).trim();
-      if (validator.required && (trimmedValue === undefined || trimmedValue === "")) {
+      const trimmedValue = String(value ?? "").trim();
+      if (validator?.required && trimmedValue === "") {
         return { code: "required" };
       }
       break;
@@ -173,7 +186,7 @@ export const isFieldResponseValid = (
       const fileInputResponse = value as FileInputResponse;
 
       if (
-        validator.required &&
+        validator?.required &&
         (!fileInputResponse || !fileInputResponse.name || !fileInputResponse.size)
       ) {
         return { code: "required" };
@@ -190,22 +203,25 @@ export const isFieldResponseValid = (
       break;
     }
     case FormElementTypes.formattedDate: {
-      if (validator.required && !value) {
+      if (validator?.required && !value) {
         return { code: "required" };
       }
 
-      if (value && !isValidDate(JSON.parse(value as string) as DateObject)) {
+      if (value && !isValidDate(parseResponseObject(value))) {
         return { code: "invalid-date" };
       }
 
       break;
     }
     case FormElementTypes.addressComplete: {
-      const error = isValidAddress(value, validator);
+      const error = isValidAddress(value, validator ?? { required: false });
       if (error) return error;
       break;
     }
     case FormElementTypes.dynamicRow: {
+      if (value === undefined || value === null || value === "") {
+        return validator?.required ? { code: ValidationErrorCode.Required } : null;
+      }
       // deterministic switch to return an error object or not
       // required because returning any object (including nulls) blocks the submit action
       let dynamicRowHasErrors = false;

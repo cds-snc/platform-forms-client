@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Add a built-in React state adapter with validation, reset, and repeating-row support.
+- Add a built-in React state hook with validation, reset, and repeating-row support.
 
 ### Fixed
 

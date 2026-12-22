@@ -1,10 +1,11 @@
 "use client";
 import React from "react";
 import { TypeOmit, FormRecord } from "@lib/types";
-import { ClosedPage, TextPage } from "@clientComponents/forms";
+import { ClosedPage } from "@clientComponents/forms/ClosedPage/ClosedPage";
+import { TextPage } from "@clientComponents/forms/TextPage/TextPage";
 import { FormWrapper } from "./clientSide";
 import { ResumeForm } from "@clientComponents/forms/ResumeForm/ResumeForm";
-import { ClosingNotice } from "@clientComponents/forms/ClosingNotice/ClosingNotice";
+import { ClosingNotice } from "@gcforms/form-components";
 import { GcdsH1 } from "@serverComponents/globals/GcdsH1";
 import { cn } from "@lib/utils";
 

@@ -1,4 +1,4 @@
-import { type ReviewSection } from "@clientComponents/forms/Review/helpers";
+import { type ReviewSection } from "@gcforms/form-components";
 import { type Language } from "@lib/types/form-builder-types";
 import { type BrandProperties } from "@lib/types";
 

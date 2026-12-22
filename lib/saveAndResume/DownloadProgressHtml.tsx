@@ -2,7 +2,7 @@ import React from "react";
 
 import { type HTMLProps } from "./types";
 import { css } from "@lib/responseDownloadFormats/html/css/compiled";
-import { ReviewList } from "@clientComponents/forms/Review/ReviewList";
+import { ReviewList } from "@gcforms/form-components";
 import { InProgressBadge } from "./InProgressBadge";
 import { NextSteps } from "./NextSteps";
 import { GcdsH1 } from "@serverComponents/globals/GcdsH1";

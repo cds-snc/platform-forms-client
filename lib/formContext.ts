@@ -340,7 +340,7 @@ export const filterValuesByVisibleElements = (
   const filteredValues: { [key: string]: Response } = {};
   Object.keys(values).forEach((key) => {
     if (shownElements.find((el) => el.id === Number(key))) {
-      // Note: want to keep original value type (e.g. Checkbox=Array) or Formik may get confused
+      // Preserve the original response type, such as arrays for checkboxes.
       filteredValues[key] = values[key];
     }
   });

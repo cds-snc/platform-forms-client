@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect } from "react";
 import { useTranslation } from "@i18n/client";
-import { RichText } from "@clientComponents/forms";
+import { RichText } from "@gcforms/form-components";
 import { getProperty } from "@lib/i18nHelpers";
 import { PublicFormRecord } from "@lib/types";
 import { ClosedFormIcon } from "@serverComponents/icons";

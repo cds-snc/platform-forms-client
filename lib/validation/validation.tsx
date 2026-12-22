@@ -1,9 +1,7 @@
 import React, { type JSX } from "react";
-import type { Language } from "lib/types/form-builder-types";
-import { FormElement, Responses, PublicFormRecord, GroupsType } from "@gcforms/types";
+import { FormElement, PublicFormRecord, GroupsType } from "@gcforms/types";
 import { inGroup } from "@gcforms/core";
-import { FormikProps } from "formik";
-import { ErrorListItem } from "@clientComponents/forms";
+import { ErrorListItem } from "@gcforms/form-components";
 import {
   addressErrorSummaryFields,
   isAddressValidationError,
@@ -25,19 +23,17 @@ export const getFieldType = (formElement: FormElement) => {
  * @param props
  */
 
-export const getErrorList = (
-  props: {
-    formRecord: PublicFormRecord;
-    language: Language;
-    currentGroup?: string | null;
-  } & FormikProps<Responses>
-): JSX.Element | null => {
+export const getErrorList = (props: {
+  formRecord: PublicFormRecord;
+  currentGroup?: string | null;
+  errors: Record<string, unknown>;
+}): JSX.Element | null => {
   if (!props.formRecord?.form || !props.errors) {
     return null;
   }
   let errorList;
 
-  const currentGroup = props.currentGroup ?? (props.values?.currentGroup as string | undefined);
+  const currentGroup = props.currentGroup;
   const groups = props.formRecord.form.groups as GroupsType | undefined;
 
   const sortedFormElementErrors = props.formRecord.form.layout
@@ -56,7 +52,7 @@ export const getErrorList = (
       return [element, props.errors[element]];
     });
 
-  if (props.touched && sortedFormElementErrors.length) {
+  if (sortedFormElementErrors.length) {
     errorList = sortedFormElementErrors.map(([formElementKey, formElementErrorValue]) => {
       if (Array.isArray(formElementErrorValue)) {
         return formElementErrorValue.map((dynamicRowErrors, dynamicRowIndex) => {
@@ -126,13 +122,10 @@ export const getErrorList = (
   ) : null;
 };
 
-/**
- * setFocusOnErrorMessage is called if form validation fails and ensures the users can see the messages
- */
-export const setFocusOnErrorMessage = (props: FormikProps<Responses>, errorId: string): void => {
-  if (!isServer() && props && props.errors && props.touched && errorId) {
+export const focusErrorSummary = (errorId: string): void => {
+  if (!isServer() && errorId) {
     const errorAlert = document.getElementById(errorId);
-    if (errorAlert && typeof errorAlert !== "undefined") {
+    if (errorAlert) {
       errorAlert.focus();
     }
   }

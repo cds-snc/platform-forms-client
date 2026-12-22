@@ -71,13 +71,13 @@ export const NumberInput = (props: NumberInputProps): React.ReactElement => {
   );
 
   // The display value shown in the input (locale-formatted).
-  // Formik holds the raw numeric string (e.g. "123.45") for DB storage.
+  // Keep the raw numeric string (e.g. "123.45") as the form response.
   const [inputValue, setInputValue] = useState(() => {
     const num = Number(field.value);
     return field.value && !Number.isNaN(num) ? formatForDisplay(num) : (field.value ?? "");
   });
 
-  // When locale or format options change, reformat the display from the stable Formik number.
+  // When locale or format options change, reformat the display from the stored number.
   // formatOptions identity is stable across renders thanks to useMemo above.
   const [prevFormat, setPrevFormat] = useState({ locale, formatOptions });
   if (prevFormat.locale !== locale || prevFormat.formatOptions !== formatOptions) {
@@ -159,7 +159,7 @@ export const NumberInput = (props: NumberInputProps): React.ReactElement => {
       return;
     }
 
-    // Store the clean number in Formik (for DB)
+    // Store the clean number in the response model.
     helpers.setValue(String(num));
     // Show the formatted version in the input
     setInputValue(formatForDisplay(num));

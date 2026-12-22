@@ -11,8 +11,10 @@ import {
   type ResponseFilenameMapping,
 } from "@gcforms/core";
 import { customTranslate } from "@lib/i18nHelpers";
-import { starRatingDefaultElementProperties } from "@clientComponents/forms/StarRating/defaults";
-import { getScoreFromStarRatingObject } from "@clientComponents/forms/StarRating/utils";
+import {
+  getScoreFromStarRatingObject,
+  starRatingDefaultElementProperties,
+} from "@gcforms/form-components";
 import type { ResponseDownloadLogger } from "./logger";
 
 const specialChars = ["=", "+", "-", "@"];

@@ -1,4 +1,4 @@
-import { Alert } from "@clientComponents/forms";
+import { Alert } from "@gcforms/form-components";
 import { ErrorStatus } from "@lib/constants";
 import { useTranslation } from "@i18n/client";
 import { Language } from "@lib/types/form-builder-types";

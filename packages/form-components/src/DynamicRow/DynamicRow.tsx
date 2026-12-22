@@ -126,7 +126,7 @@ export const DynamicGroup = (props: DynamicGroupProps): React.ReactElement => {
   };
 
   const deleteRow = (index: number) => {
-    // Remove the row and its adapter metadata when supported.
+    // Remove the row and its field metadata when supported.
     const newValues = [...fieldValue];
     newValues.splice(index, 1);
     if (index < newValues.length) {

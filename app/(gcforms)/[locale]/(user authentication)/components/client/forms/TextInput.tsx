@@ -1,6 +1,6 @@
 import React, { useState, type JSX } from "react";
 import { cn } from "@lib/utils";
-import { ErrorMessage } from "@clientComponents/forms";
+import { ErrorMessage } from "@gcforms/form-components";
 import { InputFieldProps, HTMLTextInputTypeAttribute } from "@lib/types";
 import { useTranslation } from "@i18n/client";
 

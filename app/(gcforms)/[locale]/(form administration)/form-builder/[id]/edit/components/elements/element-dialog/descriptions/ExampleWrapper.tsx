@@ -1,8 +1,9 @@
 "use client";
 import { cn } from "@lib/utils";
-import { FormikProvider, useFormik } from "formik";
 import React from "react";
 import { useTranslation } from "@i18n/client";
+import { FormStateProvider } from "@gcforms/form-components";
+import { useFormState } from "@gcforms/form-components/react";
 
 export const ExampleWrapper = ({
   children,
@@ -13,15 +14,10 @@ export const ExampleWrapper = ({
 }) => {
   const { t } = useTranslation("form-builder");
 
-  const formik = useFormik({
-    initialValues: {
-      name: "",
-      "test-address": "", // AddressComplete already uses formik, and double activation causes issues.
-    },
-    onSubmit: () => {
-      return;
-    },
-  });
+  const formState = useFormState(() => ({
+    name: "",
+    "test-address": "",
+  }));
 
   return (
     <fieldset
@@ -30,7 +26,7 @@ export const ExampleWrapper = ({
       <legend className="absolute -top-4 right-6 rounded border border-slate-500 bg-gray-50 px-2 py-1 text-slate-950">
         {t("addElementDialog.tryIt")}
       </legend>
-      <FormikProvider value={formik}>{children}</FormikProvider>
+      <FormStateProvider useField={formState.useField}>{children}</FormStateProvider>
     </fieldset>
   );
 };

@@ -2,7 +2,7 @@
 import React from "react";
 import { useTranslation } from "@i18n/client";
 import { ExampleWrapper } from "./ExampleWrapper";
-import { Label, TextInput } from "@clientComponents/forms";
+import { Label, TextInput } from "@gcforms/form-components";
 
 export const FirstMiddleLastName = () => {
   const { t } = useTranslation("form-builder");

@@ -139,6 +139,10 @@ export async function submitForm(
         formRecord: template,
       });
 
+      if (validateOnSubmitResult.hasMalformedPayload) {
+        throw new MissingFormDataError("Form data validation failed due to malformed responses");
+      }
+
       if (Object.keys(validateOnSubmitResult.errors).length !== 0) {
         logMessage.info(
           `[server-action][submitForm] Detected validation errors on form ${formId}. Errors: ${JSON.stringify(

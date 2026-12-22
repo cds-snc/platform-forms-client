@@ -1,22 +1,20 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { NextButton } from "@clientComponents/forms/NextButton/NextButton";
 import { useTranslation } from "@i18n/client";
 import { FormRecord, TypeOmit } from "@lib/types";
-import { Form } from "@clientComponents/forms/Form/Form";
+import { PublicForm } from "@clientComponents/forms/Form/PublicForm";
 import React, { useMemo, useState } from "react";
 import { useGCFormsContext } from "@lib/hooks/useGCFormContext";
 
-import { getRenderedForm } from "@lib/formBuilder";
-import { mergeFormValuesWithInitialValues } from "@lib/formBuilder";
 import { ToastContainer } from "@formBuilder/components/shared/Toast";
-import { TextPage } from "@clientComponents/forms";
+import { TextPage } from "@clientComponents/forms/TextPage/TextPage";
 import { showReviewPage } from "@root/lib/utils/form-builder/showReviewPage";
 import { useUpdateHeadTitle } from "@root/lib/hooks/useUpdateHeadTitle";
 import { getLocalizedProperty, LocalizedElementProperties, Language } from "@root/lib/utils";
 import { LOCKED_GROUPS } from "@formBuilder/components/shared/right-panel/headless-treeview/constants";
 import { useResponsesCache } from "@root/lib/hooks/useResponseCache";
 import { formHasGroups } from "@gcforms/core";
+import { mergeFormValuesWithInitialValues } from "@gcforms/form-components";
 
 export const FormWrapper = ({
   formRecord,
@@ -41,11 +39,6 @@ export const FormWrapper = ({
   const [captchaFail, setCaptchaFail] = useState(false);
   const { cachedSession } = useResponsesCache();
   const saveAndResume = formRecord?.saveAndResume;
-
-  // Generate form elements on the client to ensure Formik context is available
-  const currentForm = useMemo(() => {
-    return getRenderedForm(formRecord, language as Language);
-  }, [formRecord, language]);
 
   const router = useRouter();
 
@@ -107,7 +100,7 @@ export const FormWrapper = ({
 
       {header}
 
-      <Form
+      <PublicForm
         initialValues={initialValues || undefined}
         formRecord={formRecord}
         language={language as Language}
@@ -128,24 +121,9 @@ export const FormWrapper = ({
         }}
         t={t}
         saveAndResumeEnabled={saveAndResume}
-        renderSubmit={({ validateForm, fallBack }) => {
-          return (
-            <NextButton
-              formRecord={formRecord}
-              language={language as Language}
-              validateForm={validateForm}
-              fallBack={fallBack}
-              saveAndResumeEnabled={saveAndResume}
-            />
-          );
-        }}
-        // Used in Formik handleSubmit where there is no access to useGCFormsContext
-        currentGroup={currentGroup}
         setCaptchaFail={setCaptchaFail}
         captchaFail={captchaFail}
-      >
-        {currentForm}
-      </Form>
+      />
 
       {saveAndResume && (
         <>

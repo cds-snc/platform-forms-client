@@ -52,10 +52,10 @@ describe("isValidAddress", () => {
     expect(result).toBeNull();
   });
 
-  it("tolerates invalid JSON by treating non-empty raw value as present", () => {
+  it("rejects invalid JSON as a mismatched response", () => {
     const validator: ValidationProperties = { required: true };
     const value = "not a json string";
     const result = isValidAddress(value, validator);
-    expect(result).toBeNull();
+    expect(result).toEqual({ code: "mismatched-type" });
   });
 });

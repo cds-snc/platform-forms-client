@@ -1,4 +1,4 @@
-import { Description } from "@clientComponents/forms";
+import { Description } from "@gcforms/form-components";
 import { ChoiceFieldProps } from "@lib/types";
 import type { JSX } from "react";
 

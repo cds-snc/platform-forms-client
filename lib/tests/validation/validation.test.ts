@@ -11,7 +11,7 @@ vi.mock("@i18n/client", () => ({
 }));
 
 import {
-  setFocusOnErrorMessage,
+  focusErrorSummary,
   isValidGovEmail,
   containsSymbol,
   containsLowerCaseCharacter,
@@ -474,14 +474,6 @@ describe("Test getErrorList function", () => {
   afterEach(cleanup);
 
   test("Error message gets focus", () => {
-    const props = {
-      touched: true,
-      errors: {
-        1: "input-validation.required",
-        2: "input-validation.phone",
-      },
-    } as unknown as Parameters<typeof setFocusOnErrorMessage>[0];
-
     const errorElement = document.createElement("div");
     errorElement.className = "gc-form-errors";
     document.body.appendChild(errorElement);
@@ -490,7 +482,7 @@ describe("Test getErrorList function", () => {
       return errorElement;
     });
 
-    setFocusOnErrorMessage(props, "gc-form-errors");
+    focusErrorSummary("gc-form-errors");
     expect(spyFocus).toHaveBeenCalled();
     spy.mockRestore();
   });

@@ -27,23 +27,16 @@
     "tailwind-merge": "^3.6.0"
   },
   "peerDependencies": {
-    "formik": ">=2.4",
     "i18next": "^26.3.1",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-i18next": "^17.0.8"
-  },
-  "peerDependenciesMeta": {
-    "formik": {
-      "optional": true
-    }
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",
     "@types/lodash.deburr": "^4.1.9",
     "@types/react": "19.3.3",
-    "formik": "2.4.9",
     "i18next": "^26.3.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -57,11 +50,6 @@
       "types": "./dist/index.d.ts",
       "require": "./dist/index.cjs",
       "import": "./dist/index.js"
-    },
-    "./formik": {
-      "types": "./dist/formik.d.ts",
-      "require": "./dist/formik.cjs",
-      "import": "./dist/formik.js"
     },
     "./react": {
       "types": "./dist/react.d.ts",

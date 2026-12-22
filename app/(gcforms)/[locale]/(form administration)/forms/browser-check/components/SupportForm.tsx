@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Button } from "@clientComponents/globals";
-import { Label } from "@clientComponents/forms";
+import { Label } from "@gcforms/form-components";
 import { TextInput } from "../../../../(support)/components/client/TextInput";
 import { isValidGovEmail } from "@lib/validation/validation";
 import { getBrowserInfo } from "../utils/browserUtils";

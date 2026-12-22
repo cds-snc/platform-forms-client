@@ -200,6 +200,24 @@ describe("submitForm", () => {
     expect(processFormData).toHaveBeenCalled();
   });
 
+  it("rejects malformed response payloads before normalization", async () => {
+    (validateVisibleElements as Mock).mockReturnValue({
+      errors: { 1: { code: "invalid-date" } },
+      valueMatchErrors: {},
+      hasMalformedPayload: true,
+    });
+
+    await expect(submitForm(mockValues, mockLanguage, mockFormId, false)).resolves.toEqual({
+      id: mockFormId,
+      error: {
+        name: "MissingFormDataError",
+        message: "Form data validation failed due to malformed responses",
+      },
+    });
+    expect(normalizeFormResponses).not.toHaveBeenCalled();
+    expect(processFormData).not.toHaveBeenCalled();
+  });
+
   it("should send a first submission notification when form is eligible and no prior marker exists", async () => {
     const mockEmailData = {
       emails: ["user@example.com"],

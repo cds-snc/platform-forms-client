@@ -1,4 +1,4 @@
-import { ErrorMessage } from "@clientComponents/forms";
+import { ErrorMessage } from "@gcforms/form-components";
 import { ChoiceFieldProps, InputFieldProps } from "@lib/types";
 import { Checkbox } from "./Checkbox";
 import { Radio } from "./Radio";

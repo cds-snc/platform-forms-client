@@ -76,11 +76,11 @@ export {
 export { getElementInitialValue } from "./initialValues";
 
 export {
-  FormAdapterProvider,
+  FormStateProvider,
   useFormField,
-  type FormAdapterContextValue,
+  type FormStateContextValue,
   type FormFieldHelpers,
-  type FormFieldHook,
+  type FormFieldStateHook,
   type FormFieldMeta,
   type FormFieldOptions,
   type FormFieldState,

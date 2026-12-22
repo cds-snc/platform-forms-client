@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
 import { useTranslation } from "@i18n/client";
-import { Description, Radio as RadioComponent, FormGroup } from "@clientComponents/forms";
+import { Description, Radio as RadioComponent, FormGroup } from "@gcforms/form-components";
 import { ExampleWrapper } from "./ExampleWrapper";
 
 export const Radio = () => {

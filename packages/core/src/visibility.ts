@@ -111,7 +111,7 @@ export const getVisibleGroupsBasedOnValuesRecursive = (
  *
  * @param formRecord - The form record containing the form and its groups.
  * @param element - The form element to check.
- * @param values - The current form values from Formik.
+ * @param values - The current form response values.
  * @returns {boolean} - Returns true if the page/group is visible, false otherwise.
  */
 export const checkPageVisibility = (
@@ -154,7 +154,7 @@ export const checkPageVisibility = (
  *
  * @param formRecord - The form record.
  * @param element - The form element whose visibility is being determined.
- * @param values - The current form values from Formik.
+ * @param values - The current form response values.
  * @returns {boolean} -Returns `true` if the element should be visible, `false` otherwise.
  */
 export const checkVisibilityRecursive = (

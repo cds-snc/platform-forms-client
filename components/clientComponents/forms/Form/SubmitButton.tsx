@@ -14,7 +14,7 @@ export const SubmitButton = ({
   buttonRef,
 }: SubmitButtonProps) => {
   const { t } = useTranslation();
-  // Formik's submitting state covers validation and hCAPTCHA execution.
+  // Submitting covers validation and hCAPTCHA execution.
   const loading = Boolean(isSubmitting) && !submissionError;
 
   return (

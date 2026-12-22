@@ -1,12 +1,16 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import { page } from "vitest/browser";
-import { FormattedDate } from "@clientComponents/forms/FormattedDate/FormattedDate";
-import { DateFormat } from "@clientComponents/forms/FormattedDate/types";
-import { Formik } from "formik";
+import { FormattedDate, DateFormat, FormStateProvider } from "@gcforms/form-components";
+import { useFormState } from "@gcforms/form-components/react";
 import { render } from "../testUtils";
 import { setupFonts } from "../../helpers/setupFonts";
 
 import "@root/styles/app.css";
+
+function StatefulForm({ children }: { children: React.ReactNode }) {
+  const formState = useFormState(() => ({ formattedDate: "" }));
+  return <FormStateProvider useField={formState.useField}>{children}</FormStateProvider>;
+}
 
 describe("<FormattedDate />", () => {
   beforeAll(() => {
@@ -15,14 +19,9 @@ describe("<FormattedDate />", () => {
 
   it("mounts", async () => {
     await render(
-      <Formik
-        initialValues={{}}
-        onSubmit={() => {
-          throw new Error("Function not implemented.");
-        }}
-      >
+      <StatefulForm>
         <FormattedDate name="formattedDate" />
-      </Formik>
+      </StatefulForm>
     );
 
     const formattedDate = page.getByTestId("formattedDate");
@@ -48,14 +47,9 @@ describe("<FormattedDate />", () => {
 
   it("sets date format to DD-MM-YYYY", async () => {
     await render(
-      <Formik
-        initialValues={{}}
-        onSubmit={() => {
-          throw new Error("Function not implemented.");
-        }}
-      >
+      <StatefulForm>
         <FormattedDate name="formattedDate" dateFormat="DD-MM-YYYY" />
-      </Formik>
+      </StatefulForm>
     );
 
     const formattedDate = page.getByTestId("formattedDate");
@@ -71,14 +65,9 @@ describe("<FormattedDate />", () => {
 
   it("sets date format to MM-DD-YYYY", async () => {
     await render(
-      <Formik
-        initialValues={{}}
-        onSubmit={() => {
-          throw new Error("Function not implemented.");
-        }}
-      >
+      <StatefulForm>
         <FormattedDate name="formattedDate" dateFormat="MM-DD-YYYY" />
-      </Formik>
+      </StatefulForm>
     );
 
     const formattedDate = page.getByTestId("formattedDate");
@@ -94,14 +83,9 @@ describe("<FormattedDate />", () => {
 
   it("sets date format to YYYY-MM-DD", async () => {
     await render(
-      <Formik
-        initialValues={{}}
-        onSubmit={() => {
-          throw new Error("Function not implemented.");
-        }}
-      >
+      <StatefulForm>
         <FormattedDate name="formattedDate" dateFormat="YYYY-MM-DD" />
-      </Formik>
+      </StatefulForm>
     );
 
     const formattedDate = page.getByTestId("formattedDate");
@@ -117,14 +101,9 @@ describe("<FormattedDate />", () => {
 
   it("defaults to YYYY-MM-DD when dateFormat is invalid", async () => {
     await render(
-      <Formik
-        initialValues={{}}
-        onSubmit={() => {
-          throw new Error("Function not implemented.");
-        }}
-      >
+      <StatefulForm>
         <FormattedDate name="formattedDate" dateFormat={"XXXX-XX-XX" as unknown as DateFormat} />
-      </Formik>
+      </StatefulForm>
     );
 
     const formattedDate = page.getByTestId("formattedDate");
@@ -140,14 +119,9 @@ describe("<FormattedDate />", () => {
 
   it("renders a legend for the fieldset", async () => {
     await render(
-      <Formik
-        initialValues={{}}
-        onSubmit={() => {
-          throw new Error("Function not implemented.");
-        }}
-      >
+      <StatefulForm>
         <FormattedDate name="formattedDate" label="Enter a date" />
-      </Formik>
+      </StatefulForm>
     );
 
     const legend = document.querySelector("[data-testid=formattedDate] legend");
@@ -157,14 +131,9 @@ describe("<FormattedDate />", () => {
 
   it("sets autocomplete bday for the inputs", async () => {
     await render(
-      <Formik
-        initialValues={{}}
-        onSubmit={() => {
-          throw new Error("Function not implemented.");
-        }}
-      >
+      <StatefulForm>
         <FormattedDate name="formattedDate" autocomplete="bday" />
-      </Formik>
+      </StatefulForm>
     );
 
     const yearNumber = page.getByTestId("year-number");
@@ -179,18 +148,13 @@ describe("<FormattedDate />", () => {
 
   it("adds aria-describedby description", async () => {
     await render(
-      <Formik
-        initialValues={{}}
-        onSubmit={() => {
-          throw new Error("Function not implemented.");
-        }}
-      >
+      <StatefulForm>
         <FormattedDate
           name="formattedDate"
           label="Enter a date"
           description="This is a description"
         />
-      </Formik>
+      </StatefulForm>
     );
 
     const formattedDate = page.getByTestId("formattedDate");
@@ -205,14 +169,9 @@ describe("<FormattedDate />", () => {
 
   it("keeps date part wrappers content-sized and top-aligned", async () => {
     await render(
-      <Formik
-        initialValues={{}}
-        onSubmit={() => {
-          throw new Error("Function not implemented.");
-        }}
-      >
+      <StatefulForm>
         <FormattedDate name="formattedDate" />
-      </Formik>
+      </StatefulForm>
     );
 
     const partsRow = document.querySelector("[data-testid='formattedDate-parts']") as HTMLElement;

@@ -3,7 +3,7 @@ import React from "react";
 
 import { useTranslation } from "@i18n/client";
 import { ExampleWrapper } from "./ExampleWrapper";
-import { Label, FileInput as FileInputComponent } from "@clientComponents/forms";
+import { Label, FileInput as FileInputComponent } from "@gcforms/form-components";
 
 export const FileInput = ({ title }: { title: string }) => {
   return <Description title={title} />;

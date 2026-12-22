@@ -2,8 +2,10 @@ import { FormElement, FormElementTypes, ValidationInputType } from "@lib/types";
 import { Language, LocalizedElementProperties } from "../../types/form-builder-types";
 import { isValidatedTextType, isAutoCompleteField } from "@lib/utils/form-builder";
 import { addressCompleteDefaultElementProperties } from "@clientComponents/forms/AddressComplete/defaults";
-import { formattedDateDefaultElementProperties } from "@clientComponents/forms/FormattedDate/defaults";
-import { starRatingDefaultElementProperties } from "@clientComponents/forms/StarRating/defaults";
+import {
+  formattedDateDefaultElementProperties,
+  starRatingDefaultElementProperties,
+} from "@gcforms/form-components";
 
 type ElementType =
   | keyof typeof FormElementTypes

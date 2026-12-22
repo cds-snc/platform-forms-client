@@ -2,10 +2,10 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 
 import { formatNumberInputAnswer } from "./formatNumberInputAnswer";
 import { FormElementTypes, FormRecord } from "@lib/types";
-import { formatNumberForDisplay } from "@clientComponents/forms/NumberInput/utils";
+import { formatNumberForDisplay } from "@gcforms/form-components";
 import { getElementOrSubElementById } from "@gcforms/core";
 
-vi.mock("@clientComponents/forms/NumberInput/utils", () => ({
+vi.mock("@gcforms/form-components", () => ({
   formatNumberForDisplay: vi.fn(),
 }));
 

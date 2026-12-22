@@ -25,6 +25,8 @@
       "@clientComponents/*": ["./components/clientComponents/*"],
       "@testFixtures/*": ["./__fixtures__/*"],
       "@testUtils": ["./__utils__"],
+      "@gcforms/form-components": ["./packages/form-components/src/index.ts"],
+      "@gcforms/form-components/react": ["./packages/form-components/src/adapters/react-form.ts"],
       "@i18n": ["./i18n"],
       "@i18n/*": ["./i18n/*"],
       "@content/*": ["./public/static/content/*"],

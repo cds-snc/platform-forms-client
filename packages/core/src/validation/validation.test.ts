@@ -87,15 +87,15 @@ describe("structured field validation", () => {
     ]);
   });
 
-  it("does not change JSON or custom regex exception behavior", () => {
-    expect(() =>
+  it("returns validation errors for malformed dates and unsafe custom regexes", () => {
+    expect(
       isFieldResponseValid("not json", {
         id: 1,
         type: FormElementTypes.formattedDate,
         properties: { ...textField.properties, validation: { required: false } },
       })
-    ).toThrow(SyntaxError);
-    expect(() =>
+    ).toEqual({ code: "invalid-date" });
+    expect(
       isFieldResponseValid("value", {
         ...textField,
         properties: {
@@ -103,6 +103,6 @@ describe("structured field validation", () => {
           validation: { required: false, type: "custom", regex: "[" },
         },
       })
-    ).toThrow(SyntaxError);
+    ).toEqual({ code: "unsafe-regex" });
   });
 });

@@ -18,9 +18,7 @@ describe("getErrorList", () => {
   test("passes the actual repeating-set error to the summary message", () => {
     const message = "You've exceeded the limit by 1 character.";
     const props = {
-      touched: true,
       errors: { 1: [{ 0: message }] },
-      language: "en",
       formRecord: {
         form: {
           layout: [1],
@@ -51,12 +49,10 @@ describe("getErrorList", () => {
 
   test("Error list renders", () => {
     const props = {
-      touched: true,
       errors: {
         1: "input-validation.required",
         2: "input-validation.phone",
       },
-      language: "en",
       formRecord: {
         form: {
           layout: [2, 1],
@@ -106,12 +102,10 @@ describe("getErrorList", () => {
 
   test("Renders error list in order matching display order", () => {
     const props = {
-      touched: true,
       errors: {
         1: "input-validation.required",
         2: "input-validation.phone",
       },
-      language: "en",
       formRecord: {
         form: {
           layout: [2, 1],
@@ -147,11 +141,9 @@ describe("getErrorList", () => {
 
   test("returns null when there are no matching touched form errors", () => {
     const props = {
-      touched: true,
       errors: {
         99: "input-validation.required",
       },
-      language: "en",
       formRecord: {
         form: {
           layout: [1],
@@ -175,7 +167,6 @@ describe("getErrorList", () => {
 
   test("renders one error per invalid address-complete subfield", () => {
     const props = {
-      touched: true,
       errors: {
         1: {
           fields: {
@@ -186,7 +177,6 @@ describe("getErrorList", () => {
           },
         },
       },
-      language: "en",
       formRecord: {
         form: {
           layout: [1],
@@ -215,12 +205,10 @@ describe("getErrorList", () => {
 
   test("filters errors by current group on multi-page forms", () => {
     const props = {
-      touched: true,
       errors: {
         1: "input-validation.required",
         2: "input-validation.required",
       },
-      language: "en",
       currentGroup: "start",
       formRecord: {
         form: {

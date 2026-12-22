@@ -32,35 +32,31 @@ export interface FormFieldOptions {
   multiple?: boolean;
 }
 
-export type FormFieldHook = <Value = unknown>(
+export type FormFieldStateHook = <Value = unknown>(
   options: FormFieldOptions | string
 ) => [FormFieldState<Value>, FormFieldMeta<Value>, FormFieldHelpers<Value>];
 
-export type FormAdapterContextValue = {
-  useField: FormFieldHook;
+export type FormStateContextValue = {
+  useField: FormFieldStateHook;
 };
 
-const FormAdapterContext = createContext<FormAdapterContextValue | null>(null);
+const FormStateContext = createContext<FormStateContextValue | null>(null);
 
-export function FormAdapterProvider({
+export function FormStateProvider({
   children,
   useField,
 }: {
   children: ReactNode;
-  useField: FormFieldHook;
+  useField: FormFieldStateHook;
 }) {
-  return <FormAdapterContext.Provider value={{ useField }}>{children}</FormAdapterContext.Provider>;
+  return <FormStateContext.Provider value={{ useField }}>{children}</FormStateContext.Provider>;
 }
 
 export function useFormField<Value = unknown>(options: FormFieldOptions | string) {
-  const adapter = useContext(FormAdapterContext);
-  if (!adapter) {
-    throw new Error(
-      "Form components require a form adapter. Wrap them in FormAdapterProvider or use the @gcforms/form-components/formik entry point."
-    );
+  const formState = useContext(FormStateContext);
+  if (!formState) {
+    throw new Error("Form components require state. Wrap them in FormStateProvider.");
   }
 
-  return adapter.useField<Value>(options);
+  return formState.useField<Value>(options);
 }
-
-export type FormValuesAdapter = Record<string, unknown>;

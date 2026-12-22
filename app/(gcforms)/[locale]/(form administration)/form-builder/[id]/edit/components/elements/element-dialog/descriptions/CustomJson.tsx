@@ -1,6 +1,6 @@
 import { useTranslation } from "@i18n/client";
 
-import { Description, Label } from "@clientComponents/forms";
+import { Description, Label } from "@gcforms/form-components";
 
 export const CustomJson = () => {
   const { t } = useTranslation("form-builder");

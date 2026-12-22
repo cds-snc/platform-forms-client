@@ -4,10 +4,9 @@ import { useTranslation } from "@i18n/client";
 import { useSession } from "next-auth/react";
 import Markdown from "markdown-to-jsx/react";
 import { PreviewNavigation } from "./PreviewNavigation";
-import { getRenderedForm } from "@lib/formBuilder";
 import { FormProperties, PublicFormRecord } from "@lib/types";
-import { RichText } from "@clientComponents/forms";
-import { ClosingNotice } from "@clientComponents/forms/ClosingNotice/ClosingNotice";
+import { RichText } from "@gcforms/form-components";
+import { ClosingNotice } from "@gcforms/form-components";
 import { GcdsH1 } from "@serverComponents/globals/GcdsH1";
 import { GcdsHeader } from "@serverComponents/globals/GcdsHeader/GcdsHeader";
 
@@ -19,7 +18,6 @@ import {
 import { useTemplateStore } from "@lib/store/useTemplateStore";
 import { useRehydrate } from "@lib/store/hooks/useRehydrate";
 import { BackArrowIcon } from "@serverComponents/icons";
-import { GCFormsProvider } from "@lib/hooks/useGCFormContext";
 import Skeleton from "react-loading-skeleton";
 import { safeJSONParse } from "@lib/utils";
 import { ErrorSaving } from "@formBuilder/components/shared/ErrorSaving";
@@ -72,11 +70,7 @@ export const Preview = ({ disableSubmit = true }: { disableSubmit?: boolean }) =
   const { t } = useTranslation(translationNamespaces);
 
   const language = translationLanguagePriority;
-  const currentForm = getRenderedForm(formRecord, language);
-
-  if (!currentForm.length) {
-    disableSubmit = true;
-  }
+  if (!formRecord.form.layout.length) disableSubmit = true;
 
   const [sent, setSent] = useState<string | null>();
 
@@ -181,16 +175,12 @@ export const Preview = ({ disableSubmit = true }: { disableSubmit?: boolean }) =
             </GcdsH1>
             {!hasHydrated && <Skeleton count={5} height={40} className="mb-4" />}
             {hasHydrated && (
-              <GCFormsProvider formRecord={formRecord}>
-                <PreviewFormWrapper
-                  key={previewRenderKey}
-                  formRecord={formRecord}
-                  disableSubmit={disableSubmit}
-                  setSent={setSent}
-                >
-                  {currentForm}
-                </PreviewFormWrapper>
-              </GCFormsProvider>
+              <PreviewFormWrapper
+                key={previewRenderKey}
+                formRecord={formRecord}
+                disableSubmit={disableSubmit}
+                setSent={setSent}
+              />
             )}
           </div>
         )}

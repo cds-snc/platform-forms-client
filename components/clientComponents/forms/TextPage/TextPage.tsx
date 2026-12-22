@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect } from "react";
 import { useTranslation } from "@i18n/client";
-import { RichText } from "@clientComponents/forms";
+import { RichText } from "@gcforms/form-components";
 import { getLocalizedProperty } from "@lib/utils";
 import { PublicFormRecord } from "@lib/types";
 import { useGCFormsContext } from "@lib/hooks/useGCFormContext";

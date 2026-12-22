@@ -1,4 +1,4 @@
-import { FormItem } from "@clientComponents/forms/Review/helpers";
+import type { ReviewItem as FormItem } from "@gcforms/form-components";
 import { Answer } from "@lib/responseDownloadFormats/types";
 
 export const newLineToHtml = (html: FormItem["values"] | Answer[][]): string => {

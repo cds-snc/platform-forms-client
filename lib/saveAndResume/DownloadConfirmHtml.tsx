@@ -1,7 +1,7 @@
 import React from "react";
 
 import { css } from "@lib/responseDownloadFormats/html/css/compiled";
-import { ReviewList } from "@clientComponents/forms/Review/ReviewList";
+import { ReviewList } from "@gcforms/form-components";
 import { SubmittedBadge } from "./SubmittedBadge";
 import { KeepSafe } from "./KeepSafe";
 import { HTMLProps } from "./types";

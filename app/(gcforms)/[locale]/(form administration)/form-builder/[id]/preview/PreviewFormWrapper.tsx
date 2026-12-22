@@ -1,11 +1,6 @@
 "use client";
-import { useGCFormsContext } from "@lib/hooks/useGCFormContext";
-import { Form } from "@clientComponents/forms/Form/Form";
-import { NextButton } from "@clientComponents/forms/NextButton/NextButton";
-import { BackButton } from "./BackButton";
-import { Button } from "@clientComponents/globals";
+import { PublicForm } from "@clientComponents/forms/Form/PublicForm";
 import Markdown from "markdown-to-jsx/react";
-import { showReviewPage } from "@lib/utils/form-builder/showReviewPage";
 import { useTranslation } from "@i18n/client";
 import { useTemplateStore } from "@lib/store/useTemplateStore";
 import { useSession } from "next-auth/react";
@@ -14,19 +9,15 @@ import { TypeOmit } from "@lib/types";
 
 // Component created to allow access to the parent GCFormsProvider context
 export const PreviewFormWrapper = ({
-  children,
   formRecord,
   disableSubmit,
   setSent,
 }: {
-  children: React.JSX.Element[];
   formRecord: TypeOmit<FormRecord, "name" | "deliveryOption">;
   disableSubmit: boolean;
   setSent: React.Dispatch<React.SetStateAction<string | null | undefined>>;
 }) => {
   const { status } = useSession();
-  const { currentGroup } = useGCFormsContext();
-
   const { translationLanguagePriority, getLocalizationAttribute } = useTemplateStore((s) => ({
     translationLanguagePriority: s.translationLanguagePriority,
     getLocalizationAttribute: s.getLocalizationAttribute,
@@ -36,56 +27,27 @@ export const PreviewFormWrapper = ({
   const { t } = useTranslation(translationNamespaces);
   const translatedT = useTranslation(translationNamespaces, { lng: translationLanguagePriority }).t;
 
-  const isShowReviewPage = showReviewPage(formRecord.form);
-
   return (
-    <Form
+    <PublicForm
       formRecord={formRecord}
       isPreview={true}
       language={translationLanguagePriority}
       t={translatedT}
       onSuccess={setSent}
-      renderSubmit={({ validateForm }) => {
-        return (
-          <div id="PreviewSubmitButton">
-            <span {...getLocalizationAttribute()}>
-              <NextButton
-                formRecord={formRecord}
-                language={translationLanguagePriority}
-                validateForm={validateForm}
-                fallBack={() => {
-                  return (
-                    <>
-                      {isShowReviewPage && <BackButton language={translationLanguagePriority} />}
-                      <Button
-                        type="submit"
-                        id="SubmitButton"
-                        onClick={(e) => {
-                          if (disableSubmit) {
-                            e.preventDefault();
-                          }
-                        }}
-                      >
-                        {t("submitButton", { ns: "common", lng: translationLanguagePriority })}
-                      </Button>
-                    </>
-                  );
-                }}
-              />
-            </span>
-            {status !== "authenticated" && (
-              <div className="inline-block bg-purple-200 px-4 py-1" {...getLocalizationAttribute()}>
-                <Markdown options={{ forceBlock: true }}>
-                  {t("signInToTest", { ns: "form-builder", lng: translationLanguagePriority })}
-                </Markdown>
-              </div>
-            )}
+      disableSubmit={disableSubmit}
+      afterControls={
+        status !== "authenticated" ? (
+          <div
+            id="PreviewSubmitButton"
+            className="inline-block bg-purple-200 px-4 py-1"
+            {...getLocalizationAttribute()}
+          >
+            <Markdown options={{ forceBlock: true }}>
+              {t("signInToTest", { ns: "form-builder", lng: translationLanguagePriority })}
+            </Markdown>
           </div>
-        );
-      }}
-      currentGroup={currentGroup}
-    >
-      {children}
-    </Form>
+        ) : undefined
+      }
+    />
   );
 };

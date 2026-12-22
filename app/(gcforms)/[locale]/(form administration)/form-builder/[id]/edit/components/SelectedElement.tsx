@@ -9,7 +9,7 @@ import { ElementOption, FormElementWithIndex } from "@lib/types/form-builder-typ
 import { useElementOptions } from "@lib/hooks/form-builder/useElementOptions";
 import { StarRatingSelector } from "./elements/StarRatingSelector";
 import { DateElement } from "./elements/DateElement";
-import { DateFormat } from "@clientComponents/forms/FormattedDate/types";
+import { DateFormat } from "@gcforms/form-components";
 import { hasInlineRequiredControl } from "./hasInlineRequiredControl";
 
 const filterSelected = (

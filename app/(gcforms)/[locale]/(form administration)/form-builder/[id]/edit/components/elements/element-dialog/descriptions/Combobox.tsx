@@ -2,7 +2,7 @@
 import React from "react";
 import { useTranslation } from "@i18n/client";
 import { ExampleWrapper } from "./ExampleWrapper";
-import { Combobox as ComboboxComponent, Description, Label } from "@clientComponents/forms";
+import { Combobox as ComboboxComponent, Description, Label } from "@gcforms/form-components";
 
 export const Combobox = () => {
   const { t } = useTranslation("form-builder");

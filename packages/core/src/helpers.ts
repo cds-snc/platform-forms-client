@@ -82,7 +82,7 @@ export const isChoiceInputType = (type: string) => ["radio", "checkbox", "dropdo
 /**
  * Get an array of choiceIds that are "selected" /  "match" the values
  * @param {Object} formRecord - The form record to search
- * @param {Object} values - The form values from Formik. For example:
+ * @param {Object} values - The current form response values. For example:
  *  {
  *    2:  ["value 1"],
  *    3:  ["value 2"],
@@ -130,7 +130,7 @@ export const mapIdsToValues = (formElements: FormElement[], values: FormValues):
  *
  * @param {Object} rule - The rule to match.
  * @param {Array} formElements - The form elements to search.
- * @param {Object} values - The form values from Formik.
+ * @param {Object} values - The current form response values.
  * @returns {boolean} - Returns true if the rule matches, false otherwise.
  */
 export const matchRule = (

@@ -9,12 +9,14 @@ import {
   removeRowValue,
   setFieldValue,
 } from "./field-path";
-import type { FormFieldHook } from "./form";
+import type { FormFieldStateHook } from "./form";
+import { valuesAreEqual } from "../utils/valuesAreEqual";
 
 export type FormErrors = Record<string, unknown>;
 
 type FormState = {
   resetKey: unknown;
+  initialValues: Responses;
   values: Responses;
   validationErrors: FormErrors;
   fieldErrors: Record<string, string>;
@@ -42,10 +44,17 @@ function mergeErrors(
 }
 
 function initialState(values: Responses, resetKey: unknown): FormState {
-  return { resetKey, values, validationErrors: {}, fieldErrors: {}, touched: {} };
+  return {
+    resetKey,
+    initialValues: values,
+    values,
+    validationErrors: {},
+    fieldErrors: {},
+    touched: {},
+  };
 }
 
-export function useFormAdapter(initialValues: () => Responses, resetKey?: unknown) {
+export function useFormState(initialValues: () => Responses, resetKey?: unknown) {
   const [storedState, setState] = useState(() => initialState(initialValues(), resetKey));
   // Reset during render when external identity changes so consumers never receive stale values for a render.
   const state = Object.is(storedState.resetKey, resetKey)
@@ -58,10 +67,10 @@ export function useFormAdapter(initialValues: () => Responses, resetKey?: unknow
     [state.validationErrors, state.fieldErrors]
   );
 
-  const useField: FormFieldHook = <Value>(options: string | { name: string }) => {
+  const useField: FormFieldStateHook = <Value>(options: string | { name: string }) => {
     const name = typeof options === "string" ? options : options.name;
     const value = getFieldValue(state.values, name) as Value;
-    // Address components can receive nested errors despite the adapter's string type.
+    // Address components can receive nested errors despite the field hook's string type.
     const error = (state.fieldErrors[name] ?? getFieldValue(errors, name)) as string | undefined;
     const helpers = useMemo(
       () => ({
@@ -121,5 +130,22 @@ export function useFormAdapter(initialValues: () => Responses, resetKey?: unknow
     setState(initialState(initialValues(), resetKey));
   }
 
-  return { values: state.values, errors, useField, validate, reset };
+  function clearErrors() {
+    setState((current) =>
+      Object.keys(current.validationErrors).length === 0 &&
+      Object.keys(current.fieldErrors).length === 0
+        ? current
+        : { ...current, validationErrors: {}, fieldErrors: {} }
+    );
+  }
+
+  return {
+    values: state.values,
+    errors,
+    dirty: !valuesAreEqual(state.initialValues, state.values),
+    useField,
+    validate,
+    clearErrors,
+    reset,
+  };
 }

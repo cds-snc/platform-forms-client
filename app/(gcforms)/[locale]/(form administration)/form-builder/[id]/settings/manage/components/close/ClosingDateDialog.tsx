@@ -1,4 +1,4 @@
-import { getMaxMonthDay } from "@clientComponents/forms/FormattedDate/utils";
+import { getMaxMonthDay } from "@gcforms/form-components";
 import { Button } from "@clientComponents/globals";
 import { Dialog, useDialogRef } from "@formBuilder/components/shared/Dialog";
 import { useTranslation } from "@i18n/client";

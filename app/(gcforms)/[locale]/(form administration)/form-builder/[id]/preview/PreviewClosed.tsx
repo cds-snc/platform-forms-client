@@ -3,7 +3,7 @@
 import { PreviewNavigation } from "./PreviewNavigation";
 import { useTemplateStore } from "@lib/store/useTemplateStore";
 import { defaultForm } from "@lib/store/defaults";
-import { ClosedPage } from "@clientComponents/forms";
+import { ClosedPage } from "@clientComponents/forms/ClosedPage/ClosedPage";
 import { ClosedDetails, PublicFormRecord } from "@lib/types";
 import { useSession } from "next-auth/react";
 import { useTranslation } from "@i18n/client";

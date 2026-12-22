@@ -1,18 +1,16 @@
 // @vitest-environment jsdom
 
 import { act, fireEvent, render, renderHook, screen } from "@testing-library/react";
-import { Formik, type FormikValues } from "formik";
 import { describe, expect, it } from "vitest";
 import { DynamicGroup } from "../src/DynamicRow/DynamicRow";
 import { FileInput } from "../src/FileInput/FileInput";
-import { FormAdapterProvider } from "../src/adapters/form";
-import { useFormikFieldAdapter } from "../src/adapters/formik";
-import { useFormAdapter } from "../src/adapters/react-form";
+import { FormStateProvider } from "../src/adapters/form";
+import { useFormState } from "../src/adapters/react-form";
 
 describe("React form adapter", () => {
   it("preserves field errors while validating and filters inactive fields", () => {
     const { result } = renderHook(() => {
-      const adapter = useFormAdapter(() => ({ "1": "", "2": "" }));
+      const adapter = useFormState(() => ({ "1": "", "2": "" }));
       const [, first, firstHelpers] = adapter.useField("1");
       const [, second, secondHelpers] = adapter.useField("2");
       return { adapter, first, second, firstHelpers, secondHelpers };
@@ -41,7 +39,7 @@ describe("React form adapter", () => {
 
   it("moves row values, errors, and touched metadata together on removal", () => {
     const { result } = renderHook(() => {
-      const adapter = useFormAdapter(() => ({
+      const adapter = useFormState(() => ({
         "6": [{ "0": "first" }, { "0": "second" }, { "0": "third" }],
       }));
       const [, , rows] = adapter.useField("6");
@@ -78,40 +76,47 @@ describe("React form adapter", () => {
     ]);
   });
 
-  it("reindexes Formik row errors and touched metadata on removal", () => {
-    const wrapper = ({ children }: { children: React.ReactNode }) => (
-      <Formik
-        initialValues={{ "3": [{ "0": "first" }, { "0": "second" }] }}
-        onSubmit={() => undefined}
-      >
-        {children}
-      </Formik>
-    );
-    const { result } = renderHook(
-      () => {
-        const [, , rows] = useFormikFieldAdapter<FormikValues[]>("3");
-        const [, second, secondHelpers] = useFormikFieldAdapter("3.1.0");
-        const [, first] = useFormikFieldAdapter("3.0.0");
-        return { rows, first, second, secondHelpers };
-      },
-      { wrapper }
-    );
-
-    act(() => {
-      result.current.secondHelpers.setError("Second error");
-      result.current.secondHelpers.setTouched(true);
+  it("tracks changes against the initial values", () => {
+    const { result } = renderHook(() => {
+      const adapter = useFormState(() => ({ "1": "", "2": [] }));
+      const [, , textHelpers] = adapter.useField("1");
+      const [, , choiceHelpers] = adapter.useField<string[]>("2");
+      return { adapter, textHelpers, choiceHelpers };
     });
-    act(() => result.current.rows.removeItem?.(0));
 
-    expect(result.current.first.value).toBe("second");
-    expect(result.current.first.error).toBe("Second error");
-    expect(result.current.first.touched).toBe(true);
+    expect(result.current.adapter.dirty).toBe(false);
+    act(() => result.current.textHelpers.setValue("Ada"));
+    expect(result.current.adapter.dirty).toBe(true);
+    act(() => result.current.textHelpers.setValue(""));
+    expect(result.current.adapter.dirty).toBe(false);
+
+    act(() => result.current.choiceHelpers.setValue(["one"]));
+    expect(result.current.adapter.dirty).toBe(true);
+    act(() => result.current.adapter.reset());
+    expect(result.current.adapter.dirty).toBe(false);
+  });
+
+  it("clears validation errors without resetting values", () => {
+    const { result } = renderHook(() => {
+      const adapter = useFormState(() => ({ "1": "" }));
+      const [, , helpers] = adapter.useField("1");
+      return { adapter, helpers };
+    });
+
+    act(() => result.current.helpers.setValue("Ada"));
+    act(() => result.current.adapter.validate({ "1": "Required" }));
+    expect(result.current.adapter.errors).toHaveProperty("1");
+
+    act(() => result.current.adapter.clearErrors());
+
+    expect(result.current.adapter.errors).toEqual({});
+    expect(result.current.adapter.values["1"]).toBe("Ada");
   });
 
   it("resets values and metadata when the reset key changes or reset is called", () => {
     const { result, rerender } = renderHook(
       ({ key, initial }) => {
-        const adapter = useFormAdapter(() => ({ "1": initial }), key);
+        const adapter = useFormState(() => ({ "1": initial }), key);
         const [field, meta, helpers] = adapter.useField("1");
         return { adapter, field, meta, helpers };
       },
@@ -139,15 +144,15 @@ describe("React form adapter", () => {
 
   it("updates stateful fields when values are reset externally", () => {
     function Form() {
-      const adapter = useFormAdapter(() => ({
+      const adapter = useFormState(() => ({
         "1": { name: "first.txt", size: 5, content: new ArrayBuffer(5) },
       }));
       const [, , helpers] = adapter.useField("1");
       return (
-        <FormAdapterProvider useField={adapter.useField}>
+        <FormStateProvider useField={adapter.useField}>
           <button onClick={() => helpers.setValue({})}>Clear</button>
           <FileInput name="1" lang="en" />
-        </FormAdapterProvider>
+        </FormStateProvider>
       );
     }
 
@@ -159,7 +164,7 @@ describe("React form adapter", () => {
 
   it("preserves parent validation errors alongside nested component errors", () => {
     const { result } = renderHook(() => {
-      const adapter = useFormAdapter(() => ({ "3": [{ "0": "" }] }));
+      const adapter = useFormState(() => ({ "3": [{ "0": "" }] }));
       const [, meta, helpers] = adapter.useField("3.0.0");
       return { adapter, meta, helpers };
     });
@@ -174,7 +179,7 @@ describe("React form adapter", () => {
 
   it("reindexes object-shaped row errors and rejects invalid removals", () => {
     const { result } = renderHook(() => {
-      const adapter = useFormAdapter(() => ({ "3": [{ "0": "a" }, { "0": "b" }, { "0": "c" }] }));
+      const adapter = useFormState(() => ({ "3": [{ "0": "a" }, { "0": "b" }, { "0": "c" }] }));
       const [, , helpers] = adapter.useField("3");
       return { adapter, helpers };
     });
@@ -188,11 +193,11 @@ describe("React form adapter", () => {
 
   it("uses row removal metadata when DynamicGroup deletes a row", () => {
     function Form() {
-      const adapter = useFormAdapter(() => ({ "3": [{ "0": "first" }, { "0": "second" }] }));
+      const adapter = useFormState(() => ({ "3": [{ "0": "first" }, { "0": "second" }] }));
       const [, first] = adapter.useField("3.0.0");
       const [, , second] = adapter.useField("3.1.0");
       return (
-        <FormAdapterProvider useField={adapter.useField}>
+        <FormStateProvider useField={adapter.useField}>
           <button
             onClick={() => {
               second.setError("Second error");
@@ -203,7 +208,7 @@ describe("React form adapter", () => {
           </button>
           <output>{`${first.error ?? "none"}:${first.touched ?? false}`}</output>
           <DynamicGroup name="3" title="Rows" rowElements={[]} lang="en" />
-        </FormAdapterProvider>
+        </FormStateProvider>
       );
     }
 

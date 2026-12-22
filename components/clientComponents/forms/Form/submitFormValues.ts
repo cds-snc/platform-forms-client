@@ -1,6 +1,7 @@
-import { type FormikHelpers } from "formik";
 import { type HCaptchaExecutionResult } from "@gcforms/hcaptcha/client";
-import { type Responses as FormikResponses } from "@lib/types";
+import { type PublicFormRecord, type Responses } from "@lib/types";
+import type { Language } from "@lib/types/form-builder-types";
+import type { TFunction } from "i18next";
 
 import {
   submitForm,
@@ -19,13 +20,26 @@ import { copyObjectExcludingFileContent } from "@lib/fileExtractor";
 import { uploadFile } from "@root/app/(gcforms)/[locale]/(form filler)/id/[...props]/lib/client/fileUploader";
 import { LOCKED_GROUPS } from "@formBuilder/components/shared/right-panel/headless-treeview/constants";
 
-import { type FormProps } from "./types";
-
 export type CaptchaSubmitControls = {
   captchaEnabled: boolean;
   executeCaptcha: () => Promise<HCaptchaExecutionResult>;
   resetCaptcha: () => void;
   onCaptchaCancelled: () => void;
+};
+
+export type SubmissionBag = {
+  setStatus: (status: unknown) => void;
+  setSubmitting: (submitting: boolean) => void;
+};
+
+export type SubmissionProps = {
+  formRecord: PublicFormRecord;
+  language: Language;
+  isPreview?: boolean;
+  currentGroup: string | null;
+  onSuccess: (id: string, submissionId?: string) => void;
+  setCaptchaFail?: React.Dispatch<React.SetStateAction<boolean>>;
+  t: TFunction;
 };
 
 type CaptchaSubmitResult = { status: "verified"; token?: string } | { status: "blocked" };
@@ -39,34 +53,36 @@ type SubmissionProgress = {
 };
 
 export const submitFormValues = async (
-  values: FormikResponses,
-  formikBag: FormikHelpers<FormikResponses>,
-  props: FormProps,
+  values: Responses,
+  submissionBag: SubmissionBag,
+  props: SubmissionProps,
   { captchaEnabled, executeCaptcha, resetCaptcha, onCaptchaCancelled }: CaptchaSubmitControls
 ) => {
   // If the form is closed, do not allow submission
   if (await isFormClosed(props.formRecord.id)) {
-    formikBag.setStatus(FormStatus.FORM_CLOSED_ERROR);
+    submissionBag.setStatus(FormStatus.FORM_CLOSED_ERROR);
+    submissionBag.setSubmitting(false);
     return;
   }
 
   // For forms with groups only allow submitting on the Review page
   const isShowReviewPage = showReviewPage(props.formRecord.form);
   if (isShowReviewPage && props.currentGroup !== LOCKED_GROUPS.REVIEW) {
+    submissionBag.setSubmitting(false);
     return;
   }
 
   try {
     const captchaResult = await getCaptchaTokenForSubmission(
       { captchaEnabled, executeCaptcha, resetCaptcha, onCaptchaCancelled },
-      formikBag
+      submissionBag
     );
     if (captchaResult.status === "blocked") {
       return;
     }
 
     // Needed so the Loader is displayed after hCaptcha has completed and submission starts
-    formikBag.setStatus("submitting");
+    submissionBag.setStatus("submitting");
 
     const formValues = filterValuesByVisibleElements(props.formRecord, values as FormValues);
 
@@ -88,14 +104,14 @@ export const submitFormValues = async (
 
     submissionProgress.stop();
 
-    if (handleSubmitError(result, formikBag, props, resetCaptcha)) {
+    if (handleSubmitError(result, submissionBag, props, resetCaptcha)) {
       return;
     }
 
     const fileURLMap = result.fileURLMap;
     if (getFileCount(fileURLMap) !== Object.keys(fileObjsRef).length) {
       logMessage.error("File Upload count mismatch");
-      formikBag.setStatus(FormStatus.ERROR);
+      submissionBag.setStatus(FormStatus.ERROR);
     }
 
     await uploadSubmissionFiles(fileURLMap, fileObjsRef, submissionProgress, props.t);
@@ -107,12 +123,12 @@ export const submitFormValues = async (
     const fileUploadError = handleUploadError(err as Error, props.t);
 
     if (fileUploadError) {
-      formikBag.setStatus({
+      submissionBag.setStatus({
         heading: fileUploadError.heading,
         message: fileUploadError.message,
       });
     } else {
-      formikBag.setStatus("Error");
+      submissionBag.setStatus(FormStatus.ERROR);
     }
 
     // Avoid a potential error where a token could be reused by re-submitting after an error
@@ -125,13 +141,13 @@ export const submitFormValues = async (
       });
     }
 
-    formikBag.setSubmitting(false);
+    submissionBag.setSubmitting(false);
   }
 };
 
 const getCaptchaTokenForSubmission = async (
   { captchaEnabled, executeCaptcha, resetCaptcha, onCaptchaCancelled }: CaptchaSubmitControls,
-  formikBag: FormikHelpers<FormikResponses>
+  submissionBag: SubmissionBag
 ): Promise<CaptchaSubmitResult> => {
   if (!captchaEnabled) {
     return { status: "verified" };
@@ -152,15 +168,15 @@ const getCaptchaTokenForSubmission = async (
   }
 
   if (captchaResult.reason !== "cancelled") {
-    formikBag.setStatus(FormStatus.ERROR);
+    submissionBag.setStatus(FormStatus.ERROR);
   }
 
   return { status: "blocked" };
 };
 
 const startSubmissionProgress = (
-  values: FormikResponses,
-  t: FormProps["t"]
+  values: Responses,
+  t: SubmissionProps["t"]
 ): SubmissionProgress => {
   const progress: SubmissionProgress = {
     current: 0,
@@ -194,8 +210,8 @@ const startSubmissionProgress = (
 
 const handleSubmitError = (
   result: SubmitFormResult,
-  formikBag: FormikHelpers<FormikResponses>,
-  props: FormProps,
+  submissionBag: SubmissionBag,
+  props: SubmissionProps,
   resetCaptcha: () => void
 ) => {
   if (!result.error) {
@@ -203,10 +219,10 @@ const handleSubmitError = (
   }
 
   if (result.error.name === FormStatus.CAPTCHA_VERIFICATION_ERROR) {
-    formikBag.setStatus(FormStatus.CAPTCHA_VERIFICATION_ERROR);
+    submissionBag.setStatus(FormStatus.CAPTCHA_VERIFICATION_ERROR);
     props.setCaptchaFail && props.setCaptchaFail(true);
   } else {
-    formikBag.setStatus(FormStatus.ERROR);
+    submissionBag.setStatus(FormStatus.ERROR);
   }
 
   // Avoid a potential error where a token could be reused by re-submitting after an error
@@ -223,7 +239,7 @@ const uploadSubmissionFiles = async (
   fileURLMap: FileURLMap | undefined,
   fileObjsRef: FileObjects,
   submissionProgress: SubmissionProgress,
-  t: FormProps["t"]
+  t: SubmissionProps["t"]
 ) => {
   if (!fileURLMap || Object.keys(fileURLMap).length === 0) {
     return;

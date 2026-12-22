@@ -1,4 +1,4 @@
-import { FormRecord, Responses, FormElementTypes } from "@gcforms/types";
+import { FormRecord, FormElementTypes } from "@gcforms/types";
 
 export type {
   ConditionalRule,
@@ -21,7 +21,6 @@ export type {
   ClosedDetails,
 } from "@gcforms/types";
 
-import { FormikErrors } from "formik";
 export { FormElementTypes };
 
 export type { Submission, SubmissionRequestBody, SignedURLMap } from "./submission-types";
@@ -66,10 +65,6 @@ export type TypeOmit<Type, Key extends PropertyKey> = {
 
 export type { NagwareSubmission, NagwareResult } from "./nagware-types";
 export { NagLevel } from "./nagware-types";
-
-export interface Validate {
-  validateForm: () => Promise<FormikErrors<Responses>>;
-}
 
 export const DeactivationReasons = {
   DEFAULT: "default",

@@ -1,5 +1,5 @@
 "use client";
-import { DateFormat, DatePart } from "@clientComponents/forms/FormattedDate/types";
+import { DateFormat, DatePart } from "@gcforms/form-components";
 import { useTranslation } from "@i18n/client";
 import { logMessage } from "@lib/logger";
 import { cn } from "@lib/utils";

@@ -6,7 +6,7 @@ import { bytesToMb } from "@lib/utils/fileSize";
 
 /**
  * Handles a `FileUploadError` by generating a user-friendly, localized error message.
- * This function is designed to be used within a Formik `handleSubmit` catch block.
+ * This function formats upload failures for the public form submission flow.
  * If the provided error is a `FileUploadError`, it returns an object containing a
  * `heading` and `message` suitable for display. Otherwise, it returns `undefined`.
  *

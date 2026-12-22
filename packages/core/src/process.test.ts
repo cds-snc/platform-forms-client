@@ -41,6 +41,47 @@ it("preserves rule-less nested mismatch diagnostics and sparse row indexes", () 
   });
 });
 
+it("flags malformed responses while returning safe field errors", () => {
+  const elements: FormElement[] = [
+    {
+      id: 1,
+      type: FormElementTypes.formattedDate,
+      properties: { titleEn: "Date", titleFr: "Date", validation: { required: false } },
+    },
+    {
+      id: 2,
+      type: FormElementTypes.dynamicRow,
+      properties: {
+        titleEn: "Rows",
+        titleFr: "Rangées",
+        validation: { required: false },
+        subElements: [
+          {
+            id: 20,
+            type: FormElementTypes.textField,
+            properties: {
+              titleEn: "Name",
+              titleFr: "Nom",
+              validation: { required: false },
+            },
+          },
+        ],
+      },
+    },
+  ];
+
+  const result = validateVisibleElements(
+    { 1: "not-json", 2: [{ 0: { invalid: true } }] },
+    { formRecord: { form: { elements } } as PublicFormRecord }
+  );
+
+  expect(result.hasMalformedPayload).toBe(true);
+  expect(result.errors).toEqual({
+    1: { code: "invalid-date" },
+    2: [{ 0: { code: "mismatched-type" } }],
+  });
+});
+
 // https://forms-staging.cdssandbox.xyz/en/id/cmeaj61dl0001xf01aja6mnpf
 
 describe("Form validation - start page", () => {

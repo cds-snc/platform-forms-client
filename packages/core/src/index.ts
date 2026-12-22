@@ -9,7 +9,9 @@ export {
 
 export { isValidEmail } from "./validation/isValidEmail";
 
-export { MAX_NUMBER_INPUT_DIGITS } from "./validation/validation";
+export { MAX_NUMBER_INPUT_DIGITS, isFieldResponseValid } from "./validation/validation";
+export { validateFieldResponse } from "./validation/validateFieldResponse";
+export { ValidationErrorCode } from "./validation/validationErrorTypes";
 
 export {
   type SubElementTypeMismatch,
