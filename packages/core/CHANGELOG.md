@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.0.15] - 2026-12-22
+
+- Add safe response-shape validation and reject malformed submissions before processing.
+- Share structured field validation and export common validation error codes.
+
 ## [3.0.14] - 2026-12-08
 
 - Switch package management to pnpm.
