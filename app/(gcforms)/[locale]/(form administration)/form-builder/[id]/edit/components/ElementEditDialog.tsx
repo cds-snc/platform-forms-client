@@ -52,15 +52,14 @@ export const ElementEditDialog = ({
 
     updateField(getPathString(item.id), properties);
     setChangeKey(String(new Date().getTime()));
-    handleClose();
   };
 
   return (
     <FullScreenEditPage
       title={t("elementPreview.editTitle")}
       handleClose={handleClose}
-      handleDone={saveSettings}
-      doneDisabled={!isValid}
+      beforeSave={saveSettings}
+      saveDisabled={!isValid}
     >
       <div className="space-y-8">
         <div className="rounded-xl border-1 border-slate-200 bg-white px-8 shadow-sm">

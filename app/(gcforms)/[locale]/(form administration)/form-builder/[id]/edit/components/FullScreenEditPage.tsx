@@ -2,8 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import { useTranslation } from "@i18n/client";
-import { Button } from "@clientComponents/globals";
 import { Close } from "@serverComponents/icons";
+import { SaveButton } from "@formBuilder/components/shared/SaveButton";
 
 const focusableSelector =
   'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])';
@@ -12,14 +12,14 @@ export const FullScreenEditPage = ({
   title,
   children,
   handleClose,
-  handleDone,
-  doneDisabled = false,
+  beforeSave,
+  saveDisabled = false,
 }: {
   title: string;
   children: React.ReactNode;
   handleClose: () => void;
-  handleDone?: () => void;
-  doneDisabled?: boolean;
+  beforeSave?: () => void | Promise<void>;
+  saveDisabled?: boolean;
 }) => {
   const { t } = useTranslation("form-builder");
   const pageRef = useRef<HTMLDivElement>(null);
@@ -87,14 +87,22 @@ export const FullScreenEditPage = ({
       aria-labelledby="full-screen-edit-title"
     >
       <header className="fixed inset-x-0 top-0 z-20 flex h-20 items-center border-b-1 border-slate-300 bg-white px-8">
-        <h1
-          ref={titleRef}
-          id="full-screen-edit-title"
-          className="m-0! text-xl! leading-7 font-bold"
-          tabIndex={-1}
-        >
-          {title}
-        </h1>
+        <div className="flex items-center gap-5">
+          <h1
+            ref={titleRef}
+            id="full-screen-edit-title"
+            className="m-0! text-xl! leading-7 font-bold"
+            tabIndex={-1}
+          >
+            {title}
+          </h1>
+          <SaveButton
+            fullScreen
+            beforeSave={beforeSave}
+            disabled={saveDisabled}
+            className="mb-0! w-auto"
+          />
+        </div>
         <button
           type="button"
           className="focus:outline-blue-focus fixed top-5 right-6 z-30 flex size-10 items-center justify-center rounded-full hover:bg-slate-200 focus:bg-slate-200 focus:outline-3 focus:outline-offset-2"
@@ -108,14 +116,6 @@ export const FullScreenEditPage = ({
       <div className="h-screen overflow-y-auto px-6 pt-28 pb-28">
         <div className="full-screen-editor mx-auto max-w-[850px]">{children}</div>
       </div>
-
-      <Button
-        className="fixed right-8 bottom-7 z-30 shadow-lg"
-        onClick={handleDone ?? handleClose}
-        disabled={doneDisabled}
-      >
-        {t("elementPreview.done")}
-      </Button>
     </div>
   );
 };
