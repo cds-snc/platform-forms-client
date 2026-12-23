@@ -4,6 +4,27 @@ import { FormProperties } from "@lib/types";
 import { formatTemplateValidationProblemsForLog, validateTemplate } from "./validate";
 
 describe("validateTemplate", () => {
+  it("preserves a named-group regex during repeated validation", () => {
+    const template = structuredClone(navigationFocus) as FormProperties;
+    template.schemaVersion = 2;
+    template.elements = [
+      {
+        id: 1,
+        type: "textField",
+        properties: {
+          titleEn: "<Digits>",
+          titleFr: "Chiffres",
+          validation: { required: false, type: "custom", regex: "^(?<digits>\\d+)$" },
+        },
+      },
+    ];
+
+    expect(validateTemplate(template).valid).toBe(true);
+    expect(validateTemplate(template).valid).toBe(true);
+    expect(template.elements[0].properties.validation?.regex).toBe("^(?<digits>\\d+)$");
+    expect(template.elements[0].properties.titleEn).toBe("< Digits >");
+  });
+
   it.each(["[", "^(a+)+$"])(
     "includes the rejected regex and element index in the save log problems: %s",
     (regex) => {
