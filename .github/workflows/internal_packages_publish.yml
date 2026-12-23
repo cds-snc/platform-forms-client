@@ -35,6 +35,10 @@ jobs:
           echo "dirs=$(echo $changed_dirs | tr ' ' ',')" >> $GITHUB_ENV
 
           for dir in $(echo "${changed_dirs}" | tr ',' '\n'); do
+            if [ "$(node -p 'require(process.argv[1]).private === true' "./packages/$dir/package.json")" = "true" ]; then
+              echo "Skipping private package: $dir"
+              continue
+            fi
             echo "Publishing package: $dir"
             cd packages/$dir
             pnpm publish --access public
