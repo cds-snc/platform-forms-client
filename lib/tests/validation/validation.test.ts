@@ -1,6 +1,7 @@
 /**
  * @vitest-environment jsdom
  */
+import { ValidationErrorCode } from "@gcforms/core";
 import { vi } from "vitest";
 
 vi.mock("@i18n/client", () => ({
@@ -86,7 +87,7 @@ function getFormMetaData(
   subType: for components like textField that have a type property
   passConditions: [],
   failConditions: [].
-  expectedError: {1: {code: "required"}}
+  expectedError: {1: {code: ValidationErrorCode.Required}}
   required: bool (optional),
 }
 */
@@ -97,7 +98,7 @@ const testCases: TestCase[] = [
     subType: "",
     passConditions: [{ 1: "test value" }],
     failConditions: [{ 1: "" }],
-    expectedError: { 1: { code: "required" } },
+    expectedError: { 1: { code: ValidationErrorCode.Required } },
     required: true,
   },
   {
@@ -105,28 +106,28 @@ const testCases: TestCase[] = [
     subType: "alphanumeric",
     passConditions: [{ 1: "Joe Pine" }, { 1: "JoePine" }],
     failConditions: [{ 1: "Joe % Pine" }, { 1: "Joe&Pine" }],
-    expectedError: { 1: { code: "invalid-alphanumeric" } },
+    expectedError: { 1: { code: ValidationErrorCode.InvalidAlphanumeric } },
   },
   {
     fieldType: "textField",
     subType: "email",
     passConditions: [{ 1: "joe.pine@cedar.com" }],
     failConditions: [{ 1: "joe.pine.com" }],
-    expectedError: { 1: { code: "invalid-email" } },
+    expectedError: { 1: { code: ValidationErrorCode.InvalidEmail } },
   },
   {
     fieldType: "numberInput",
     subType: "number",
     passConditions: [{ 1: "1" }, { 1: "4" }],
     failConditions: [{ 1: "two" }, { 1: "four" }, { 1: "-1" }],
-    expectedError: { 1: { code: "invalid-number" } },
+    expectedError: { 1: { code: ValidationErrorCode.InvalidNumber } },
   },
   {
     fieldType: "numberInput",
     subType: "number",
     passConditions: [{ 1: "-1" }, { 1: "-42" }],
     failConditions: [{ 1: "two" }],
-    expectedError: { 1: { code: "invalid-number" } },
+    expectedError: { 1: { code: ValidationErrorCode.InvalidNumber } },
     formElement: {
       properties: {
         allowNegativeNumbers: true,
@@ -138,7 +139,7 @@ const testCases: TestCase[] = [
     subType: "number",
     passConditions: [{ 1: "5" }, { 1: "6" }],
     failConditions: [{ 1: "4" }],
-    expectedError: { 1: { code: "min-value", min: 5 } },
+    expectedError: { 1: { code: ValidationErrorCode.MinValue, min: 5 } },
     formElement: {
       properties: {
         validation: {
@@ -152,7 +153,7 @@ const testCases: TestCase[] = [
     subType: "number",
     passConditions: [{ 1: "5" }, { 1: "4" }],
     failConditions: [{ 1: "6" }],
-    expectedError: { 1: { code: "max-value", max: 5 } },
+    expectedError: { 1: { code: ValidationErrorCode.MaxValue, max: 5 } },
     formElement: {
       properties: {
         validation: {
@@ -166,7 +167,7 @@ const testCases: TestCase[] = [
     subType: "number",
     passConditions: [{ 1: "123" }, { 1: "1234" }],
     failConditions: [{ 1: "12" }],
-    expectedError: { 1: { code: "min-digits" } },
+    expectedError: { 1: { code: ValidationErrorCode.MinDigits } },
     formElement: {
       properties: {
         validation: {
@@ -180,7 +181,7 @@ const testCases: TestCase[] = [
     subType: "number",
     passConditions: [{ 1: "12" }, { 1: "123" }],
     failConditions: [{ 1: "1234" }],
-    expectedError: { 1: { code: "max-digits" } },
+    expectedError: { 1: { code: ValidationErrorCode.MaxDigits } },
     formElement: {
       properties: {
         validation: {
@@ -195,35 +196,35 @@ const testCases: TestCase[] = [
     subType: "number",
     passConditions: [{ 1: "123456789012345" }],
     failConditions: [{ 1: "1234567890123456" }],
-    expectedError: { 1: { code: "max-digits" } },
+    expectedError: { 1: { code: ValidationErrorCode.MaxDigits } },
   },
   {
     fieldType: "textField",
     subType: "date",
     passConditions: [{ 1: "06/05/1950" }],
     failConditions: [{ 1: "25/05/1950" }, { 1: "notADate" }],
-    expectedError: { 1: { code: "invalid-date-format" } },
+    expectedError: { 1: { code: ValidationErrorCode.InvalidDateFormat } },
   },
   {
     fieldType: "textField",
     subType: "phone",
     passConditions: [{ 1: "1-819-555-7777" }, { 1: "1234567890" }],
     failConditions: [{ 1: "888-8989" }, { 1: "notAPhoneNumber" }, { 1: "123456789" }],
-    expectedError: { 1: { code: "invalid-phone" } },
+    expectedError: { 1: { code: ValidationErrorCode.InvalidPhone } },
   },
   // required validation for other components
   {
     fieldType: "textArea",
     passConditions: [{ 1: "text area value" }],
     failConditions: [{ 1: "" }],
-    expectedError: { 1: { code: "required" } },
+    expectedError: { 1: { code: ValidationErrorCode.Required } },
     required: true,
   },
   {
     fieldType: "textArea",
     passConditions: [{ 1: "less than max" }],
     failConditions: [{ 1: "more characters than the max length" }],
-    expectedError: { 1: { code: "max-length", count: 20 } },
+    expectedError: { 1: { code: ValidationErrorCode.MaxLength, count: 20 } },
     required: true,
     formElement: {
       properties: {
@@ -237,28 +238,28 @@ const testCases: TestCase[] = [
     fieldType: "dropdown",
     passConditions: [{ 1: "myChoice" }],
     failConditions: [{ 1: undefined }],
-    expectedError: { 1: { code: "required" } },
+    expectedError: { 1: { code: ValidationErrorCode.Required } },
     required: true,
   },
   {
     fieldType: "radio",
     passConditions: [{ 1: "myChoice" }],
     failConditions: [{ 1: undefined }],
-    expectedError: { 1: { code: "required" } },
+    expectedError: { 1: { code: ValidationErrorCode.Required } },
     required: true,
   },
   {
     fieldType: "checkbox",
     passConditions: [{ 1: ["myChoice1", "myChoice2"] }],
     failConditions: [{ 1: undefined }, { 1: [] }],
-    expectedError: { 1: { code: "required" } },
+    expectedError: { 1: { code: ValidationErrorCode.Required } },
     required: true,
   },
   {
     fieldType: "checkbox",
     passConditions: [{ 1: ["myChoice", "myChoice2"] }],
     failConditions: [{ 1: ["myChoice1"] }],
-    expectedError: { 1: { code: "all-checkboxes-required" } },
+    expectedError: { 1: { code: ValidationErrorCode.AllCheckboxesRequired } },
     required: true,
     formElement: {
       properties: {
@@ -291,7 +292,7 @@ const testCases: TestCase[] = [
       },
     ],
     failConditions: [{ 1: { name: null, size: null, content: null } }],
-    expectedError: { 1: { code: "required" } },
+    expectedError: { 1: { code: ValidationErrorCode.Required } },
     required: true,
   },
   {
@@ -314,7 +315,7 @@ const testCases: TestCase[] = [
         },
       },
     ],
-    expectedError: { 1: { code: "invalid-file-type" } },
+    expectedError: { 1: { code: ValidationErrorCode.InvalidFileType } },
     required: true,
   },
 ];
@@ -441,10 +442,10 @@ describe("Test input validation", () => {
       expect(errors).toEqual({
         0: [
           {
-            1: { code: "required" },
+            1: { code: ValidationErrorCode.Required },
           },
           {
-            1: { code: "required" },
+            1: { code: ValidationErrorCode.Required },
           },
         ],
       });

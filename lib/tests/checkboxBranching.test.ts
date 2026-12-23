@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ValidationErrorCode } from "@gcforms/core";
 import type { FormValues, NextActionRule, PublicFormRecord } from "@gcforms/types";
 import { getNextAction } from "@lib/formContext";
 import { getReviewItems } from "@clientComponents/forms/Review/helpers";
@@ -104,7 +105,7 @@ describe("checkbox branching consistency", () => {
       expect(checkPageVisibility(record, record.form.elements[1], values)).toBe(visitsPilot);
       expect(
         validate({ formRecord: record, values: { ...values }, currentGroup: "pilot" })
-      ).toEqual(visitsPilot ? { "2": { code: "required" } } : {});
+      ).toEqual(visitsPilot ? { "2": { code: ValidationErrorCode.Required } } : {});
 
       // Review and downloadable summaries share this section builder.
       const sections = getReviewItems({

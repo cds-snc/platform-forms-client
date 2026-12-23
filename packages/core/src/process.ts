@@ -1,14 +1,10 @@
 import { Responses, PublicFormRecord, GroupsType, FormValues } from "@gcforms/types";
-import { isFieldResponseValid } from "./validation/validation";
+import { validateFieldResponse } from "./validation/validateFieldResponse";
 import type { ValidationErrors } from "./validation/validationErrorTypes";
 import { inGroup } from "./helpers";
 import { checkVisibilityRecursive } from "./visibility";
-import {
-  type ValueMatchErrors,
-  type SubElementTypeMismatch,
-  valueMatchesType,
-  hasValue,
-} from "./validation/valueMatchesType";
+import { type ValueMatchErrors, type SubElementTypeMismatch } from "./validation/valueMatchesType";
+import { hasMalformedResponse } from "./validation/responseShape";
 
 /*
  Wrapper function to validate form responses - to ensure signature consistency  for validateOnSubmit
@@ -55,10 +51,12 @@ export const validateVisibleElements = (
   errors: ValidationErrors;
   visibility: Map<string, boolean>;
   valueMatchErrors: ValueMatchErrors;
+  hasMalformedPayload: boolean;
 } => {
   const errors: ValidationErrors = {};
   const visibilityMap = new Map<string, boolean>();
   const valueMatchErrors: ValueMatchErrors = {};
+  let hasMalformedPayload = false;
 
   for (const formElement of props.formRecord.form.elements) {
     const responseValue = values[formElement.id];
@@ -85,28 +83,24 @@ export const validateVisibleElements = (
 
     visibilityMap.set(String(formElement.id), isVisible);
 
-    if (formElement.properties.validation) {
-      const result = isFieldResponseValid(responseValue, formElement);
-
-      if (result) {
-        errors[formElement.id] = result;
-      }
+    if (hasMalformedResponse(responseValue, formElement)) {
+      hasMalformedPayload = true;
     }
 
-    // Both parts of the code (above and below) should probably be merged together once we revisit form response validation
-
-    // Note the code below checks against all visible elements, not just required ones
-    if (!hasValue(responseValue)) {
-      continue;
+    const {
+      error,
+      ruleError,
+      typeMismatch: matched,
+    } = validateFieldResponse(responseValue, formElement);
+    if (error) {
+      errors[formElement.id] = error;
     }
-
-    const matched = valueMatchesType(responseValue, formElement.type, formElement);
 
     if (matched?.error && matched.details) {
       valueMatchErrors[formElement.id] = matched.details;
 
-      // If we already have an error for this element, skip type checking
-      if (!errors[formElement.id]) {
+      // Rule errors take priority over type errors.
+      if (!ruleError) {
         if (Array.isArray(matched.details)) {
           // Build errors UI display for dynamic rows
           const groupErrors: ValidationErrors[] = [];
@@ -130,5 +124,5 @@ export const validateVisibleElements = (
     }
   }
 
-  return { errors, visibility: visibilityMap, valueMatchErrors };
+  return { errors, visibility: visibilityMap, valueMatchErrors, hasMalformedPayload };
 };
