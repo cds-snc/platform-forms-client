@@ -38,6 +38,7 @@ export const FileInput = (props: FileInputProps): React.ReactElement => {
   const { t } = useTranslation("common", { lng: lang });
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const chooseFileButtonRef = useRef<HTMLDivElement>(null);
   const { value } = field;
 
   const [fileName, setFileName] = useState(value?.name);
@@ -54,6 +55,7 @@ export const FileInput = (props: FileInputProps): React.ReactElement => {
 
     setError(undefined); // Clear the error
     setTouched(false); // Reset the touched state
+    chooseFileButtonRef.current?.focus();
   };
 
   const classes = cn(
@@ -108,7 +110,11 @@ export const FileInput = (props: FileInputProps): React.ReactElement => {
             // Successful file upload -- set the input
             setFileName(newFile.name);
 
-            announce(t("fileInput.addedMessage", { fileName: newFile.name }));
+            // Add a slight delay for VO to avoid this message strangly getting overritten by other messages
+            setTimeout(
+              () => announce(t("fileInput.addedMessage", { fileName: newFile.name })),
+              750
+            );
 
             setFileSize(bytesToKbOrMbString(newFile.size, lang));
 
@@ -163,6 +169,7 @@ export const FileInput = (props: FileInputProps): React.ReactElement => {
       <div className={classes} data-testid="file">
         <div
           key={name}
+          ref={chooseFileButtonRef}
           role="button"
           tabIndex={0}
           onClick={() => fileInputRef.current?.click()}
