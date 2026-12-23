@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.35.8](https://github.com/cds-snc/platform-forms-client/compare/v4.35.7...v4.35.8) (2026-12-23)
+
+
+### Bug Fixes
+
+* don't clean input for regex strings ([#8354](https://github.com/cds-snc/platform-forms-client/issues/8354)) ([8dd2f0f](https://github.com/cds-snc/platform-forms-client/commit/8dd2f0f8ac9ddd996aec61ff8078ab66d0e761f3))
+
+
+### Miscellaneous Chores
+
+* add form state adapter to form components package ([#8348](https://github.com/cds-snc/platform-forms-client/issues/8348)) ([2875266](https://github.com/cds-snc/platform-forms-client/commit/2875266206ed868e9e284957959999ad60b512a5))
+
 ## [4.35.7](https://github.com/cds-snc/platform-forms-client/compare/v4.35.6...v4.35.7) (2026-12-18)
 
 
