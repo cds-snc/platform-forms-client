@@ -1,8 +1,6 @@
 import { test, expect } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
 import { DatabaseHelper } from "../helpers";
-
-const A11Y_TAGS = ["wcag21aa", "wcag2aa", "best-practice", "section508"];
+import { expectNoAccessibilityViolations } from "../helpers/accessibility";
 
 test.describe("Accessibility (A11Y) Check", () => {
   let formId: string;
@@ -18,23 +16,27 @@ test.describe("Accessibility (A11Y) Check", () => {
       await page.goto(`/en/id/${formId}`);
       await page.waitForLoadState("networkidle");
 
-      const accessibilityScanResults = await new AxeBuilder({ page }).withTags(A11Y_TAGS).analyze();
-
-      expect(accessibilityScanResults.violations).toEqual([]);
+      await expectNoAccessibilityViolations(page);
     });
 
     test("Check error state accessibility", async ({ page }) => {
       formId = await dbHelper.createTemplate({
-        fixtureName: "accessibilityTestForm",
+        fixtureName: "requiredAttributesTestForm",
         published: true,
       });
 
       await page.goto(`/en/id/${formId}`);
-      await page.waitForLoadState("networkidle");
+      await page.getByRole("button", { name: "Submit" }).click();
+      await expect(
+        page.getByRole("heading", { name: "Please correct the errors on the page" })
+      ).toBeVisible();
+      await expect(
+        page.getByTestId("errorMessage").filter({
+          hasText: "Enter an answer for: A Required Short Answer",
+        })
+      ).toBeVisible();
 
-      const accessibilityScanResults = await new AxeBuilder({ page }).withTags(A11Y_TAGS).analyze();
-
-      expect(accessibilityScanResults.violations).toEqual([]);
+      await expectNoAccessibilityViolations(page);
     });
   });
 
@@ -68,11 +70,7 @@ test.describe("Accessibility (A11Y) Check", () => {
         // Ensure page has fully loaded
         await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 
-        const accessibilityScanResults = await new AxeBuilder({ page })
-          .withTags(A11Y_TAGS)
-          .analyze();
-
-        expect(accessibilityScanResults.violations).toEqual([]);
+        await expectNoAccessibilityViolations(page);
       });
     }
   });
@@ -87,9 +85,7 @@ test.describe("Accessibility (A11Y) Check", () => {
       // Ensure page has fully loaded
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 
-      const accessibilityScanResults = await new AxeBuilder({ page }).withTags(A11Y_TAGS).analyze();
-
-      expect(accessibilityScanResults.violations).toEqual([]);
+      await expectNoAccessibilityViolations(page);
     });
   });
 });

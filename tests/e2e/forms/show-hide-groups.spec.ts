@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { expectNoAccessibilityViolations } from "../../helpers/accessibility";
 import { DatabaseHelper } from "../../helpers/database-helper";
 
 test.describe("Show/Hide across groups", { tag: "@published-form" }, () => {
@@ -175,7 +176,9 @@ test.describe("Show/Hide across groups", { tag: "@published-form" }, () => {
     ).toBeVisible();
 
     const reviewList = page.locator(".my-16");
+    await expect(reviewList.getByText("Other response", { exact: true })).toBeVisible();
     await expect(reviewList.getByText("A - show optional", { exact: true })).toHaveCount(0);
     await expect(reviewList.getByText("B - show optional", { exact: true })).toHaveCount(0);
+    await expectNoAccessibilityViolations(page);
   });
 });
