@@ -1,9 +1,40 @@
 import { describe, expect, it } from "vitest";
 import navigationFocus from "../../../__fixtures__/navigationFocus.json";
 import { FormProperties } from "@lib/types";
-import { validateTemplate } from "./validate";
+import { formatTemplateValidationProblemsForLog, validateTemplate } from "./validate";
 
 describe("validateTemplate", () => {
+  it.each(["[", "^(a+)+$"])(
+    "includes the rejected regex and element index in the save log problems: %s",
+    (regex) => {
+      const template = structuredClone(navigationFocus) as FormProperties;
+      template.schemaVersion = 2;
+      template.elements = [
+        {
+          id: 1,
+          type: "textField",
+          properties: {
+            titleEn: "Question",
+            titleFr: "Question",
+            validation: { required: false, type: "custom", regex },
+          },
+        },
+      ];
+
+      const result = validateTemplate(template);
+      expect(result.errors).toEqual([{ message: "startErrorInvalidCustomRegex" }]);
+      expect(formatTemplateValidationProblemsForLog(result.problems)).toEqual([
+        {
+          path: "",
+          code: "template",
+          message: "startErrorInvalidCustomRegex",
+          value: regex,
+          elementIndex: 0,
+        },
+      ]);
+    }
+  );
+
   it.each([false, true])(
     "reports French-only duplicate choices with actionable paths and clears them after a fix (nested: %s)",
     (nested) => {
