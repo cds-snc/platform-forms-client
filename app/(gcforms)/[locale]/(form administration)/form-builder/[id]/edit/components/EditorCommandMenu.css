@@ -1,0 +1,15 @@
+.element-actions-menu {
+  position: fixed;
+}
+
+@supports (position-area: bottom span-left) {
+  .element-actions-menu {
+    inset: auto !important;
+    position-area: bottom span-left;
+    position-try:
+      flip-block,
+      flip-inline,
+      flip-block flip-inline;
+    margin: 0.5rem 0 0;
+  }
+}

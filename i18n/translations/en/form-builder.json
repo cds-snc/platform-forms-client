@@ -24,6 +24,34 @@
     }
   },
   "addElement": "Add form element",
+  "commandMenu": {
+    "search": "Search commands and form elements",
+    "commands": "Editor commands",
+    "noResults": "No commands found",
+    "resultCount": "{{count}} commands found",
+    "navigationHint": "Use the arrow keys to navigate and Enter to select. Press Escape to close.",
+    "addElementHint": "to add a form element",
+    "openHint": "Press slash to open the command menu",
+    "deleteElement": "Delete form element"
+  },
+  "elementPreview": {
+    "actions": "{{type}} actions",
+    "answer": "Answer",
+    "done": "Done editing",
+    "edit": "Edit {{type}}",
+    "editLabel": "Edit",
+    "editPrivacy": "Edit privacy statement",
+    "editPrivacyHint": "No privacy statement has been added.",
+    "editPrivacyTitle": "Edit privacy statement",
+    "editTitle": "Edit form element",
+    "emptyOption": "Empty option",
+    "fileUpload": "Choose a file",
+    "longAnswer": "Long answer",
+    "moreOptions": "+{{count}} more options",
+    "privacyAdded": "Privacy statement added",
+    "repeatingSet": "{{count}} fields in this repeating set",
+    "untitled": "Untitled question"
+  },
   "addElementDialog": {
     "example": "example",
     "filters": {

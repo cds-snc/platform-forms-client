@@ -7,24 +7,11 @@ import { Dialog, useDialogRef } from "@formBuilder/components/shared/Dialog";
 import { useCustomEvent } from "@lib/hooks/useCustomEvent";
 import { Question } from "./Question";
 import { Description } from "./Description";
-import { AddressCompleteOptions } from "./AddressCompleteOptions";
-import { FormattedDateOptions } from "./FormattedDateOptions";
-import { RequiredOptions } from "./RequiredOptions";
-import { ComboboxStrictValue } from "./ComboBoxStrictValue";
-import { SortOptions } from "./SortOptions";
-import { DynamicRowOptions } from "./DynamicRowOptions";
-import { TextFieldOptions } from "./TextFieldOptions";
-import { CharacterLimitOptions } from "./CharacterLimitOptions";
 import { useRefsContext } from "@formBuilder/[id]/edit/components/RefsContext";
 import { FormElement } from "@lib/types";
-import { QuestionTagOptions } from "./QuestionTagOptions";
-import { QuestionIdOptions } from "./QuestionIdOptions";
-import { InfoDetails } from "@formBuilder/components/shared/InfoDetails";
-import { FileTypeOptions } from "./FileTypeOptions";
-import { NumberFieldOptions } from "./NumberFieldOptions";
 
 import { CopyItem } from "./CopyItem";
-import { CustomRegexOptions } from "./CustomRegexOptions";
+import { ElementOptions } from "./ElementOptions";
 
 // Will re-enable after some futher discussion about crown corp managed data
 // import { ManagedDataOptions } from "./ManagedDataOptions";
@@ -130,41 +117,13 @@ export const MoreDialog = () => {
                 <Question item={item} setItem={setItem} />
                 <Description item={item} setItem={setItem} />
               </section>
-              <RequiredOptions item={item} setItem={setItem} />
-              <AddressCompleteOptions item={item} setItem={setItem} />
-              <FormattedDateOptions item={item} setItem={setItem} />
-              {/* <ManagedDataOptions item={item} setItem={setItem} /> */}
-              <ComboboxStrictValue item={item} setItem={setItem} />
-              <NumberFieldOptions
+              <ElementOptions
                 item={item}
                 setItem={setItem}
-                setIsValid={setIsNumberFieldOptionsValid}
+                setIsQuestionIdValid={setIsQuestionIdValid}
+                setIsCustomRegexValid={setIsCustomRegexValid}
+                setIsNumberFieldOptionsValid={setIsNumberFieldOptionsValid}
               />
-              <DynamicRowOptions item={item} setItem={setItem} />
-              <TextFieldOptions item={item} setItem={setItem} />
-              <CharacterLimitOptions item={item} setItem={setItem} />
-              <SortOptions item={item} setItem={setItem} />
-              <FileTypeOptions item={item} setItem={setItem} />
-              <CustomRegexOptions
-                setIsValid={setIsCustomRegexValid}
-                item={item}
-                setItem={setItem}
-              />
-
-              {item.type !== "dynamicRow" && (
-                <InfoDetails
-                  summary={t("moreDialog.apiOptionsSection.title")}
-                  className="text-2xl font-semibold"
-                >
-                  <p className="mt-6">{t("moreDialog.apiOptionsSection.description")}</p>
-                  <QuestionIdOptions
-                    setIsValid={setIsQuestionIdValid}
-                    item={item}
-                    setItem={setItem}
-                  />
-                  <QuestionTagOptions item={item} setItem={setItem} />
-                </InfoDetails>
-              )}
               {isValid && <input type="submit" className="hidden" />}
             </form>
           </div>

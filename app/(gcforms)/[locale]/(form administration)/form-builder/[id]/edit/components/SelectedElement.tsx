@@ -37,7 +37,7 @@ const filterSelected = (
   return currentSelectedItem;
 };
 
-const useGetSelectedOption = (item: FormElementWithIndex): ElementOption => {
+export const useGetSelectedOption = (item: FormElementWithIndex): ElementOption => {
   const elementOptions = useElementOptions();
 
   const validationType = item.properties?.validation?.type;

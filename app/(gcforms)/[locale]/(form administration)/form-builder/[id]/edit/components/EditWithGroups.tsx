@@ -25,8 +25,9 @@ import { SkipLinkReusable } from "@clientComponents/globals/SkipLinkReusable";
 import { AddPageButton } from "./AddPageButton";
 import { AddBranchingButton } from "./AddBranchingButton";
 import { MigrationProblemsNotice, TemplateValidationErrors } from "./MigrationProblemsNotice";
+import { EditorCommandMenuProvider } from "@formBuilder/[id]/edit/components/EditorCommandMenu";
 
-export const EditWithGroups = ({
+export const EditWithGroupsContent = ({
   id,
   locale,
   hasDraft,
@@ -275,3 +276,9 @@ export const EditWithGroups = ({
     </div>
   );
 };
+
+export const EditWithGroups = (props: React.ComponentProps<typeof EditWithGroupsContent>) => (
+  <EditorCommandMenuProvider>
+    <EditWithGroupsContent {...props} />
+  </EditorCommandMenuProvider>
+);

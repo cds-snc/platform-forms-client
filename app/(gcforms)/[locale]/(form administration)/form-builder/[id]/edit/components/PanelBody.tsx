@@ -21,12 +21,14 @@ export const PanelBody = ({
   onQuestionChange,
   onRequiredChange,
   formId,
+  hideRequiredControl = false,
 }: {
   item: FormElementWithIndex;
   elIndex?: number;
   onQuestionChange: (itemId: number, val: string, lang: Language) => void;
   onRequiredChange: (itemId: number, checked: boolean) => void;
   formId: string;
+  hideRequiredControl?: boolean;
 }) => {
   const { t } = useTranslation("form-builder");
   const isRichText = item.type === "richText";
@@ -57,7 +59,7 @@ export const PanelBody = ({
     </div>
   );
   const managedDataDetails = item.properties.managedChoices && <ManagedDataDetails item={item} />;
-  const requiredControl = (
+  const requiredControl = !hideRequiredControl && (
     <ElementRequired
       inline
       onRequiredChange={onRequiredChange}

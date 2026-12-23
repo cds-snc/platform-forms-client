@@ -17,6 +17,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { ErrorSaving } from "./ErrorSaving";
 import { FormServerErrorCodes } from "@lib/types/form-builder-types";
 import { useTemplateValidationProblems } from "@lib/store/hooks/useTemplateValidationProblems";
+import { useHotkey } from "@tanstack/react-hotkeys";
+import { EventKeys } from "@lib/hooks/useCustomEvent";
 
 type SaveState = "idle" | "error" | "locked";
 
@@ -233,12 +235,27 @@ export const SaveButton = () => {
     };
   }, [saveDraftIfNeeded]);
 
+  const showSave =
+    pathname?.includes("edit") || pathname?.includes("translate") || pathname?.includes("preview");
+
+  useHotkey("Mod+S", () => void handleSave(), {
+    enabled:
+      showSave &&
+      status === "authenticated" &&
+      !lockedByOther &&
+      !(isPublished && !currentDraftVersionId),
+    preventDefault: "always",
+  });
+
+  useEffect(() => {
+    const handleCommandSave = () => void handleSave();
+    document.addEventListener(EventKeys.saveTemplate, handleCommandSave);
+    return () => document.removeEventListener(EventKeys.saveTemplate, handleCommandSave);
+  }, [handleSave]);
+
   if (isPublished && !currentDraftVersionId) {
     return null;
   }
-
-  const showSave =
-    pathname?.includes("edit") || pathname?.includes("translate") || pathname?.includes("preview");
 
   if (!showSave) {
     return null;

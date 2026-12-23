@@ -24,6 +24,34 @@
     }
   },
   "addElement": "Ajouter un élément",
+  "commandMenu": {
+    "search": "Rechercher des commandes et des éléments de formulaire",
+    "commands": "Commandes de l'éditeur",
+    "noResults": "Aucune commande trouvée",
+    "resultCount": "{{count}} commandes trouvées",
+    "navigationHint": "Utilisez les flèches pour naviguer et Entrée pour sélectionner. Appuyez sur Échap pour fermer.",
+    "addElementHint": "pour ajouter un élément de formulaire",
+    "openHint": "Appuyez sur la barre oblique pour ouvrir le menu des commandes",
+    "deleteElement": "Supprimer l'élément de formulaire"
+  },
+  "elementPreview": {
+    "actions": "Actions pour {{type}}",
+    "answer": "Réponse",
+    "done": "Terminer la modification",
+    "edit": "Modifier {{type}}",
+    "editLabel": "Modifier",
+    "editPrivacy": "Modifier l'avis de confidentialité",
+    "editPrivacyHint": "Aucun avis de confidentialité n'a été ajouté.",
+    "editPrivacyTitle": "Modifier l'avis de confidentialité",
+    "editTitle": "Modifier l'élément de formulaire",
+    "emptyOption": "Option vide",
+    "fileUpload": "Choisir un fichier",
+    "longAnswer": "Réponse longue",
+    "moreOptions": "+{{count}} autres options",
+    "privacyAdded": "Avis de confidentialité ajouté",
+    "repeatingSet": "{{count}} champs dans cet ensemble répétitif",
+    "untitled": "Question sans titre"
+  },
   "addElementDialog": {
     "example": "exemple",
     "filters": {
