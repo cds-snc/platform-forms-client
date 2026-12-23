@@ -1,36 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "@i18n/client";
 import { useTemplateStore } from "@lib/store/useTemplateStore";
 import { getFormDesignMetrics } from "./designMetrics";
+import { fetchSubmissionAnalytics } from "./actions";
+import { type SubmissionAnalytics, type SubmissionAnalyticsRange } from "@lib/formAnalytics";
 
 const chartColours = ["#26374a", "#7754b3", "#2d7b6f", "#c96b2c", "#4b78b8", "#a63d58"];
-
-const mockRanges = {
-  "7": {
-    loads: 1248,
-    starts: 936,
-    submissions: 708,
-    averageMinutes: 4.2,
-    errors: 17,
-    days: [132, 158, 147, 176, 169, 201, 214],
-    english: 72,
-    french: 28,
-  },
-  "30": {
-    loads: 5286,
-    starts: 3941,
-    submissions: 3004,
-    averageMinutes: 4.4,
-    errors: 74,
-    days: [610, 721, 683, 842, 756, 794, 880],
-    english: 70,
-    french: 30,
-  },
-};
-
-type MockRange = keyof typeof mockRanges;
 
 const numberFormatter = new Intl.NumberFormat("en-CA");
 
@@ -42,36 +19,70 @@ const Card = ({ label, value, detail }: { label: string; value: string; detail?:
   </div>
 );
 
-const NotConnected = ({ children }: { children: React.ReactNode }) => (
-  <div className="relative h-full">
-    {children}
-    <span
-      className="pointer-events-none absolute inset-0 flex items-center justify-center"
-      role="img"
-      aria-label="Not connected to live data"
-    >
-      <svg
-        className="size-1/2 max-h-20 max-w-20 text-red-600 opacity-80"
-        viewBox="0 0 100 100"
-        aria-hidden="true"
-      >
-        <path d="M10 10L90 90M90 10L10 90" fill="none" stroke="currentColor" strokeWidth="10" />
-      </svg>
-    </span>
-  </div>
-);
-
 export const Insights = () => {
-  const { t } = useTranslation("form-builder");
-  const { form, isPublished } = useTemplateStore((state) => ({
+  const {
+    t,
+    i18n: { language },
+  } = useTranslation("form-builder");
+  const { form, formId, isPublished } = useTemplateStore((state) => ({
     form: state.form,
+    formId: state.id,
     isPublished: state.isPublished,
   }));
-  const [range, setRange] = useState<MockRange>("30");
+  const [range, setRange] = useState<SubmissionAnalyticsRange>(30);
+  const [analytics, setAnalytics] = useState<SubmissionAnalytics | null>(null);
+  const [analyticsError, setAnalyticsError] = useState(false);
   const design = useMemo(() => getFormDesignMetrics(form), [form]);
-  const performance = mockRanges[range];
-  const completionRate = Math.round((performance.submissions / performance.starts) * 100);
-  const errorRate = ((performance.errors / performance.submissions) * 100).toFixed(1);
+
+  useEffect(() => {
+    if (!isPublished || !formId) return;
+
+    let active = true;
+
+    fetchSubmissionAnalytics({ formId, range })
+      .then((result) => {
+        if (active) {
+          setAnalytics(result);
+          setAnalyticsError(false);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setAnalytics(null);
+          setAnalyticsError(true);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [formId, isPublished, range]);
+
+  const totalLanguageSubmissions = analytics ? analytics.english + analytics.french : 0;
+  const englishShare = totalLanguageSubmissions
+    ? Math.round((analytics!.english / totalLanguageSubmissions) * 100)
+    : 0;
+  const frenchShare = totalLanguageSubmissions ? 100 - englishShare : 0;
+  const errorRate =
+    analytics && analytics.submissions + analytics.errors > 0
+      ? ((analytics.errors / (analytics.submissions + analytics.errors)) * 100).toFixed(1)
+      : "0.0";
+  const maximumDailySubmissions = Math.max(
+    1,
+    ...(analytics?.days.map((day) => day.submissions) ?? [0])
+  );
+  const dateFormatter = useMemo(
+    () =>
+      new Intl.DateTimeFormat(language, {
+        month: "short",
+        day: "numeric",
+        timeZone: "UTC",
+      }),
+    [language]
+  );
+  const analyticsValue = (value: number) =>
+    analytics ? numberFormatter.format(value) : analyticsError ? "—" : "…";
+
   const requiredShare = design.questions
     ? Math.round((design.requiredQuestions / design.questions) * 100)
     : 0;
@@ -117,26 +128,28 @@ export const Insights = () => {
           <p className="my-0 max-w-3xl text-lg">{t("insights.description")}</p>
         </div>
         {isPublished && (
-          <NotConnected>
-            <div
-              className="flex rounded-lg border border-slate-400 bg-white p-1"
-              aria-label={t("insights.dateRange")}
-            >
-              {(["7", "30"] as const).map((option) => (
-                <button
-                  key={option}
-                  type="button"
-                  aria-pressed={range === option}
-                  onClick={() => setRange(option)}
-                  className={`rounded px-4 py-2 text-sm font-bold ${
-                    range === option ? "bg-indigo-700 text-white" : "bg-white text-slate-800"
-                  }`}
-                >
-                  {t("insights.days", { count: Number(option) })}
-                </button>
-              ))}
-            </div>
-          </NotConnected>
+          <div
+            className="flex rounded-lg border border-slate-400 bg-white p-1"
+            aria-label={t("insights.dateRange")}
+          >
+            {([7, 30] as const).map((option) => (
+              <button
+                key={option}
+                type="button"
+                aria-pressed={range === option}
+                onClick={() => {
+                  setAnalytics(null);
+                  setAnalyticsError(false);
+                  setRange(option);
+                }}
+                className={`rounded px-4 py-2 text-sm font-bold ${
+                  range === option ? "bg-indigo-700 text-white" : "bg-white text-slate-800"
+                }`}
+              >
+                {t("insights.days", { count: option })}
+              </button>
+            ))}
+          </div>
         )}
       </div>
 
@@ -146,79 +159,85 @@ export const Insights = () => {
             <h2 id="performance-heading" className="my-0">
               {t("insights.performance.title")}
             </h2>
+            {analyticsError && (
+              <p className="mt-3 mb-0 border-l-4 border-red-700 pl-4 text-red-800" role="alert">
+                {t("insights.analyticsUnavailable")}
+              </p>
+            )}
           </div>
           <div className="tablet:grid-cols-2 laptop:grid-cols-3 grid gap-4">
-            <NotConnected>
-              <Card
-                label={t("insights.performance.loads")}
-                value={numberFormatter.format(performance.loads)}
-              />
-            </NotConnected>
-            <NotConnected>
-              <Card
-                label={t("insights.performance.starts")}
-                value={numberFormatter.format(performance.starts)}
-                detail={`${Math.round((performance.starts / performance.loads) * 100)}% ${t(
-                  "insights.performance.ofLoads"
-                )}`}
-              />
-            </NotConnected>
-            <NotConnected>
-              <Card
-                label={t("insights.performance.submissions")}
-                value={numberFormatter.format(performance.submissions)}
-                detail={`${completionRate}% ${t("insights.performance.completionRate")}`}
-              />
-            </NotConnected>
-            <NotConnected>
-              <Card
-                label={t("insights.performance.averageTime")}
-                value={`${performance.averageMinutes} ${t("insights.minutes")}`}
-              />
-            </NotConnected>
-            <NotConnected>
-              <Card
-                label={t("insights.performance.language")}
-                value={`${performance.english}% / ${performance.french}%`}
-                detail={t("insights.performance.languageDetail")}
-              />
-            </NotConnected>
-            <NotConnected>
-              <Card
-                label={t("insights.performance.errorRate")}
-                value={`${errorRate}%`}
-                detail={t("insights.performance.errors", {
-                  count: performance.errors,
-                })}
-              />
-            </NotConnected>
+            <Card
+              label={t("insights.performance.starts")}
+              value={analyticsValue(analytics?.starts ?? 0)}
+            />
+            <Card
+              label={t("insights.performance.resumes")}
+              value={analyticsValue(analytics?.resumes ?? 0)}
+            />
+            <Card
+              label={t("insights.performance.submissions")}
+              value={analyticsValue(analytics?.submissions ?? 0)}
+            />
+            <Card
+              label={t("insights.performance.averageTime")}
+              value={
+                analytics?.averageMinutes !== null && analytics?.averageMinutes !== undefined
+                  ? `${analytics.averageMinutes.toFixed(1)} ${t("insights.minutes")}`
+                  : analyticsError
+                    ? "—"
+                    : analytics
+                      ? t("insights.notAvailable")
+                      : "…"
+              }
+            />
+            <Card
+              label={t("insights.performance.language")}
+              value={analytics ? `${englishShare}% / ${frenchShare}%` : analyticsError ? "—" : "…"}
+              detail={t("insights.performance.languageDetail")}
+            />
+            <Card
+              label={t("insights.performance.errorRate")}
+              value={analytics ? `${errorRate}%` : analyticsError ? "—" : "…"}
+              detail={
+                analytics
+                  ? t("insights.performance.errors", { count: analytics.errors })
+                  : undefined
+              }
+            />
           </div>
 
-          <NotConnected>
-            <div className="mt-4 rounded-lg border border-gray-300 bg-white p-5">
-              <h3 className="mt-0 text-lg">{t("insights.submissionsTrend")}</h3>
-              <div
-                className="flex h-44 items-end gap-3"
-                aria-label={t("insights.submissionsTrend")}
-              >
-                {performance.days.map((value, index) => (
-                  <div
-                    key={`${range}-${index}`}
-                    className="flex h-full flex-1 flex-col justify-end"
-                  >
+          <div className="mt-4 rounded-lg border border-gray-300 bg-white p-5">
+            <h3 className="mt-0 text-lg">{t("insights.submissionsTrend")}</h3>
+            <div
+              className="tablet:gap-2 flex h-44 items-end gap-1"
+              aria-label={t("insights.submissionsTrend")}
+            >
+              {analytics?.days.map((day, index) => {
+                const showLabel = range === 7 || index === 0 || (index + 1) % 5 === 0;
+
+                return (
+                  <div key={day.date} className="flex h-full flex-1 flex-col justify-end">
+                    <span className="mb-1 text-center text-xs font-bold text-slate-700">
+                      {numberFormatter.format(day.submissions)}
+                    </span>
                     <div
                       className="min-h-2 rounded-t bg-indigo-600"
                       style={{
-                        height: `${Math.max(8, (value / Math.max(...performance.days)) * 100)}%`,
+                        height: `${Math.max(
+                          2,
+                          (day.submissions / maximumDailySubmissions) * 100
+                        )}%`,
                       }}
-                      title={numberFormatter.format(value)}
+                      title={`${dateFormatter.format(new Date(`${day.date}T00:00:00Z`))}: ${numberFormatter.format(day.submissions)}`}
                     />
-                    <span className="mt-2 text-center text-xs text-slate-600">{index + 1}</span>
+                    <span className="mt-2 h-4 text-center text-xs text-slate-600">
+                      {showLabel ? dateFormatter.format(new Date(`${day.date}T00:00:00Z`)) : ""}
+                    </span>
                   </div>
-                ))}
-              </div>
+                );
+              })}
             </div>
-          </NotConnected>
+          </div>
         </section>
       )}
 

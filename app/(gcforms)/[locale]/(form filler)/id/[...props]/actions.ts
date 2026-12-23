@@ -25,6 +25,11 @@ import { shouldCheckCaptcha } from "@lib/utils/shouldCheckCaptcha";
 import { randomUUID } from "crypto";
 import { getClientIp } from "@lib/ip";
 import { getAppSettingAsBoolean } from "@lib/appSettings";
+import {
+  recordSubmissionFailure,
+  recordSubmissionSuccess,
+  type SubmissionFailureCategory,
+} from "@lib/formAnalytics";
 
 // The maximum allowed score for hCaptcha verification. Scores above this threshold are considered suspicious.
 const HCAPTCHA_MAX_ALLOWED_SCORE = 0.79;
@@ -64,7 +69,8 @@ export async function submitForm(
   formRecordOrId: PublicFormRecord | string,
   isPreview: boolean,
   captchaToken?: string | undefined,
-  fileChecksums?: Record<string, string>
+  fileChecksums?: Record<string, string>,
+  completionSeconds?: number
 ): Promise<{
   id: string;
   submissionId?: string;
@@ -73,6 +79,19 @@ export async function submitForm(
 }> {
   return traceFunction("submitForm", async () => {
     const formId = typeof formRecordOrId === "string" ? formRecordOrId : formRecordOrId.id;
+    let shouldTrackAnalytics = false;
+
+    const trackFailure = async (category: SubmissionFailureCategory) => {
+      if (!shouldTrackAnalytics) return;
+
+      try {
+        await recordSubmissionFailure({ formId, category });
+      } catch (error) {
+        logMessage.error(
+          `Could not record submission analytics failure for form ${formId}: ${(error as Error).message}`
+        );
+      }
+    };
 
     try {
       const template = await getPublicTemplateByID(formId, isPreview ? "draft" : "published");
@@ -80,8 +99,10 @@ export async function submitForm(
       if (!template) {
         throw new Error(`Could not find any form associated to identifier ${formId}`);
       }
+      shouldTrackAnalytics = !isPreview && template.isPublished && process.env.APP_ENV !== "test";
 
       if (template.closingDate && dateHasPast(Date.parse(template.closingDate))) {
+        await trackFailure("closed");
         return {
           id: formId,
           error: { name: FormStatus.FORM_CLOSED_ERROR, message: "Form is closed" },
@@ -102,6 +123,7 @@ export async function submitForm(
         const captchaSecret = process.env.HCAPTCHA_SITE_VERIFY_KEY;
         if (!captchaSecret) {
           logMessage.info(`hCaptcha: missing siteVerifyKey for formId ${formId}`);
+          await trackFailure("captcha");
           return {
             id: formId,
             error: {
@@ -122,6 +144,7 @@ export async function submitForm(
           },
         });
         if (!captchaResult.verified) {
+          await trackFailure("captcha");
           return {
             id: formId,
             error: {
@@ -158,6 +181,7 @@ export async function submitForm(
           "fileInput"
         );
         if (hasFileInputErrors) {
+          await trackFailure("validation");
           throw new MissingFormDataError("Form data validation failed due to file input errors");
         }
       }
@@ -182,8 +206,21 @@ export async function submitForm(
         notificationId,
       });
 
+      if (shouldTrackAnalytics) {
+        try {
+          await recordSubmissionSuccess({ formId, language, completionSeconds });
+        } catch (error) {
+          logMessage.error(
+            `Could not record successful submission analytics for form ${formId}: ${(error as Error).message}`
+          );
+        }
+      }
+
       return { id: formId, submissionId, fileURLMap };
     } catch (e) {
+      if (!(e instanceof MissingFormDataError)) {
+        await trackFailure("technical");
+      }
       logMessage.error(
         `Could not submit response for form ${formId}. Received error: ${(e as Error).message}`
       );
