@@ -34,7 +34,16 @@ export const FullScreenEditPage = ({
     const previousFocus = document.activeElement as HTMLElement | null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    titleRef.current?.focus();
+    window.requestAnimationFrame(() => {
+      pageRef.current
+        ?.querySelector<HTMLElement>(
+          'input[id*="title--modal--"], textarea[name^="item"], input[name^="item"]'
+        )
+        ?.focus();
+      if (pageRef.current && !pageRef.current.contains(document.activeElement)) {
+        titleRef.current?.focus();
+      }
+    });
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {

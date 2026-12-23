@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { startTransition, useCallback, useEffect, useState, ViewTransition } from "react";
 import { FormElementWithIndex } from "@lib/types/form-builder-types";
 import { useTemplateStore } from "@lib/store/useTemplateStore";
 import { PanelActions } from "./index";
@@ -69,7 +69,7 @@ export const ElementPanel = ({
       subscribeToElementEditRequest(item.id, () => {
         setSelectedElementId(item.id);
         setFocusInput(true);
-        setIsEditing(true);
+        startTransition(() => setIsEditing(true));
       }),
     [item.id, setFocusInput, setSelectedElementId]
   );
@@ -77,12 +77,12 @@ export const ElementPanel = ({
   const openEditor = () => {
     setSelectedElementId(item.id);
     setFocusInput(true);
-    setIsEditing(true);
+    startTransition(() => setIsEditing(true));
   };
 
   const closeEditor = () => {
     clearElementEditRequest(item.id);
-    setIsEditing(false);
+    startTransition(() => setIsEditing(false));
     setFocusInput(false);
   };
   const showEditor = isEditing || (focusInput && selectedElementId === item.id);
@@ -111,7 +111,15 @@ export const ElementPanel = ({
       onPointerDown={() => setSelectedElementId(item.id)}
       onFocusCapture={() => setSelectedElementId(item.id)}
     >
-      <ElementPreview item={item} onEdit={openEditor} onActions={openActions} />
+      {!showEditor && (
+        <ViewTransition
+          name={`element-editor-${item.id}`}
+          share="element-editor-morph"
+          default="none"
+        >
+          <ElementPreview item={item} onEdit={openEditor} onActions={openActions} />
+        </ViewTransition>
+      )}
       <PanelActions
         item={item}
         isFirstItem={item.index === 0}
@@ -133,12 +141,18 @@ export const ElementPanel = ({
         handleDuplicate={handleDuplicateCallback}
       />
       {showEditor && (
-        <ElementEditDialog
-          item={item}
-          formId={formId}
-          handleClose={closeEditor}
-          onChangeMade={forceRefresh}
-        />
+        <ViewTransition
+          name={`element-editor-${item.id}`}
+          share="element-editor-morph"
+          default="none"
+        >
+          <ElementEditDialog
+            item={item}
+            formId={formId}
+            handleClose={closeEditor}
+            onChangeMade={forceRefresh}
+          />
+        </ViewTransition>
       )}
     </div>
   );

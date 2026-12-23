@@ -1,6 +1,21 @@
 /* Form Builder Styles */
 
+::view-transition-group(.element-editor-morph) {
+  animation-duration: 320ms;
+}
+
+::view-transition-image-pair(.element-editor-morph) {
+  animation-name: element-editor-morph;
+}
+
+@keyframes element-editor-morph {
+  40% {
+    filter: blur(2px);
+  }
+}
+
 .form-builder {
+
   .full-screen-editor {
     h2 {
       margin-top: 0;
@@ -24,6 +39,12 @@
       font-size: 1rem;
       line-height: 1.5rem;
       font-weight: 600;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*) {
+      animation-duration: 0s !important;
     }
   }
 
