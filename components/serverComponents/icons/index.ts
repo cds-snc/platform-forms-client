@@ -70,6 +70,7 @@ export { NavPreviewIcon } from "./NavPreviewIcon";
 export { NavPublishIcon } from "./NavPublishIcon";
 export { NavSettingsIcon } from "./NavSettingsIcon";
 export { NavResponsesIcon } from "./NavResponsesIcon";
+export { NavInsightsIcon } from "./NavInsightsIcon";
 export { GavelIcon } from "./GavelIcon";
 export { DepartmentsIcon } from "./DepartmentsIcon";
 export { HelpIcon } from "./HelpIcon";

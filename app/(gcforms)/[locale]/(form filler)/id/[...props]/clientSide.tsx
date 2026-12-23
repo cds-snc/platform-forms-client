@@ -17,6 +17,7 @@ import { getLocalizedProperty, LocalizedElementProperties, Language } from "@roo
 import { LOCKED_GROUPS } from "@formBuilder/components/shared/right-panel/headless-treeview/constants";
 import { useResponsesCache } from "@root/lib/hooks/useResponseCache";
 import { formHasGroups } from "@gcforms/core";
+import { useFormAnalytics } from "@lib/hooks/useFormAnalytics";
 
 export const FormWrapper = ({
   formRecord,
@@ -41,6 +42,14 @@ export const FormWrapper = ({
   const [captchaFail, setCaptchaFail] = useState(false);
   const { cachedSession } = useResponsesCache();
   const saveAndResume = formRecord?.saveAndResume;
+
+  useFormAnalytics({
+    formId: formRecord.id,
+    isPublished: formRecord.isPublished,
+    isPreview: false,
+    started: false,
+    resumed: Boolean(cachedSession?.values),
+  });
 
   // Generate form elements on the client to ensure Formik context is available
   const currentForm = useMemo(() => {

@@ -26,6 +26,7 @@ import { submitFormValues } from "./submitFormValues";
 import { useFormErrorFocus } from "./useFormErrorFocus";
 import { useIsHydrated } from "./useIsHydrated";
 import { useFormHCaptcha } from "./useFormHCaptcha";
+import { useFormAnalytics } from "@lib/hooks/useFormAnalytics";
 
 /**
  * The main content of the form, handling rendering of status alerts, form body, and submission states.
@@ -117,6 +118,7 @@ const FormContent: React.FC<FormRenderProps> = (props) => {
 export const Form: React.FC<FormProps> = (props) => {
   const submitButtonRef = React.useRef<HTMLButtonElement | null>(null);
   const captchaCancelledRef = React.useRef(false);
+  const submissionStartedAt = React.useRef<number | undefined>(undefined);
 
   const { captcha, captchaControls, captchaEnabled } = useFormHCaptcha({
     isPublished: props.formRecord.isPublished,
@@ -139,8 +141,21 @@ export const Form: React.FC<FormProps> = (props) => {
         props.language,
         props.t
       ),
-    onSubmit: (values, formikBag) => submitFormValues(values, formikBag, props, captchaControls),
+    onSubmit: (values, formikBag) =>
+      submitFormValues(values, formikBag, props, captchaControls, submissionStartedAt.current),
   });
+
+  useFormAnalytics({
+    formId: props.formRecord.id,
+    isPublished: props.formRecord.isPublished,
+    isPreview: props.isPreview ?? false,
+    started: formik.dirty && !props.initialValues,
+    resumed: false,
+  });
+
+  useEffect(() => {
+    if (formik.dirty) submissionStartedAt.current ??= Date.now();
+  }, [formik.dirty]);
 
   useEffect(() => {
     // Return focus to the submit button if the captcha challenge was cancelled

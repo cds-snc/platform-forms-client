@@ -51,6 +51,11 @@ vi.mock("./lib/server/processFormData", () => ({
   processFormData: vi.fn(),
 }));
 
+vi.mock("@lib/formAnalytics", () => ({
+  recordSubmissionSuccess: vi.fn(),
+  recordSubmissionFailure: vi.fn(),
+}));
+
 import { getPublicTemplateByID } from "@lib/templates/queries/getPublicTemplateByID";
 import { getTemplateClosureState } from "@lib/templates/queries/getTemplateClosureState";
 import { verifyHCaptchaToken } from "@gcforms/hcaptcha/server";
@@ -65,6 +70,7 @@ import {
 import { sendDefaultEmail } from "@lib/integration/notifyConnector";
 import { normalizeFormResponses } from "./lib/server/normalizeFormResponses";
 import { processFormData } from "./lib/server/processFormData";
+import { recordSubmissionFailure, recordSubmissionSuccess } from "@lib/formAnalytics";
 
 describe("submitForm", () => {
   const mockFormId = "test-form-id";
@@ -128,6 +134,30 @@ describe("submitForm", () => {
       },
     });
     expect(verifyHCaptchaToken).not.toHaveBeenCalled();
+  });
+
+  it("records successful published submissions and their duration", async () => {
+    vi.stubEnv("APP_ENV", "production");
+    vi.stubEnv("HCAPTCHA_SITE_VERIFY_KEY", "test-key");
+
+    await submitForm(mockValues, mockLanguage, mockFormId, false, "token", {}, 125);
+
+    expect(recordSubmissionSuccess).toHaveBeenCalledWith({
+      formId: mockFormId,
+      language: mockLanguage,
+      completionSeconds: 125,
+    });
+    expect(recordSubmissionFailure).not.toHaveBeenCalled();
+  });
+
+  it("does not record analytics for preview submissions", async () => {
+    vi.stubEnv("APP_ENV", "production");
+    vi.stubEnv("HCAPTCHA_SITE_VERIFY_KEY", "test-key");
+
+    await submitForm(mockValues, mockLanguage, mockFormId, true, "token", {}, 125);
+
+    expect(recordSubmissionSuccess).not.toHaveBeenCalled();
+    expect(recordSubmissionFailure).not.toHaveBeenCalled();
   });
 
   it("should return MissingFormDataError when file input validation fails", async () => {
