@@ -5,6 +5,75 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.35.8](https://github.com/cds-snc/platform-forms-client/compare/v4.35.7...v4.35.8) (2026-12-23)
+
+
+### Bug Fixes
+
+* don't clean input for regex strings ([#8354](https://github.com/cds-snc/platform-forms-client/issues/8354)) ([8dd2f0f](https://github.com/cds-snc/platform-forms-client/commit/8dd2f0f8ac9ddd996aec61ff8078ab66d0e761f3))
+
+
+### Miscellaneous Chores
+
+* add form state adapter to form components package ([#8348](https://github.com/cds-snc/platform-forms-client/issues/8348)) ([2875266](https://github.com/cds-snc/platform-forms-client/commit/2875266206ed868e9e284957959999ad60b512a5))
+
+## [4.35.7](https://github.com/cds-snc/platform-forms-client/compare/v4.35.6...v4.35.7) (2026-12-18)
+
+
+### Bug Fixes
+
+* Block tree view edit for rich text ([#8345](https://github.com/cds-snc/platform-forms-client/issues/8345)) ([788ebf2](https://github.com/cds-snc/platform-forms-client/commit/788ebf28e9b7f4ed12077ec450cd9457683db9db))
+* pin node version ([#8347](https://github.com/cds-snc/platform-forms-client/issues/8347)) ([88dc396](https://github.com/cds-snc/platform-forms-client/commit/88dc3962ed991f8aac9741ee6247e07b699b2534))
+
+## [4.35.6](https://github.com/cds-snc/platform-forms-client/compare/v4.35.5...v4.35.6) (2026-12-17)
+
+
+### Bug Fixes
+
+* Add descriptive problem message for next action issue ([#8342](https://github.com/cds-snc/platform-forms-client/issues/8342)) ([536f33c](https://github.com/cds-snc/platform-forms-client/commit/536f33c7f7b9adc0fbcdc9c1cbf12bb0e503a8dd))
+
+
+### Miscellaneous Chores
+
+* add a way for developers to load snapshots for debugging ([#8344](https://github.com/cds-snc/platform-forms-client/issues/8344)) ([0006fd2](https://github.com/cds-snc/platform-forms-client/commit/0006fd202865bd12c17bb63284f40aacc9b7bb04))
+
+## [4.35.5](https://github.com/cds-snc/platform-forms-client/compare/v4.35.4...v4.35.5) (2026-12-16)
+
+
+### Bug Fixes
+
+* Add other fails template validation ([#8339](https://github.com/cds-snc/platform-forms-client/issues/8339)) ([faf6163](https://github.com/cds-snc/platform-forms-client/commit/faf61634e4e13f391f789982e8183c0e5fd02862))
+
+## [4.35.4](https://github.com/cds-snc/platform-forms-client/compare/v4.35.3...v4.35.4) (2026-12-16)
+
+
+### Miscellaneous Chores
+
+* add partial element log ([#8336](https://github.com/cds-snc/platform-forms-client/issues/8336)) ([c4f4b43](https://github.com/cds-snc/platform-forms-client/commit/c4f4b43fbaea8e1d7ac4ffc391353de573ab5927))
+
+## [4.35.3](https://github.com/cds-snc/platform-forms-client/compare/v4.35.2...v4.35.3) (2026-12-16)
+
+
+### Miscellaneous Chores
+
+* add id to message if available. ([#8334](https://github.com/cds-snc/platform-forms-client/issues/8334)) ([6f7ecc5](https://github.com/cds-snc/platform-forms-client/commit/6f7ecc57234f306b1ae47d0ed1f8320e42d1594b))
+* Update Next.js 16.5.2 ([#8333](https://github.com/cds-snc/platform-forms-client/issues/8333)) ([065c11c](https://github.com/cds-snc/platform-forms-client/commit/065c11c5d55940bf23159b67e059b33b0f85f5c9))
+
+## [4.35.2](https://github.com/cds-snc/platform-forms-client/compare/v4.35.1...v4.35.2) (2026-12-16)
+
+
+### Bug Fixes
+
+* cleanup group layout before save ([#8332](https://github.com/cds-snc/platform-forms-client/issues/8332)) ([ed5774c](https://github.com/cds-snc/platform-forms-client/commit/ed5774c2ca1fb61bee5ebe8dc697934867191977))
+* ensure a consistent date order ([#8327](https://github.com/cds-snc/platform-forms-client/issues/8327)) ([afe34ed](https://github.com/cds-snc/platform-forms-client/commit/afe34edf286f488c704eb592d38e48d6d2fd678a))
+
+
+### Miscellaneous Chores
+
+* add agents note ([#8329](https://github.com/cds-snc/platform-forms-client/issues/8329)) ([d13d881](https://github.com/cds-snc/platform-forms-client/commit/d13d881552db84d9299c8eb2cc63f748d0186254))
+* Add forms component package (canary  version) ([#8323](https://github.com/cds-snc/platform-forms-client/issues/8323)) ([fe1486e](https://github.com/cds-snc/platform-forms-client/commit/fe1486edfe4905e1d259c960b09d427ebdfb6905))
+* add repository prop to package.json ([#8330](https://github.com/cds-snc/platform-forms-client/issues/8330)) ([4726a32](https://github.com/cds-snc/platform-forms-client/commit/4726a323fd284f44ba177950435f2dea74801674))
+
 ## [4.35.1](https://github.com/cds-snc/platform-forms-client/compare/v4.35.0...v4.35.1) (2026-12-11)
 
 

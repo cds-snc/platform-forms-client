@@ -4,16 +4,23 @@ import { type TemplateMigrationProblem } from "@lib/templates/schemaVersioning/g
 import {
   getDuplicateChoiceIndexes,
   isDuplicateChoicesProblem,
+  isNextActionProblem,
   type ProblemElement,
 } from "@lib/templates/schemaVersioning/migrationProblemHelpers";
 
 export const describeTemplateProblem = (
   problem: TemplateValidationProblem | TemplateMigrationProblem,
   element: ProblemElement | undefined,
-  t: (key: string, options?: Record<string, unknown>) => string
+  t: (key: string, options?: Record<string, unknown>) => string,
+  context?: { pageName?: string }
 ) => {
   if (problem.name === "template") return t(problem.message);
   if (problem.name === "schema") return t(problem.message, { property: problem.path });
+  if (isNextActionProblem(problem)) {
+    return context?.pageName
+      ? t("migrationProblems.invalidNextAction", { pageName: context.pageName })
+      : t("migrationProblems.invalidNextAction");
+  }
   if (
     isDuplicateChoicesProblem(problem) &&
     getDuplicateChoiceIndexes(element?.properties?.choices).length

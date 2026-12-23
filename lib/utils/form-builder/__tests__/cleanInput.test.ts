@@ -69,6 +69,18 @@ describe("cleanInput", () => {
     });
   });
 
+  it("preserves a custom regex while cleaning other question properties", () => {
+    expect(
+      cleanInput({
+        titleEn: "<title>",
+        validation: { required: false, type: "custom", regex: "^(?<digits>\\d+)$" },
+      })
+    ).toEqual({
+      titleEn: "< title >",
+      validation: { required: false, type: "custom", regex: "^(?<digits>\\d+)$" },
+    });
+  });
+
   it("handles null", () => {
     const cleaned = cleanInput(null);
     expect(cleaned).toEqual(null);
