@@ -21,7 +21,7 @@ The table links to existing automated tests, not test results. The manual checks
 
 ### Keeping the map current
 
-When a PR changes a mapped interaction or its test coverage, update that row and link any relevant resources, especially the related spec file. Routine refactors do not need an update. Add a row when a new state introduces a distinct accessibility risk or a regression exposes a gap, not for every route or test. Distinguish **not checked**, **not applicable**, and **not yet verified**. Record language coverage where translated text, announcements, or layout change the risk.
+When a PR changes a mapped interaction or its test coverage, update that row and link any relevant resources, especially the related spec file. For spec files, if the flow is generic use the existing accessibility.spec.ts, otherwise create a new spec and mention it in the map. Routine refactors do not need an update. Add a row when a new state introduces a distinct accessibility risk or a regression exposes a gap, not for every route or test. Distinguish **not checked**, **not applicable**, and **not yet verified**. Record language coverage where translated text, announcements, or layout change the risk.
 
 ## Manual test guide
 
