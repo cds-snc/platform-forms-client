@@ -15,9 +15,10 @@ const AddElement = () => {
   return (
     <AddElementButton
       handleAdd={(type?: FormElementTypes) => {
-        handleAddElement(-1, type);
+        return handleAddElement(-1, type);
       }}
       text={t("addElement")}
+      variant="full"
     />
   );
 };
@@ -78,8 +79,8 @@ export const Section = ({ groupId }: { groupId: string }) => {
   return (
     <div
       className={cn(
-        "flex max-w-[800px] flex-col rounded-t-lg border-x-1 border-t-1 border-slate-700 bg-white py-5 px-5",
-        noElements ? "border-b-1 rounded-b-lg" : "last:border-b-1"
+        "flex max-w-[800px] flex-col border-x-1 border-t-1 border-slate-700 bg-white px-5 py-5",
+        noElements ? "border-b-1" : "last:border-b-1"
       )}
     >
       <>

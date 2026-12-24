@@ -14,10 +14,12 @@ export const PanelBodyRoot = ({
   item,
   onChangeMade,
   formId,
+  hideRequiredControl = false,
 }: {
   item: FormElementWithIndex;
   onChangeMade: () => void;
   formId: string;
+  hideRequiredControl?: boolean;
 }) => {
   const { updateField, propertyPath } = useTemplateStore((s) => ({
     propertyPath: s.propertyPath,
@@ -50,6 +52,7 @@ export const PanelBodyRoot = ({
         onQuestionChange={onQuestionChange}
         onRequiredChange={onRequiredChange}
         formId={formId}
+        hideRequiredControl={hideRequiredControl}
       />
     </div>
   );

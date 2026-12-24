@@ -25,13 +25,15 @@ import { toast } from "@formBuilder/components/shared/Toast";
 import { useTranslation } from "@i18n/client";
 import { v4 as uuid } from "uuid";
 import { useTreeRef } from "@formBuilder/components/shared/right-panel/headless-treeview/provider/TreeRefProvider";
+import { requestElementEdit } from "./elementEditRequest";
 
 export const useHandleAdd = () => {
   "use memo";
-  const { add, addSubItem, setChangeKey } = useTemplateStore((s) => ({
+  const { add, addSubItem, setChangeKey, setFocusInput } = useTemplateStore((s) => ({
     add: s.add,
     addSubItem: s.addSubItem,
     setChangeKey: s.setChangeKey,
+    setFocusInput: s.setFocusInput,
   }));
 
   const { t } = useTranslation("form-builder");
@@ -39,6 +41,14 @@ export const useHandleAdd = () => {
   const { headlessTree } = useTreeRef();
 
   const groupId = useGroupStore((state) => state.id);
+  const setSelectedElementId = useGroupStore((state) => state.setSelectedElementId);
+
+  const prepareElementEdit = (id: unknown) => {
+    if (typeof id !== "number") return;
+    setSelectedElementId(id);
+    setFocusInput(true);
+    requestElementEdit(id);
+  };
 
   const create = useCallback(async (type: FormElementTypes) => {
     const defaults = {
@@ -84,6 +94,7 @@ export const useHandleAdd = () => {
         toast.error(loadError);
       }
 
+      prepareElementEdit(id);
       return id;
     }
 
@@ -95,6 +106,7 @@ export const useHandleAdd = () => {
       } catch (e) {
         toast.error(loadError);
       }
+      prepareElementEdit(id);
       return id;
     }
 
@@ -109,6 +121,7 @@ export const useHandleAdd = () => {
     }
 
     id = await add(index, item.type, item, groupId);
+    prepareElementEdit(id);
     headlessTree?.current?.rebuildTree();
 
     const el = document.getElementById(`item-${id}`);

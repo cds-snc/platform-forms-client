@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { SaveButton } from "@formBuilder/components/shared/SaveButton";
 import { useTemplateStore } from "@lib/store/useTemplateStore";
 import { render, TestWrapper } from "../testUtils";
@@ -115,6 +115,16 @@ describe("<SaveButton />", () => {
     const error = page.getByText("Saving failed - Contact support");
     await expect.element(error).toBeVisible();
     expect(setShowValidationErrors).not.toHaveBeenCalled();
+  });
+
+  it("saves with the command hotkey", async () => {
+    saveDraft.mockResolvedValueOnce({ status: "saved" as const });
+
+    await render(<SaveButtonHarness />);
+    await waitForSaveAvailability();
+    await userEvent.keyboard("{Control>}s{/Control}");
+
+    expect(saveDraft).toHaveBeenCalledOnce();
   });
 
   it("shows a lock-specific message when saving fails because the form is locked", async () => {

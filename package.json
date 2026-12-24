@@ -89,6 +89,7 @@
     "@opentelemetry/semantic-conventions": "^1.44.0",
     "@radix-ui/react-alert-dialog": "^1.1.15",
     "@radix-ui/react-tooltip": "^1.2.8",
+    "@tanstack/react-hotkeys": "^1.1.0",
     "@types/body-scroll-lock": "^3.1.2",
     "@types/mdx": "^2.0.13",
     "@vercel/otel": "^2.2.0",

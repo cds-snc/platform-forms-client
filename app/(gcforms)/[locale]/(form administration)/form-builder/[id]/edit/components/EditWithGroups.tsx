@@ -1,6 +1,5 @@
 "use client";
 import React, { useState, useCallback, useEffect, useRef, useMemo } from "react";
-import { cn } from "@lib/utils";
 import debounce from "lodash.debounce";
 import { useTranslation } from "@i18n/client";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -25,8 +24,9 @@ import { SkipLinkReusable } from "@clientComponents/globals/SkipLinkReusable";
 import { AddPageButton } from "./AddPageButton";
 import { AddBranchingButton } from "./AddBranchingButton";
 import { MigrationProblemsNotice, TemplateValidationErrors } from "./MigrationProblemsNotice";
+import { EditorCommandMenuProvider } from "@formBuilder/[id]/edit/components/EditorCommandMenu";
 
-export const EditWithGroups = ({
+export const EditWithGroupsContent = ({
   id,
   locale,
   hasDraft,
@@ -162,7 +162,6 @@ export const EditWithGroups = ({
           id="intro"
           maxLength={20000}
           hydrated={hasHydrated}
-          className="rounded-t-lg"
           summaryText={t("startFormIntro")}
           beforeContent={
             <>
@@ -225,9 +224,9 @@ export const EditWithGroups = ({
           }
           hydrated={hasHydrated}
           addElement={true}
+          persistentAdd={sortedElements.length === 0}
           schemaProperty="privacyPolicy"
           ariaLabel={t("richTextPrivacyTitle")}
-          className={cn(sortedElements.length === 0 && "rounded-b-lg")}
         />
       )}
       {/* Section Panel */}
@@ -263,7 +262,6 @@ export const EditWithGroups = ({
           addElement={false}
           schemaProperty="confirmation"
           ariaLabel={t("richTextConfirmationTitle")}
-          className={"rounded-lg"}
         />
       )}
       <div className="laptop:my-10 my-12 flex max-w-[800px] justify-center">
@@ -275,3 +273,9 @@ export const EditWithGroups = ({
     </div>
   );
 };
+
+export const EditWithGroups = (props: React.ComponentProps<typeof EditWithGroupsContent>) => (
+  <EditorCommandMenuProvider>
+    <EditWithGroupsContent {...props} />
+  </EditorCommandMenuProvider>
+);

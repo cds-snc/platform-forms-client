@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useRef, useState, useCallback } from "react";
+import React, { useEffect, useRef } from "react";
 import { useTranslation } from "@i18n/client";
 import { useMediaQuery } from "usehooks-ts";
 
@@ -16,9 +16,9 @@ import {
 } from "@serverComponents/icons";
 
 import { usePanelActions } from "@lib/hooks/form-builder/usePanelActions";
-import { ElementDialog } from "./elements/element-dialog/ElementDialog";
 import { PanelActionsButton } from "./PanelActionsButton";
 import { EventKeys, useCustomEvent } from "@lib/hooks/useCustomEvent";
+import { openEditorCommandMenu } from "@formBuilder/[id]/edit/components/EditorCommandMenu";
 
 export const PanelActions = ({
   item,
@@ -38,7 +38,7 @@ export const PanelActions = ({
   isLastItem: boolean;
   totalItems: number;
   isSubPanel?: boolean;
-  handleAdd: (type?: FormElementTypes) => void;
+  handleAdd: (type?: FormElementTypes) => void | number | Promise<void | number | undefined>;
   handleRemove: () => void;
   handleMoveUp: () => void;
   handleMoveDown: () => void;
@@ -83,7 +83,7 @@ export const PanelActions = ({
               txt: "addToSet",
               icon: AddIcon,
               onClick: () => {
-                handleOpenDialog();
+                openEditorCommandMenu({ handleAdd, filterElements });
               },
               disabled: false,
             },
@@ -124,16 +124,6 @@ export const PanelActions = ({
 
   const panelButtons = getPanelButtons({ hasMoreButton });
   const isXl = useMediaQuery("(max-width: 992px)");
-
-  const [elementDialog, showElementDialog] = useState(false);
-
-  const handleOpenDialog = useCallback(() => {
-    showElementDialog(true);
-  }, []);
-
-  const handleCloseDialog = useCallback(() => {
-    showElementDialog(false);
-  }, []);
 
   const { handleNav, getTabIndex, currentFocusIndex, itemsRef, setRef, isRoving } = usePanelActions(
     {
@@ -191,6 +181,20 @@ export const PanelActions = ({
     ? ""
     : "laptop:flex-col laptop:flex-wrap laptop:bg-violet-50 laptop:rounded-lg laptop:border laptop:border-violet-400 laptop:px-2 laptop:py-4";
 
+  if (!isSubPanel) {
+    return (
+      <div className="group/inserter relative h-8">
+        <div className="absolute top-1/2 left-0 z-10 -translate-y-1/2 opacity-0 transition-opacity group-focus-within/inserter:opacity-100 group-hover/inserter:opacity-100">
+          <AddElementButton
+            handleAdd={handleAdd}
+            filterElements={filterElements}
+            text={t("commandMenu.addElementHint")}
+          />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div>
       <div className={outerPanelClasses}>
@@ -203,26 +207,7 @@ export const PanelActions = ({
         >
           {actions}
         </div>
-
-        {elementDialog && isSubPanel && (
-          <ElementDialog
-            filterElements={filterElements}
-            handleAddType={handleAdd}
-            handleClose={handleCloseDialog}
-          />
-        )}
       </div>
-      {!isSubPanel && (
-        <div className="flex">
-          <div className="absolute bottom-[-44px] left-1/2 z-10 -translate-x-1/2 laptop:-bottom-7">
-            <AddElementButton
-              handleAdd={handleAdd}
-              filterElements={filterElements}
-              text={t("addElement")}
-            />
-          </div>
-        </div>
-      )}
     </div>
   );
 };

@@ -27,6 +27,7 @@ export const EventKeys = {
   openUnconfirmedApiKeyDialog: "open-unconfirmed-api-key-dialog",
   openCreateDraftConfirmDialog: "open-create-draft-confirm-dialog",
   continueValidationError: "continue-validation-error",
+  saveTemplate: "save-template",
 } as const;
 
 export const useCustomEvent = () => {

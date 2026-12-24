@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { AddElementButton } from "@formBuilder/[id]/edit/components/elements/element-dialog/AddElementButton";
 import { render } from "../testUtils";
@@ -6,13 +6,20 @@ import { setupFonts } from "../../helpers/setupFonts";
 
 import "@root/styles/app.css";
 
-describe("<AddElementButton />", () => {
+const openCommandMenu = vi.hoisted(() => vi.fn());
 
+vi.mock("@formBuilder/[id]/edit/components/EditorCommandMenu", () => ({
+  openEditorCommandMenu: openCommandMenu,
+}));
+
+describe("<AddElementButton />", () => {
   beforeAll(() => {
     setupFonts();
   });
 
-  it("opens the add element dialog", async () => {
+  beforeEach(() => openCommandMenu.mockClear());
+
+  it("opens the editor command menu", async () => {
     await render(<AddElementButton />);
 
     const addButton = page.getByTestId("add-element");
@@ -20,7 +27,11 @@ describe("<AddElementButton />", () => {
 
     await addButton.click();
 
-    const dialog = page.getByRole("dialog");
-    await expect.element(dialog).toBeVisible();
+    expect(openCommandMenu).toHaveBeenCalledOnce();
+    expect(openCommandMenu.mock.calls[0][0]).toMatchObject({
+      anchor: addButton.element(),
+      filterElements: undefined,
+      handleAdd: undefined,
+    });
   });
 });

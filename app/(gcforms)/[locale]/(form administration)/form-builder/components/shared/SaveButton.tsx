@@ -17,6 +17,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { ErrorSaving } from "./ErrorSaving";
 import { FormServerErrorCodes } from "@lib/types/form-builder-types";
 import { useTemplateValidationProblems } from "@lib/store/hooks/useTemplateValidationProblems";
+import { useHotkey } from "@tanstack/react-hotkeys";
+import { EventKeys } from "@lib/hooks/useCustomEvent";
 
 type SaveState = "idle" | "error" | "locked";
 
@@ -24,17 +26,24 @@ const SaveDraft = ({
   updatedAt,
   handleSave,
   templateIsDirty,
+  disabled,
 }: {
   updatedAt: number | undefined;
   handleSave: () => void;
   templateIsDirty: boolean;
+  disabled?: boolean;
 }) => {
   const { t } = useTranslation(["common", "form-builder"]);
 
   if (templateIsDirty) {
     return (
       <>
-        <Button theme="link" onClick={handleSave} className={cn("mr-1 font-bold text-slate-500")}>
+        <Button
+          theme="link"
+          onClick={handleSave}
+          disabled={disabled}
+          className={cn("mr-1 font-bold text-slate-500")}
+        >
           {t("saveDraft", { ns: "form-builder" })}
         </Button>
       </>
@@ -107,7 +116,17 @@ const ErrorSavingForm = ({
   );
 };
 
-export const SaveButton = () => {
+export const SaveButton = ({
+  beforeSave,
+  disabled = false,
+  className,
+  fullScreen = false,
+}: {
+  beforeSave?: () => void | Promise<void>;
+  disabled?: boolean;
+  className?: string;
+  fullScreen?: boolean;
+} = {}) => {
   const { t, i18n } = useTranslation("form-builder");
   const router = useRouter();
   const lockChecksEnabled = process.env.NEXT_PUBLIC_APP_ENV !== "test";
@@ -143,6 +162,7 @@ export const SaveButton = () => {
   const saveStateRef = useRef(saveState);
 
   const handleSave = useCallback(async () => {
+    if (disabled) return;
     if (status !== "authenticated") {
       return;
     }
@@ -155,6 +175,7 @@ export const SaveButton = () => {
       return;
     }
 
+    await beforeSave?.();
     const result = await saveDraft();
 
     if (result.status === "validation-error") {
@@ -191,6 +212,8 @@ export const SaveButton = () => {
 
     setSaveState("idle");
   }, [
+    beforeSave,
+    disabled,
     lockOwnerName,
     lockedByOther,
     pathname,
@@ -233,12 +256,29 @@ export const SaveButton = () => {
     };
   }, [saveDraftIfNeeded]);
 
+  const showSave =
+    pathname?.includes("edit") || pathname?.includes("translate") || pathname?.includes("preview");
+
+  useHotkey("Mod+S", () => void handleSave(), {
+    enabled:
+      showSave &&
+      (!document.querySelector("[aria-modal='true']") || fullScreen) &&
+      status === "authenticated" &&
+      !lockedByOther &&
+      !disabled &&
+      !(isPublished && !currentDraftVersionId),
+    preventDefault: "always",
+  });
+
+  useEffect(() => {
+    const handleCommandSave = () => void handleSave();
+    document.addEventListener(EventKeys.saveTemplate, handleCommandSave);
+    return () => document.removeEventListener(EventKeys.saveTemplate, handleCommandSave);
+  }, [handleSave]);
+
   if (isPublished && !currentDraftVersionId) {
     return null;
   }
-
-  const showSave =
-    pathname?.includes("edit") || pathname?.includes("translate") || pathname?.includes("preview");
 
   if (!showSave) {
     return null;
@@ -264,7 +304,8 @@ export const SaveButton = () => {
       data-id={id}
       className={cn(
         "laptop:text-base mb-2 flex w-[700px] text-sm text-slate-500",
-        id && saveState !== "idle" && "text-red-destructive"
+        id && saveState !== "idle" && "text-red-destructive",
+        className
       )}
       aria-live="polite"
       aria-atomic="true"
@@ -277,6 +318,7 @@ export const SaveButton = () => {
             updatedAt={updatedAt}
             handleSave={handleSave}
             templateIsDirty={templateIsDirty.current}
+            disabled={disabled}
           />
           {hasValidationErrors && (
             <span className="inline-flex items-center text-red-700">

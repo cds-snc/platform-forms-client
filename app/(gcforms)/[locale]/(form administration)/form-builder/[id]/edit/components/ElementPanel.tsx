@@ -1,19 +1,23 @@
 "use client";
-import { useState, useCallback } from "react";
+import { startTransition, useEffect, useState, ViewTransition } from "react";
 import { FormElementWithIndex } from "@lib/types/form-builder-types";
 import { useTemplateStore } from "@lib/store/useTemplateStore";
-import { PanelActions, PanelBodyRoot } from "./index";
-import { useIsWithin } from "@lib/hooks/form-builder/useIsWithin";
-import { useRefsContext } from "./RefsContext";
-import { FormElementTypes, FormElement } from "@lib/types";
+import { FormElement } from "@lib/types";
 import { useGroupStore } from "@lib/groups/useGroupStore";
 
 import { cn } from "@lib/utils";
 import { useHandleAdd } from "@lib/hooks/form-builder/useHandleAdd";
-import { getTranslatedProperties } from "@formBuilder/actions";
 
 import { useTreeRef } from "@formBuilder/components/shared/right-panel/headless-treeview/provider/TreeRefProvider";
 import { inputFeedbackPanelClassName } from "@formBuilder/components/shared/InputFeedback";
+import { ElementPreview } from "./ElementPreview";
+import { ElementEditDialog } from "./ElementEditDialog";
+import {
+  clearElementEditRequest,
+  shouldOpenElementEdit,
+  subscribeToElementEditRequest,
+} from "@lib/hooks/form-builder/elementEditRequest";
+import { openEditorCommandMenu } from "./EditorCommandMenu";
 
 export const ElementPanel = ({
   item,
@@ -24,29 +28,24 @@ export const ElementPanel = ({
   elements: FormElement[];
   formId: string;
 }) => {
-  const { setChangeKey, setFocusInput, remove, moveUp, moveDown, duplicateElement } =
-    useTemplateStore((s) => ({
+  const { setChangeKey, setFocusInput, focusInput, remove, moveUp, moveDown } = useTemplateStore(
+    (s) => ({
       getFocusInput: s.getFocusInput,
       setChangeKey: s.setChangeKey,
       setFocusInput: s.setFocusInput,
+      focusInput: s.focusInput,
       remove: s.remove,
       moveUp: s.moveUp,
       moveDown: s.moveDown,
-      duplicateElement: s.duplicateElement,
-    }));
+    })
+  );
 
-  const [ifFocus, setIfFocus] = useState<boolean>(false);
   const { headlessTree } = useTreeRef();
   const { handleAddElement } = useHandleAdd();
   const groupId = useGroupStore((state) => state.id);
-
-  if (ifFocus === false) {
-    // Only run this 1 time
-    setIfFocus(true);
-  }
-
-  const { focusWithinProps, isWithin } = useIsWithin();
-  const { refs } = useRefsContext();
+  const selectedElementId = useGroupStore((state) => state.selectedElementId);
+  const setSelectedElementId = useGroupStore((state) => state.setSelectedElementId);
+  const [isEditing, setIsEditing] = useState(() => shouldOpenElementEdit(item.id));
 
   const forceRefresh = () => {
     setChangeKey(String(new Date().getTime())); //Force a re-render
@@ -57,117 +56,87 @@ export const ElementPanel = ({
 
   const hasSubPanel = item.type === "dynamicRow";
 
-  const handleDuplicateCallback = useCallback(async () => {
+  useEffect(
+    () =>
+      subscribeToElementEditRequest(item.id, () => {
+        setSelectedElementId(item.id);
+        setFocusInput(true);
+        startTransition(() => setIsEditing(true));
+      }),
+    [item.id, setFocusInput, setSelectedElementId]
+  );
+
+  const openEditor = () => {
+    setSelectedElementId(item.id);
     setFocusInput(true);
-    const { en, fr } = await getTranslatedProperties("copy");
-    duplicateElement(item.id, groupId, en, fr);
-  }, [duplicateElement, groupId, item.id, setFocusInput]);
+    startTransition(() => setIsEditing(true));
+  };
 
+  const closeEditor = () => {
+    clearElementEditRequest(item.id);
+    startTransition(() => setIsEditing(false));
+    setFocusInput(false);
+  };
+  const showEditor = isEditing || (focusInput && selectedElementId === item.id);
   return (
-    <div
-      id={`element-${item.id}`}
-      {...focusWithinProps}
-      className={cn(
-        `element-${item.index}`,
-        "group",
-        isWithin && "active",
-        "relative h-auto max-w-[800px] border-1 border-t-0 border-slate-500 bg-white",
-        !hasSubPanel && isWithin && "focus-within:bg-violet-50 hover:bg-violet-50",
-        hasRules && "border-1 border-dashed border-slate-500",
-        hasSubPanel &&
-          "border border-slate-500 focus-within:outline focus-within:outline-2 focus-within:outline-offset-[-1px] focus-within:outline-indigo-700 hover:outline hover:outline-2 hover:outline-offset-[-1px] hover:outline-indigo-700",
-        inputFeedbackPanelClassName
+    <div className="max-w-[800px]">
+      <div
+        id={`element-${item.id}`}
+        className={cn(
+          `element-${item.index}`,
+          "group",
+          "relative mx-1 mb-3 h-auto outline-2 outline-offset-2 outline-transparent transition-colors focus-within:outline-indigo-500",
+          selectedElementId !== item.id && "hover:not-focus-within:outline-slate-400",
+          selectedElementId === item.id && "outline-indigo-500",
+          hasRules && "border-1 border-dashed border-slate-500",
+          hasSubPanel && "focus-within:outline-indigo-700",
+          inputFeedbackPanelClassName
+        )}
+        onPointerDown={() => setSelectedElementId(item.id)}
+        onFocusCapture={() => setSelectedElementId(item.id)}
+      >
+        {!showEditor && (
+          <ViewTransition
+            name={`element-editor-${item.id}`}
+            share="element-editor-morph"
+            default="none"
+          >
+            <ElementPreview
+              item={item}
+              isSelected={selectedElementId === item.id}
+              isFirst={item.index === 0}
+              isLast={item.index === elements.length - 1}
+              onEdit={openEditor}
+              onMoveUp={() => moveUp(item.index, groupId)}
+              onMoveDown={() => moveDown(item.index, groupId)}
+              onInsert={() => {
+                openEditorCommandMenu({
+                  handleAdd: (type) => handleAddElement(item.index, type),
+                });
+              }}
+              onDelete={() => {
+                remove(item.id, groupId);
+                setSelectedElementId(0);
+                headlessTree?.current?.rebuildTree();
+              }}
+            />
+          </ViewTransition>
+        )}
+      </div>
+      {showEditor && (
+        <ViewTransition
+          name={`element-editor-${item.id}`}
+          share="element-editor-morph"
+          default="none"
+        >
+          <ElementEditDialog
+            item={item}
+            formId={formId}
+            handleClose={closeEditor}
+            onChangeMade={forceRefresh}
+          />
+        </ViewTransition>
       )}
-      onClick={(e) => {
-        const el = e.target as HTMLElement;
-        if (el.tagName === "DIV") {
-          // Rich text editor
-          if (item.type === "richText") {
-            if (el.querySelector("[id^='editor-']")) {
-              (el?.querySelector("[id^='editor-']") as HTMLElement).focus();
-            } else if (el?.parentElement?.querySelector("[id^='editor-']")) {
-              (el?.parentElement?.querySelector("[id^='editor-']") as HTMLElement).focus();
-            }
-            return;
-          }
-
-          // Non-repeating set panel
-          if (!hasSubPanel) {
-            refs?.current?.[item.id]?.focus();
-          }
-
-          // Repeating set panel
-          if (hasSubPanel) {
-            // find the closest data-id
-            const closestDataId = el.closest("[data-id]");
-            if (closestDataId) {
-              refs?.current?.[Number(closestDataId?.getAttribute("data-id"))]?.focus();
-            }
-          }
-        }
-      }}
-    >
-      <PanelBodyRoot item={item} onChangeMade={forceRefresh} formId={formId} />
-      <PanelActions
-        item={item}
-        isFirstItem={item.index === 0}
-        isLastItem={item.index === elements.length - 1}
-        totalItems={elements.length}
-        handleAdd={(type?: FormElementTypes) => {
-          handleAddElement(item.index, type);
-        }}
-        handleRemove={() => {
-          const previousElement = elements[item.index - 1];
-
-          remove(item.id, groupId);
-          headlessTree?.current?.rebuildTree();
-
-          // if index is 0, then highlight the form title
-          if (item.index === 0) {
-            document.getElementById("formTitle")?.focus();
-            return;
-          }
-
-          // If the previous element is a rich text editor, then focus on the editor
-          if (previousElement.type === "richText") {
-            (
-              document
-                .getElementById(`element-${previousElement.id}`)
-                ?.querySelector("[id^='editor-']") as HTMLElement
-            ).focus();
-            return;
-          }
-
-          // Otherwise focus on the previous question input
-          refs && refs.current && refs.current[previousElement.id].focus();
-        }}
-        handleMoveUp={() => {
-          moveUp(item.index, groupId);
-          if (item.type === "richText") {
-            (
-              document
-                .getElementById(`element-${item.id}`)
-                ?.querySelector("[id^='editor-']") as HTMLElement
-            ).focus();
-            return;
-          }
-
-          refs && refs.current && refs.current[item.id].focus();
-        }}
-        handleMoveDown={() => {
-          moveDown(item.index, groupId);
-          if (item.type === "richText") {
-            (
-              document
-                .getElementById(`element-${item.id}`)
-                ?.querySelector("[id^='editor-']") as HTMLElement
-            ).focus();
-            return;
-          }
-          refs && refs.current && refs.current[item.id].focus();
-        }}
-        handleDuplicate={handleDuplicateCallback}
-      />
     </div>
   );
 };

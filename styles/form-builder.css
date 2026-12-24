@@ -1,6 +1,53 @@
 /* Form Builder Styles */
 
+::view-transition-group(.element-editor-morph) {
+  animation-duration: 320ms;
+}
+
+::view-transition-image-pair(.element-editor-morph) {
+  animation-name: element-editor-morph;
+}
+
+@keyframes element-editor-morph {
+  40% {
+    filter: blur(2px);
+  }
+}
+
 .form-builder {
+
+  .full-screen-editor {
+    h2 {
+      margin-top: 0;
+      margin-bottom: 1rem;
+      font-size: 1.25rem;
+      line-height: 1.75rem;
+    }
+
+    h3 {
+      margin-top: 1.5rem;
+      margin-bottom: 0.75rem;
+      font-size: 1rem;
+      line-height: 1.5rem;
+      font-weight: 700;
+    }
+
+    details > summary {
+      min-height: 2.75rem;
+      padding: 0.625rem 1rem;
+      border-radius: 0.5rem;
+      font-size: 1rem;
+      line-height: 1.5rem;
+      font-weight: 600;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*) {
+      animation-duration: 0s !important;
+    }
+  }
+
   .form-builder-editor {
     .radio-label-text,
     .checkbox-label-text {

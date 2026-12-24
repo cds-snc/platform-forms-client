@@ -1,5 +1,5 @@
 "use client";
-import React, { createContext, useContext, useId } from "react";
+import React, { createContext, useContext, useId, useState } from "react";
 import { cn } from "@lib/utils";
 import { ExclamationIcon } from "@serverComponents/icons";
 import { TemplateStoreContext, useTemplateStore } from "@lib/store/useTemplateStore";
@@ -44,6 +44,7 @@ const ConnectedInputFeedback = ({
   inputId: string;
   children: React.ReactNode;
 }) => {
+  const [hasInteracted, setHasInteracted] = useState(false);
   const { localFeedback, templateFeedback, language, setInputFeedback } = useTemplateStore(
     (state) => {
       const language = state.translationLanguagePriority;
@@ -57,10 +58,14 @@ const ConnectedInputFeedback = ({
     }
   );
   const duplicateFeedback =
-    checkDuplicate && value !== undefined && isDuplicate(String(value), checkDuplicate)
+    hasInteracted &&
+    checkDuplicate &&
+    value !== undefined &&
+    isDuplicate(String(value), checkDuplicate)
       ? { state: "error" as const, message: checkDuplicate.message }
       : undefined;
-  const feedback = duplicateFeedback ?? localFeedback ?? templateFeedback;
+  const localValidationFeedback = hasInteracted ? localFeedback : undefined;
+  const feedback = duplicateFeedback ?? localValidationFeedback ?? templateFeedback;
   const checks = Boolean(checkEmpty || checkDuplicate);
 
   return (
@@ -69,7 +74,9 @@ const ConnectedInputFeedback = ({
       state={feedback?.state}
       message={feedback?.message}
       liveRegion={checks}
+      onFocus={() => setHasInteracted(true)}
       onBlur={(event) => {
+        if (!hasInteracted) return;
         const input = event.target;
         if (
           !checkEmpty ||
@@ -145,6 +152,7 @@ export const InputFeedback = ({
   children,
   className,
   onBlur,
+  onFocus,
   liveRegion = false,
 }: {
   /** Error message element id; defaults to a generated id. */
@@ -154,6 +162,7 @@ export const InputFeedback = ({
   children: React.ReactNode;
   className?: string;
   onBlur?: React.FocusEventHandler<HTMLDivElement>;
+  onFocus?: React.FocusEventHandler<HTMLDivElement>;
   /** Keep an always-present alert region so errors added after blur are announced. */
   liveRegion?: boolean;
 }) => {
@@ -166,7 +175,12 @@ export const InputFeedback = ({
     <InputFeedbackContext.Provider
       value={state ? { state, messageId: hasMessage ? messageId : undefined } : inheritedFeedback}
     >
-      <div data-feedback-state={state} className={cn("min-w-0 flex-1", className)} onBlur={onBlur}>
+      <div
+        data-feedback-state={state}
+        className={cn("min-w-0 flex-1", className)}
+        onBlur={onBlur}
+        onFocus={onFocus}
+      >
         <div className="relative">
           {children}
           {state && (
