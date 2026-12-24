@@ -1,6 +1,5 @@
 "use client";
 import React, { useState, useCallback, useEffect, useRef, useMemo } from "react";
-import { cn } from "@lib/utils";
 import debounce from "lodash.debounce";
 import { useTranslation } from "@i18n/client";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -163,7 +162,6 @@ export const EditWithGroupsContent = ({
           id="intro"
           maxLength={20000}
           hydrated={hasHydrated}
-          className="rounded-t-lg"
           summaryText={t("startFormIntro")}
           beforeContent={
             <>
@@ -226,9 +224,9 @@ export const EditWithGroupsContent = ({
           }
           hydrated={hasHydrated}
           addElement={true}
+          persistentAdd={sortedElements.length === 0}
           schemaProperty="privacyPolicy"
           ariaLabel={t("richTextPrivacyTitle")}
-          className={cn(sortedElements.length === 0 && "rounded-b-lg")}
         />
       )}
       {/* Section Panel */}
@@ -264,7 +262,6 @@ export const EditWithGroupsContent = ({
           addElement={false}
           schemaProperty="confirmation"
           ariaLabel={t("richTextConfirmationTitle")}
-          className={"rounded-lg"}
         />
       )}
       <div className="laptop:my-10 my-12 flex max-w-[800px] justify-center">

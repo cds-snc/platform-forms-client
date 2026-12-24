@@ -183,8 +183,8 @@ export const PanelActions = ({
 
   if (!isSubPanel) {
     return (
-      <div className="flex">
-        <div className="absolute -bottom-[61px] left-1/2 z-10 -translate-x-1/2">
+      <div className="group/inserter relative h-8">
+        <div className="absolute top-1/2 left-0 z-10 -translate-y-1/2 opacity-0 transition-opacity group-focus-within/inserter:opacity-100 group-hover/inserter:opacity-100">
           <AddElementButton
             handleAdd={handleAdd}
             filterElements={filterElements}

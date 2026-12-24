@@ -1,7 +1,3 @@
-## Form components package
-
-Do not import or use `@gcforms/form-components` from the main application it’s still in early development
-
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

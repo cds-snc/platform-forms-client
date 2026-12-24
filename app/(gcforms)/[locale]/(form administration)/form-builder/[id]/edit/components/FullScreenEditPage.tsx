@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { useTranslation } from "@i18n/client";
 import { Close } from "@serverComponents/icons";
 import { SaveButton } from "@formBuilder/components/shared/SaveButton";
+import { notifyFullScreenEditReady } from "@lib/hooks/form-builder/elementEditRequest";
 
 const focusableSelector =
   'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])';
@@ -14,30 +15,36 @@ export const FullScreenEditPage = ({
   handleClose,
   beforeSave,
   saveDisabled = false,
+  onReady,
 }: {
   title: string;
   children: React.ReactNode;
   handleClose: () => void;
   beforeSave?: () => void | Promise<void>;
   saveDisabled?: boolean;
+  onReady?: () => void;
 }) => {
   const { t } = useTranslation("form-builder");
   const pageRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const handleCloseRef = useRef(handleClose);
+  const onReadyRef = useRef(onReady);
 
   useEffect(() => {
     handleCloseRef.current = handleClose;
-  }, [handleClose]);
+    onReadyRef.current = onReady;
+  }, [handleClose, onReady]);
 
   useEffect(() => {
     const previousFocus = document.activeElement as HTMLElement | null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     window.requestAnimationFrame(() => {
+      onReadyRef.current?.();
+      notifyFullScreenEditReady();
       pageRef.current
         ?.querySelector<HTMLElement>(
-          'input[id*="title--modal--"], textarea[name^="item"], input[name^="item"]'
+          '#formTitle, input[id*="title--modal--"], textarea[name^="item"], input[name^="item"]'
         )
         ?.focus();
       if (pageRef.current && !pageRef.current.contains(document.activeElement)) {

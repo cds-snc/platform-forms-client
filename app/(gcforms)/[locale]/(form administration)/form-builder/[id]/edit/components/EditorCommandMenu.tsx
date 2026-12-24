@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { formatForDisplay, useHotkey } from "@tanstack/react-hotkeys";
 import { useCombobox } from "downshift";
 import { useTranslation } from "@i18n/client";
@@ -11,18 +11,15 @@ import { useElementOptions } from "@lib/hooks/form-builder/useElementOptions";
 import { useHandleAdd } from "@lib/hooks/form-builder/useHandleAdd";
 import { useGroupStore } from "@lib/groups/useGroupStore";
 import { useTemplateStore } from "@lib/store/useTemplateStore";
-import { getTranslatedProperties } from "@formBuilder/actions";
 import { useTreeRef } from "@formBuilder/components/shared/right-panel/headless-treeview/provider/TreeRefProvider";
 import { EventKeys } from "@lib/hooks/useCustomEvent";
-import "./EditorCommandMenu.css";
+import { waitForFullScreenEdit } from "@lib/hooks/form-builder/elementEditRequest";
+import { FullScreenEditPage } from "./FullScreenEditPage";
 
 export type OpenCommandMenuOptions = {
   anchor?: HTMLElement | null;
-  elementId?: number;
   filterElements?: ElementOptionsFilter;
   handleAdd?: (type?: FormElementTypes) => void | number | Promise<void | number | undefined>;
-  mode?: "all" | "actions";
-  position?: { left: number; top: number };
 };
 
 const commandBridgeKey = "__gcFormsOpenEditorCommandMenu";
@@ -53,15 +50,12 @@ type CommandMenuPosition = {
   top: number;
 };
 
-const clampPosition = (
-  anchor?: HTMLElement | null,
-  position?: OpenCommandMenuOptions["position"]
-): CommandMenuPosition => {
+const clampPosition = (anchor?: HTMLElement | null): CommandMenuPosition => {
   if (typeof window === "undefined") return { left: 24, top: 96 };
 
   const rect = anchor?.getBoundingClientRect();
-  const left = position?.left ?? (rect ? rect.left : window.innerWidth / 2 - 180);
-  const top = position?.top ?? (rect ? rect.bottom + 8 : 96);
+  const left = rect ? rect.left : window.innerWidth / 2 - 180;
+  const top = rect ? rect.bottom + 8 : 96;
 
   return {
     left: Math.max(16, Math.min(left, window.innerWidth - 376)),
@@ -213,92 +207,6 @@ const CommandMenu = ({
   );
 };
 
-const ElementActionsMenu = ({
-  items,
-  position,
-  trigger,
-  handleClose,
-  anchorName,
-}: {
-  items: CommandItem[];
-  position: CommandMenuPosition;
-  trigger: HTMLElement | null;
-  handleClose: () => void;
-  anchorName?: string;
-}) => {
-  const menuRef = useRef<HTMLDivElement>(null);
-  const [activeIndex, setActiveIndex] = useState(0);
-
-  const runCommand = async (item: CommandItem) => {
-    await item.action();
-    handleClose();
-  };
-
-  useLayoutEffect(() => {
-    if (anchorName) menuRef.current?.style.setProperty("position-anchor", anchorName);
-    menuRef.current?.querySelector<HTMLButtonElement>("[role='menuitem']")?.focus();
-  }, [anchorName]);
-
-  useEffect(() => {
-    const handlePointerDown = (event: PointerEvent) => {
-      if (!menuRef.current?.contains(event.target as Node)) handleClose();
-    };
-    document.addEventListener("pointerdown", handlePointerDown);
-    return () => document.removeEventListener("pointerdown", handlePointerDown);
-  }, [handleClose]);
-
-  const moveFocus = (nextIndex: number) => {
-    const normalizedIndex = (nextIndex + items.length) % items.length;
-    setActiveIndex(normalizedIndex);
-    menuRef.current
-      ?.querySelectorAll<HTMLButtonElement>("[role='menuitem']")
-      [normalizedIndex]?.focus();
-  };
-
-  return (
-    <div
-      ref={menuRef}
-      className="element-actions-menu fixed z-[2000] w-[280px] overflow-hidden rounded-lg border-1 border-slate-500 bg-white py-2 shadow-xl"
-      style={position}
-      role="menu"
-      onKeyDown={(event) => {
-        if (event.key === "Escape") {
-          event.preventDefault();
-          event.stopPropagation();
-          handleClose();
-          trigger?.focus();
-        } else if (event.key === "ArrowDown") {
-          event.preventDefault();
-          moveFocus(activeIndex + 1);
-        } else if (event.key === "ArrowUp") {
-          event.preventDefault();
-          moveFocus(activeIndex - 1);
-        } else if (event.key === "Home") {
-          event.preventDefault();
-          moveFocus(0);
-        } else if (event.key === "End") {
-          event.preventDefault();
-          moveFocus(items.length - 1);
-        }
-      }}
-    >
-      {items.map((item, index) => (
-        <button
-          key={item.id}
-          type="button"
-          role="menuitem"
-          className="flex min-h-11 w-full items-center justify-between px-4 py-2 text-left hover:bg-indigo-50 focus:bg-indigo-50 focus:outline-none"
-          onFocus={() => setActiveIndex(index)}
-          onClick={() => void runCommand(item)}
-          data-testid={item.id}
-        >
-          <span>{item.label}</span>
-        </button>
-      ))}
-    </div>
-  );
-};
-
 export const EditorCommandMenuProvider = ({ children }: { children: React.ReactNode }) => {
   const { t } = useTranslation("form-builder");
   const { handleAddElement } = useHandleAdd();
@@ -307,49 +215,46 @@ export const EditorCommandMenuProvider = ({ children }: { children: React.ReactN
   const selectedElementId = useGroupStore((state) => state.selectedElementId);
   const setSelectedElementId = useGroupStore((state) => state.setSelectedElementId);
   const groups = useTemplateStore((state) => state.form.groups);
-  const { remove, duplicateElement, setFocusInput } = useTemplateStore((state) => ({
+  const { remove, moveUp, moveDown, setFocusInput } = useTemplateStore((state) => ({
     remove: state.remove,
-    duplicateElement: state.duplicateElement,
+    moveUp: state.moveUp,
+    moveDown: state.moveDown,
     setFocusInput: state.setFocusInput,
   }));
   const [menu, setMenu] = useState<
     | {
         filterElements?: ElementOptionsFilter;
         handleAdd: (type?: FormElementTypes) => void | number | Promise<void | number | undefined>;
-        elementId?: number;
-        mode: "all" | "actions";
         position: CommandMenuPosition;
         trigger: HTMLElement | null;
-        anchorName?: string;
       }
     | undefined
   >();
+  const [isPreparingElement, setIsPreparingElement] = useState(false);
 
   const openCommandMenu = useCallback(
     (options: OpenCommandMenuOptions = {}) => {
       const trigger =
         options.anchor ??
         (document.activeElement instanceof HTMLElement ? document.activeElement : null);
-      const anchorName =
-        options.mode === "actions" && options.elementId
-          ? `--gcforms-element-actions-${options.elementId}`
-          : undefined;
-      if (anchorName) trigger?.style.setProperty("anchor-name", anchorName);
       setMenu({
         filterElements: options.filterElements,
         handleAdd:
           options.handleAdd ?? ((type?: FormElementTypes) => void handleAddElement(-1, type)),
-        elementId: options.elementId,
-        mode: options.mode ?? "all",
-        position: clampPosition(trigger, options.position),
+        position: clampPosition(trigger),
         trigger,
-        anchorName,
       });
     },
     [handleAddElement]
   );
 
   const closeCommandMenu = useCallback(() => setMenu(undefined), []);
+
+  useEffect(() => {
+    const prepare = () => setIsPreparingElement(true);
+    document.addEventListener("gcforms-prepare-full-screen-edit", prepare);
+    return () => document.removeEventListener("gcforms-prepare-full-screen-edit", prepare);
+  }, []);
 
   useEffect(() => {
     Reflect.set(window, commandBridgeKey, openCommandMenu);
@@ -361,10 +266,7 @@ export const EditorCommandMenuProvider = ({ children }: { children: React.ReactN
   }, [openCommandMenu]);
 
   const elementOptions = useElementOptions(menu?.filterElements);
-  const commandElementId = menu?.elementId ?? selectedElementId;
-  const commandElement = useTemplateStore((state) =>
-    state.form.elements.find((element) => element.id === commandElementId)
-  );
+  const commandElementId = selectedElementId;
   const selectedElementIds = groups?.[groupId]?.elements ?? [];
   const selectedElementIndex = commandElementId
     ? selectedElementIds.map(Number).indexOf(commandElementId)
@@ -375,11 +277,15 @@ export const EditorCommandMenuProvider = ({ children }: { children: React.ReactN
     document.dispatchEvent(new CustomEvent(EventKeys.saveTemplate));
   };
 
-  const duplicateSelected = async () => {
-    if (!hasSelectedElement || !commandElementId) return;
-    setFocusInput(true);
-    const { en, fr } = await getTranslatedProperties("copy");
-    duplicateElement(commandElementId, groupId, en, fr);
+  const moveSelectedUp = () => {
+    if (!hasSelectedElement || selectedElementIndex === 0) return;
+    moveUp(selectedElementIndex, groupId);
+    headlessTree?.current?.rebuildTree();
+  };
+
+  const moveSelectedDown = () => {
+    if (!hasSelectedElement || selectedElementIndex === selectedElementIds.length - 1) return;
+    moveDown(selectedElementIndex, groupId);
     headlessTree?.current?.rebuildTree();
   };
 
@@ -394,8 +300,11 @@ export const EditorCommandMenuProvider = ({ children }: { children: React.ReactN
     enabled: !menu && groupId !== "end",
     requireReset: true,
   });
-  useHotkey("Mod+D", () => void duplicateSelected(), {
-    enabled: !menu && hasSelectedElement,
+  useHotkey("ArrowUp", moveSelectedUp, {
+    enabled: !menu && hasSelectedElement && selectedElementIndex > 0,
+  });
+  useHotkey("ArrowDown", moveSelectedDown, {
+    enabled: !menu && hasSelectedElement && selectedElementIndex < selectedElementIds.length - 1,
   });
   useHotkey("Mod+Backspace", deleteSelected, {
     enabled: !menu && hasSelectedElement,
@@ -407,67 +316,34 @@ export const EditorCommandMenuProvider = ({ children }: { children: React.ReactN
   const items: CommandItem[] = [];
 
   if (menu) {
-    const commands: CommandItem[] =
-      menu.mode === "actions"
-        ? []
-        : elementOptions.map((option: ElementOption) => ({
-            id: `add-${option.id}`,
-            label: option.value,
-            category: "element",
-            icon: option.icon,
-            action: async () => {
-              const elementId = await menu.handleAdd(option.id as FormElementTypes);
-              if (typeof elementId === "number") {
-                setSelectedElementId(elementId);
-                setFocusInput(true);
-              }
-            },
-          }));
-
-    if (menu.mode === "all") {
-      commands.push({
-        id: "save",
-        label: t("saveDraft"),
-        category: "action",
-        shortcut: formatForDisplay("Mod+S"),
-        action: save,
-      });
-    }
-
-    if (hasSelectedElement) {
-      commands.push(
-        {
-          id: "duplicate",
-          label: t("duplicate"),
-          category: "action",
-          shortcut: formatForDisplay("Mod+D"),
-          action: duplicateSelected,
-        },
-        {
-          id: "delete",
-          label: t("commandMenu.deleteElement"),
-          category: "action",
-          keywords: "delete remove",
-          shortcut: formatForDisplay("Delete"),
-          action: deleteSelected,
-        }
-      );
-
-      if (menu.mode === "all" && commandElement && commandElement.type !== "richText") {
-        commands.push({
-          id: "more",
-          label: t("more"),
-          category: "action",
-          action: () => {
-            document.dispatchEvent(
-              new CustomEvent(EventKeys.openMoreDialog, {
-                detail: { itemId: commandElement.id },
-              })
-            );
-          },
+    const commands: CommandItem[] = elementOptions.map((option: ElementOption) => ({
+      id: `add-${option.id}`,
+      label: option.value,
+      category: "element",
+      icon: option.icon,
+      action: async () => {
+        return new Promise<void>((resolve) => {
+          waitForFullScreenEdit(async () => {
+            const elementId = await menu.handleAdd(option.id as FormElementTypes);
+            if (typeof elementId === "number") {
+              setSelectedElementId(elementId);
+              setFocusInput(true);
+            }
+            setIsPreparingElement(false);
+            resolve();
+          });
+          document.dispatchEvent(new CustomEvent("gcforms-prepare-full-screen-edit"));
         });
-      }
-    }
+      },
+    }));
+
+    commands.push({
+      id: "save",
+      label: t("saveDraft"),
+      category: "action",
+      shortcut: formatForDisplay("Mod+S"),
+      action: save,
+    });
 
     items.push(...commands);
   }
@@ -475,24 +351,22 @@ export const EditorCommandMenuProvider = ({ children }: { children: React.ReactN
   return (
     <>
       {children}
+      {isPreparingElement && (
+        <FullScreenEditPage
+          title={t("elementPreview.addTitle")}
+          handleClose={() => setIsPreparingElement(false)}
+        >
+          <div className="mx-auto h-40 max-w-[850px] animate-pulse rounded-xl border-1 border-slate-200 bg-white" />
+        </FullScreenEditPage>
+      )}
       {menu && (
         <>
-          {menu.mode === "actions" ? (
-            <ElementActionsMenu
-              items={items}
-              position={menu.position}
-              trigger={menu.trigger}
-              handleClose={closeCommandMenu}
-              anchorName={menu.anchorName}
-            />
-          ) : (
-            <CommandMenu
-              items={items}
-              position={menu.position}
-              trigger={menu.trigger}
-              handleClose={closeCommandMenu}
-            />
-          )}
+          <CommandMenu
+            items={items}
+            position={menu.position}
+            trigger={menu.trigger}
+            handleClose={closeCommandMenu}
+          />
         </>
       )}
     </>

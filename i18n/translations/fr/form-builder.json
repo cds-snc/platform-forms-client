@@ -25,6 +25,7 @@
   },
   "addElement": "Ajouter un élément",
   "commandMenu": {
+    "addElement": "Ajouter un élément de formulaire",
     "search": "Rechercher des commandes et des éléments de formulaire",
     "commands": "Commandes de l'éditeur",
     "noResults": "Aucune commande trouvée",
@@ -35,12 +36,17 @@
     "deleteElement": "Supprimer l'élément de formulaire"
   },
   "elementPreview": {
+    "insertBelow": "Insérer un élément ci-dessous",
+    "select": "Sélectionner {{type}}. Double-cliquez pour modifier.",
     "actions": "Actions pour {{type}}",
+    "addTitle": "Ajouter un élément de formulaire",
     "answer": "Réponse",
     "done": "Terminer la modification",
     "edit": "Modifier {{type}}",
     "editLabel": "Modifier",
     "editPrivacy": "Modifier l'avis de confidentialité",
+    "editIntroduction": "Modifier l'introduction du formulaire",
+    "editIntroductionTitle": "Modifier l'introduction du formulaire",
     "editPrivacyHint": "Aucun avis de confidentialité n'a été ajouté.",
     "editPrivacyTitle": "Modifier l'avis de confidentialité",
     "editTitle": "Modifier l'élément de formulaire",

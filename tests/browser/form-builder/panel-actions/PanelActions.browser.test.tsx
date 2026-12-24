@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { page } from "vitest/browser";
 import { PanelActions } from "@formBuilder/[id]/edit/components/PanelActions";
 import { FormElementTypes } from "@lib/types";
 import { render } from "../testUtils";
@@ -66,8 +66,6 @@ describe("<PanelActions />", () => {
 
     const commandInput = page.getByTestId("add-element");
     await commandInput.click();
-    expect(openCommandMenu).not.toHaveBeenCalled();
-    await userEvent.type(commandInput.element(), "/");
     expect(openCommandMenu).toHaveBeenCalledOnce();
   });
 

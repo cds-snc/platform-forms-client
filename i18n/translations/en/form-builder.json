@@ -25,6 +25,7 @@
   },
   "addElement": "Add form element",
   "commandMenu": {
+    "addElement": "Add form element",
     "search": "Search commands and form elements",
     "commands": "Editor commands",
     "noResults": "No commands found",
@@ -35,12 +36,17 @@
     "deleteElement": "Delete form element"
   },
   "elementPreview": {
+    "insertBelow": "Insert element below",
+    "select": "Select {{type}}. Double-click to edit.",
     "actions": "{{type}} actions",
+    "addTitle": "Add form element",
     "answer": "Answer",
     "done": "Done editing",
     "edit": "Edit {{type}}",
     "editLabel": "Edit",
     "editPrivacy": "Edit privacy statement",
+    "editIntroduction": "Edit form introduction",
+    "editIntroductionTitle": "Edit form introduction",
     "editPrivacyHint": "No privacy statement has been added.",
     "editPrivacyTitle": "Edit privacy statement",
     "editTitle": "Edit form element",

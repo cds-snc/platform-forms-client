@@ -11,7 +11,7 @@ test.describe.serial("Test FormBuilder Add Elements", () => {
   };
 
   const openCommandMenu = async (page: Page) => {
-    await page.getByTestId("add-element").last().press("/");
+    await page.getByTestId("add-element").last().click();
   };
 
   const closeElementEditor = async (page: Page) => {

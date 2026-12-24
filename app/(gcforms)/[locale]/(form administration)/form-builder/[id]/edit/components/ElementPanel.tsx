@@ -1,14 +1,12 @@
 "use client";
-import { startTransition, useCallback, useEffect, useState, ViewTransition } from "react";
+import { startTransition, useEffect, useState, ViewTransition } from "react";
 import { FormElementWithIndex } from "@lib/types/form-builder-types";
 import { useTemplateStore } from "@lib/store/useTemplateStore";
-import { PanelActions } from "./index";
-import { FormElementTypes, FormElement } from "@lib/types";
+import { FormElement } from "@lib/types";
 import { useGroupStore } from "@lib/groups/useGroupStore";
 
 import { cn } from "@lib/utils";
 import { useHandleAdd } from "@lib/hooks/form-builder/useHandleAdd";
-import { getTranslatedProperties } from "@formBuilder/actions";
 
 import { useTreeRef } from "@formBuilder/components/shared/right-panel/headless-treeview/provider/TreeRefProvider";
 import { inputFeedbackPanelClassName } from "@formBuilder/components/shared/InputFeedback";
@@ -30,8 +28,8 @@ export const ElementPanel = ({
   elements: FormElement[];
   formId: string;
 }) => {
-  const { setChangeKey, setFocusInput, focusInput, remove, moveUp, moveDown, duplicateElement } =
-    useTemplateStore((s) => ({
+  const { setChangeKey, setFocusInput, focusInput, remove, moveUp, moveDown } = useTemplateStore(
+    (s) => ({
       getFocusInput: s.getFocusInput,
       setChangeKey: s.setChangeKey,
       setFocusInput: s.setFocusInput,
@@ -39,8 +37,8 @@ export const ElementPanel = ({
       remove: s.remove,
       moveUp: s.moveUp,
       moveDown: s.moveDown,
-      duplicateElement: s.duplicateElement,
-    }));
+    })
+  );
 
   const { headlessTree } = useTreeRef();
   const { handleAddElement } = useHandleAdd();
@@ -57,12 +55,6 @@ export const ElementPanel = ({
     (item.properties?.conditionalRules && item.properties?.conditionalRules?.length > 0) ?? false;
 
   const hasSubPanel = item.type === "dynamicRow";
-
-  const handleDuplicateCallback = useCallback(async () => {
-    setFocusInput(true);
-    const { en, fr } = await getTranslatedProperties("copy");
-    duplicateElement(item.id, groupId, en, fr);
-  }, [duplicateElement, groupId, item.id, setFocusInput]);
 
   useEffect(
     () =>
@@ -86,60 +78,51 @@ export const ElementPanel = ({
     setFocusInput(false);
   };
   const showEditor = isEditing || (focusInput && selectedElementId === item.id);
-  const openActions = (anchor: HTMLButtonElement) => {
-    setSelectedElementId(item.id);
-    openEditorCommandMenu({
-      anchor,
-      elementId: item.id,
-      mode: "actions",
-    });
-  };
-
   return (
-    <div
-      id={`element-${item.id}`}
-      className={cn(
-        `element-${item.index}`,
-        "group",
-        "relative mb-20 h-auto max-w-[800px] rounded-lg border-1 border-slate-200 bg-white shadow-sm",
-        !hasSubPanel && "focus-within:bg-violet-50 hover:bg-violet-50",
-        hasRules && "border-1 border-dashed border-slate-500",
-        hasSubPanel &&
-          "border border-slate-500 focus-within:outline focus-within:outline-2 focus-within:outline-offset-[-1px] focus-within:outline-indigo-700 hover:outline hover:outline-2 hover:outline-offset-[-1px] hover:outline-indigo-700",
-        inputFeedbackPanelClassName
-      )}
-      onPointerDown={() => setSelectedElementId(item.id)}
-      onFocusCapture={() => setSelectedElementId(item.id)}
-    >
-      {!showEditor && (
-        <ViewTransition
-          name={`element-editor-${item.id}`}
-          share="element-editor-morph"
-          default="none"
-        >
-          <ElementPreview item={item} onEdit={openEditor} onActions={openActions} />
-        </ViewTransition>
-      )}
-      <PanelActions
-        item={item}
-        isFirstItem={item.index === 0}
-        isLastItem={item.index === elements.length - 1}
-        totalItems={elements.length}
-        handleAdd={(type?: FormElementTypes) => {
-          return handleAddElement(item.index, type);
-        }}
-        handleRemove={() => {
-          remove(item.id, groupId);
-          headlessTree?.current?.rebuildTree();
-        }}
-        handleMoveUp={() => {
-          moveUp(item.index, groupId);
-        }}
-        handleMoveDown={() => {
-          moveDown(item.index, groupId);
-        }}
-        handleDuplicate={handleDuplicateCallback}
-      />
+    <div className="max-w-[800px]">
+      <div
+        id={`element-${item.id}`}
+        className={cn(
+          `element-${item.index}`,
+          "group",
+          "relative mx-1 mb-3 h-auto outline-2 outline-offset-2 outline-transparent transition-colors focus-within:outline-indigo-500",
+          selectedElementId !== item.id && "hover:not-focus-within:outline-slate-400",
+          selectedElementId === item.id && "outline-indigo-500",
+          hasRules && "border-1 border-dashed border-slate-500",
+          hasSubPanel && "focus-within:outline-indigo-700",
+          inputFeedbackPanelClassName
+        )}
+        onPointerDown={() => setSelectedElementId(item.id)}
+        onFocusCapture={() => setSelectedElementId(item.id)}
+      >
+        {!showEditor && (
+          <ViewTransition
+            name={`element-editor-${item.id}`}
+            share="element-editor-morph"
+            default="none"
+          >
+            <ElementPreview
+              item={item}
+              isSelected={selectedElementId === item.id}
+              isFirst={item.index === 0}
+              isLast={item.index === elements.length - 1}
+              onEdit={openEditor}
+              onMoveUp={() => moveUp(item.index, groupId)}
+              onMoveDown={() => moveDown(item.index, groupId)}
+              onInsert={() => {
+                openEditorCommandMenu({
+                  handleAdd: (type) => handleAddElement(item.index, type),
+                });
+              }}
+              onDelete={() => {
+                remove(item.id, groupId);
+                setSelectedElementId(0);
+                headlessTree?.current?.rebuildTree();
+              }}
+            />
+          </ViewTransition>
+        )}
+      </div>
       {showEditor && (
         <ViewTransition
           name={`element-editor-${item.id}`}

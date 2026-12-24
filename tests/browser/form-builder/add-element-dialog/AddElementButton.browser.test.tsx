@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { page } from "vitest/browser";
 import { AddElementButton } from "@formBuilder/[id]/edit/components/elements/element-dialog/AddElementButton";
 import { render } from "../testUtils";
 import { setupFonts } from "../../helpers/setupFonts";
@@ -26,8 +26,6 @@ describe("<AddElementButton />", () => {
     await expect.element(addButton).toBeVisible();
 
     await addButton.click();
-    expect(openCommandMenu).not.toHaveBeenCalled();
-    await userEvent.type(addButton.element(), "/");
 
     expect(openCommandMenu).toHaveBeenCalledOnce();
     expect(openCommandMenu.mock.calls[0][0]).toMatchObject({

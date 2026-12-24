@@ -5,18 +5,21 @@ import { useTranslation } from "@i18n/client";
 import { FormElementTypes } from "@lib/types";
 import { ElementOptionsFilter } from "@lib/types/form-builder-types";
 import { openEditorCommandMenu } from "@formBuilder/[id]/edit/components/EditorCommandMenu";
+import { Tooltip } from "@formBuilder/components/shared/Tooltip";
 
 export const AddElementButton = ({
   filterElements,
   handleAdd,
   text,
+  variant = "compact",
 }: {
   filterElements?: ElementOptionsFilter | undefined;
   handleAdd?: (type?: FormElementTypes) => void | number | Promise<void | number | undefined>;
   text?: string;
+  variant?: "compact" | "full";
 }) => {
   const { t } = useTranslation("form-builder");
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLButtonElement>(null);
   const open = () => {
     openEditorCommandMenu({
       anchor: inputRef.current,
@@ -26,36 +29,28 @@ export const AddElementButton = ({
   };
 
   return (
-    <div className="relative w-[320px] max-w-full">
-      <kbd
-        className="pointer-events-none absolute top-1/2 left-3 flex size-7 -translate-y-1/2 items-center justify-center rounded border-2 border-indigo-500 bg-white font-mono text-lg font-bold text-indigo-700"
-        aria-hidden="true"
-      >
-        /
-      </kbd>
-      <input
+    <Tooltip.Simple
+      text={t("commandMenu.addElement")}
+      side="right"
+      tooltipClassName="z-[4000] px-3 py-2 text-sm"
+    >
+      <button
         ref={inputRef}
-        type="text"
+        type="button"
         data-testid="add-element"
-        className="w-full rounded-lg border-1 border-slate-300 bg-white py-2 pr-3 pl-12 text-sm text-slate-700 shadow-sm outline-none placeholder:text-slate-500 focus:border-indigo-700 focus:ring-2 focus:ring-indigo-200"
-        placeholder={text || t("commandMenu.addElementHint")}
+        className={
+          variant === "full"
+            ? "focus:outline-blue-focus flex cursor-pointer items-center gap-2 rounded-md border-2 border-indigo-600 bg-white px-4 py-2 text-sm font-bold text-indigo-700 shadow-sm hover:bg-indigo-50 focus:bg-indigo-50 focus:outline-3 focus:outline-offset-2"
+            : "focus:outline-blue-focus flex size-9 cursor-pointer items-center justify-center rounded-md border-2 border-indigo-600 bg-slate-800 text-xl font-bold text-white shadow-sm hover:bg-slate-700 focus:bg-slate-700 focus:outline-3 focus:outline-offset-2"
+        }
         aria-label={`${text || t("addElement")}. ${t("commandMenu.openHint")}`}
-        autoComplete="off"
-        spellCheck={false}
-        onKeyDown={(event) => {
-          if (event.key === "/") {
-            event.preventDefault();
-            event.stopPropagation();
-            open();
-            return;
-          }
-          if (event.key === "Enter" || event.key === "ArrowDown") {
-            event.preventDefault();
-            event.stopPropagation();
-            open();
-          }
-        }}
-      />
-    </div>
+        onClick={open}
+      >
+        <span aria-hidden="true" className="text-xl">
+          +
+        </span>
+        {variant === "full" && <span>{text || t("addElement")}</span>}
+      </button>
+    </Tooltip.Simple>
   );
 };

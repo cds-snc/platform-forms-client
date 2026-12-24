@@ -11,6 +11,10 @@ import { cn } from "@lib/utils";
 import Skeleton from "react-loading-skeleton";
 import { useTranslation } from "@i18n/client";
 import { FullScreenEditPage } from "../FullScreenEditPage";
+import { RichText } from "@clientComponents/forms";
+import { LocalizedFormProperties } from "@lib/types/form-builder-types";
+import { openEditorCommandMenu } from "../EditorCommandMenu";
+import { Tooltip } from "@formBuilder/components/shared/Tooltip";
 
 export const RichTextLocked = ({
   id,
@@ -24,6 +28,7 @@ export const RichTextLocked = ({
   className,
   hydrated,
   maxLength,
+  persistentAdd = false,
 }: {
   id: string;
   beforeContent?: React.ReactElement | null;
@@ -36,6 +41,7 @@ export const RichTextLocked = ({
   className?: string;
   hydrated?: boolean;
   maxLength?: number;
+  persistentAdd?: boolean;
 }) => {
   const { t } = useTranslation("form-builder");
   const [isEditing, setIsEditing] = useState(false);
@@ -56,7 +62,19 @@ export const RichTextLocked = ({
   const path = `form.${schemaProperty}[${localizedField}]]`;
 
   const { handleAddElement } = useHandleAdd();
-  const isPreview = schemaProperty === "privacyPolicy";
+  const isPreview = schemaProperty === "introduction" || schemaProperty === "privacyPolicy";
+  const formTitle =
+    schemaProperty === "introduction"
+      ? form[localizeField(LocalizedFormProperties.TITLE, translationLanguagePriority)]?.toString()
+      : undefined;
+  const previewLabel =
+    schemaProperty === "introduction"
+      ? t("elementPreview.editIntroduction")
+      : t("elementPreview.editPrivacy");
+  const editTitle =
+    schemaProperty === "introduction"
+      ? t("elementPreview.editIntroductionTitle")
+      : t("elementPreview.editPrivacyTitle");
 
   const editor = (
     <>
@@ -64,7 +82,7 @@ export const RichTextLocked = ({
         <EssentialBadge />
         {beforeContent && beforeContent}
         <div className="flex">{children}</div>
-        <details id={id}>
+        <details id={id} open={isPreview && isEditing}>
           <summary className="cursor-pointer text-sm font-bold underline">{summaryText}</summary>
           {detailsText && detailsText}
 
@@ -102,8 +120,9 @@ export const RichTextLocked = ({
   return (
     <div
       className={cn(
-        "relative h-auto max-w-[800px] border-1 border-slate-200 bg-white",
-        isPreview && "mt-6 mb-20 rounded-lg shadow-sm",
+        "relative h-auto max-w-[800px]",
+        isPreview &&
+          "group mx-1 mt-3 mb-3 outline-2 outline-offset-2 outline-transparent transition-colors focus-within:outline-indigo-500 hover:not-focus-within:outline-slate-400",
         className
       )}
     >
@@ -111,39 +130,60 @@ export const RichTextLocked = ({
         <>
           <button
             type="button"
-            className="focus:outline-blue-focus block w-full cursor-pointer rounded-lg px-6 py-5 text-left hover:bg-violet-50 focus:bg-violet-50 focus:outline-3 focus:outline-offset-2"
+            className="focus:outline-blue-focus absolute inset-0 z-[5] cursor-pointer outline-none focus:outline-3 focus:outline-offset-4"
             onClick={() => setIsEditing(true)}
-            aria-label={t("elementPreview.editPrivacy")}
-          >
-            <EssentialBadge />
-            {beforeContent}
-            {content ? (
-              <span className="mt-5 block text-sm text-slate-600">
-                {t("elementPreview.privacyAdded")}
-              </span>
-            ) : (
-              <span className="mt-5 block text-sm text-slate-500">
+            aria-label={previewLabel}
+          />
+          <div className="gc-formview pointer-events-none">
+            {schemaProperty === "privacyPolicy" && <EssentialBadge />}
+            {schemaProperty === "introduction" && (
+              <h1
+                className={cn("m-0! mb-4!", !formTitle && "font-normal text-slate-500")}
+                aria-label={t("formTitle")}
+              >
+                {formTitle || t("placeHolderFormTitle")}
+              </h1>
+            )}
+            {content && <RichText lang={translationLanguagePriority}>{content}</RichText>}
+            {!content && schemaProperty === "privacyPolicy" && (
+              <span className="block text-sm text-slate-500">
                 {t("elementPreview.editPrivacyHint")}
               </span>
             )}
-            <span className="mt-4 block text-right text-sm font-bold text-indigo-700">
-              {t("elementPreview.editLabel")}
-            </span>
-          </button>
+          </div>
+          <div className="invisible absolute top-3 right-3 z-20 flex rounded-md bg-slate-800 text-white opacity-0 shadow-lg transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+            {addElement && (
+              <Tooltip.Simple
+                text={t("elementPreview.insertBelow")}
+                side="top"
+                tooltipClassName="z-[4000] px-3 py-2"
+              >
+                <button
+                  type="button"
+                  className="focus:outline-inset focus:outline-blue-focus px-3 py-2 text-white hover:bg-slate-700 focus:bg-slate-700 focus:outline-3"
+                  onClick={() =>
+                    openEditorCommandMenu({
+                      handleAdd: (type) => handleAddElement(-1, type),
+                    })
+                  }
+                  aria-label={t("elementPreview.insertBelow")}
+                >
+                  +
+                </button>
+              </Tooltip.Simple>
+            )}
+          </div>
           {isEditing && (
-            <FullScreenEditPage
-              title={t("elementPreview.editPrivacyTitle")}
-              handleClose={() => setIsEditing(false)}
-            >
-              <div className="rounded-xl border-1 border-slate-200 bg-white shadow-sm">
-                {editor}
-              </div>
+            <FullScreenEditPage title={editTitle} handleClose={() => setIsEditing(false)}>
+              <div className="border-1 border-slate-200 bg-white shadow-sm">{editor}</div>
             </FullScreenEditPage>
           )}
-          {addElement && (
-            <div className="absolute -bottom-[61px] left-1/2 z-10 -translate-x-1/2">
+          {addElement && persistentAdd && (
+            <div className="mt-6">
               <AddElementButton
                 handleAdd={(type?: FormElementTypes) => handleAddElement(-1, type)}
+                text={t("addElement")}
+                variant="full"
               />
             </div>
           )}

@@ -1,21 +1,34 @@
 "use client";
 
+import { FormikProvider, useFormik } from "formik";
 import { useTranslation } from "@i18n/client";
 import { FormElementWithIndex, LocalizedElementProperties } from "@lib/types/form-builder-types";
 import { useTemplateStore } from "@lib/store/useTemplateStore";
 import { useGetSelectedOption } from "./SelectedElement";
-import { cn } from "@lib/utils";
-
-const choiceTypes = new Set(["radio", "checkbox", "dropdown", "combobox", "attestation"]);
+import { GenerateElement, getFormInitialValues } from "@lib/formBuilder";
+import { type PublicFormRecord } from "@gcforms/types";
+import { Tooltip } from "@formBuilder/components/shared/Tooltip";
 
 export const ElementPreview = ({
   item,
+  isSelected,
+  isFirst,
+  isLast,
   onEdit,
-  onActions,
+  onMoveUp,
+  onMoveDown,
+  onInsert,
+  onDelete,
 }: {
   item: FormElementWithIndex;
+  isSelected: boolean;
+  isFirst: boolean;
+  isLast: boolean;
   onEdit: () => void;
-  onActions: (trigger: HTMLButtonElement) => void;
+  onMoveUp: () => void;
+  onMoveDown: () => void;
+  onInsert: () => void;
+  onDelete: () => void;
 }) => {
   const { t } = useTranslation("form-builder");
   const { localizeField, language } = useTemplateStore((state) => ({
@@ -25,103 +38,108 @@ export const ElementPreview = ({
   const selected = useGetSelectedOption(item);
   const title =
     item.properties[localizeField(LocalizedElementProperties.TITLE, language)]?.toString();
-  const description =
-    item.properties[localizeField(LocalizedElementProperties.DESCRIPTION, language)]?.toString();
-  const choices = item.properties.choices;
-  const isRequired = item.properties.validation?.required;
+  const formik = useFormik({
+    initialValues: getFormInitialValues(
+      {
+        id: "element-preview",
+        isPublished: false,
+        securityAttribute: "Protected A",
+        form: {
+          titleEn: "",
+          titleFr: "",
+          elements: [item],
+          layout: [item.id],
+        },
+      } as PublicFormRecord,
+      language
+    ),
+    onSubmit: () => undefined,
+    enableReinitialize: true,
+  });
 
   return (
-    <div className="relative rounded-lg">
+    <div className="relative">
+      <div className="px-5 py-5 pr-44">
+        <FormikProvider value={formik}>
+          <div className="gc-formview pointer-events-none" aria-hidden="true">
+            <GenerateElement element={item} language={language} isTestMode />
+          </div>
+        </FormikProvider>
+        {!title && (
+          <span className="mt-3 block text-lg font-bold text-slate-500">
+            {t("elementPreview.untitled")}
+          </span>
+        )}
+      </div>
       <button
         type="button"
         onClick={onEdit}
-        className="focus:outline-blue-focus block w-full cursor-pointer rounded-lg px-6 py-5 pr-40 text-left outline-none hover:bg-violet-50 focus:bg-violet-50 focus:outline-3 focus:outline-offset-2"
+        className="focus:outline-blue-focus absolute inset-0 z-[5] cursor-pointer outline-none hover:not-focus:bg-slate-100/50 focus:bg-violet-50/20 focus:outline-3 focus:outline-offset-2"
         aria-label={t("elementPreview.edit", { type: selected.value })}
+        aria-pressed={isSelected}
         data-testid={`edit-element-${item.id}`}
+      />
+      <div
+        className={`absolute top-3 right-3 z-20 flex rounded-md bg-slate-800 text-white shadow-lg transition-opacity ${
+          isSelected
+            ? "visible opacity-100"
+            : "invisible opacity-0 group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100"
+        }`}
+        role="toolbar"
+        aria-label={t("elementActions")}
+        onPointerDown={(event) => event.stopPropagation()}
+        onClick={(event) => event.stopPropagation()}
       >
-        <span className="mb-3 flex items-center justify-between gap-4">
-          <span className="rounded-full border border-violet-300 bg-violet-50 px-3 py-1 text-xs font-bold text-violet-800">
-            {selected.value}
-          </span>
-        </span>
-
-        <span className={cn("block text-lg font-bold", !title && "text-slate-500")}>
-          {title || t("elementPreview.untitled")}
-          {isRequired && (
-            <span className="ml-1 text-red-700" aria-label={t("required")}>
-              *
-            </span>
-          )}
-        </span>
-
-        {description && <span className="mt-2 block text-sm text-slate-600">{description}</span>}
-
-        <span className="mt-5 block" aria-hidden="true">
-          {choiceTypes.has(String(selected.id)) && choices?.length ? (
-            <span className="space-y-2">
-              {choices.slice(0, 4).map((choice, index) => (
-                <span key={`${item.id}-${index}`} className="flex items-center gap-3">
-                  <span
-                    className={cn(
-                      "block size-4 shrink-0 border-1 border-slate-500 bg-white",
-                      item.type === "radio" && "rounded-full"
-                    )}
-                  />
-                  <span className="text-sm text-slate-700">
-                    {choice[language] || t("elementPreview.emptyOption")}
-                  </span>
-                </span>
-              ))}
-              {choices.length > 4 && (
-                <span className="block text-sm text-slate-500">
-                  {t("elementPreview.moreOptions", { count: choices.length - 4 })}
-                </span>
-              )}
-            </span>
-          ) : item.type === "dynamicRow" ? (
-            <span className="block rounded border-1 border-dashed border-slate-400 bg-slate-50 p-4 text-sm text-slate-600">
-              {t("elementPreview.repeatingSet", {
-                count: item.properties.subElements?.length ?? 0,
-              })}
-            </span>
-          ) : (
-            <span className="block min-h-11 rounded border-1 border-slate-400 bg-white px-3 py-2 text-sm text-slate-500">
-              {item.type === "fileInput"
-                ? t("elementPreview.fileUpload")
-                : item.type === "textArea"
-                  ? t("elementPreview.longAnswer")
-                  : t("elementPreview.answer")}
-            </span>
-          )}
-        </span>
-      </button>
-      <div className="absolute top-4 right-4 z-10 flex overflow-hidden rounded-lg border-1 border-indigo-700 bg-white shadow-sm">
-        <button
-          type="button"
-          className="focus:outline-inset focus:outline-blue-focus px-4 py-2 text-sm font-bold text-indigo-700 hover:bg-indigo-50 focus:bg-indigo-50 focus:outline-3"
-          onClick={onEdit}
-          aria-label={t("elementPreview.edit", { type: selected.value })}
+        <Tooltip.Simple text={t("moveUp")} side="top" tooltipClassName="z-[4000] px-3 py-2">
+          <button
+            type="button"
+            className="px-3 py-2 text-white hover:bg-indigo-600 focus:bg-indigo-600 disabled:text-indigo-200"
+            onClick={onMoveUp}
+            disabled={isFirst}
+            aria-label={t("moveUp")}
+          >
+            ↑
+          </button>
+        </Tooltip.Simple>
+        <Tooltip.Simple text={t("moveDown")} side="top" tooltipClassName="z-[4000] px-3 py-2">
+          <button
+            type="button"
+            className="border-l-1 border-indigo-400 px-3 py-2 text-white hover:bg-indigo-600 focus:bg-indigo-600 disabled:text-indigo-200"
+            onClick={onMoveDown}
+            disabled={isLast}
+            aria-label={t("moveDown")}
+          >
+            ↓
+          </button>
+        </Tooltip.Simple>
+        <Tooltip.Simple
+          text={t("elementPreview.insertBelow")}
+          side="top"
+          tooltipClassName="z-[4000] px-3 py-2"
         >
-          {t("elementPreview.editLabel")}
-        </button>
-        <button
-          type="button"
-          className="focus:outline-inset focus:outline-blue-focus border-l-1 border-indigo-700 px-3 py-2 text-indigo-700 hover:bg-indigo-50 focus:bg-indigo-50 focus:outline-3"
-          onClick={(event) => onActions(event.currentTarget)}
-          onKeyDown={(event) => {
-            if (event.key === "ArrowDown") {
-              event.preventDefault();
-              onActions(event.currentTarget);
-            }
-          }}
-          aria-label={t("elementPreview.actions", { type: selected.value })}
-          aria-haspopup="menu"
-          data-testid={`element-actions-${item.id}`}
+          <button
+            type="button"
+            className="border-l-1 border-indigo-400 px-3 py-2 text-white hover:bg-indigo-600 focus:bg-indigo-600"
+            onClick={onInsert}
+            aria-label={t("elementPreview.insertBelow")}
+          >
+            +
+          </button>
+        </Tooltip.Simple>
+        <Tooltip.Simple
+          text={t("commandMenu.deleteElement")}
+          side="top"
+          tooltipClassName="z-[4000] px-3 py-2"
         >
-          <span aria-hidden="true" className="block translate-y-[-1px] text-xs">
-            ▼
-          </span>
-        </button>
+          <button
+            type="button"
+            className="border-l-1 border-indigo-400 px-3 py-2 text-white hover:bg-red-700 focus:bg-red-700"
+            onClick={onDelete}
+            aria-label={t("commandMenu.deleteElement")}
+          >
+            ×
+          </button>
+        </Tooltip.Simple>
       </div>
     </div>
   );

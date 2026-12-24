@@ -1,10 +1,23 @@
 const editingElementKey = "__gcFormsEditingElementId";
 const editingElementEvent = "gcforms-edit-element";
+const fullScreenReadyEvent = "gcforms-full-screen-edit-ready";
 
 export const requestElementEdit = (elementId: number) => {
   if (typeof window === "undefined") return;
   Reflect.set(window, editingElementKey, elementId);
   window.dispatchEvent(new CustomEvent(editingElementEvent, { detail: { elementId } }));
+};
+
+export const waitForFullScreenEdit = (callback: () => void) => {
+  const listener = () => {
+    window.removeEventListener(fullScreenReadyEvent, listener);
+    callback();
+  };
+  window.addEventListener(fullScreenReadyEvent, listener);
+};
+
+export const notifyFullScreenEditReady = () => {
+  window.dispatchEvent(new CustomEvent(fullScreenReadyEvent));
 };
 
 export const shouldOpenElementEdit = (elementId: number) =>
