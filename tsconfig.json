@@ -55,5 +55,5 @@
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"
   ],
-  "exclude": ["node_modules", "utils", ".next", "__tests__"]
+  "exclude": ["node_modules", "utils", ".next", "__tests__", "packages"]
 }
