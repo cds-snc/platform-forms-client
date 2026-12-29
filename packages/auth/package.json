@@ -6,6 +6,10 @@
   "main": "./dist/index.cjs",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.mts",
+  "publishConfig": {
+    "access": "public",
+    "tag": "canary"
+  },
   "exports": {
     ".": {
       "import": {
