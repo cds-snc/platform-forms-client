@@ -33,6 +33,7 @@ Before proposing a fix, inspect the affected component, its existing tests, and 
 
 ## Report what you can verify
 
-- Follow the project's testing guidance and use the checks available to you. Distinguish what you inferred from code, what a test demonstrated, and what was observed in a running service. Report only checks that were actually run.
+- **Put the evidence next to the claim.** Say whether it comes from code you read, a test you inspected or ran, or behaviour you observed. Describe what an unrun test checks without implying it passed.
+- Follow the project's testing guidance and use the checks available to you.
 - For a finding, name the affected journey and state and describe the user impact. Cite the applicable WCAG criterion, ICT clause, or regulatory provision only when confirmed. If applicability is uncertain, report the barrier and flag what needs confirmation. Point to the relevant file or UI state and recommend the smallest change that addresses the barrier. If the cause is uncertain, say what to verify next instead of prescribing a speculative fix. Include the check and result, with language, browser, or assistive technology when relevant.
 - Distinguish **not applicable** from **not verified**. If a check needs human verification, hand off the journey, state, and expected outcome, and point to the project's testing guidance for the procedure. Do not claim assistive technology behaviour from code alone or service-wide conformance from a scan.
