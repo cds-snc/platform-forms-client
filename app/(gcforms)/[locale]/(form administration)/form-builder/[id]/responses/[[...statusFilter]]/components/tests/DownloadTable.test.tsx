@@ -484,7 +484,7 @@ describe("Download Table", () => {
     });
   });
 
-  it.each(["1", "3"])("shows the version column for responses all from version %s", (version) => {
+  it.each([1, 3])("shows the version column for responses all from version %s", (version) => {
     const singleVersionSubmissions = vaultSubmissions.map((submission) => ({
       ...submission,
       version,
@@ -779,6 +779,7 @@ describe("Download Table", () => {
 // Test Data taken from a local vault response on 2023-04-06
 const vaultSubmissions: VaultSubmissionOverview[] = [
   {
+    version: 1,
     formID: "clg17xha50008efkgfgxa8l4f",
     status: VaultStatus.NEW,
     name: "03-04-0022",
@@ -788,132 +789,154 @@ const vaultSubmissions: VaultSubmissionOverview[] = [
     formID: "clg17xha50008efkgfgxa8l4f",
     status: VaultStatus.CONFIRMED,
     name: "03-04-0c36",
+    version: 1,
     createdAt: 1680549843373,
   },
   {
     formID: "clg17xha50008efkgfgxa8l4f",
     status: VaultStatus.DOWNLOADED,
     name: "03-04-0caa",
+    version: 1,
     createdAt: 1680549836782,
   },
   {
     formID: "clg17xha50008efkgfgxa8l4f",
     status: VaultStatus.DOWNLOADED,
     name: "03-04-0d87",
+    version: 1,
     createdAt: 1680549838736,
   },
   {
     formID: "clg17xha50008efkgfgxa8l4f",
     status: VaultStatus.CONFIRMED,
     name: "03-04-18df",
+    version: 1,
     createdAt: 1680549858548,
   },
   {
     formID: "clg17xha50008efkgfgxa8l4f",
     status: VaultStatus.CONFIRMED,
     name: "03-04-2ccc",
+    version: 1,
     createdAt: 1680549825466,
   },
   {
     formID: "clg17xha50008efkgfgxa8l4f",
     status: VaultStatus.CONFIRMED,
     name: "03-04-2ce6",
+    version: 1,
     createdAt: 1680549852237,
   },
   {
     formID: "clg17xha50008efkgfgxa8l4f",
     status: VaultStatus.CONFIRMED,
     name: "03-04-3232",
+    version: 1,
     createdAt: 1680549829065,
   },
   {
     formID: "clg17xha50008efkgfgxa8l4f",
     status: VaultStatus.CONFIRMED,
     name: "03-04-394c",
+    version: 1,
     createdAt: 1680549827470,
   },
   {
     formID: "clg17xha50008efkgfgxa8l4f",
     status: VaultStatus.CONFIRMED,
     name: "03-04-40bb",
+    version: 1,
     createdAt: 1680549846213,
   },
   {
     formID: "clg17xha50008efkgfgxa8l4f",
     status: VaultStatus.PROBLEM,
     name: "03-04-54de",
+    version: 1,
     createdAt: 1680549841683,
   },
   {
     formID: "clg17xha50008efkgfgxa8l4f",
     status: VaultStatus.PROBLEM,
     name: "03-04-6ca5",
+    version: 1,
     createdAt: 1680549856861,
   },
   {
     formID: "clg17xha50008efkgfgxa8l4f",
     status: VaultStatus.NEW,
     name: "03-04-8a87",
+    version: 1,
     createdAt: 1680549855408,
   },
   {
     formID: "clg17xha50008efkgfgxa8l4f",
     status: VaultStatus.NEW,
     name: "03-04-914b",
+    version: 1,
     createdAt: 1680549849354,
   },
   {
     formID: "clg17xha50008efkgfgxa8l4f",
     status: VaultStatus.NEW,
     name: "03-04-a4c5",
+    version: 1,
     createdAt: 1680549844830,
   },
   {
     formID: "clg17xha50008efkgfgxa8l4f",
     status: VaultStatus.NEW,
     name: "03-04-affc",
+    version: 1,
     createdAt: 1680549847443,
   },
   {
     formID: "clg17xha50008efkgfgxa8l4f",
     status: VaultStatus.NEW,
     name: "03-04-bff8",
+    version: 1,
     createdAt: 1680549819049,
   },
   {
     formID: "clg17xha50008efkgfgxa8l4f",
     status: VaultStatus.NEW,
     name: "03-04-d9b1",
+    version: 1,
     createdAt: 1680549823799,
   },
   {
     formID: "clg17xha50008efkgfgxa8l4f",
     status: VaultStatus.CONFIRMED,
     name: "03-04-e721",
+    version: 1,
     createdAt: 1680549850908,
   },
   {
     formID: "clg17xha50008efkgfgxa8l4f",
     status: VaultStatus.NEW,
     name: "03-04-fe4e",
+    version: 1,
     createdAt: 1680549834891,
   },
   {
     formID: "clg17xha50008efkgfgxa8l4f",
     status: VaultStatus.NEW,
     name: "06-04-4aab",
+    version: 1,
     createdAt: 1680794669621,
   },
   {
     formID: "clg17xha50008efkgfgxa8l4f",
     status: VaultStatus.NEW,
     name: "06-04-7f15",
+    version: 1,
     createdAt: 1680794662371,
   },
   {
     formID: "clg17xha50008efkgfgxa8l4f",
     status: VaultStatus.NEW,
     name: "06-04-c718",
+    version: 1,
     createdAt: 1680794671753,
   },
 ];

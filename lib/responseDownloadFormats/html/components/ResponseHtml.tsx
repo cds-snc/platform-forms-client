@@ -6,7 +6,6 @@ import { GcdsHeader } from "@serverComponents/globals/GcdsHeader/GcdsHeader";
 import { ResponseSection } from "./ResponseSection";
 import { css } from "../css/compiled";
 import { Submission } from "../../types";
-import { TFunction } from "i18next";
 
 interface HTMLDownloadProps {
   response: Submission;
@@ -16,7 +15,6 @@ interface HTMLDownloadProps {
   createdAt: number;
   securityAttribute: SecurityAttribute;
   showCodes?: boolean;
-  t: TFunction<string | string[], undefined>;
 }
 
 export const ResponseHtml = ({
@@ -27,7 +25,6 @@ export const ResponseHtml = ({
   createdAt,
   securityAttribute,
   showCodes = true,
-  t,
 }: HTMLDownloadProps) => {
   return (
     <html lang="en">
@@ -51,7 +48,7 @@ export const ResponseHtml = ({
             >{`${formRecord.form.titleEn} - ${formRecord.form.titleFr}`}</h1>
             <div className="mt-14" />
             <div className="container-xl tablet:px-[var(--gcds-spacing-600)] laptop:px-0 mx-auto px-[var(--gcds-spacing-225)]">
-              <ProtectedWarning securityAttribute={securityAttribute} lang="en" t={t} />
+              <ProtectedWarning securityAttribute={securityAttribute} lang="en" />
             </div>
             <div className="mt-14" />
             <GcdsHeader language={"en"} skipLink={false} showLanguageToggle={false} pathname="" />
@@ -66,7 +63,6 @@ export const ResponseHtml = ({
                 formResponse={response}
                 versionNumber={formRecord.versionNumber}
                 showCodes={showCodes}
-                t={t}
               />
             </div>
 
@@ -74,7 +70,7 @@ export const ResponseHtml = ({
             <div lang="fr">
               <div className="mt-14" />
               <div className="container-xl tablet:px-[var(--gcds-spacing-600)] laptop:px-0 mx-auto px-[var(--gcds-spacing-225)]">
-                <ProtectedWarning securityAttribute={securityAttribute} lang="fr" t={t} />
+                <ProtectedWarning securityAttribute={securityAttribute} lang="fr" />
               </div>
               <div className="mt-14" />
               <GcdsHeader language={"fr"} skipLink={false} showLanguageToggle={false} pathname="" />
@@ -88,7 +84,6 @@ export const ResponseHtml = ({
                   formResponse={response}
                   versionNumber={formRecord.versionNumber}
                   showCodes={showCodes}
-                  t={t}
                 />
               </div>
             </div>

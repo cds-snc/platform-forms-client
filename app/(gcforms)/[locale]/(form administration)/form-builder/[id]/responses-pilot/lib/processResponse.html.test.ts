@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import {
   prepareTestEnvFromFixtures,
-  defaultT,
   type SubmissionFixture,
   type PreparedTestEnv,
   defaultIncrementProcessedSubmissionsCount,
@@ -47,7 +46,6 @@ describe("processResponse (html)", () => {
     } as FormProperties;
 
     const incrementProcessedSubmissionsCount = defaultIncrementProcessedSubmissionsCount;
-    const t = defaultT;
 
     await processResponse({
       incrementProcessedSubmissionsCount,
@@ -62,7 +60,6 @@ describe("processResponse (html)", () => {
       formId: "test-form",
       formTemplate: versionedFormTemplate,
       versionNumber: 3,
-      t,
       logger: env.logger,
     });
 

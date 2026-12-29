@@ -1,7 +1,7 @@
 import { ResponseHtml } from "@root/lib/responseDownloadFormats/html/components/ResponseHtml";
 import type { FileSystemDirectoryHandle } from "native-file-system-adapter";
 import { FormProperties, FormRecord, SecurityAttribute, Response } from "@root/lib/types";
-import { TFunction } from "i18next";
+
 import { Submission } from "@root/lib/responseDownloadFormats/types";
 import { mapAnswers, orderAnswersByTemplate, type ResponseFilenameMapping } from "@gcforms/core";
 
@@ -26,7 +26,6 @@ export const writeHtml = async ({
   attachments,
   formId,
   versionNumber,
-  t,
 }: {
   htmlDirectoryHandle: FileSystemDirectoryHandle;
   formTemplate: FormProperties;
@@ -38,7 +37,6 @@ export const writeHtml = async ({
   attachments?: ResponseFilenameMapping;
   formId: string;
   versionNumber?: number | null;
-  t: TFunction<string | string[], undefined>;
 }) => {
   const renderToStaticMarkup = (await import("react-dom/server")).renderToStaticMarkup;
 
@@ -85,7 +83,6 @@ export const writeHtml = async ({
       createdAt: submissionObj.createdAt,
       securityAttribute: formRecord.securityAttribute,
       showCodes: false,
-      t,
     })
   );
 

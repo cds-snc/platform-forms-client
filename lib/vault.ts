@@ -171,7 +171,7 @@ export async function listAllSubmissions(
               status: vaultStatusFromStatusCreatedAt(statusCreatedAt),
               name,
               createdAt,
-              version: version ?? "1",
+              version: version ? parseInt(version) : 1,
             })
           )
         );
@@ -435,6 +435,7 @@ const parseSubmissionAttachments = (value: unknown): VaultFileAttachment[] | und
           path: attachment.path,
           scanStatus,
           isPotentiallyMalicious: scanStatus === ScanStatus.THREATS_FOUND,
+          md5: attachment.md5,
         },
       ];
     });

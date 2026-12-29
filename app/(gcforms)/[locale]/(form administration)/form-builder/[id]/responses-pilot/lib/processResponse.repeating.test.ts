@@ -1,6 +1,10 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import InMemoryDirectoryHandle from "./__tests__/fsMock";
-import { prepareTestEnvFromFixtures, defaultIncrementProcessedSubmissionsCount, defaultT, testLogger } from "./__tests__/testHelpers";
+import {
+  prepareTestEnvFromFixtures,
+  defaultIncrementProcessedSubmissionsCount,
+  testLogger,
+} from "./__tests__/testHelpers";
 
 import type { FileSystemDirectoryHandle, FileSystemFileHandle } from "native-file-system-adapter";
 import type { FormProperties } from "@gcforms/types";
@@ -31,8 +35,7 @@ describe("processResponse - repeating set", () => {
     const { processResponse } = await import("./processResponse");
 
     await initCsv({
-      formId:
-        "test-form",
+      formId: "test-form",
       dirHandle: dir as unknown as FileSystemDirectoryHandle,
       formTemplate,
     });
@@ -42,7 +45,6 @@ describe("processResponse - repeating set", () => {
     })) as unknown as FileSystemFileHandle;
 
     const incrementProcessedSubmissionsCount = defaultIncrementProcessedSubmissionsCount;
-    const t = defaultT;
 
     await processResponse({
       incrementProcessedSubmissionsCount,
@@ -56,7 +58,6 @@ describe("processResponse - repeating set", () => {
       selectedFormat: "csv",
       formId: formId,
       formTemplate,
-      t,
       logger,
     });
 

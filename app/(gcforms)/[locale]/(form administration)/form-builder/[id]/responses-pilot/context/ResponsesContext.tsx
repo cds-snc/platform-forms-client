@@ -116,8 +116,6 @@ export const ResponsesProvider = ({
   const [isProcessingInterrupted, setIsProcessingInterrupted] = useState(false);
   const interruptRef = useRef<boolean>(false);
 
-  const { t } = useTranslation("my-forms");
-
   const setInterrupt: Dispatch<SetStateAction<boolean>> = useCallback(
     (value) => {
       const nextValue =
@@ -133,9 +131,14 @@ export const ResponsesProvider = ({
     [isProcessingInterrupted]
   );
 
-  const incrementProcessedSubmissionsCount = useCallback(() => {
-    setProcessedSubmissionsCountState((prev) => prev + 1);
-    processedSubmissionsCountRef.current += 1;
+  const incrementProcessedSubmissionsCount = useCallback((val?: number) => {
+    if (typeof val === "undefined") {
+      setProcessedSubmissionsCountState((prev) => prev + 1);
+      processedSubmissionsCountRef.current += 1;
+    } else {
+      setProcessedSubmissionsCountState((prev) => prev + val);
+      processedSubmissionsCountRef.current += val;
+    }
   }, []);
 
   const resetProcessedSubmissionsCount = useCallback(() => {
@@ -334,7 +337,6 @@ export const ResponsesProvider = ({
               formId: String(formId),
               formTemplate: formTemplate!,
               versionNumber: activeSelectedVersion ? parseInt(activeSelectedVersion, 10) : 1,
-              t,
               logger: responseLogger,
             });
           } catch (error) {
@@ -415,7 +417,6 @@ export const ResponsesProvider = ({
       selectedFormat,
       activeSelectedVersion,
       setInterrupt,
-      t,
     ]
   );
 

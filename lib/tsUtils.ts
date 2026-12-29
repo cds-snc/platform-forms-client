@@ -12,3 +12,6 @@ export const isServer = (): boolean => {
 export function filterUndef<T>(ts: (T | undefined)[]): T[] {
   return ts.filter((t: T | undefined): t is T => !!t);
 }
+
+export type ExtendMapValue<M, NewProps> =
+  M extends Map<infer K, infer V> ? Map<K, V & NewProps> : never;

@@ -4,6 +4,7 @@
 /** @type {ServiceWorkerGlobalScope} */
 // @ts-expect-error - self is ServiceWorkerGlobalScope in worker context
 const sw = self;
+const pendingStreams = new Map();
 
 /**
  * @typedef {Object} GCFormsMessage
@@ -43,6 +44,35 @@ sw.addEventListener("fetch", (event) => {
         });
       })
     );
+  }
+});
+
+sw.addEventListener("message", (event) => {
+  if (event.data && event.data.stream) {
+    console.info(`Setting stream ${event.data.filename}`);
+    pendingStreams.set(event.data.filename, event.data.stream);
+  }
+});
+
+sw.addEventListener("fetch", (event) => {
+  const url = new URL(event.request.url);
+
+  if (url.pathname.startsWith("/stream-download/")) {
+    const filename = decodeURIComponent(url.pathname.replace("/stream-download/", ""));
+    const stream = pendingStreams.get(filename);
+
+    if (stream) {
+      pendingStreams.delete(filename);
+      event.respondWith(
+        new Response(stream, {
+          headers: {
+            "Content-Type": "application/octet-stream",
+            "Content-Disposition": `attachment; filename="${filename}"`,
+          },
+        })
+      );
+      console.info(`Stream passed to browser for download`);
+    }
   }
 });
 

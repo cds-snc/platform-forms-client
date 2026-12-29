@@ -37,6 +37,7 @@ export type VaultFileAttachment = {
   path: string;
   scanStatus: ScanStatus;
   isPotentiallyMalicious: boolean;
+  md5: string;
 };
 
 export type VaultSubmissionOverview = {
@@ -44,7 +45,7 @@ export type VaultSubmissionOverview = {
   name: string;
   createdAt: number;
   status: VaultStatus;
-  version?: string | null;
+  version: number;
 };
 
 export type StartFromExclusiveResponse = {

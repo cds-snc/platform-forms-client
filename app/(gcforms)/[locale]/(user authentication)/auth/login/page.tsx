@@ -9,6 +9,7 @@ import { LoginForm } from "./components/client/LoginForm";
 import { OidcRedirect } from "./components/client/OidcRedirect";
 import { authCheckAndThrow } from "@lib/actions";
 import { redirect } from "next/navigation";
+import { logMessage } from "@lib/logger";
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
 // Remove this opt-out after verifying the segment passes validation without it.
@@ -38,6 +39,7 @@ export default async function Page(props: {
   const { locale } = params;
   const isZitadelLoginEnabled =
     process.env.APP_ENV !== "test" && (await checkOne(FeatureFlags.zitadelLogin));
+  logMessage.debug(`zitadelLoginEnabled: ${isZitadelLoginEnabled}`);
   const cookieStore = await cookies();
   const resetParam = searchParams.reset;
   const shouldClearGcPlatformLoginHint = resetParam === "1" || resetParam === "true";

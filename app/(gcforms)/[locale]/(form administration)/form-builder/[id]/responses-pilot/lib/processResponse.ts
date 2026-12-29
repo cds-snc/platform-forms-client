@@ -12,7 +12,6 @@ import { FormProperties } from "@root/lib/types";
 import { GCFormsApiClient } from "./apiClient";
 import { writeHtml } from "./htmlWriter";
 import { writeRow } from "./csvWriter";
-import { TFunction } from "i18next";
 import { md5 } from "hash-wasm";
 import { withRetry } from "@root/lib/utils/retry";
 import { logDownloadOperation, ResponseDownloadLogger } from "./logger";
@@ -31,7 +30,6 @@ export const processResponse = async ({
   formId,
   formTemplate,
   versionNumber,
-  t,
   logger,
 }: {
   incrementProcessedSubmissionsCount: () => void;
@@ -46,7 +44,6 @@ export const processResponse = async ({
   formId: string;
   formTemplate: FormProperties;
   versionNumber?: number | null;
-  t: TFunction<string | string[], undefined>;
   logger: ResponseDownloadLogger;
 }) => {
   const startedAt = Date.now();
@@ -111,7 +108,6 @@ export const processResponse = async ({
           attachments: confirmedResponse.attachments,
           formId,
           versionNumber,
-          t,
         })
       );
       break;
