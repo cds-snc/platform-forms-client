@@ -1,12 +1,12 @@
 {
   "name": "@gcforms/editor",
-  "version": "2.0.4",
+  "version": "2.0.5",
   "author": "Canadian Digital Service",
   "license": "MIT",
   "publishConfig": {
     "access": "public"
   },
-  "packageManager": "yarn@4.10.3",
+  "packageManager": "pnpm@11.26.0",
   "dependencies": {
     "@lexical/clipboard": "^0.53.0",
     "@lexical/code": "^0.53.0",

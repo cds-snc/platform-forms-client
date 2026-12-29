@@ -1,6 +1,7 @@
 "use client";
 
 import { flushSync } from "react-dom";
+import Link from "next/link";
 import { Button } from "@clientComponents/globals";
 import { useTranslation } from "@i18n/client";
 import { WarningIcon } from "@serverComponents/icons";
@@ -10,9 +11,11 @@ import { useMigrationProblemFeedback } from "@lib/store/hooks/useMigrationProble
 import { InfoDetails } from "@formBuilder/components/shared/InfoDetails";
 import {
   getDuplicateChoiceIndexes,
+  getNextActionGroupId,
   getLocalizedLabel,
   getProblemElement,
   isDuplicateChoicesProblem,
+  isNextActionProblem,
 } from "@lib/templates/schemaVersioning/migrationProblemHelpers";
 import { describeTemplateProblem } from "./describeTemplateProblem";
 import { useGroupStore } from "@lib/groups/useGroupStore";
@@ -20,12 +23,20 @@ import { useRefsContext } from "./RefsContext";
 import { useTemplateValidationProblems } from "@lib/store/hooks/useTemplateValidationProblems";
 import { type TemplateValidationProblem } from "@lib/utils/form-builder/validate";
 import { useTemplateContext } from "@lib/hooks/form-builder/useTemplateContext";
+import { getSchemaFromState } from "@lib/utils/form-builder";
+import Markdown from "markdown-to-jsx/react";
+import {
+  createTemplateValidationDiagnostics,
+  downloadTemplateValidationDiagnostics,
+} from "@lib/utils/form-builder/templateValidationDiagnostics";
 
 const TemplateProblemList = ({ problems }: { problems: TemplateValidationProblem[] }) => {
   const { t, i18n } = useTranslation("form-builder");
-  const { elements, translationLanguagePriority, setTranslationLanguagePriority } =
+  const { id, elements, groups, translationLanguagePriority, setTranslationLanguagePriority } =
     useTemplateStore((state) => ({
+      id: state.id,
       elements: state.form.elements,
+      groups: state.form.groups,
       translationLanguagePriority: state.translationLanguagePriority,
       setTranslationLanguagePriority: state.setTranslationLanguagePriority,
     }));
@@ -50,11 +61,11 @@ const TemplateProblemList = ({ problems }: { problems: TemplateValidationProblem
           ) || t("migrationProblems.untitled");
         const choices = element?.properties.choices;
         const otherLanguage = translationLanguagePriority === "en" ? "fr" : "en";
-        const isDuplicateChoiceProblem = isDuplicateChoicesProblem(problem);
-        const duplicateIndexesInCurrentLanguage = isDuplicateChoiceProblem
+        const duplicateChoiceProblem = isDuplicateChoicesProblem(problem);
+        const duplicateIndexesInCurrentLanguage = duplicateChoiceProblem
           ? getDuplicateChoiceIndexes(choices, translationLanguagePriority)
           : [];
-        const duplicateIndexesInOtherLanguage = isDuplicateChoiceProblem
+        const duplicateIndexesInOtherLanguage = duplicateChoiceProblem
           ? getDuplicateChoiceIndexes(choices, otherLanguage)
           : [];
         const duplicateChoiceLanguage = duplicateIndexesInCurrentLanguage.length
@@ -66,6 +77,10 @@ const TemplateProblemList = ({ problems }: { problems: TemplateValidationProblem
           duplicateChoiceLanguage && duplicateChoiceLanguage !== translationLanguagePriority
             ? t(duplicateChoiceLanguage === "en" ? "english" : "french")
             : undefined;
+        const nextActionProblem = isNextActionProblem(problem);
+        const nextActionGroupId = getNextActionGroupId(problem);
+        const pageName = nextActionGroupId ? groups?.[nextActionGroupId]?.name : undefined;
+        const branchingPath = `/${i18n.language}/form-builder/${id}/edit/logic`;
         return (
           <li key={`${problem.path}-${problem.name}-${problem.message}`}>
             {element && parentElement && (
@@ -119,7 +134,15 @@ const TemplateProblemList = ({ problems }: { problems: TemplateValidationProblem
                 </>
               </Button>
             )}
-            <p className="mb-1">{describeTemplateProblem(problem, element, t)}</p>
+            <p className="mb-1">
+              {nextActionProblem && branchingPath ? (
+                <Link className="text-indigo-700 underline hover:no-underline" href={branchingPath}>
+                  {describeTemplateProblem(problem, element, t, { pageName })}
+                </Link>
+              ) : (
+                describeTemplateProblem(problem, element, t)
+              )}
+            </p>
           </li>
         );
       })}
@@ -130,9 +153,11 @@ const TemplateProblemList = ({ problems }: { problems: TemplateValidationProblem
 const TemplateProblemsSummary = ({
   problems,
   variant,
+  onDownloadDiagnostics,
 }: {
   problems: TemplateValidationProblem[];
   variant: "validation" | "migration";
+  onDownloadDiagnostics?: () => void;
 }) => {
   const { t } = useTranslation("form-builder");
   const isValidation = variant === "validation";
@@ -155,6 +180,25 @@ const TemplateProblemsSummary = ({
         >
           <TemplateProblemList problems={problems} />
         </InfoDetails>
+        {isValidation && onDownloadDiagnostics && (
+          <div className="mt-6">
+            <div className="mb-2 text-sm">
+              <Markdown
+                options={{
+                  forceBlock: true,
+                  overrides: {
+                    a: { props: { target: "_blank", rel: "noopener noreferrer" } },
+                  },
+                }}
+              >
+                {t("validationProblems.downloadDiagnosticsDescription")}
+              </Markdown>
+            </div>
+            <Button theme="secondary" onClick={onDownloadDiagnostics}>
+              {t("validationProblems.downloadDiagnostics")}
+            </Button>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -164,11 +208,28 @@ export const TemplateValidationErrors = () => {
   const { showValidationErrors } = useTemplateContext();
   const problems = useTemplateValidationProblems();
   const migrationProblems = useTemplateMigrationProblems();
+  const { formId, form } = useTemplateStore((state) => ({
+    formId: state.getId(),
+    form: state.form,
+  }));
   useMigrationProblemFeedback([...migrationProblems, ...problems]);
 
   if (!showValidationErrors || problems.length === 0) return null;
 
-  return <TemplateProblemsSummary problems={problems} variant="validation" />;
+  return (
+    <TemplateProblemsSummary
+      problems={problems}
+      variant="validation"
+      onDownloadDiagnostics={() => {
+        const diagnostics = createTemplateValidationDiagnostics({
+          formId,
+          template: getSchemaFromState({ form }),
+          problems,
+        });
+        downloadTemplateValidationDiagnostics(diagnostics);
+      }}
+    />
+  );
 };
 
 export const MigrationProblemsNotice = () => {

@@ -3,8 +3,9 @@
   "signUpText": "Si vous n’avez pas de compte, vous pouvez en",
   "signUpLink": "créer un maintenant.",
   "migrationPanel": {
-    "title": "Migration vers la nouvelle connexion via Platforme GC",
-    "bodyLead": "<strong>Utilisez la même adresse courriel que celle de votre compte Formulaires GC.</strong> afin de conserver vos formulaires et réponses existants.",
+    "title": "Inscrivez-vous à Platforme GC",
+    "bodyLead": "Pour continuer à utiliser Formulaires GC, créez un compte Platforme GC. <strong>Utilisez la même adresse courriel que celle de votre compte Formulaires GC.</strong> ",
+    "bodyContinue": "Ce nouveau compte conservera tous vos formulaires et réponses existants.",
     "createAccount": "Créer un compte Platforme GC",
     "signInWithGcPlatform": "Se connecter avec le compte Platforme GC"
   },

@@ -1,12 +1,12 @@
 {
   "name": "@gcforms/announce",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "author": "Canadian Digital Service",
   "license": "MIT",
   "publishConfig": {
     "access": "public"
   },
-  "packageManager": "yarn@4.10.3",
+  "packageManager": "pnpm@11.26.0",
   "peerDependencies": {
     "react": "^19.1.0",
     "react-dom": "^19.1.0"

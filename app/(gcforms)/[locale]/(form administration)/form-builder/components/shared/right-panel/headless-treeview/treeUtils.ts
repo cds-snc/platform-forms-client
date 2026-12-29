@@ -1,6 +1,13 @@
+import { lockedItems } from "./constants";
+import { type TreeItemData, type TreeItemInstance } from "./types";
+
 /**
  * Utility functions for TreeView integration with external store - Headless Tree version
  */
+
+export const canRenameTreeItem = (
+  item: Pick<TreeItemInstance<TreeItemData>, "getId" | "getItemData">
+) => !lockedItems.includes(item.getId()) && item.getItemData()?.type !== "richText";
 
 // Define the tree data options type
 type TreeDataOptions = {

@@ -17,5 +17,5 @@
     "dotenv": "^16.4.5",
     "tsx": "^4.19.2"
   },
-  "packageManager": "yarn@4.10.3"
+  "packageManager": "pnpm@11.26.0"
 }

@@ -15,29 +15,29 @@ jobs:
         with:
           node-version-file: .nvmrc
 
-      - name: Yarn update to V4
-        run: npm install --global corepack@0.36.0 && corepack enable && yarn set version stable
+      - name: Enable Corepack
+        run: npm install --global corepack@0.36.0 && corepack enable
 
-      - name: Get yarn cache directory path
-        id: yarn-cache-dir-path
-        run: echo "dir=$(yarn config get cacheFolder)" >> $GITHUB_OUTPUT
+      - name: Get pnpm store directory path
+        id: pnpm-store-path
+        run: echo "dir=$(pnpm store path)" >> $GITHUB_OUTPUT
 
       - uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v4.5.0
-        id: yarn-cache # use this to check for `cache-hit` (`steps.yarn-cache.outputs.cache-hit != 'true'`)
+        id: pnpm-cache
         with:
-          path: ${{ steps.yarn-cache-dir-path.outputs.dir }}
-          key: linux-yarn-${{ hashFiles('**/yarn.lock') }}
+          path: ${{ steps.pnpm-store-path.outputs.dir }}
+          key: linux-pnpm-${{ hashFiles('pnpm-lock.yaml') }}
           restore-keys: |
-            linux-yarn-
+            linux-pnpm-
 
       - name: "Install dependencies"
         run: |
-          yarn workspaces focus gcforms
+          pnpm install --frozen-lockfile
         env:
           CI: TRUE
       - name: Test Code Linting on Merge
         if: github.event_name == 'push'
-        run: yarn lint
+        run: pnpm lint
         # If there is an error stop here and fail the test
   eslint_flow_pr:
     name: eslint_pr
@@ -50,34 +50,34 @@ jobs:
         with:
           node-version-file: .nvmrc
 
-      - name: Yarn update to V4
-        run: npm install --global corepack@0.36.0 && corepack enable && yarn set version stable
+      - name: Enable Corepack
+        run: npm install --global corepack@0.36.0 && corepack enable
 
-      - name: Get yarn cache directory path
-        id: yarn-cache-dir-path
-        run: echo "dir=$(yarn config get cacheFolder)" >> $GITHUB_OUTPUT
+      - name: Get pnpm store directory path
+        id: pnpm-store-path
+        run: echo "dir=$(pnpm store path)" >> $GITHUB_OUTPUT
 
       - uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v4.5.0
-        id: yarn-cache # use this to check for `cache-hit` (`steps.yarn-cache.outputs.cache-hit != 'true'`)
+        id: pnpm-cache
         with:
-          path: ${{ steps.yarn-cache-dir-path.outputs.dir }}
-          key: linux-yarn-${{ hashFiles('**/yarn.lock') }}
+          path: ${{ steps.pnpm-store-path.outputs.dir }}
+          key: linux-pnpm-${{ hashFiles('pnpm-lock.yaml') }}
           restore-keys: |
-            linux-yarn-
+            linux-pnpm-
 
       - name: "Install dependencies"
         run: |
-          yarn workspaces focus gcforms
+          pnpm install --frozen-lockfile
         env:
           CI: TRUE
       - name: Test Code Linting on Pull Request
-        run: yarn lint
+        run: pnpm lint
         continue-on-error: true
       - name: Save Code Linting Report JSON
         # npm script for ESLint
         # eslint --output-file eslint_report.json --format json src
         # See https://eslint.org/docs/user-guide/command-line-interface#options
-        run: yarn lint:report
+        run: pnpm lint:report
         # Continue to the next step even if this fails
         continue-on-error: true
       - name: Annotate Code Linting Results

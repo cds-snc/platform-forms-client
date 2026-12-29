@@ -1,2 +1,2 @@
-# yarn lint-staged -c .lintstagedrc.json
-npx lint-staged
+# pnpm lint-staged -c .lintstagedrc.json
+pnpm exec lint-staged

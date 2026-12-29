@@ -17,6 +17,7 @@ import isEqual from "lodash.isequal";
  * Internal dependencies
  */
 import { TemplateStoreProps, TemplateStoreState, InitialTemplateStoreProps } from "./types";
+import { FormProperties } from "@lib/types";
 import { TreeRefProvider } from "@formBuilder/components/shared/right-panel/headless-treeview/provider/TreeRefProvider";
 import { FlowRefProvider } from "@formBuilder/[id]/edit/logic/components/flow/provider/FlowRefProvider";
 import { getSchemaFromState, cleanInput } from "../utils/form-builder";
@@ -106,6 +107,28 @@ const createTemplateStore = (
             setEditLock: (lock) => set({ editLock: lock }),
             setIsLockedByOther: (locked) => set({ isLockedByOther: locked }),
             setFromRecord: setFromRecord(set),
+            setTemplate: (jsonConfig) => {
+              let parsed: unknown;
+
+              try {
+                parsed = JSON.parse(jsonConfig);
+              } catch (error) {
+                throw new Error("The template must be valid JSON.", { cause: error });
+              }
+
+              const template =
+                typeof parsed === "object" && parsed !== null && "template" in parsed
+                  ? parsed.template
+                  : parsed;
+
+              if (typeof template !== "object" || template === null || Array.isArray(template)) {
+                throw new Error("The template JSON must contain a template object.");
+              }
+
+              set((state) => {
+                state.form = template as FormProperties;
+              });
+            },
             toggleLang: () =>
               set((state) => {
                 state.lang = state.lang === "en" ? "fr" : "en";
@@ -379,6 +402,21 @@ const TemplateStoreProviderContent = ({
     if (!store.getState().hasHydrated) {
       store.persist.rehydrate();
     }
+  }, [store]);
+
+  useEffect(() => {
+    if (process.env.NODE_ENV !== "development") return;
+
+    const devApi = {
+      setTemplate: (jsonConfig: string) => store.getState().setTemplate(jsonConfig),
+    };
+    window.useTemplateStore = devApi;
+
+    return () => {
+      if (window.useTemplateStore === devApi) {
+        delete window.useTemplateStore;
+      }
+    };
   }, [store]);
 
   return (

@@ -7,6 +7,8 @@ import { authorization } from "@lib/privileges";
 import { redirect } from "next/navigation";
 import { checkOne } from "@lib/cache/flags";
 import { FeatureFlags } from "@lib/cache/types";
+import { GC_PLATFORM_LOGIN_HINT_COOKIE, GC_PLATFORM_LOGIN_HINT_VALUE } from "@root/constants";
+import { cookies } from "next/headers";
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
 // Remove this opt-out after verifying the segment passes validation without it.
@@ -32,7 +34,9 @@ export default async function Page(props: { params: Promise<{ locale: string }> 
   const { locale } = params;
 
   const { session, ability } = await authCheckAndRedirect();
-  const isZitadelLoginEnabled = await checkOne(FeatureFlags.zitadelLogin);
+  const isZitadelLoginEnabled =
+    (await checkOne(FeatureFlags.zitadelLogin)) &&
+    (await cookies()).get(GC_PLATFORM_LOGIN_HINT_COOKIE)?.value === GC_PLATFORM_LOGIN_HINT_VALUE;
 
   if (isZitadelLoginEnabled || session.user.accountUrl) {
     redirect(`/${locale}/forms`);

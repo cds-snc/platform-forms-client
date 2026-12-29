@@ -14,6 +14,10 @@ export const AuthenticatedAction = <Input extends unknown[], R>(
       const language = await getCurrentLanguage();
       redirect(`/${language}/auth/login`);
     }
+    if (session.user.deactivated) {
+      const language = await getCurrentLanguage();
+      redirect(`/${language}/auth/account-deactivated`);
+    }
     return action(session, ...args);
   };
 };
@@ -22,6 +26,10 @@ export const authCheckAndThrow = async () => {
   const session = await auth();
   if (session === null) {
     throw new Error("User not authenticated");
+  }
+
+  if (session.user.deactivated) {
+    throw new Error("User is deactivated");
   }
   const ability = await getAbility();
   return { ability, session };

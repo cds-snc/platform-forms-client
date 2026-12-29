@@ -4,7 +4,7 @@ FROM ${ECR_ACCOUNT_ID}.dkr.ecr.ca-central-1.amazonaws.com/ecr-public/awsguru/aws
 
 # Form viewier that runs as a Lambda function.  It is used to create 
 # Lambda function review environments for each PR.
-FROM node:26-alpine AS build
+FROM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS build
 
 ENV NODE_ENV=production
 ENV NEXT_OUTPUT_STANDALONE=true
@@ -36,9 +36,8 @@ ENV INDEX_SITE=$INDEX_SITE
 # Disable Prisma usage data collection (see https://www.prisma.io/docs/orm/v6/tools/prisma-cli#telemetry)
 ENV CHECKPOINT_DISABLE=1
 
-RUN npm install --global corepack@0.36.0 && corepack enable && yarn set version stable
-RUN yarn workspaces focus gcforms
-RUN yarn build
+RUN npm install --global corepack@0.36.0 && corepack enable && pnpm install --frozen-lockfile
+RUN pnpm build
 
 FROM node:26-alpine AS final
 LABEL maintainer="-"
@@ -72,12 +71,9 @@ WORKDIR /src
 COPY --from=build /src/.next/standalone ./
 COPY --from=build /src/.next/static ./.next/static
 
-COPY package.json yarn.lock .yarnrc.yml next.config.ts ./
-COPY .yarn ./.yarn
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml next.config.ts ./
 COPY public ./public
 COPY scripts/pr-review-entrypoint.sh ./entrypoint.sh
-# Update to latest yarn version
-RUN npm install --global corepack@0.36.0 && corepack enable && yarn set version stable
 # Required by the entrypoint.sh to load the SSM ParameterStore environment variables
 RUN apk update && apk add --no-cache aws-cli
 

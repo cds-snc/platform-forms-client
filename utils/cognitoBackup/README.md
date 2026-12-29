@@ -9,13 +9,13 @@ Things to remember:
 
 ## Backup command
 
-`yarn backup {user_pool_id} {csv_file_name}`
+`pnpm backup {user_pool_id} {csv_file_name}`
 
 - `{user_pool_id}` is the id of the user pool you want to retrieve users from.
 - `{csv_file_name}` is the name of the csv file that will be created with the user information.
 
 ## Restore command
 
-`yarn restore {user_pool_id}`
+`pnpm restore {user_pool_id}`
 
 - `{user_pool_id}` is the id of the user pool you want to restore users to.

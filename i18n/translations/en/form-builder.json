@@ -875,7 +875,9 @@
     "notice": "Adjust these form elements:",
     "show": "Show",
     "hide": "Hide",
-    "saveBlocked": "Not saved"
+    "saveBlocked": "Saving failed",
+    "downloadDiagnosticsDescription": "Need help? [Contact support](/en/support).",
+    "downloadDiagnostics": "Download a support snapshot"
   },
   "migrationProblems": {
     "title": "We continuously update GC Forms",
@@ -885,10 +887,12 @@
     "untitled": "Enter a question",
     "duplicateChoices": "Remove or change duplicate options.",
     "duplicateRules": "Remove or change duplicate rules.",
+    "conflictingSettings": "Some settings on this question conflict. Review the question's validation options and attributes.",
     "emptyList": "Add at least one entry.",
     "tooMany": "Remove some options.",
     "tooManyWithLimit": "Remove some options. The maximum number of options is {{maximum}}.",
     "invalidFormat": "Review or update form element.",
+    "invalidNextAction": "Review the branching for page {{pageName}} and choose a next page.",
     "required": "Enter all parts for this question",
     "invalid": "Adjust question: {{detail}}.",
     "cannotUpgrade": "Unknown problem: delete and re-enter this question."
@@ -1493,6 +1497,7 @@
     "title": "Form set-up panel",
     "openPanel": "Form set-up",
     "closePanel": "Close panel",
+    "resizePanel": "Resize form editor and set-up panel",
     "pages": "Pages",
     "logic": "Branching",
     "translation": "Translations",
@@ -1538,6 +1543,7 @@
     },
     "groupSelect": {
       "default": "Select a page",
+      "required": "Select a destination page.",
       "catchAllGroup": "For remaining values"
     },
     "actionsSaved": "Actions saved",

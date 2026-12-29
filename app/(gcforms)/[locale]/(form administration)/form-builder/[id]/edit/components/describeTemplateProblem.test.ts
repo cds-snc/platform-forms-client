@@ -55,6 +55,16 @@ describe("describeTemplateProblem", () => {
     expect(t.mock.calls).toEqual([["migrationProblems.duplicateRules"]]);
   });
 
+  it("uses a generic conflict message for other prohibited-object errors", () => {
+    const t = vi.fn((key: string) => key);
+    const problem = { ...issue, name: "not", message: "is of prohibited type [object Object]" };
+
+    expect(describeTemplateProblem(problem, undefined, t)).toBe(
+      "migrationProblems.conflictingSettings"
+    );
+    expect(t).toHaveBeenCalledWith("migrationProblems.conflictingSettings");
+  });
+
   it.each([
     ["minItems", "emptyList"],
     ["pattern", "invalidFormat"],
@@ -65,6 +75,26 @@ describe("describeTemplateProblem", () => {
       `migrationProblems.${messageKey}`
     );
     expect(t.mock.calls).toEqual([[`migrationProblems.${messageKey}`]]);
+  });
+
+  it("uses a branching-specific message for invalid next actions", () => {
+    const t = vi.fn((key: string) => key);
+
+    expect(
+      describeTemplateProblem(
+        {
+          path: "groups.start.nextAction",
+          name: "minLength",
+          message: "is shorter than 1 characters",
+        },
+        undefined,
+        t,
+        { pageName: "Start page" }
+      )
+    ).toBe("migrationProblems.invalidNextAction");
+    expect(t).toHaveBeenCalledWith("migrationProblems.invalidNextAction", {
+      pageName: "Start page",
+    });
   });
 
   it("includes the maximum allowed choices for a maxItems problem", () => {

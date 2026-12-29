@@ -25,10 +25,10 @@ jobs:
           node-version-file: .nvmrc
           registry-url: "https://registry.npmjs.org"
 
-      - name: Yarn update to V4
+      - name: Enable Corepack
         run: npm install --global corepack@0.36.0 && corepack enable
 
-      - run: yarn install --immutable
+      - run: pnpm install --frozen-lockfile
       - run: |
           changed_dirs=$(git diff --dirstat=files,0 HEAD~1 packages/ | cut -d'/' -f2 | sort -u)
           echo "Changed directories: $changed_dirs"
@@ -37,6 +37,6 @@ jobs:
           for dir in $(echo "${changed_dirs}" | tr ',' '\n'); do
             echo "Publishing package: $dir"
             cd packages/$dir
-            yarn npm publish --access public
+            pnpm publish --access public
             cd ../..
           done

@@ -3,15 +3,34 @@ import { createTemplateValidator, getTemplateSchema } from "@lib/templates/schem
 import { FormProperties } from "@lib/types";
 import { cleanAngleBrackets } from "@lib/client/jsonFormatting";
 import { validateUniqueQuestionIds } from "@lib/utils/validateUniqueQuestionIds";
-import { validateCustomRegex } from "@lib/regex/validateCustomRegex";
+import { getInvalidCustomRegex } from "@lib/regex/validateCustomRegex";
 import { createsNextActionCycle } from "@lib/groups/utils/validateGroups";
 import { logMessage } from "@lib/logger";
+import { isDuplicateChoicesProblem } from "@lib/templates/schemaVersioning/migrationProblemHelpers";
 import { getValidationPath } from "./getValidationPath";
 import { deduplicateTemplateProblems } from "./deduplicateTemplateProblems";
 
 export type errorMessage = { property?: string; message: string };
 
-export type TemplateValidationProblem = { path: string; name: string; message: string };
+export type TemplateValidationProblem = {
+  path: string;
+  name: string;
+  message: string;
+  value?: string;
+  elementIndex?: number;
+};
+
+export const formatTemplateValidationProblemsForLog = (problems: TemplateValidationProblem[]) =>
+  problems.map(({ path, name, message, value, elementIndex }) => ({
+    path,
+    code: name,
+    message,
+    ...(value !== undefined ? { value } : {}),
+    ...(elementIndex !== undefined ? { elementIndex } : {}),
+    ...(isDuplicateChoicesProblem({ path, name, message })
+      ? { classification: "duplicateChoices" }
+      : {}),
+  }));
 
 const deduplicatePropertyErrors = (errors: errorMessage[]) =>
   errors.filter(
@@ -92,7 +111,8 @@ export const validateTemplate = (data: FormProperties) => {
     errors.push({ message: "startErrorDuplicateQuestionId" });
   }
 
-  if (!validateCustomRegex(data.elements)) {
+  const invalidRegex = getInvalidCustomRegex(data.elements);
+  if (invalidRegex) {
     errors.push({ message: "startErrorInvalidCustomRegex" });
   }
 
@@ -109,6 +129,7 @@ export const validateTemplate = (data: FormProperties) => {
     path: "",
     name: "template",
     message,
+    ...(message === "startErrorInvalidCustomRegex" ? invalidRegex : {}),
   }));
   const translateError = (error: ValidationError, pathPrefix: (string | number)[] = []) => {
     problems.push({

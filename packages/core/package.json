@@ -1,12 +1,12 @@
 {
   "name": "@gcforms/core",
-  "version": "3.0.13",
+  "version": "3.0.14",
   "author": "Canadian Digital Service",
   "license": "MIT",
   "publishConfig": {
     "access": "public"
   },
-  "packageManager": "yarn@4.10.3",
+  "packageManager": "pnpm@11.26.0",
   "dependencies": {
     "file-type": "^21.0.0",
     "recheck": "^4.5.0",
@@ -23,10 +23,10 @@
     "build:styles": "node scripts/build-styles.mjs",
     "test": "vitest --config vitest.config.ts",
     "test:watch": "vitest --config vitest.config.ts --watch",
-    "yalc:publish": "yarn build && yarn dlx yalc publish",
-    "yalc:publish:replace": "yarn build && yarn dlx yalc publish --replace",
-    "prepack": "yarn build",
-    "core:prepack": "yarn prepack"
+    "yalc:publish": "pnpm build && pnpm dlx yalc publish",
+    "yalc:publish:replace": "pnpm build && pnpm dlx yalc publish --replace",
+    "prepack": "pnpm build",
+    "core:prepack": "pnpm prepack"
   },
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",

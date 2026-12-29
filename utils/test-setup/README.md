@@ -15,7 +15,7 @@ By combining reusable form templates with synthetic submissions — sent in para
 
 ## Prerequisites
 
-- Node.js and Yarn installed.
+- Node.js and pnpm installed.
 - AWS credentials with appropriate access configured in your environment (you can get them from the CDS AWS access portal):
   - `AWS_ACCESS_KEY_ID`
   - `AWS_SECRET_ACCESS_KEY`
@@ -26,7 +26,7 @@ By combining reusable form templates with synthetic submissions — sent in para
 1. **Install dependencies**
 
 ```bash
-yarn install
+pnpm install
 ```
 
 2. **Create a config file**
@@ -62,7 +62,7 @@ numberOfResponses: Number of submissions per form.
 #### Setup resources (forms, submissions)
 
 ```bash
-yarn test-setup
+pnpm test-setup
 ```
 
 The tool will create forms and generate submissions according to your configuration.
@@ -74,7 +74,7 @@ When complete, an output.json file is generated in the root folder, containing d
 Once you are done, remove all resources created during the setup.
 
 ```bash
-yarn test-cleanup
+pnpm test-cleanup
 ```
 
 The tool uses output.json to identify resources to delete (forms, submissions, API keys, ...).

@@ -11,7 +11,7 @@ import {
 import { AssistiveTreeDescription, useTree } from "@headless-tree/react";
 import { useTreeHandlers } from "./hooks/useTreeHandlers";
 import { TreeItem } from "./TreeItem/TreeItem";
-import { getInitialTreeState, createSafeDataLoader } from "./treeUtils";
+import { getInitialTreeState, createSafeDataLoader, canRenameTreeItem } from "./treeUtils";
 import { useGroupStore } from "@lib/groups/useGroupStore";
 import { ElementProperties, useElementTitle } from "@lib/hooks/useElementTitle";
 import { useTemplateStore } from "@lib/store/useTemplateStore";
@@ -132,16 +132,7 @@ export const HeadlessTreeView = ({ children }: { children?: React.ReactNode }) =
     canDrag: (items) => {
       return !items.some((item) => lockedItems.includes(item.getId()));
     },
-    canRename: (item) => {
-      const id = item.getId();
-
-      // Don't allow renaming of special sections/elements
-      if (lockedItems.includes(id)) {
-        return false;
-      }
-
-      return true;
-    },
+    canRename: canRenameTreeItem,
     indent: 20,
     dataLoader,
     features: [

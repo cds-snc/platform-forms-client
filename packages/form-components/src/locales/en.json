@@ -1,0 +1,80 @@
+{
+  "common": {
+    "alert": {
+      "dismissAlert": "Dismiss alert"
+    },
+    "dropdown-initial-option-text": "No selection",
+    "loadingResult": "Loading result",
+    "remove": "Remove",
+    "required": "required",
+    "file-upload-button-text": "Choose file",
+    "file-upload-no-file-selected": "No file selected",
+    "file-upload-sr-only-file-selected": "File selected",
+    "fileInput": {
+      "addedMessage": "{{fileName}} added",
+      "removedMessage": "{{fileName}} removed"
+    },
+    "dynamicRow": {
+      "add": "Add",
+      "delete": "Remove",
+      "addedMessage": "{{rowTitle}} {{count}} added",
+      "removedMessage": "{{rowTitle}} {{count}} removed"
+    },
+    "formattedDate": {
+      "roleDescription": "Date",
+      "YYYY": "Year",
+      "MM": "Month",
+      "DD": "Day"
+    },
+    "starRating": {
+      "label": "{{count}} of {{total}} stars"
+    },
+    "logic": {
+      "start": "Start page"
+    },
+    "input-validation": {
+      "bytes": "bytes",
+      "KB": "KB",
+      "MB": "MB"
+    },
+    "submitProgress": {
+      "text": "Submitting form...",
+      "spinner": "Submitting form"
+    },
+    "closingNotice": {
+      "title": "Form closing",
+      "text1": "Form accepting submissions until:",
+      "text2": "{{month}} {{day}}, {{year}} at {{hour}}:{{minute}} ET."
+    },
+    "number": "Number"
+  },
+  "confirmation": {
+    "title": "Form submitted",
+    "body": "Your response has been submitted.",
+    "backLink": "Go back"
+  },
+  "form-closed": {
+    "title": "Form closed",
+    "body1": "The",
+    "body2": " form is closed.",
+    "backButton": "Back to home"
+  },
+  "review": {
+    "reviewForm": "Review your answers before submitting the form.",
+    "edit": "Change these answers",
+    "addressComponents": {
+      "streetName": "Street name",
+      "city": "City or town",
+      "province": "Province or territory",
+      "postalCode": "Postal code",
+      "provinceOrState": "Province, territory, or state",
+      "postalCodeOrZip": "Postal or zip code",
+      "country": "Country"
+    }
+  },
+  "form-builder": {
+    "goBack": "Go back",
+    "next": "Continue",
+    "exit": "Exit"
+  }
+}

@@ -46,8 +46,6 @@ export const AddOther = ({
       id: 1,
       type: FormElementTypes.textField,
       properties: {
-        subElements: [],
-        choices: [{ en: "", fr: "" }],
         titleEn: otherLabel.en,
         titleFr: otherLabel.fr,
         conditionalRules: [{ choiceId: `${item.id}.${lastChoice - 1}` }],
@@ -55,6 +53,9 @@ export const AddOther = ({
         descriptionFr: "",
         placeholderEn: "",
         placeholderFr: "",
+        validation: {
+          required: false,
+        },
       },
     };
 

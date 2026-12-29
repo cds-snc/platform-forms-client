@@ -56,6 +56,7 @@ export interface TemplateStoreState extends TemplateStoreProps {
   setEditLock: (lock: EditLockState | null) => void;
   setIsLockedByOther: (locked: boolean) => void;
   setFromRecord: (record: FormRecord) => void;
+  setTemplate: (jsonConfig: string) => void;
   setHasTransformed: () => void;
   setHasHydrated: () => void;
   getFocusInput: () => boolean;
