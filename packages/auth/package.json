@@ -9,6 +9,10 @@
     "access": "public",
     "tag": "canary"
   },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cds-snc/platform-forms-client"
+  },
   "exports": {
     ".": {
       "import": {
