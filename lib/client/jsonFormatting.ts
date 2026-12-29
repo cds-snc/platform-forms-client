@@ -8,7 +8,7 @@ import { padAngleBrackets } from "@lib/utils/form-builder";
 export const cleanAngleBrackets = (object: Record<string, unknown>, key: string) => {
   const value = object[key];
 
-  if (typeof value === "undefined") return;
+  if (typeof value === "undefined" || (key === "regex" && object.type === "custom")) return;
 
   if (typeof value === "string") {
     object[key] = padAngleBrackets(value);

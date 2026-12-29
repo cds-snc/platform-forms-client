@@ -1,4 +1,17 @@
-import { createSafeDataLoader, getInitialTreeState } from "./treeUtils";
+import { canRenameTreeItem, createSafeDataLoader, getInitialTreeState } from "./treeUtils";
+
+describe("canRenameTreeItem", () => {
+  it.each([
+    ["6", "richText", false],
+    ["601", "richText", false],
+    ["7", "textField", true],
+    ["page", "group", true],
+    ["start", "group", false],
+    ["intro", "richText", false],
+  ])("checks rename permission for item %s of type %s", (id, type, expected) => {
+    expect(canRenameTreeItem({ getId: () => id, getItemData: () => ({ type }) })).toBe(expected);
+  });
+});
 
 describe("getInitialTreeState", () => {
   it("expands the root item so tree items render on first load", () => {

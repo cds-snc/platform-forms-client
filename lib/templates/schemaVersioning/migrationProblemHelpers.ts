@@ -2,6 +2,7 @@ import isEqual from "lodash.isequal";
 import { type TemplateValidationProblem } from "@lib/utils/form-builder/validate";
 
 export type ProblemElement = {
+  type?: string;
   properties?: {
     titleEn?: string;
     titleFr?: string;
@@ -35,6 +36,16 @@ export const isDuplicateChoicesProblem = (problem: TemplateValidationProblem) =>
   ["uniqueItems", "uniqueChoiceLabels"].includes(problem.name) &&
   typeof problem.path === "string" &&
   problem.path.endsWith(".choices");
+
+export const isNextActionProblem = (problem: TemplateValidationProblem) =>
+  typeof problem.path === "string" &&
+  problem.path.startsWith("groups.") &&
+  problem.path.endsWith(".nextAction");
+
+export const getNextActionGroupId = (problem: TemplateValidationProblem) =>
+  isNextActionProblem(problem)
+    ? problem.path.slice("groups.".length, -".nextAction".length)
+    : undefined;
 
 /** Duplicate objects or non-empty labels within either language (or the selected language). */
 export const getDuplicateChoiceIndexes = (

@@ -34,6 +34,23 @@ const createStore = async () => {
 const promise = Promise.resolve();
 
 describe("TemplateStore", () => {
+  it("replaces only the current form when setting template JSON", async () => {
+    const result = await createStore();
+    const template = {
+      titleEn: "Support snapshot",
+      titleFr: "Support snapshot",
+      layout: [1],
+      elements: [],
+    };
+    act(() => {
+      result.current.setId("current-form");
+      result.current.setTemplate(JSON.stringify({ template }));
+    });
+
+    expect(result.current.form).toEqual(template);
+    expect(result.current.id).toBe("current-form");
+  });
+
   it.each([1, 2])(
     "maps single-language duplicate-choice problems only to that language (schema %s)",
     async (schemaVersion) => {

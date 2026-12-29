@@ -1,9 +1,61 @@
 import { describe, expect, it } from "vitest";
 import navigationFocus from "../../../__fixtures__/navigationFocus.json";
 import { FormProperties } from "@lib/types";
-import { validateTemplate } from "./validate";
+import { formatTemplateValidationProblemsForLog, validateTemplate } from "./validate";
 
 describe("validateTemplate", () => {
+  it("preserves a named-group regex during repeated validation", () => {
+    const template = structuredClone(navigationFocus) as FormProperties;
+    template.schemaVersion = 2;
+    template.elements = [
+      {
+        id: 1,
+        type: "textField",
+        properties: {
+          titleEn: "<Digits>",
+          titleFr: "Chiffres",
+          validation: { required: false, type: "custom", regex: "^(?<digits>\\d+)$" },
+        },
+      },
+    ];
+
+    expect(validateTemplate(template).valid).toBe(true);
+    expect(validateTemplate(template).valid).toBe(true);
+    expect(template.elements[0].properties.validation?.regex).toBe("^(?<digits>\\d+)$");
+    expect(template.elements[0].properties.titleEn).toBe("< Digits >");
+  });
+
+  it.each(["[", "^(a+)+$"])(
+    "includes the rejected regex and element index in the save log problems: %s",
+    (regex) => {
+      const template = structuredClone(navigationFocus) as FormProperties;
+      template.schemaVersion = 2;
+      template.elements = [
+        {
+          id: 1,
+          type: "textField",
+          properties: {
+            titleEn: "Question",
+            titleFr: "Question",
+            validation: { required: false, type: "custom", regex },
+          },
+        },
+      ];
+
+      const result = validateTemplate(template);
+      expect(result.errors).toEqual([{ message: "startErrorInvalidCustomRegex" }]);
+      expect(formatTemplateValidationProblemsForLog(result.problems)).toEqual([
+        {
+          path: "",
+          code: "template",
+          message: "startErrorInvalidCustomRegex",
+          value: regex,
+          elementIndex: 0,
+        },
+      ]);
+    }
+  );
+
   it.each([false, true])(
     "reports French-only duplicate choices with actionable paths and clears them after a fix (nested: %s)",
     (nested) => {
@@ -150,6 +202,24 @@ describe("validateTemplate", () => {
       { property: "groups.review.nextAction", message: "formMissingProperty" },
       { property: "groups.end.nextAction", message: "formInvalidProperty" },
     ]);
+  });
+
+  it("reports an empty next action as a navigation problem", () => {
+    const invalidTemplate = JSON.parse(JSON.stringify(navigationFocus)) as FormProperties;
+    invalidTemplate.groups!.start.nextAction = "";
+
+    const result = validateTemplate(invalidTemplate);
+
+    expect(result.problems).toContainEqual(
+      expect.objectContaining({
+        path: "groups.start.nextAction",
+        name: "minLength",
+      })
+    );
+    expect(result.errors).toContainEqual({
+      property: "groups.start.nextAction",
+      message: "formInvalidProperty",
+    });
   });
 
   // it("reports each invalid property once", () => {

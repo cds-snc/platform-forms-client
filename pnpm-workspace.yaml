@@ -1,29 +1,40 @@
 packages:
-  - "packages/*"
-  - "utils/*"
-
+  - packages/*
+  - utils/*
 blockExoticSubdeps: true
-
 allowBuilds:
-  "@parcel/watcher": false
-  "@prisma/engines": true
+  '@parcel/watcher': false
+  '@prisma/engines': true
   core-js: false
   esbuild: true
   prisma: true
   protobufjs: true
   unrs-resolver: false
-
 overrides:
-  "@typescript-eslint/eslint-plugin": 8.61.0
-  "@typescript-eslint/parser": 8.61.0
-  "@typescript-eslint/project-service": 8.61.0
-  "@typescript-eslint/scope-manager": 8.61.0
-  "@typescript-eslint/tsconfig-utils": 8.61.0
-  "@typescript-eslint/type-utils": 8.61.0
-  "@typescript-eslint/types": 8.61.0
-  "@typescript-eslint/typescript-estree": 8.61.0
-  "@typescript-eslint/utils": 8.61.0
-  "@typescript-eslint/visitor-keys": 8.61.0
-  "@types/react": 19.3.3
-  "@types/react-dom": 19.3.0
+  '@typescript-eslint/eslint-plugin': 8.61.0
+  '@typescript-eslint/parser': 8.61.0
+  '@typescript-eslint/project-service': 8.61.0
+  '@typescript-eslint/scope-manager': 8.61.0
+  '@typescript-eslint/tsconfig-utils': 8.61.0
+  '@typescript-eslint/type-utils': 8.61.0
+  '@typescript-eslint/types': 8.61.0
+  '@typescript-eslint/typescript-estree': 8.61.0
+  '@typescript-eslint/utils': 8.61.0
+  '@typescript-eslint/visitor-keys': 8.61.0
+  '@types/react': 19.3.4
+  '@types/react-dom': 19.3.0
   typescript-eslint: 8.61.0
+minimumReleaseAgeExclude:
+  - '@next/env@16.5.2'
+  - '@next/eslint-plugin-next@16.5.2'
+  - '@next/mdx@16.5.2'
+  - '@next/swc-darwin-arm64@16.5.2'
+  - '@next/swc-darwin-x64@16.5.2'
+  - '@next/swc-linux-arm64-gnu@16.5.2'
+  - '@next/swc-linux-arm64-musl@16.5.2'
+  - '@next/swc-linux-x64-gnu@16.5.2'
+  - '@next/swc-linux-x64-musl@16.5.2'
+  - '@next/swc-win32-arm64-msvc@16.5.2'
+  - '@next/swc-win32-x64-msvc@16.5.2'
+  - eslint-config-next@16.5.2
+  - next@16.5.2

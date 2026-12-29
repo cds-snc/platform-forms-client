@@ -19,7 +19,10 @@ export const FormattedDate = ({
     return <BaseElement formItem={formItem} />;
   }
 
-  const formattedDateFormat = Object.keys(formattedDateKeyValues).join("-") as DateFormat;
+  // Use the form author's configured format, not the answer's JSON key order.
+  // Note: Legacy answers may have keys ordered by which date part was entered first.
+  const formattedDateFormat = (formItem.element?.properties.dateFormat ??
+    "YYYY-MM-DD") as DateFormat;
   const formattedDate = getFormattedDateFromObject(formattedDateFormat, formattedDateKeyValues);
   const formItemAsDate = {
     ...formItem,

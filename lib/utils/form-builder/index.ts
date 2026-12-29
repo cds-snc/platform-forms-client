@@ -299,7 +299,10 @@ export const cleanInput = <T extends Cleanable>(input: T): T => {
   }
   if (input instanceof Object) {
     return Object.fromEntries(
-      Object.entries(input).map(([key, value]) => [key, cleanInput(value)])
+      Object.entries(input).map(([key, value]) => [
+        key,
+        key === "regex" && "type" in input && input.type === "custom" ? value : cleanInput(value),
+      ])
     ) as T;
   }
   return input;

@@ -2,10 +2,12 @@
  * @vitest-environment jsdom
  */
 import React from "react";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { Form, Formik } from "formik";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FormattedDate } from "./FormattedDate";
+import { FormattedDate as ReviewFormattedDate } from "../Review/FormElements/FormattedDate";
+import { FormElementTypes } from "@gcforms/types";
 
 vi.mock("@i18n/client", () => ({
   useTranslation: () => ({
@@ -111,5 +113,56 @@ describe("FormattedDate accessibility", () => {
     const error = screen.getByTestId("errorMessage");
     expect(error).toHaveAttribute("id", "errorMessage-date");
     expect(error).toHaveTextContent("Enter a valid date");
+  });
+});
+
+describe("FormattedDate serialization", () => {
+  afterEach(() => cleanup());
+
+  it("serializes in year-month-day order regardless of entry order or display format", async () => {
+    const { container } = renderFormattedDate({ dateFormat: "DD-MM-YYYY" });
+    const hiddenInput = container.querySelector('input[type="hidden"]');
+    expect(hiddenInput).toHaveValue("");
+
+    fireEvent.change(screen.getByTestId("month-number"), { target: { value: "11" } });
+    await waitFor(() => expect(hiddenInput).toHaveValue('{"MM":11}'));
+
+    fireEvent.change(screen.getByTestId("year-number"), { target: { value: "2026" } });
+    fireEvent.change(screen.getByTestId("day-number"), { target: { value: "30" } });
+    await waitFor(() => expect(hiddenInput).toHaveValue('{"YYYY":2026,"MM":11,"DD":30}'));
+
+    fireEvent.change(screen.getByTestId("year-number"), { target: { value: "" } });
+    await waitFor(() => expect(hiddenInput).toHaveValue('{"MM":11,"DD":30}'));
+
+    fireEvent.change(screen.getByTestId("year-number"), { target: { value: "2027" } });
+    await waitFor(() => expect(hiddenInput).toHaveValue('{"YYYY":2027,"MM":11,"DD":30}'));
+  });
+});
+
+describe("FormattedDate review", () => {
+  afterEach(() => cleanup());
+
+  it.each([
+    ["YYYY-MM-DD", "2026-01-03"],
+    ["DD-MM-YYYY", "03-01-2026"],
+    ["MM-DD-YYYY", "01-03-2026"],
+    [undefined, "2026-01-03"],
+  ])("uses configured format %s for responses with reordered keys", (dateFormat, expected) => {
+    render(
+      <ReviewFormattedDate
+        formItem={{
+          type: FormElementTypes.formattedDate,
+          label: "Date",
+          values: '{"MM":1,"YYYY":2026,"DD":3}',
+          element: {
+            id: 1,
+            type: FormElementTypes.formattedDate,
+            properties: { titleEn: "Date", titleFr: "Date", dateFormat },
+          },
+        }}
+      />
+    );
+
+    expect(screen.getByText(expected)).toBeInTheDocument();
   });
 });
