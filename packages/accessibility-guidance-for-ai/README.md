@@ -1,6 +1,6 @@
 # GC Accessibility Guidance for AI
 
-Give your AI agent a starting point for accessibility work on a Government of Canada web project. The GC Forms team maintains this guidance. Your team still decides which requirements apply to your project.
+Give your AI agent a starting point for accessibility work on a Government of Canada web project. The GC Forms team maintains this guidance. Your team confirms which requirements apply and can choose to set higher accessibility targets.
 
 ## 1. Get the guidance into your project
 
@@ -9,15 +9,15 @@ Give your AI agent a starting point for accessibility work on a Government of Ca
 
 ## 2. Tell your agent when to read it
 
-Create a short project accessibility profile (for example, `docs/accessibility-profile.md`). Record which standards and versions apply, what parts of the service they cover, and where to find your team's testing procedures.
+Create a short project accessibility profile (for example, `docs/accessibility-profile.md`). Record the applicable policy or regulation, the standard and edition it references, which parts of the service it covers, and any relevant dates. List project targets separately and link to your team's testing procedures.
 
 Copying or installing the file isn't enough on its own. Add a note like this to the instructions your agent already reads (for example, `AGENTS.md`), and adjust the paths to match your repo:
 
-> Before planning, changing, or reviewing user-facing UI or content, read `docs/accessibility-guidance.md` and `docs/accessibility-profile.md`. If either file is missing or unclear, flag what's missing rather than guessing which requirements apply.
+> Before planning, making, or reviewing a change that affects how people complete a task or access its output, read `docs/accessibility-guidance.md` and `docs/accessibility-profile.md`. If either file is missing or unclear, flag what's missing rather than guessing which requirements apply.
 
 For example, GC Forms keeps the shared guidance in this workspace and its draft profile in `documentation/`. An instruction in the GC Forms repo could say:
 
-> Before working on the form builder or published forms, read `packages/accessibility-guidance-for-ai/accessibility-guidance.md` and `documentation/accessibility-profile.md`. Flag any applicable requirements the profile hasn't confirmed.
+> Before planning, making, or reviewing a change that affects how people build or complete a form or access its output, read `packages/accessibility-guidance-for-ai/accessibility-guidance.md` and `documentation/accessibility-profile.md`. Flag anything the profile hasn't confirmed rather than assuming it applies.
 
 ## 3. Try it once
 
