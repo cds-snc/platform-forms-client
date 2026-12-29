@@ -1,7 +1,6 @@
 {
   "name": "@gcforms/auth",
   "version": "0.1.0-canary.0",
-  "private": true,
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.mjs",
