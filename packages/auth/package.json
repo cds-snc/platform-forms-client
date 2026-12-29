@@ -31,7 +31,7 @@
   "scripts": {
     "check-types": "tsc --noEmit",
     "test": "vitest run",
-    "build": "tsdown src/index.ts src/authentication/gcFormsAuthorizationParams.ts --format cjs,esm --dts --clean --splitting",
+    "build": "tsdown src/index.ts --format cjs,esm --dts --clean --splitting",
     "prepack": "pnpm build",
     "auth:prepack": "pnpm prepack"
   },
