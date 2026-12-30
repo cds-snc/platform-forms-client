@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.35.9](https://github.com/cds-snc/platform-forms-client/compare/v4.35.8...v4.35.9) (2026-12-30)
+
+
+### Bug Fixes
+
+* **deps:** update all patch dependencies ([#8291](https://github.com/cds-snc/platform-forms-client/issues/8291)) ([30aee82](https://github.com/cds-snc/platform-forms-client/commit/30aee82fcad35595769baec1d47e3f4d3304fcf9))
+
+
+### Miscellaneous Chores
+
+* Add auth package for future use ([#8360](https://github.com/cds-snc/platform-forms-client/issues/8360)) ([c80d5b2](https://github.com/cds-snc/platform-forms-client/commit/c80d5b26b57db7c5d80d53f1e904ab78b44606fb))
+* Add worker-src to CSP ([#8361](https://github.com/cds-snc/platform-forms-client/issues/8361)) ([827b903](https://github.com/cds-snc/platform-forms-client/commit/827b903730335f6dea0eed50b336c99f0a8e9f9f))
+
 ## [4.35.8](https://github.com/cds-snc/platform-forms-client/compare/v4.35.7...v4.35.8) (2026-12-23)
 
 
