@@ -2,6 +2,8 @@
 
 _Canadian Digital Service_
 
+This report describes the Alpha evaluation. For current contributor guidance, see the [accessibility testing plan](../accessibility-testing.md).
+
 This report describes the conformance of the Forms (Alpha) website with the [W3C’s Web Content Accessibility Guidelines (WCAG)](https://www.w3.org/WAI/standards-guidelines/wcag/). This review process is based on the evaluation process described in [Accessibility Evaluation Resources](https://www.w3.org/WAI/eval/).
 
 Based on this evaluation, the Forms (Alpha) website is close to meeting WCAG 2.1, Conformance Level AA. Detailed review results will be available shortly. Feedback on this evaluation is welcome.
@@ -48,6 +50,8 @@ We’re grateful for your feedback and insights. To tell us about accessibility 
 # Rapport sur l’accessibilité de l’application Formulaires
 
 _Service numérique canadien_
+
+Ce rapport décrit l’évaluation de la version alpha. Le [plan de tests d’accessibilité (en anglais)](../accessibility-testing.md) présente les pratiques actuelles pour les personnes qui contribuent au projet.
 
 Le présent rapport décrit le niveau de conformité de Formulaires aux [Règles pour l’accessibilité des contenus Web (WCAG) de W3C](https://www.w3.org/Translations/WCAG20-fr/). Le processus d’examen utilisé est fondé sur le processus d’évaluation décrit dans les [ressources d’évaluation de la l’accessibilité](https://www.w3.org/WAI/eval/).
 

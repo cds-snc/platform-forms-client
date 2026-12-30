@@ -25,11 +25,14 @@ export const BackButton = ({
   }
 
   const previousGroup = getPreviousGroup(currentGroup);
+  const goBack = t("goBack", { lng: language });
 
+  // Manually testing showed aria-label keeps the name stable across breakpoints while sr-only/not-sr-only did not in this case
   return (
     <Button
       theme="secondary"
       className="group mr-4"
+      aria-label={saveAndResumeEnabled ? goBack : undefined}
       onClick={() => {
         setGroup(previousGroup);
         onClick && onClick();
@@ -38,11 +41,11 @@ export const BackButton = ({
       dataTestId="backButton"
     >
       {!saveAndResumeEnabled ? (
-        t("goBack", { lng: language })
+        goBack
       ) : (
         <>
           <BackArrowIcon24x24 className="group-focus:fill-white group-active:fill-white" />
-          <span className="laptop:block hidden">{t("goBack", { lng: language })}</span>
+          <span className="laptop:block hidden">{goBack}</span>
         </>
       )}
     </Button>

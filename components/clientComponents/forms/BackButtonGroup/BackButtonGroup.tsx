@@ -28,6 +28,8 @@ export const BackButtonGroup = ({
     return <></>;
   }
 
+  const goBack = t("goBack", { lng: language });
+
   return (
     <>
       <Button
@@ -42,15 +44,16 @@ export const BackButtonGroup = ({
         }}
         type="button"
         className="group mr-4"
+        aria-label={saveAndResumeEnabled ? goBack : undefined}
         theme="secondary"
         dataTestId="backButtonGroup"
       >
         {!saveAndResumeEnabled ? (
-          t("goBack", { lng: language })
+          goBack
         ) : (
           <>
             <BackArrowIcon24x24 className="group-focus:fill-white group-active:fill-white" />
-            <span className="laptop:block hidden">{t("goBack", { lng: language })}</span>
+            <span className="laptop:block hidden">{goBack}</span>
           </>
         )}
       </Button>
