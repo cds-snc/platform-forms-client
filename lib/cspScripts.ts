@@ -40,6 +40,7 @@ export const generateCSP = (): { csp: string; nonce: string } => {
     frame-ancestors 'none';
     connect-src 'self' www.googletagmanager.com www.google-analytics.com ws1.postescanada-canadapost.ca hcaptcha.com *.hcaptcha.com *.forms-staging.cdssandbox.xyz *.forms-formulaires.alpha.canada.ca *.s3.ca-central-1.amazonaws.com;
     block-all-mixed-content;
+    worker-src 'self';
     upgrade-insecure-requests;
   `;
 
