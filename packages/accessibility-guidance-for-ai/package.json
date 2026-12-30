@@ -1,0 +1,14 @@
+{
+  "name": "@gcforms/accessibility-guidance-for-ai",
+  "version": "1.0.0",
+  "description": "Accessibility guidance for AI assistants working on Government of Canada web projects",
+  "author": "Canadian Digital Service",
+  "license": "MIT",
+  "packageManager": "pnpm@11.26.0",
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "accessibility-guidance.md"
+  ]
+}
