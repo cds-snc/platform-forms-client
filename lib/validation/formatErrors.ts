@@ -1,3 +1,4 @@
+import { ValidationErrorCode } from "@gcforms/core";
 import { FormElement, FormElementTypes, Language, Responses } from "@gcforms/types";
 import type {
   AddressDisplayError,
@@ -12,26 +13,26 @@ import { getAddressFieldLabel } from "@clientComponents/forms/AddressComplete/ut
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 
 const validationErrorKeys = {
-  required: "input-validation.required",
-  "all-checkboxes-required": "input-validation.all-checkboxes-required",
-  "input-too-long": "input-validation.too-many-characters",
-  "max-length": "formElements.characterCount.exceeded",
-  "max-words": "input-validation.too-many-words",
-  "min-value": "input-validation.too-small",
-  "max-value": "input-validation.too-large",
-  "min-digits": "input-validation.too-few-digits",
-  "max-digits": "input-validation.too-many-digits",
-  "invalid-email": "input-validation.email",
-  "invalid-alphanumeric": "input-validation.alphanumeric",
-  "invalid-number": "input-validation.number",
-  "invalid-date-format": "input-validation.date",
-  "invalid-date": "input-validation.date-invalid",
-  "invalid-phone": "input-validation.phone",
-  "pattern-mismatch": "input-validation.regex",
-  "unsafe-regex": "input-validation.invalidRegex",
-  "mismatched-type": "input-validation.mismatched-type",
-  "invalid-file-type": "input-validation.file-type-invalid",
-  "file-too-large": "input-validation.file-size-too-large",
+  [ValidationErrorCode.Required]: "input-validation.required",
+  [ValidationErrorCode.AllCheckboxesRequired]: "input-validation.all-checkboxes-required",
+  [ValidationErrorCode.InputTooLong]: "input-validation.too-many-characters",
+  [ValidationErrorCode.MaxLength]: "formElements.characterCount.exceeded",
+  [ValidationErrorCode.MaxWords]: "input-validation.too-many-words",
+  [ValidationErrorCode.MinValue]: "input-validation.too-small",
+  [ValidationErrorCode.MaxValue]: "input-validation.too-large",
+  [ValidationErrorCode.MinDigits]: "input-validation.too-few-digits",
+  [ValidationErrorCode.MaxDigits]: "input-validation.too-many-digits",
+  [ValidationErrorCode.InvalidEmail]: "input-validation.email",
+  [ValidationErrorCode.InvalidAlphanumeric]: "input-validation.alphanumeric",
+  [ValidationErrorCode.InvalidNumber]: "input-validation.number",
+  [ValidationErrorCode.InvalidDateFormat]: "input-validation.date",
+  [ValidationErrorCode.InvalidDate]: "input-validation.date-invalid",
+  [ValidationErrorCode.InvalidPhone]: "input-validation.phone",
+  [ValidationErrorCode.PatternMismatch]: "input-validation.regex",
+  [ValidationErrorCode.UnsafeRegex]: "input-validation.invalidRegex",
+  [ValidationErrorCode.MismatchedType]: "input-validation.mismatched-type",
+  [ValidationErrorCode.InvalidFileType]: "input-validation.file-type-invalid",
+  [ValidationErrorCode.FileTooLarge]: "input-validation.file-size-too-large",
 } satisfies Record<ValidationError["code"], string>;
 
 export const getRequiredErrorMessage = (
@@ -93,87 +94,123 @@ export const formatErrors = (
   language: Language,
   t: Translate
 ): Responses => {
-  const translateError = (error: ValidationError): string => {
-    const key = validationErrorKeys[error.code];
-    switch (error.code) {
-      case "input-too-long":
-        return (
-          t(key, { lng: language }) +
-          " " +
-          t("formElements.characterCount.exceeded", { count: error.count, lng: language })
-        );
-      case "max-length":
-        return t(key, { count: error.count, lng: language });
-      case "min-value":
-        return t(key, { min: String(error.min), lng: language });
-      case "max-value":
-        return t(key, { max: String(error.max), lng: language });
-      default:
-        return t(key, { lng: language });
+  const formatted: Responses = { ...errors };
+  elements.forEach((element) => {
+    if (element.id in formatted) {
+      formatted[element.id] = formatElementError(errors[element.id], element, language, t);
     }
-  };
+  });
+  return formatted;
+};
 
-  const formatMessage = (error: ValidationError, element: FormElement, entryNumber?: number) =>
-    error.code === "required" || error.code === "all-checkboxes-required"
-      ? getRequiredErrorMessage(element, language, t, entryNumber)
-      : formatInvalidError(
-          translateError(error),
-          language === "fr" ? element.properties.titleFr : element.properties.titleEn
-        );
-
-  const formatElementError = (
-    error: FieldValidationError,
-    element: FormElement,
-    entryNumber?: number
-  ): Responses[string] => {
-    if (Array.isArray(error)) {
-      return error.map((row, rowIndex) => {
-        const formattedRow: Record<string, unknown> = { ...row };
-        element.properties.subElements?.forEach((subElement, index) => {
-          if (index in row) {
-            formattedRow[index] = formatElementError(row[index], subElement, rowIndex + 1);
-          }
-        });
-        return formattedRow;
-      });
-    }
-    if ("fields" in error) {
-      const fields: AddressDisplayError["fields"] = {
-        streetAddress: null,
-        city: null,
-        province: null,
-        postalCode: null,
-      };
-      for (const fieldKey of Object.keys(fields) as Array<keyof typeof fields>) {
-        const fieldError = error.fields[fieldKey];
-        if (fieldError?.code === "required") {
-          fields[fieldKey] = t("input-validation.error-list.default", {
-            question: getEntryQuestion(
-              getAddressFieldLabel(fieldKey, language),
-              language,
-              t,
-              entryNumber
-            ),
-            lng: language,
-            interpolation: { escapeValue: false },
-          });
-        } else if (fieldError) {
-          fields[fieldKey] = formatInvalidError(
-            translateError(fieldError),
-            getAddressFieldLabel(fieldKey, language)
+// Used during form validation and to refresh entry numbers after deleting a repeating row.
+export const formatElementError = (
+  error: FieldValidationError,
+  element: FormElement,
+  language: Language,
+  t: Translate,
+  entryNumber?: number
+): Responses[string] => {
+  // Format each repeating set item's errors using its current entry number
+  if (Array.isArray(error)) {
+    return error.map((row, rowIndex) => {
+      const formattedRow: Record<string, unknown> = { ...row };
+      element.properties.subElements?.forEach((subElement, index) => {
+        // Row errors use subelement indexes, not question IDs
+        if (index in row) {
+          formattedRow[index] = formatElementError(
+            row[index],
+            subElement,
+            language,
+            t,
+            rowIndex + 1
           );
         }
-      }
-      return { fields };
-    }
-    return formatMessage(error, element, entryNumber);
-  };
-
-  const formatted: Responses = { ...errors };
-  for (const element of elements) {
-    if (element.id in formatted) {
-      formatted[element.id] = formatElementError(errors[element.id], element);
-    }
+      });
+      return formattedRow;
+    });
   }
-  return formatted;
+
+  // Handle Address Complete
+  if ("fields" in error) {
+    const fields: AddressDisplayError["fields"] = {
+      streetAddress: null,
+      city: null,
+      province: null,
+      postalCode: null,
+    };
+
+    const fieldKeys = Object.keys(fields) as Array<keyof typeof fields>;
+    fieldKeys.forEach((fieldKey) => {
+      const fieldError = error.fields[fieldKey];
+      if (!fieldError) return;
+
+      if (fieldError.code === ValidationErrorCode.Required) {
+        fields[fieldKey] = t("input-validation.error-list.default", {
+          question: getEntryQuestion(
+            getAddressFieldLabel(fieldKey, language),
+            language,
+            t,
+            entryNumber
+          ),
+          lng: language,
+          interpolation: { escapeValue: false },
+        });
+        return;
+      }
+
+      fields[fieldKey] = formatInvalidError(
+        translateValidationError(fieldError, language, t),
+        getAddressFieldLabel(fieldKey, language)
+      );
+    });
+
+    return { fields };
+  }
+
+  return formatFieldError(error, element, language, t, entryNumber);
+};
+
+const translateValidationError = (
+  error: ValidationError,
+  language: Language,
+  t: Translate
+): string => {
+  const key = validationErrorKeys[error.code];
+  switch (error.code) {
+    case ValidationErrorCode.InputTooLong:
+      return (
+        t(key, { lng: language }) +
+        " " +
+        t("formElements.characterCount.exceeded", { count: error.count, lng: language })
+      );
+    case ValidationErrorCode.MaxLength:
+      return t(key, { count: error.count, lng: language });
+    case ValidationErrorCode.MinValue:
+      return t(key, { min: String(error.min), lng: language });
+    case ValidationErrorCode.MaxValue:
+      return t(key, { max: String(error.max), lng: language });
+    default:
+      return t(key, { lng: language });
+  }
+};
+
+export const formatFieldError = (
+  error: ValidationError,
+  element: FormElement,
+  language: Language,
+  t: Translate,
+  entryNumber?: number
+): string => {
+  if (
+    error.code === ValidationErrorCode.Required ||
+    error.code === ValidationErrorCode.AllCheckboxesRequired
+  ) {
+    return getRequiredErrorMessage(element, language, t, entryNumber);
+  }
+
+  return formatInvalidError(
+    translateValidationError(error, language, t),
+    language === "fr" ? element.properties.titleFr : element.properties.titleEn
+  );
 };
