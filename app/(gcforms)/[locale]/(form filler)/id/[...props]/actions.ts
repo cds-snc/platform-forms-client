@@ -34,6 +34,7 @@ const FORM_CLOSED_CHECK_TIMEOUT_MS = 5000;
 
 // A pre-check optimization to exit a flow early when the form is already closed
 export async function isFormClosed(formId: string): Promise<boolean> {
+  logMessage.info("[server-action][isFormClosed] Started");
   let timeoutId: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<null>((resolve) => {
     timeoutId = setTimeout(() => {
@@ -55,6 +56,7 @@ export async function isFormClosed(formId: string): Promise<boolean> {
     return false;
   } finally {
     if (timeoutId) clearTimeout(timeoutId);
+    logMessage.info("[server-action][isFormClosed] Finished");
   }
 }
 
@@ -74,6 +76,10 @@ export async function submitForm(
   return traceFunction("submitForm", async () => {
     const formId = typeof formRecordOrId === "string" ? formRecordOrId : formRecordOrId.id;
 
+    const logPrefix = `[server-action][submitForm][${randomUUID()}]`;
+    const started = Date.now();
+    logMessage.info(`${logPrefix} Starting form submission flow`);
+
     try {
       const template = await getPublicTemplateByID(formId, isPreview ? "draft" : "published");
 
@@ -82,6 +88,7 @@ export async function submitForm(
       }
 
       if (template.closingDate && dateHasPast(Date.parse(template.closingDate))) {
+        logMessage.info(`${logPrefix} Rejected: form closed`);
         return {
           id: formId,
           error: { name: FormStatus.FORM_CLOSED_ERROR, message: "Form is closed" },
@@ -99,8 +106,10 @@ export async function submitForm(
       );
 
       if (shouldVerifyHCaptcha) {
+        logMessage.info(`${logPrefix} Verifying CAPTCHA`);
         const captchaSecret = process.env.HCAPTCHA_SITE_VERIFY_KEY;
         if (!captchaSecret) {
+          logMessage.warn(`${logPrefix} Rejected: CAPTCHA configuration missing`);
           logMessage.info(`hCaptcha: missing siteVerifyKey for formId ${formId}`);
           return {
             id: formId,
@@ -122,6 +131,7 @@ export async function submitForm(
           },
         });
         if (!captchaResult.verified) {
+          logMessage.info(`${logPrefix} Rejected: CAPTCHA verification failed`);
           return {
             id: formId,
             error: {
@@ -165,12 +175,14 @@ export async function submitForm(
       const version = template.versionNumber || 1;
       const formData = normalizeFormResponses(template, values);
 
+      logMessage.info(`${logPrefix} Scheduling submission notification`);
       const notificationId = await scheduleFormSubmissionNotification(
         formId,
         template.form.titleEn,
         template.form.titleFr
       );
 
+      logMessage.info(`${logPrefix} Processing form data`);
       const { submissionId, fileURLMap } = await processFormData({
         responses: formData,
         securityAttribute: template.securityAttribute,
@@ -182,8 +194,10 @@ export async function submitForm(
         notificationId,
       });
 
+      logMessage.info(`${logPrefix} Completed in ${Date.now() - started}ms`);
       return { id: formId, submissionId, fileURLMap };
     } catch (e) {
+      logMessage.warn(`${logPrefix} Failed after ${Date.now() - started}ms`);
       logMessage.error(
         `Could not submit response for form ${formId}. Received error: ${(e as Error).message}`
       );
