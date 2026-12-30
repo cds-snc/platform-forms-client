@@ -42,7 +42,8 @@ export const submitFormValues = async (
   values: FormikResponses,
   formikBag: FormikHelpers<FormikResponses>,
   props: FormProps,
-  { captchaEnabled, executeCaptcha, resetCaptcha, onCaptchaCancelled }: CaptchaSubmitControls
+  { captchaEnabled, executeCaptcha, resetCaptcha, onCaptchaCancelled }: CaptchaSubmitControls,
+  submissionStartedAt?: number
 ) => {
   // If the form is closed, do not allow submission
   if (await isFormClosed(props.formRecord.id)) {
@@ -83,7 +84,10 @@ export const submitFormValues = async (
       props.formRecord.id,
       props.isPreview ?? false,
       captchaResult.token,
-      fileChecksums
+      fileChecksums,
+      submissionStartedAt === undefined
+        ? undefined
+        : Math.max(0, Math.round((Date.now() - submissionStartedAt) / 1000))
     );
 
     submissionProgress.stop();

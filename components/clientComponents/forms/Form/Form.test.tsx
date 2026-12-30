@@ -194,7 +194,7 @@ describe("Form", () => {
 
     expect(mocks.validateOnSubmit).toHaveBeenCalled();
     expect(mocks.executeCaptcha).toHaveBeenCalledOnce();
-    expect(mocks.submitForm).toHaveBeenCalledWith({}, "en", "form-id", false, "captcha-token", {});
+    expect(mocks.submitForm).toHaveBeenCalledWith({}, "en", "form-id", false, "captcha-token", {}, undefined);
     expect(mocks.onSuccess).toHaveBeenCalledWith("form-id", "submission-id");
   });
 
@@ -240,7 +240,8 @@ describe("Form", () => {
       "form-id",
       false,
       undefined,
-      {}
+      {},
+      0
     );
   });
 
@@ -327,7 +328,7 @@ describe("Form", () => {
     await waitFor(() => expect(mocks.submitForm).toHaveBeenCalled());
 
     expect(mocks.executeCaptcha).not.toHaveBeenCalled();
-    expect(mocks.submitForm).toHaveBeenCalledWith({}, "en", "form-id", false, undefined, {});
+    expect(mocks.submitForm).toHaveBeenCalledWith({}, "en", "form-id", false, undefined, {}, undefined);
   });
 
   it("does not mount hCaptcha when the public sitekey is missing", async () => {
@@ -342,7 +343,7 @@ describe("Form", () => {
     await waitFor(() => expect(mocks.submitForm).toHaveBeenCalled());
 
     expect(mocks.executeCaptcha).not.toHaveBeenCalled();
-    expect(mocks.submitForm).toHaveBeenCalledWith({}, "en", "form-id", false, undefined, {});
+    expect(mocks.submitForm).toHaveBeenCalledWith({}, "en", "form-id", false, undefined, {}, undefined);
   });
 
   it("does not submit when the form is closed", async () => {

@@ -7,6 +7,7 @@ import {
   NavPublishIcon,
   NavSettingsIcon,
   NavResponsesIcon,
+  NavInsightsIcon,
 } from "@serverComponents/icons";
 import { useTemplateStore } from "@lib/store/useTemplateStore";
 import { LeftNav } from "@clientComponents/globals/Buttons/LeftNav";
@@ -95,6 +96,15 @@ export const LeftNavigation = ({ id }: { id: string }) => {
             </LeftNav>
           </li>
         )}
+        <li>
+          <LeftNav
+            testid="insights"
+            {...linkHelper({ route: "insights", id: formId, segment, language })}
+            title={t("insights.title")}
+          >
+            <NavInsightsIcon />
+          </LeftNav>
+        </li>
         <li>
           <LeftNav
             testid="responses"
