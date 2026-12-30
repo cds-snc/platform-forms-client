@@ -63,11 +63,13 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["@aws-sdk/lib-dynamodb", "pino", "@opentelemetry/sdk-node", "recheck"],
   experimental: {
     agentUpgrade: "latest",
+    globalNotFound: true,
     serverActions: {
       // Note: this matches values in constants.ts
       bodySizeLimit: "10mb",
       allowedOrigins: allowedOrigin ? [allowedOrigin] : [],
     },
+    requestInsights: true,
   },
   typedRoutes: true,
   turbopack: {

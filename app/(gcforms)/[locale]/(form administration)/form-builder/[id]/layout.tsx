@@ -30,6 +30,10 @@ import { EditLockProvider } from "@formBuilder/components/shared/edit-lock/EditL
 import { AccountMenu } from "@formBuilder/components/shared/account-menu/AccountMenu";
 import { ManageFormAccessDialogContainer } from "./components/dialogs/ManageFormAccessDialog";
 import { CreateDraftConfirmDialog } from "./components/dialogs/CreateDraftConfirmDialog/CreateDraftConfirmDialog";
+import { Suspense } from "react";
+import { io } from "next/cache";
+import { serverTranslation } from "@i18n";
+import { FormBuilderShellSkeleton } from "./components/FormBuilderShellSkeleton";
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
 // Remove this opt-out after verifying the segment passes validation without it.
@@ -40,6 +44,32 @@ export default async function Layout(props: {
   children: React.ReactNode;
   params: Promise<{ locale: string; id: string }>;
 }) {
+  const { locale } = await props.params;
+  const [{ t }, { t: tCommon }] = await Promise.all([
+    serverTranslation("form-builder", { lang: locale }),
+    serverTranslation("common", { lang: locale }),
+  ]);
+
+  return (
+    <Suspense
+      fallback={
+        <FormBuilderShellSkeleton
+          loadingText={t("loading")}
+          logoTitle={tCommon("title")}
+          locale={locale}
+        />
+      }
+    >
+      <FormBuilderProviders {...props} />
+    </Suspense>
+  );
+}
+
+async function FormBuilderProviders(props: {
+  children: React.ReactNode;
+  params: Promise<{ locale: string; id: string }>;
+}) {
+  await io();
   const params = await props.params;
 
   const { locale, id } = params;

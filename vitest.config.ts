@@ -100,6 +100,11 @@ export default defineConfig({
               test: {
                 name: "vitest",
                 environment: "node",
+                server: {
+                  deps: {
+                    inline: ["next-i18next"],
+                  },
+                },
                 include: [
                   "__vitests__/**/*.test.ts",
                   "lib/vitests/**/*.test.ts",

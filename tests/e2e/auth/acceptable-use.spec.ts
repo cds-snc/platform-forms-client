@@ -7,7 +7,9 @@ test.describe("Test acceptable use Page", () => {
   test.beforeEach(async ({ page }) => {
     await userSession(page, { acceptableUse: false });
     await page.goto("/en/auth/policy");
-    await page.waitForLoadState("networkidle");
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Know your responsibilities" })
+    ).toBeVisible();
   });
 
   test("En page renders properly", async ({ page }) => {
@@ -31,17 +33,13 @@ test.describe("Test acceptable use Page", () => {
   });
 
   test("Agree to the terms of use", async ({ page }) => {
-    await page.goto("/en/auth/policy");
-    await page.waitForLoadState("networkidle");
-
-    await page.locator("#acceptableUse").click();
+    await page.locator("#acceptableUse").click({ noWaitAfter: true });
 
     await expect(page).toHaveURL(/\/en\/forms$/);
   });
 
   test("Redirects back to terms of use if not accepted", async ({ page }) => {
     await page.goto("/en/forms");
-    await page.waitForLoadState("networkidle");
 
     await expect(page.locator("main")).toBeVisible();
     await expect(page).toHaveURL(/\/en\/auth\/policy/);
@@ -52,12 +50,11 @@ test.describe("Test acceptable use Page", () => {
 
   test("Redirects back to calling page after acceptance", async ({ page }) => {
     await page.goto("/en/forms");
-    await page.waitForLoadState("networkidle");
 
     await expect(page.locator("main")).toBeVisible();
     await expect(page).toHaveURL(/\/en\/auth\/policy/);
 
-    await page.locator("#acceptableUse").click();
+    await page.locator("#acceptableUse").click({ noWaitAfter: true });
 
     await expect(page).toHaveURL(/\/en\/forms$/);
   });

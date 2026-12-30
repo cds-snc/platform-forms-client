@@ -18,8 +18,8 @@ import { inviteUserByEmail } from "@lib/invitations/inviteUserByEmail";
 import { cancelInvitation as cancelInvitationAction } from "@lib/invitations/cancelInvitation";
 
 export const sendInvitation = AuthenticatedAction(
-  async (_, emails: string[], templateId: string, message: string) => {
-    const { t } = await serverTranslation("manage-form-access");
+  async (_, emails: string[], templateId: string, message: string, language: string) => {
+    const { t } = await serverTranslation("manage-form-access", { lang: language });
 
     const errors: string[] = [];
 

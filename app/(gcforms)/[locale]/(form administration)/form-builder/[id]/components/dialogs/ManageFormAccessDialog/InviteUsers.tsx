@@ -7,7 +7,7 @@ import { useTranslation } from "@i18n/client";
 import { toast } from "@formBuilder/components/shared/Toast";
 
 export const InviteUsers = () => {
-  const { t } = useTranslation("manage-form-access");
+  const { t, i18n } = useTranslation("manage-form-access");
   const router = useRouter();
   const [message, setMessage] = useState("");
   const [errors, setErrors] = useState<string[]>([]);
@@ -15,7 +15,7 @@ export const InviteUsers = () => {
   const { emailList, formId, setIsOpen } = useManageFormAccessDialog();
 
   const handleSubmit = async () => {
-    const result = await sendInvitation(emailList, formId, message);
+    const result = await sendInvitation(emailList, formId, message, i18n.language);
 
     if (result.success) {
       toast.success(t("invitationSent"), "wide");
