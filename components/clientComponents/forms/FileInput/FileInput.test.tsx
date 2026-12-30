@@ -16,6 +16,25 @@ const inputProps = {
 };
 
 describe("FileInput component", () => {
+  it("restores focus to Choose file when the focused Remove button is removed", async () => {
+    render(
+      <Formik onSubmit={() => {}} initialValues={{ pdf: { name: "example.pdf", size: 100 } }}>
+        <FileInput {...inputProps} />
+      </Formik>
+    );
+
+    const container = screen.getByTestId("file");
+    const chooseFile = container.querySelector('[role="button"]');
+    const remove = screen.getByRole("button", { name: /example.pdf/ });
+    remove.focus();
+    expect(remove).toHaveFocus();
+
+    fireEvent.click(remove);
+
+    expect(chooseFile).toHaveFocus();
+    expect(remove).not.toBeInTheDocument();
+  });
+
   it("renders without errors", async () => {
     const { queryByTestId } = render(
       <Formik
