@@ -126,13 +126,13 @@ export default async function proxy(req: NextRequest, ctx: NextFetchEvent) {
     }
   }
 
+  const cookieLang = req.cookies.get("i18next")?.value;
+  const pathLang = resolveLanguage(pathname, cookieLang);
+
   // Layer 0 - Set CORS on API routes
 
-  const layer0 = setCORS(req, pathname);
+  const layer0 = setCORS(req, pathname, pathLang);
   if (layer0) return layer0;
-
-  const pathLang = pathname.split("/")[1];
-  const cookieLang = req.cookies.get("i18next")?.value;
 
   const prefetchedRoute = Boolean(req.headers.get("next-url"));
 
@@ -184,12 +184,18 @@ export default async function proxy(req: NextRequest, ctx: NextFetchEvent) {
  * Set the CORS headers on API routes
  */
 
-const setCORS = (req: NextRequest, pathname: string) => {
+const setCORS = (req: NextRequest, pathname: string, language: string) => {
   const reqHeaders = new Headers(req.headers);
   // Response
   if (pathname.startsWith("/api") || reqHeaders.get("next-action")) {
     debugLogger(`Middleware: API / Server Action path = ${pathname}`);
-    const response = NextResponse.next();
+    reqHeaders.set("x-i18next-current-language", language);
+    reqHeaders.set("x-path", pathname);
+    const response = NextResponse.next({
+      request: {
+        headers: reqHeaders,
+      },
+    });
     const host = reqHeaders.get("host");
 
     // If host header is not set something is seriously wrong.
@@ -215,6 +221,17 @@ const setCORS = (req: NextRequest, pathname: string) => {
 
     return response;
   }
+};
+
+const resolveLanguage = (pathname: string, cookieLanguage?: string) => {
+  const pathLanguage = languages.find((language) =>
+    new RegExp(`^/${language}(?:/|$)`).test(pathname)
+  );
+
+  return (
+    pathLanguage ??
+    (cookieLanguage && languages.includes(cookieLanguage) ? cookieLanguage : fallbackLng)
+  );
 };
 
 /**
@@ -285,6 +302,7 @@ const setCSP = (
   }
   // Set path on request headers so we can access it in the app router
   requestHeaders.set("x-path", pathname);
+  requestHeaders.set("x-i18next-current-language", pathLang);
 
   // Create base Next Response with CSP header and i18n cookie
   const response = NextResponse.next({

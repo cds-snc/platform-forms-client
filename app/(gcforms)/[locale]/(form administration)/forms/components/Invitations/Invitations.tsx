@@ -9,11 +9,11 @@ import { Button } from "@clientComponents/globals";
 import { toast } from "@formBuilder/components/shared/Toast";
 
 export const Invitations = ({ invitations }: { invitations: Omit<Invitation, "invitedBy">[] }) => {
-  const { t } = useTranslation("manage-form-access");
+  const { t, i18n } = useTranslation("manage-form-access");
   const router = useRouter();
 
   const handleAcceptInvitation = async (id: string) => {
-    const result = await accept(id);
+    const result = await accept(id, i18n.language);
     if (typeof result === "object" && "message" in result) {
       toast.error(t(result.message));
       return;
@@ -23,7 +23,7 @@ export const Invitations = ({ invitations }: { invitations: Omit<Invitation, "in
   };
 
   const handleDeclineInvitation = async (id: string) => {
-    await decline(id);
+    await decline(id, i18n.language);
     router.refresh();
   };
 

@@ -20,8 +20,15 @@ export const languageParamSanitization = (locale: string | string[] | undefined)
 };
 
 export async function getCurrentLanguage() {
-  const path = (await headers()).get("x-path") ?? "";
+  const requestHeaders = await headers();
+  const path = requestHeaders.get("x-path") ?? "";
   const pathLang = pathLanguageDetection(path, languages);
+  const headerLang = requestHeaders.get("x-i18next-current-language");
   const cookieLang = (await cookies()).get("i18next")?.value;
-  return pathLang || cookieLang || languages[0];
+  return (
+    pathLang ||
+    (headerLang && languages.includes(headerLang) ? headerLang : null) ||
+    cookieLang ||
+    languages[0]
+  );
 }

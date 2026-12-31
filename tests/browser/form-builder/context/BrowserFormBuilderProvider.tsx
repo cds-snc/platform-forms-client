@@ -1,17 +1,12 @@
 "use client";
 
 import { createContext, useContext, ReactNode } from "react";
-import i18next from "i18next";
-// Import to trigger i18next initialization
-import "@root/i18n/client";
+import { useTranslation } from "@root/i18n/client";
 
 interface FormBuilderContextType {
   // i18n
-  t: (key: string, options?: Record<string, unknown>) => string;
-  i18n: {
-    language: string;
-    changeLanguage: (lang: string) => Promise<void>;
-  };
+  t: ReturnType<typeof useTranslation>["t"];
+  i18n: ReturnType<typeof useTranslation>["i18n"];
 }
 
 const BrowserFormBuilderContext = createContext<FormBuilderContextType | null>(null);
@@ -29,22 +24,11 @@ export const BrowserFormBuilderProvider = ({
   children,
   overrides = {},
 }: BrowserFormBuilderProviderProps) => {
-  // Create a translation function that uses form-builder namespace
-  const t = (key: string, options?: Record<string, unknown>) => {
-    return i18next.t(key, { ...options, ns: "form-builder" });
-  };
-
-  // Create i18n object
-  const wrappedI18n = {
-    language: i18next.language || "en",
-    changeLanguage: async (lang: string) => {
-      await i18next.changeLanguage(lang);
-    },
-  };
+  const { t, i18n } = useTranslation("form-builder");
 
   const value: FormBuilderContextType = {
     t,
-    i18n: wrappedI18n,
+    i18n,
     ...overrides, // Allow custom overrides for specific test needs
   };
 

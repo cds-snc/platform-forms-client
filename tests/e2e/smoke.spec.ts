@@ -58,15 +58,46 @@ test.describe("Basic Site Functionality", () => {
     expect(response?.status()).toBeLessThan(400);
   });
 
-  test("should handle 404 pages gracefully", async ({ page }) => {
-    // Navigate to a non-existent page
-    const response = await page.goto("/en/this-page-does-not-exist");
+  test("should translate the French form preview on an English builder page", async ({ page }) => {
+    await page.context().clearCookies();
+    await page.goto("/en/form-builder/0000/preview");
 
-    // Should either redirect or show 404 page
-    expect(response?.status()).toBeGreaterThanOrEqual(200);
-
-    // Page should still be functional
-    const body = page.locator("body");
-    await expect(body).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Your form has been submitted" })).toBeVisible();
+    await page.getByRole("button", { name: /Previewing in/ }).click();
+    await expect(
+      page.getByRole("heading", { name: "Votre formulaire a été soumis" })
+    ).toBeVisible();
   });
+
+  for (const path of ["/", "/en/support", "/en/form-builder"]) {
+    test(`should show the update prompt on ${path}`, async ({ page }) => {
+      await page.goto(path);
+      await expect(async () => {
+        await page.evaluate(() => {
+          navigator.serviceWorker.dispatchEvent(
+            new MessageEvent("message", { data: { type: "GCFORMS_UPDATE" } })
+          );
+        });
+        await expect(page.locator("#version-updater-title")).toHaveCount(1, { timeout: 500 });
+      }).toPass({ timeout: 10_000 });
+    });
+  }
+
+  for (const { locale, heading } of [
+    { locale: "en", heading: "Page not found" },
+    { locale: "fr", heading: "Page non trouvée" },
+  ]) {
+    test(`should display a localized 404 page in ${locale}`, async ({ page, baseURL }) => {
+      if (!baseURL) throw new Error("Playwright baseURL is required");
+      await page
+        .context()
+        .addCookies([{ name: "i18next", value: locale === "en" ? "fr" : "en", url: baseURL }]);
+      const response = await page.goto(`/${locale}/this-page-does-not-exist`);
+
+      expect(response?.status()).toBe(404);
+      await expect(page.locator("html")).toHaveAttribute("lang", locale);
+      await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
+      await expect(page).toHaveTitle(heading);
+    });
+  }
 });
