@@ -5,14 +5,13 @@ import { Session } from "next-auth";
 import { AccessControlProvider } from "@lib/hooks/useAccessControl";
 import { RefsProvider } from "@formBuilder/[id]/edit/components/RefsContext";
 import { Announce } from "@gcforms/announce";
-import { AppUpdateProvider } from "@lib/hooks/useAppUpdate";
 
 export const ClientContexts: React.FC<{
   session: Session | null;
   children: React.ReactNode;
 }> = ({ session, children }) => {
   return (
-    <AppUpdateProvider>
+    <>
       <SessionProvider
         // initial session
         session={session}
@@ -26,6 +25,6 @@ export const ClientContexts: React.FC<{
         </AccessControlProvider>
       </SessionProvider>
       <Announce />
-    </AppUpdateProvider>
+    </>
   );
 };

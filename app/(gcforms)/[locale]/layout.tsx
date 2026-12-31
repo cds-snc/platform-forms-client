@@ -11,6 +11,7 @@ import { RequestScripts } from "@serverComponents/globals/RequestScripts";
 import { fallbackLng, languages } from "@i18n/settings";
 import { translationNamespaces } from "@i18n/config";
 import { generateI18nStaticParams, getResources, getT } from "@i18n/server";
+import { AppUpdateProvider } from "@lib/hooks/useAppUpdate";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -36,7 +37,7 @@ export default async function LocaleRootLayout(props: {
   const { locale: requestedLocale } = await props.params;
   const locale = languages.find((language) => language === requestedLocale) ?? fallbackLng;
   const { i18n } = await getT(translationNamespaces, { lng: locale });
-  const resources = getResources(i18n, translationNamespaces, [locale, fallbackLng]);
+  const resources = getResources(i18n, translationNamespaces, languages);
 
   return (
     <html lang={locale} dir={dir(locale)} className={fontVariables}>
@@ -58,7 +59,7 @@ export default async function LocaleRootLayout(props: {
           {process.env.NODE_ENV === "production" || process.env.APP_UPDATER === "true" ? (
             <ServiceWorker />
           ) : null}
-          {props.children}
+          <AppUpdateProvider>{props.children}</AppUpdateProvider>
           <Suspense fallback={null}>
             <RequestScripts />
           </Suspense>

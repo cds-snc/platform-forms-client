@@ -15,6 +15,7 @@ import ServiceWorker from "@clientComponents/globals/ServiceWorker";
 import { RequestScripts } from "@serverComponents/globals/RequestScripts";
 import { getResources, getT } from "@i18n/server";
 import { fallbackLng, languages } from "@i18n/settings";
+import { AppUpdateProvider } from "@lib/hooks/useAppUpdate";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -64,13 +65,15 @@ export default async function Layout({ children }: { children: React.ReactNode }
           {process.env.NODE_ENV === "production" || process.env.APP_UPDATER === "true" ? (
             <ServiceWorker />
           ) : null}
-          <ClientContexts session={session}>
-            <div className="flex h-full flex-col">
-              <SkipLink />
-              {children}
-              <Footer isSplashPage={true} />
-            </div>
-          </ClientContexts>
+          <AppUpdateProvider>
+            <ClientContexts session={session}>
+              <div className="flex h-full flex-col">
+                <SkipLink />
+                {children}
+                <Footer isSplashPage={true} />
+              </div>
+            </ClientContexts>
+          </AppUpdateProvider>
           <Suspense fallback={null}>
             <RequestScripts />
           </Suspense>

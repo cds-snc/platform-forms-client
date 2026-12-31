@@ -58,6 +58,31 @@ test.describe("Basic Site Functionality", () => {
     expect(response?.status()).toBeLessThan(400);
   });
 
+  test("should translate the French form preview on an English builder page", async ({ page }) => {
+    await page.context().clearCookies();
+    await page.goto("/en/form-builder/0000/preview");
+
+    await expect(page.getByRole("heading", { name: "Your form has been submitted" })).toBeVisible();
+    await page.getByRole("button", { name: /Previewing in/ }).click();
+    await expect(
+      page.getByRole("heading", { name: "Votre formulaire a été soumis" })
+    ).toBeVisible();
+  });
+
+  for (const path of ["/", "/en/support", "/en/form-builder"]) {
+    test(`should show the update prompt on ${path}`, async ({ page }) => {
+      await page.goto(path);
+      await expect(async () => {
+        await page.evaluate(() => {
+          navigator.serviceWorker.dispatchEvent(
+            new MessageEvent("message", { data: { type: "GCFORMS_UPDATE" } })
+          );
+        });
+        await expect(page.locator("#version-updater-title")).toHaveCount(1, { timeout: 500 });
+      }).toPass({ timeout: 10_000 });
+    });
+  }
+
   for (const { locale, heading } of [
     { locale: "en", heading: "Page not found" },
     { locale: "fr", heading: "Page non trouvée" },
