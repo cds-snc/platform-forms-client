@@ -58,15 +58,21 @@ test.describe("Basic Site Functionality", () => {
     expect(response?.status()).toBeLessThan(400);
   });
 
-  test("should handle 404 pages gracefully", async ({ page }) => {
-    // Navigate to a non-existent page
-    const response = await page.goto("/en/this-page-does-not-exist");
+  for (const { locale, heading } of [
+    { locale: "en", heading: "Page not found" },
+    { locale: "fr", heading: "Page non trouvée" },
+  ]) {
+    test(`should display a localized 404 page in ${locale}`, async ({ page, baseURL }) => {
+      if (!baseURL) throw new Error("Playwright baseURL is required");
+      await page
+        .context()
+        .addCookies([{ name: "i18next", value: locale === "en" ? "fr" : "en", url: baseURL }]);
+      const response = await page.goto(`/${locale}/this-page-does-not-exist`);
 
-    // Should either redirect or show 404 page
-    expect(response?.status()).toBeGreaterThanOrEqual(200);
-
-    // Page should still be functional
-    const body = page.locator("body");
-    await expect(body).toBeVisible();
-  });
+      expect(response?.status()).toBe(404);
+      await expect(page.locator("html")).toHaveAttribute("lang", locale);
+      await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
+      await expect(page).toHaveTitle(heading);
+    });
+  }
 });
